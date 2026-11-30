@@ -17,6 +17,9 @@ import { listPisiUpcomingReminders } from '../../../shared/reminder-schedule.mjs
 export const PISI_REMINDER_CHANNEL = 'pisi-reminders';
 // Android keeps at most 500 alarms per app; the nearest ones are enough, the rest follow as time passes.
 export const PISI_REMINDER_SCHEDULE_LIMIT = 50;
+// How long the project's opening waits for Android to say what it allows. Reminders never keep the project (its
+// notes, the sync pairing) from opening: when Android does not answer in time, Settings shows the permission later.
+export const PISI_REMINDER_READY_WAIT_MS = 1500;
 const DEBOUNCE_MS = 300;
 
 /** A stable notification id for a task: a positive 31-bit number (FNV-1a of its id). */
@@ -150,12 +153,29 @@ export function createReminderScheduler({ notifier, tasks, preferences, getT, no
         setStatus({ permission, exact: permission === 'granted' ? await notifier.exactAlarm() : null });
     }
     chain = notifier ? chain.then(readAllowed).catch(onError) : chain;
-    const ready = chain;
+    const allowedRead = chain;
+    let ready = null;
+    function waitReady() {
+        ready ??= new Promise((resolve) => {
+            const timer = setTimer(() => {
+                onError(new Error('Pisi reminders: Android did not say whether notifications are allowed'));
+                resolve();
+            }, PISI_REMINDER_READY_WAIT_MS);
+            void allowedRead.then(() => {
+                clearTimer(timer);
+                resolve();
+            });
+        });
+        return ready;
+    }
 
     return {
         getStatus: () => status,
-        /** Resolves when what Android allows has been read (the status has `permission`). */
-        ready: () => ready,
+        /**
+         * Resolves when what Android allows has been read (the status has `permission`), or after
+         * PISI_REMINDER_READY_WAIT_MS when Android has not answered by then.
+         */
+        ready: waitReady,
         subscribe(listener) {
             listeners.add(listener);
             return () => listeners.delete(listener);

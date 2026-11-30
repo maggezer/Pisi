@@ -219,6 +219,7 @@ Masaüstü blokları (Sheet, Paint, görsel, dosya: "Masaüstünde düzenlenir" 
 ### Hatırlatma bildirimleri
 
 - [ ] Uygulamayı yeni kurup bir göreve iki dakika sonrasına **Hatırlatma zamanı** verin: Android bildirim izni bir kez sorulur. İzin verin.
+- [ ] Masaüstüyle eşleşmiş ve bildirim izni verilmiş telefonda uygulamayı son uygulamalardan kapatıp yeniden açın: Notlar sekmesinde notlar listelenir, Ayarlar → Senkron eşleşmeyi (alan adı, son senkron) gösterir, Ayarlar → Hatırlatmalar "Bildirim izni: Verildi" der.
 - [ ] Uygulamayı arka plana alın ya da kapatın: zamanı gelince "Pisi görev hatırlatması" başlıklı, görevin adını taşıyan bildirim çıkar; durum çubuğunda Pisi'nin kedi ikonu görünür, bildirimin vurgu rengi turuncudur. Telefon kilitliyken de gelir.
 - [ ] Bildirime dokunun: Pisi açılır (kapalıysa açılış ekranından sonra) ve görevin ayrıntısı gelir.
 - [ ] Ayarlar → **Hatırlatmalar**: "Görev hatırlatmaları: Açık", "Hatırlatma saati: 09:00", "Bildirim izni: Verildi", "Planlanan hatırlatma" sayısı ve sıradaki hatırlatmanın zamanı görünür. "Tam zamanında" satırı görünüyorsa dokunun: Android'in "Alarmlar ve hatırlatıcılar" ekranı açılır; izin verip dönünce satır kaybolur.

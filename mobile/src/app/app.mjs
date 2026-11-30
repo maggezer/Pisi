@@ -184,6 +184,7 @@ export function createApp({
         try {
             await project.open();
             // The start screen reads its own two files and shows them before the whole project has been walked (M5).
+            // What Android allows for reminders is waited for a moment only: the notes and the sync pairing never wait on it.
             await Promise.all([tasks.reload(), pisi.load(), reminders.ready(), calendarScreen.reload()]);
             await refreshProject();
             // A file that cannot be read is never overwritten; the user is told (rule V7).
