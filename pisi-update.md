@@ -1,5 +1,28 @@
 # PISI Güncelleme Takip Dosyası
 
+## 30-11-2026 — Mobil: yeniden açılınca notlar ve senkron eşleşmesi yerinde
+
+Mobil işi; dosya biçimi değişmedi, kullanıcı verisi silinmemişti.
+
+- Hata: hatırlatma bildirimlerinden (27-11-2026) beri telefonda uygulama kapatılıp açılınca Notlar sekmesi boş
+  kalıyor, Ayarlar → Senkron "Eşleştir" gösteriyordu; görevler ve günlük görünüyordu. Proje açılışı Android'in bildirim
+  iznini okumayı (`reminders.ready()`) bekliyordu ve bu okuma hiç bitmiyordu: dosyaların taranması (notlar listesi,
+  sayılar) ve senkron eşleşmesinin okunması (`sync.init()`) o bekleyişin arkasındaydı. Görevler ve günlük ondan önce
+  okunduğu için görünüyordu. Eşleşme durumu, anahtarlar ve indirilen notlar diskte duruyordu; yeniden eşleşmek
+  gerekmez.
+- Neden: `platform/notifications.mjs` Capacitor eklentisini bir `async` fonksiyondan döndürüyordu. Capacitor eklentisi
+  her özelliğe (`then` dahil) bir yöntemle cevap veren bir Proxy'dir; Promise onu thenable sayıp `then()`'i çağırır,
+  Android'de böyle bir yöntem olmadığından Promise sonsuza dek bekler. Testler tarayıcıda bellek içi notifier
+  kullandığı için yakalamadı. İlk açılışta da aynı bekleyiş vardı; eşleştirme ekranı ondan bağımsız çalıştığı için
+  eşleştirme ve ilk indirme oluyordu, hatırlatmalar ise telefonda hiç kurulmuyordu.
+- Düzeltme: köprü modülü bekler ve eklenti yöntemini aynı adımda çağırır; eklenti hiçbir Promise'in sonucu olmaz.
+  Ayrıca hatırlatmalar artık proje açılışını en çok 1,5 sn bekletir (`PISI_REMINDER_READY_WAIT_MS`): Android cevap
+  vermezse notlar ve senkron yine açılır, bekleyiş hata günlüğüne yazılır.
+- Test: `mobile/tests/reminders-android.test.mjs`: köprü Capacitor'ın kendi `registerPlugin` Proxy'si üzerinde
+  sınanır (her çağrı yanıt verir, değerler ve dokunma); eşleşmiş telefon kapatılıp açılınca notlar listelenir,
+  eşleşme durur ve hatırlatma kurulur; Android hiç cevap vermese de proje açılır. Altı test eski kodda kırılır.
+  `docs/mobile-qa.md` hatırlatma bölümüne yeniden açılış maddesi eklendi.
+
 ## 27-11-2026 — Mobil: Ayarlar hatırlatma izni yüzünden ikinci kez çizilmez
 
 Mobil işi; davranış ve dosya biçimi değişmedi.
