@@ -88,10 +88,12 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Opened from Settings (.pisi-command-center-overlay, 14000) and over every window up to the note window and its
+   popovers (32000); a confirmation (34000) and the notification strips (35000) stay over it. */
 .pisi-sync-dialog-overlay {
     position: fixed;
     inset: 0;
-    z-index: 12500;
+    z-index: 33000;
     display: flex;
     align-items: center;
     justify-content: center;
