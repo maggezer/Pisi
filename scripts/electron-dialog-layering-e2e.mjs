@@ -10,9 +10,15 @@ import { assert, createPisiTasksE2E } from './e2e-tasks-app.mjs';
 // - A confirmation asked from Settings ("Bağlantıyı kaldır", "Onar") is over
 //   Settings, over the pairing window and over the note window.
 // - A notification strip is over Settings and over a confirmation.
+// - Settings → "Başka bir Pisi projesini bu projeye ekle": the merge window is over
+//   Settings; a confirmation and a notification strip (the progress strip among
+//   them) are over it (docs/project-merge-plan.md PB3).
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-dialog-layering-')));
 const projectPath = path.join(tempRoot, 'project');
+// The folder the merge window's (test) dialog chooses: not a Pisi project, so the preview stops there.
+const mergeSourcePath = path.join(tempRoot, 'baska-klasor');
+process.env.PISI_TEST_MERGE_SOURCE_DIR = mergeSourcePath;
 const pisi = createPisiTasksE2E({ tempRoot, port: 9301, inspectPort: 9302 });
 const { waitUntil } = pisi;
 
@@ -66,6 +72,7 @@ async function answerConfirmation() {
 
 try {
     await fs.mkdir(projectPath, { recursive: true });
+    await fs.mkdir(mergeSourcePath, { recursive: true });
     app = await pisi.launch(projectPath);
 
     // Settings → Sync → pairing window: no server is set up, so the window stays open with its error message.
@@ -95,6 +102,24 @@ try {
     await assertOnTop('.pisi-notification', 'notification is over Settings and the confirmation');
     await answerConfirmation();
     await run('(window.clearPisiNotifications(), true)');
+
+    // Settings → the merge window: over Settings; a confirmation and a notification strip are over it.
+    await openSettings();
+    await waitUntil('merge section in Settings', () => run(`Boolean(document.querySelector('[data-pisi-merge-action="start"]:not([disabled])'))`));
+    await run(`document.querySelector('[data-pisi-merge-action="start"]').click()`);
+    await waitUntil('merge window preview', () => run(`document.querySelector('.pisi-project-merge-dialog')?.dataset.stage === 'preview'`));
+    await assertOnTop('.pisi-project-merge-dialog', 'merge window is over Settings');
+    await assertOnTop('.pisi-project-merge-close', 'merge window close button can be clicked');
+    await askConfirmation('Proje ekleme penceresinin üstünde');
+    await assertOnTop('#pisi-confirm-card', 'confirmation is over the merge window');
+    await answerConfirmation();
+    await run("(window.pisiNotifyProgress('merge', 3, 10), true)");
+    await waitUntil('progress strip', () => run(`Boolean(document.querySelector('[data-pisi-progress="merge"]'))`));
+    await assertOnTop('[data-pisi-progress="merge"]', 'the progress strip is over the merge window');
+    await run('(window.clearPisiNotifications(), true)');
+    await run("document.querySelector('.pisi-project-merge-close').click()");
+    await waitUntil('merge window closed', () => run("!document.querySelector('.pisi-project-merge-overlay')"));
+    await assertOnTop('.pisi-command-center-dialog', 'Settings is on top again once the merge window closes');
 
     // A confirmation from the note window (node modal) is over it.
     await run('(window.closePisiCommandCenter(), true)');

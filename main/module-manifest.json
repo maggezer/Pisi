@@ -348,7 +348,13 @@
     {
         "module": "main.projectMergeDomain",
         "path": "main/functions/project-merge-domain.js",
-        "bindings": ["PISI_PROJECT_MERGE_FIELDS", "choosePisiProjectMergeSource", "inspectPisiProjectMergeContract", "applyPisiProjectMergeContract"]
+        "bindings": [
+            "PISI_PROJECT_MERGE_FIELDS",
+            "choosePisiProjectMergeSource",
+            "inspectPisiProjectMergeContract",
+            "applyPisiProjectMergeContract",
+            "listPisiMergeSourceFindings"
+        ]
     },
     {
         "module": "main.perfProbe",

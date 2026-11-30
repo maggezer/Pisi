@@ -1,5 +1,42 @@
 # PISI Güncelleme Takip Dosyası
 
+## 30-11-2026 — Proje birleştirme: Ayarlar arayüzü (PB3)
+
+Masaüstü işi; dosya biçimi değişmedi. Birleştirme artık Ayarlar'dan yapılabilir.
+
+- Ayarlar → "Başka bir projeyi ekle" → **"Başka bir Pisi projesini bu projeye ekle"**
+  (`renderer/portability/pisi-project-merge.mjs`, lazy CSS `pisi-project-merge.css`):
+    - Önce açık belgelerin bekleyen kayıtları yazılır, sonra klasör seçilir.
+    - Önizleme penceresi Ayarlar'ın üstünde açılır. Kaynak projeyi, notların nereye gideceğini (yeni klasör, adı
+      düzenlenebilir; ya da proje kökü), eklenecekleri (not, harita, yeni ve birleşen günlük günü, görev, ilişki,
+      özellik, kopyalanan dosya, boyut) gösterir. Durduran nedenler kırmızı, uyarılar sarıdır; durduran neden varsa
+      "Ekle" basılamaz. Klasör adı ya da yer değişince önizleme yenilenir.
+    - "Ekle": yedek klasörü tanımlıysa önce yedek alınır. İlerleme şeridi "Proje ekleme: n / m" olarak görünür.
+      Önizlemeden sonra projelerden biri değiştiyse önizleme yenilenir ve kullanıcı yeniden onaylar (BV3).
+    - Sonra Explorer, görev deposu, takvim, arama dizini ve birleştirmenin yeniden yazdığı açık belge (birleşen
+      günlük) yenilenir. Etkin haritanın ilişkileri değiştiyse harita da yenilenir.
+    - Sonuç penceresi neyin nereye eklendiğini ve Project Integrity sonucunu gösterir. Eklemeden önce bu projede olan
+      bulgular ve kaynak projede zaten olan bulgular ("Kaynaktan geldi") yeni bulgulardan ayrılır (BV8).
+- `project.merge.apply.v1` başarılı yanıtı artık `sourceFindings` taşır: kaynak projenin kendi Project Integrity
+  bulguları (`code`, `entityId`, `path`). Denetim kaynağa yazmaz (BV1); denetlenemezse `null`.
+- Saf kurallar `renderer/portability/pisi-project-merge-core.mjs`'te: durduran neden ve uyarı iletileri, özet
+  satırları, istek alanları, uygulama hatalarının iletisi ve bulguların ayrılması.
+- TR ve ENG locale'e pencerenin metinleri eklendi.
+- Test:
+    - `tests/project-merge-window-core.test.mjs` (7 test): her durduran neden ve uyarının iletisi ve iki locale'de
+      olması, özet satırları, boyut, istek, uygulama yanıtları, bulguların ayrılması.
+    - `tests/project-merge-service.test.mjs` +1 test: kaynakta notu silinmiş bir görev bulgusu birleştirmeden sonra
+      "kaynaktan geldi" sayılır, yeni bulgu yoktur, kaynağın baytları aynıdır.
+    - Electron E2E `scripts/electron-project-merge-e2e.mjs` (`test:e2e` zincirinde). Masaüstünün yaptığı proje,
+      veri katmanıyla kurulan açık projeye eklenir:
+        - bozuk `tasks.json` ve projenin kopyası (kimlik çakışması) nedenleriyle reddedilir, hiçbir şey yazılmaz;
+        - önizleme sayıları, klasör adı değişikliği, ilerleme şeridi ve sonuçta temiz Integrity sınanır;
+        - sonra Explorer'daki klasör, görev panelindeki ve takvimdeki görevler, haritanın ilişki çizgisi denetlenir;
+        - 14 Kasım'ın tek günlüğü iki içerikle ve ayraçla durur; editörde açık olan günlük de yenilenir;
+        - kopyalanan notun görseli yüklenir, PDF'i yeni yerinden açılır, özellik gelir, kaynak değişmez.
+    - `scripts/electron-dialog-layering-e2e.mjs`: proje ekleme penceresi Ayarlar'ın üstünde; onay penceresi ve
+      ilerleme şeridi onun üstündedir.
+
 ## 30-11-2026 — Proje birleştirme: main servisi ve sözleşmeler (PB2); PB1 düzeltmeleri
 
 Masaüstü işi; arayüz ve dosya biçimi değişmedi. Ayarlar'daki düğme PB3'te gelecek; bu sürümde birleştirme yalnız

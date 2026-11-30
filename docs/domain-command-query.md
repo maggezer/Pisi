@@ -72,7 +72,7 @@ Rename/move/delete commands keep related semantic state inside the same domain m
 
 ### Project merge
 
-Registered by `main/functions/project-merge-domain.js` (docs/project-merge-plan.md PB2): `project.merge.source.choose.v1` (command, the folder dialog), `project.merge.inspect.v1` (query, the preview with its fingerprint) and `project.merge.apply.v1` (command; a backup first when a backup folder is set, then one atomic mutation). A field a contract does not take is refused with `INVALID_FIELD`; only a folder chosen through the dialog is read.
+Registered by `main/functions/project-merge-domain.js` (docs/project-merge-plan.md PB2): `project.merge.source.choose.v1` (command, the folder dialog), `project.merge.inspect.v1` (query, the preview with its fingerprint) and `project.merge.apply.v1` (command; a backup first when a backup folder is set, then one atomic mutation). A field a contract does not take is refused with `INVALID_FIELD`; only a folder chosen through the dialog is read. Since PB3 a merge that is done also returns `sourceFindings`: the source project's own Project Integrity findings (`code`, `entityId`, `path`), audited read-only, so that Settings can tell them from findings the merge would have made (BV8).
 
 ## Renderer domain client
 

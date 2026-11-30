@@ -16,6 +16,7 @@ import { PISI_MERGE_STORE_PATHS } from '../main/functions/project-merge-core.js'
 import { listPisiNodeHistoryBounded, getPisiNodeHistoryVersionBounded } from '../main/functions/version-history-core.js';
 import { listPisiDiaryTaskIds, readPisiDiaryTaskSection } from '../shared/task-diary.mjs';
 import { readPisiTask } from '../shared/task-model.mjs';
+import { classifyPisiMergeFindings } from '../renderer/portability/pisi-project-merge-core.mjs';
 import {
     addSourceDiaryContent,
     assertSameBytes,
@@ -351,6 +352,49 @@ test('ayraç başlığı uygulamanın dilindedir; köke eklemede yalnız çakı�
     assert.ok(fs.existsSync(path.join(target, 'Toplantı Notları.node')));
     assert.ok(fs.readdirSync(target).some((name) => /^Proje Planı__node_.+\.node$/.test(name)));
     assert.deepEqual(auditKeys(target), []);
+});
+
+test('ekleme kaynağın kendi Integrity bulgularını da döndürür: kaynakta olan bulgu “kaynaktan geldi” sayılır, yeni bulgu yok (BV8)', async (t) => {
+    // The source has a task whose note is gone: the desktop's Project Integrity finds it there already.
+    const lostTask = 'task_7d1c9a52-2f4e-4c0b-9a51-0c4c2e6f1b11';
+    const source = makeSource(t, (root) => {
+        const store = readJson(root, PISI_MERGE_STORE_PATHS.tasks);
+        store.tasks.push({
+            ...store.tasks[0],
+            id: lostTask,
+            title: 'Notu silinmiş görev',
+            dueDate: null,
+            dueTime: null,
+            noteId: 'node_0f6b2d41-9c1e-4a7e-8d0b-5a3f2c1e9b77'
+        });
+        writeJson(root, PISI_MERGE_STORE_PATHS.tasks, store);
+    });
+    assert.ok(
+        auditKeys(source).some((key) => key.startsWith('task-note-missing') && key.endsWith(lostTask)),
+        'kaynakta bulgu var'
+    );
+    const { root: target } = await makeTarget(t);
+    const sourceBefore = snapshotBytes(source);
+    const sourceFolder = await openAndChoose(t, target, source);
+    const preview = await inspect(target, sourceFolder);
+    assert.equal(preview.canMerge, true, JSON.stringify(preview.blockers));
+    const before = modules['main.projectIntegrity'].auditPisiProjectIntegrity(target).issues;
+
+    const result = await applyMerge(target, sourceFolder, preview.fingerprint);
+    assert.equal(result.ok, true, result.error);
+    assert.ok(Array.isArray(result.sourceFindings), 'kaynağın bulguları gelir');
+    assert.ok(result.sourceFindings.some((finding) => finding.code === 'task-note-missing' && finding.entityId === lostTask));
+    assert.ok(result.sourceFindings.every((finding) => Object.keys(finding).sort().join() === 'code,entityId,path'));
+    assertSameBytes(snapshotBytes(source), sourceBefore, 'kaynağın denetimi kaynağa yazmaz (BV1)');
+
+    // What the window shows: the finding came with the source; the merge made none.
+    const after = modules['main.projectIntegrity'].auditPisiProjectIntegrity(target).issues;
+    const sorted = classifyPisiMergeFindings({ before, after, sourceFindings: result.sourceFindings });
+    assert.deepEqual(sorted.fresh, [], JSON.stringify(sorted.fresh));
+    assert.deepEqual(
+        sorted.fromSource.map((finding) => [finding.code, finding.entityId]),
+        [['task-note-missing', lostTask]]
+    );
 });
 
 test('servis doğrudan da çağrılabilir: ilerleme her yazmayı sayar', async (t) => {
