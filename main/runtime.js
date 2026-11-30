@@ -655,10 +655,14 @@ ipcMain.handle('project:get-last-folder', () => {
 });
 
 ipcMain.handle('project:choose-folder', async () => {
-    const result = await dialog.showOpenDialog(mainWindow, {
-        title: translatePisiMain('PISI proje klasörü seç'),
-        properties: ['openDirectory']
-    });
+    // Test-only: E2E runs choose a fixed folder instead of asking.
+    const testFolder = !app.isPackaged ? String(process.env.PISI_TEST_PROJECT_DIR || '') : '';
+    const result = testFolder
+        ? { canceled: false, filePaths: [testFolder] }
+        : await dialog.showOpenDialog(mainWindow, {
+              title: translatePisiMain('PISI proje klasörü seç'),
+              properties: ['openDirectory']
+          });
 
     if (result.canceled || !result.filePaths || result.filePaths.length === 0) {
         return {
