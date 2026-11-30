@@ -1365,11 +1365,12 @@
     position: relative;
 }
 
-/* PISI CUSTOM CONFIRM */
+/* PISI CUSTOM CONFIRM: asked from any window (Settings 14000, the sync pairing window 33000, the note window 30000
+   and its popovers 32000), so it is over all of them; only the notification strips (35000) are higher. */
 #pisi-confirm-overlay {
     position: fixed;
     inset: 0;
-    z-index: 12000;
+    z-index: 34000;
     display: flex;
     align-items: center;
     justify-content: center;

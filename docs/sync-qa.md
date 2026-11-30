@@ -140,7 +140,7 @@ Cihaz: · Android sürümü: · APK sürüm kodu: · Masaüstü işletim sistemi
 
 Telefonda bir proje varken eşleşmeyi dener. Telefonda veri yoksa önce Ayarlar → Geliştirici → **Örnek proje yükle**'ye basın; Pisi sekmesinde bugünün günlüğüne "telefondaki eski günlük" yazın.
 
-- [ ] Masaüstünde Ayarlar → Senkron → **Cihaz eşleştir**: pencerede QR kodu, `XXXX-XXXX` biçiminde kısa kod, geri sayan "Kalan süre" ve "Telefon bekleniyor…" görünür.
+- [ ] Masaüstünde Ayarlar → Senkron → **Cihaz eşleştir**: pencere Ayarlar'ın üstünde açılır; içinde QR kodu, `XXXX-XXXX` biçiminde kısa kod, geri sayan "Kalan süre" ve "Telefon bekleniyor…" görünür.
 - Eşleşme tamamlandı ancak pencere ayarlar penceresinin altında çıkıyor.
 - [x] Pencereyi **×** ile kapatın, sonra telefonda bu kısa kodla bağlanmayı deneyin (Ayarlar → Senkron → **Masaüstüyle eşleştir** → **Kodla bağlan**): "Kod bulunamadı ya da süresi doldu. …" yazar. Kapanan pencerenin kodu kullanılamaz.
 - [x] Masaüstünde yeniden **Cihaz eşleştir**. Telefonda **Masaüstüyle eşleştir**; "Bu cihazın adı" alanına telefonunuza bir ad verin (ör. "Pixel").

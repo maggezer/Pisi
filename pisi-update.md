@@ -1,5 +1,21 @@
 # PISI Güncelleme Takip Dosyası
 
+## 30-11-2026 — Masaüstü: eşleştirme ve onay pencereleri Ayarlar'ın üstünde
+
+Masaüstü arayüz işi; dosya biçimi değişmedi.
+
+- Hata: Ayarlar → Senkron → **Cihaz eşleştir** penceresi Ayarlar penceresinin altında açılıyordu; QR kodu ve kısa kod
+  görünmüyor, pencere kapatılamıyordu. Ayarlar `.pisi-command-center-overlay` (z-index 14000), eşleştirme penceresi
+  `.pisi-sync-dialog-overlay` (12500) katmanındaydı. Aynı nedenle Ayarlar'dan sorulan onay penceresi
+  (`#pisi-confirm-overlay`, 12000: "Bağlantıyı kaldır", cihaz iptali, Project Integrity "Onar") Ayarlar'ın, not
+  penceresinin (30000) ve öteki pencerelerin altında; bildirim şeritleri (13000) de Ayarlar'ın altında kalıyordu.
+- Düzeltme: başka bir pencerenin üstünde açılan pencereler en üstteki pencereden (not penceresi ve açılır menüleri, 32000) yükseğe alındı: eşleştirme penceresi 33000, onay penceresi 34000, bildirim şeritleri 35000. Onay eşleştirme
+  penceresinin, bildirim onayın üstündedir.
+- Test: `scripts/electron-dialog-layering-e2e.mjs` (`npm run test:e2e` içinde): gerçek uygulamada her pencerenin
+  ortasında `document.elementFromPoint` ile o pencerenin bulunduğunu denetler: Ayarlar üstünde eşleştirme penceresi ve
+  kapatma düğmesi, eşleştirme penceresi üstünde onay, Ayarlar üstünde onay ve bildirim, not penceresi üstünde onay. Eski
+  CSS'te "covered by section.pisi-sync-client-settings" ile kırılır. `docs/sync-qa.md` eşleştirme maddesi güncellendi.
+
 ## 30-11-2026 — Mobil: yeniden açılınca notlar ve senkron eşleşmesi yerinde
 
 Mobil işi; dosya biçimi değişmedi, kullanıcı verisi silinmemişti.

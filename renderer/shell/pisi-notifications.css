@@ -3,7 +3,8 @@
     position: fixed;
     right: 16px;
     bottom: 16px;
-    z-index: 13000;
+    /* Over every window and confirmation (#pisi-confirm-overlay 34000), so an error is seen where it happens. */
+    z-index: 35000;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
