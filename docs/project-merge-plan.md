@@ -153,6 +153,22 @@ renderer/portability/pisi-project-merge.mjs (Ayarlar bölümü, önizleme, onay,
 - `project-merge-domain.js`: üç `*.v1` sözleşmesi. Bilinmeyen alan reddedilir. Önizleme ile uygulama arasında kaynak ya da hedef değişirse uygulama durur (parmak izi).
 - Test: `tests/project-merge-service.test.mjs` (geçici klasörlerle gerçek dosya sistemi). Fault injection: ilk yazmadan sonra, yarıda, commit'ten hemen önce kesilir; sonuç her seferinde tam önceki hâldir. Kaynağın baytları önce ve sonra aynıdır (BV1).
 
+**Yapıldı (30-11-2026).** Sözleşmeler:
+
+- `project.merge.source.choose.v1` (command) `{ projectFolder }` → `{ ok, canceled }` ya da `{ ok, sourceFolder, name }`. Seçilen klasör uygulama açık kaldıkça hatırlanır; öteki iki sözleşme yalnız böyle seçilmiş bir klasörü okur (`MERGE_SOURCE_NOT_CHOSEN`). Testte pencere yerine `PISI_TEST_MERGE_SOURCE_DIR`.
+- `project.merge.inspect.v1` (query) `{ projectFolder, sourceFolder, placement?, folderName? }` → `{ ok, canMerge, blockers, warnings, summary, folder, placement, source: { folder, name }, fingerprint, backup: { folderSet } }`. Planlayıcının durduran durumlarına servisinkiler eklenir: `symlinks`, `folder-unreadable`, `too-many-entries` (200.000 girdi), `not-enough-space`, `relationship-invalid` (masaüstünün ilişki deposunun yazarken düşüreceği kayıt, BV4), `source-missing`. Yedek klasörü yoksa `no-backup-folder` uyarısı.
+- `project.merge.apply.v1` (command) `{ projectFolder, sourceFolder, placement?, folderName?, fingerprint }` → `{ ok, folder, summary, warnings, stores, updatedPaths, atomic }` ya da `{ ok: false, code }`: `MERGE_BLOCKED`, `MERGE_PREVIEW_STALE` (yeni `preview` ile), `MERGE_BACKUP_FAILED`, `MERGE_TARGET_CHANGED`, `MERGE_RUNNING`. `updatedPaths` yeniden yazılan, var olan belgelerdir (birleşen günlükler); PB3 açıksa onları editörde yeniler.
+- Bilinmeyen alan her üçünde `INVALID_FIELD` (`field` adıyla) döner.
+- İlerleme `pisi:progress` olayıyla, `operation: 'merge'` olarak gider. Arayüzdeki şerit etiketi PB3'te eklenecek. Görevler commit'ten sonra `pisi:tasks-changed` (`source: 'merge'`) ile duyurulur.
+- Parmak izi kaynağın her girdisini (yol, tür, boyut, zaman) ve okunan metinleri, açık projenin adlarını ve okunan metinlerini, yerleşim ile klasör adını kapsar. Açık projede yalnız ad ve metin sayılır; arka plandaki yazmalar (`.pisi/` içi, not geçmişinin içi) önizlemeyi eskitmez.
+- Mutation içinde, yazmadan önce, planın oluşturacağı her yolun boş ve yeniden yazacağı her dosyanın önizlemedeki metinle aynı olduğu denetlenir (`MERGE_TARGET_CHANGED`).
+- Kopyalar hedefin yanında geçici dosyaya yazılıp yeniden adlandırılır, böylece atomik günlük her yeni yolu kaydeder.
+
+PB1'de bulunan iki hata da bu fazda düzeltildi:
+
+- Birleşen günlüğün kimlik eşlemesi `relation` değerlerine uygulanmıyordu.
+- `.git`, `node_modules`, `.tmp` ve `~$` dosyaları kopyalanıyordu.
+
 ### PB3 — Ayarlar arayüzü
 
 - `renderer/portability/pisi-project-merge.mjs` (+ lazy CSS): Ayarlar'da bölüm, önizleme penceresi, hedef klasör adı, otomatik yedek, ilerleme, sonuç.

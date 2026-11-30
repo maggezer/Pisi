@@ -6,152 +6,28 @@
 // Project Integrity judges the result: it must report nothing.
 
 import assert from 'node:assert/strict';
-import crypto from 'node:crypto';
 import fs from 'node:fs';
-import Module, { createRequire } from 'node:module';
-import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { PISI_MERGE_STORE_PATHS, planPisiProjectMerge } from '../main/functions/project-merge-core.js';
-import { createNodeFsDriver } from '../mobile/src/data/drivers/node-fs-driver.mjs';
-import { createProject } from '../mobile/src/data/project-repo.mjs';
-import { makePisiTaskBlockHtml } from '../shared/task-blocks.mjs';
+import { isPisiMergeSkippedPath, PISI_MERGE_STORE_PATHS, planPisiProjectMerge } from '../main/functions/project-merge-core.js';
 import { listPisiDiaryTaskIds, readPisiDiaryTaskSection } from '../shared/task-diary.mjs';
 import { readPisiTask } from '../shared/task-model.mjs';
-
-const require = createRequire(import.meta.url);
-const originalLoad = Module._load;
-const electronUserData = fs.mkdtempSync(path.join(os.tmpdir(), 'pisi-merge-userdata-'));
-process.on('exit', () => fs.rmSync(electronUserData, { recursive: true, force: true }));
-const quiet = () => new Proxy(function () {}, { get: (_target, name) => (name === 'then' ? undefined : quiet()), apply: () => undefined });
-const electronStub = {
-    app: new Proxy(
-        {},
-        {
-            get(_target, name) {
-                if (name === 'isPackaged') return false;
-                if (name === 'getPath' || name === 'getAppPath') return () => electronUserData;
-                if (name === 'getName') return () => 'Pisi';
-                if (name === 'getVersion') return () => '0.0.0';
-                if (name === 'getLocale') return () => 'tr';
-                if (name === 'whenReady') return () => new Promise(() => {});
-                return quiet();
-            }
-        }
-    ),
-    BrowserWindow: class BrowserWindow {
-        static getAllWindows() {
-            return [];
-        }
-    },
-    ipcMain: quiet(),
-    Menu: quiet(),
-    nativeImage: quiet(),
-    dialog: quiet(),
-    shell: quiet(),
-    net: { fetch: async () => ({ ok: false, status: 500 }) }
-};
-Module._load = function pisiTestElectronStub(request, parent, isMain) {
-    if (request === 'electron') return electronStub;
-    return originalLoad.call(this, request, parent, isMain);
-};
-// The modules main.mjs loads before Project Integrity, in its order.
-for (const name of [
-    'path-security',
-    'logger',
-    'i18n',
-    'filesystem-core',
-    'storage',
-    'atomic-mutation',
-    'atomic-recovery-hardening',
-    'document-store',
-    'map-store',
-    'project-operations',
-    'relationship-store',
-    'map-semantic-core',
-    'map-operational-store',
-    'task-store',
-    'trash-store',
-    'task-service',
-    'structured-nodes',
-    'property-schema-store',
-    'property-schema-mutations',
-    'project-integrity'
-]) {
-    require(`../main/functions/${name}.js`);
-}
-require('../main/runtime.js');
-Module._load = originalLoad;
-const { modules } = require('../main/module-registry.js');
-const desktopAudit = modules['main.projectIntegrity'].auditPisiProjectIntegrity;
-
-const fixture = path.join(import.meta.dirname, 'fixtures', 'desktop-project');
-const NOW = new Date(2026, 10, 14, 9, 30);
-const TODAY = '2026-11-14';
-const SOURCE_NOTE = 'Proje Planı.node';
-const SOURCE_NOTE_ID = 'node_6b1f4641-ced1-4209-9f5e-bd293355a74d';
-const SOURCE_DIARY_14_ID = 'node_243c5041-0f3a-473e-b42f-6e932f713945';
-const SOURCE_MAP = 'Yol Haritası.map';
-
-const issueKeys = (report) => report.issues.map((issue) => [issue.code, issue.path, issue.entityId ?? ''].join(' | ')).sort();
-const readJson = (root, key) => JSON.parse(fs.readFileSync(path.join(root, key), 'utf8'));
-const writeJson = (root, key, value) => fs.writeFileSync(path.join(root, key), `${JSON.stringify(value, null, 2)}\n`);
-
-function tempFolder(t, name) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), `pisi-merge-${name}-`));
-    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    return root;
-}
-
-/** The desktop's project, in a folder named `Kaynak`; `change(root)` alters it before the test reads it. */
-function makeSource(t, change = null) {
-    const root = path.join(tempFolder(t, 'source'), 'Kaynak');
-    fs.cpSync(fixture, root, { recursive: true });
-    for (const folder of JSON.parse(fs.readFileSync(`${fixture}.directories.json`, 'utf8'))) fs.mkdirSync(path.join(root, folder), { recursive: true });
-    // The map also shows the standalone note: a reference that holds a path.
-    const map = readJson(root, SOURCE_MAP);
-    map.map.references = [{ id: SOURCE_NOTE_ID, path: SOURCE_NOTE }];
-    map.map.nodes.push({ id: SOURCE_NOTE_ID, x: 400, y: 80, width: 220, height: 92 });
-    writeJson(root, SOURCE_MAP, map);
-    change?.(root);
-    return root;
-}
-
-/** Another project: a note with the source's title, today's diary with text and a task, a note task, a property. */
-async function makeTarget(t, change = null) {
-    const root = path.join(tempFolder(t, 'target'), 'Hedef');
-    fs.mkdirSync(root);
-    const project = createProject({ driver: createNodeFsDriver(root), now: () => new Date(NOW), makeUuid: () => crypto.randomUUID() });
-    await project.open();
-    const note = await project.notes.create({ title: 'Proje Planı', text: 'Hedefteki plan.' });
-    const other = await project.notes.create({ title: 'Okuma Listesi', text: 'Kitaplar.' });
-    await project.diary.setText(TODAY, 'Hedefte bugün yazılan.');
-    await project.tasks.create({ title: 'Hedefin günlük görevi', dueDate: TODAY }, { diaryDate: TODAY });
-    const noteTask = await project.tasks.create({ title: 'Hedefin not görevi' }, { noteId: note.id });
-    await project.flush();
-    // The note editor puts the task's block into the note; here it is written directly.
-    const noteData = readJson(root, note.key);
-    noteData.content += makePisiTaskBlockHtml({ blockId: `blk_${crypto.randomUUID()}`, taskId: noteTask.task.id });
-    writeJson(root, note.key, noteData);
-    writeJson(root, PISI_MERGE_STORE_PATHS.relationships, {
-        version: 1,
-        relationships: [
-            {
-                id: `edge_${crypto.randomUUID()}`,
-                sourceId: note.id,
-                targetId: other.id,
-                type: 'co-level',
-                sourceRole: 'co-level',
-                targetRole: 'co-level',
-                direction: 'undirected',
-                createdAt: NOW.toISOString(),
-                updatedAt: NOW.toISOString()
-            }
-        ]
-    });
-    await change?.(root, { note, other });
-    return { root, note, other };
-}
+import {
+    addSourceDiaryContent,
+    auditKeys,
+    makeSource,
+    makeTarget,
+    NOW,
+    readJson,
+    snapshotBytes,
+    SOURCE_DIARY_14_ID,
+    SOURCE_MAP,
+    SOURCE_NOTE,
+    SOURCE_NOTE_ID,
+    tempFolder,
+    TODAY,
+    writeJson
+} from './project-merge-harness.mjs';
 
 /** What project-merge.js reads from a folder: every entry, and the text of the documents and stores. */
 function readSnapshot(root) {
@@ -173,19 +49,6 @@ function readSnapshot(root) {
     };
     walk('');
     return { root, name: path.basename(root), entries, texts, pendingMutations: false, lockedByOther: false };
-}
-
-function snapshotBytes(root) {
-    const files = new Map();
-    const walk = (folder) => {
-        for (const entry of fs.readdirSync(folder, { withFileTypes: true })) {
-            const full = path.join(folder, entry.name);
-            if (entry.isDirectory()) walk(full);
-            else files.set(path.relative(root, full), fs.readFileSync(full).toString('base64'));
-        }
-    };
-    walk(root);
-    return files;
 }
 
 let uuidCounter = 0;
@@ -222,8 +85,8 @@ const tasksOf = (root) => readJson(root, PISI_MERGE_STORE_PATHS.tasks).tasks;
 test('kaynak proje alt klasöre eklenir; Project Integrity yeni bulgu bulmaz; kaynak değişmez', async (t) => {
     const source = makeSource(t);
     const { root: target, note } = await makeTarget(t);
-    assert.deepEqual(issueKeys(desktopAudit(source)), [], 'kaynak temiz');
-    assert.deepEqual(issueKeys(desktopAudit(target)), [], 'hedef temiz');
+    assert.deepEqual(auditKeys(source), [], 'kaynak temiz');
+    assert.deepEqual(auditKeys(target), [], 'hedef temiz');
     const sourceBefore = snapshotBytes(source);
     const targetTasksBefore = tasksOf(target);
 
@@ -255,7 +118,7 @@ test('kaynak proje alt klasöre eklenir; Project Integrity yeni bulgu bulmaz; ka
     assert.deepEqual(result.warnings[0].titles, ['Proje Planı']);
     apply(result, source, target);
 
-    assert.deepEqual(issueKeys(desktopAudit(target)), [], 'birleşik proje temiz');
+    assert.deepEqual(auditKeys(target), [], 'birleşik proje temiz');
     assert.deepEqual(snapshotBytes(source), sourceBefore, 'kaynağa dokunulmadı');
 
     // Notes and the map are in Kaynak/; the map's reference follows the note; the target's own note is where it was.
@@ -291,11 +154,7 @@ test('kaynak proje alt klasöre eklenir; Project Integrity yeni bulgu bulmaz; ka
 
 test('aynı günün iki günlüğü ayraçla birleşir; kaynak günlüğe giden bağlantı ve ilişki hedef günlüğe döner; ekler gelir', async (t) => {
     const source = makeSource(t, (root) => {
-        const diary = readJson(root, `diary/${TODAY}.node`);
-        diary.content = `<div class="pisi-editor-block" data-pisi-block-id="blk_src-1" data-pisi-block-type="paragraph">Kaynakta bugün.</div><div class="pisi-editor-block pisi-image-block" data-pisi-block-id="blk_src-2" data-pisi-block-type="image"><img data-pisi-image-asset="image/abc.png" alt=""></div>${diary.content.replace('<div><br></div>', '')}`;
-        writeJson(root, `diary/${TODAY}.node`, diary);
-        fs.mkdirSync(path.join(root, 'diary', diary.pisi.sidecar, 'image'), { recursive: true });
-        fs.writeFileSync(path.join(root, 'diary', diary.pisi.sidecar, 'image/abc.png'), 'png-bytes');
+        addSourceDiaryContent(root);
         const note = readJson(root, SOURCE_NOTE);
         note.content += `<div class="pisi-editor-block" data-pisi-block-id="blk_src-3" data-pisi-block-type="paragraph"><a class="pisi-wiki-link" data-pisi-node-id="${SOURCE_DIARY_14_ID}" data-pisi-node-title="14-11-2026">14-11-2026</a></div>`;
         writeJson(root, SOURCE_NOTE, note);
@@ -318,7 +177,7 @@ test('aynı günün iki günlüğü ayraçla birleşir; kaynak günlüğe giden 
 
     const result = plan(source, target);
     apply(result, source, target);
-    assert.deepEqual(issueKeys(desktopAudit(target)), []);
+    assert.deepEqual(auditKeys(target), []);
 
     const diary = readJson(target, `diary/${TODAY}.node`);
     assert.equal(diary.pisi.id, targetDiary.pisi.id, 'hedef günlüğün kimliği kalır');
@@ -341,7 +200,7 @@ test('köke eklenince aynı adlı not uygulamanın kuralıyla Başlık__kimlik a
     const result = plan(source, target, { placement: 'root' });
     assert.equal(result.folder, null);
     apply(result, source, target);
-    assert.deepEqual(issueKeys(desktopAudit(target)), []);
+    assert.deepEqual(auditKeys(target), []);
 
     const renamed = `Proje Planı__${SOURCE_NOTE_ID}.node`;
     assert.equal(titleOf(target, renamed), 'Proje Planı');
@@ -391,7 +250,7 @@ test('özellik: aynı ad ve tür tek tanım kalır; aynı adlı başka türdeki 
     assert.equal(result.summary.properties, 1);
     assert.equal(result.summary.propertiesRenamed, 1);
     apply(result, source, target);
-    assert.deepEqual(issueKeys(desktopAudit(target)), []);
+    assert.deepEqual(auditKeys(target), []);
     assert.deepEqual(definitions(target), [
         { id: 'prop_status_text', name: 'Durum', type: 'text' },
         { id: 'prop_shared', name: 'Kaynak', type: 'text' },
@@ -458,6 +317,39 @@ test('durduran durumlar: aynı proje, iç içe, proje olmayan klasör, kimlik ç
     assert.deepEqual(plan(parented, parentedTarget.root).blockers, [
         { code: 'relationship-conflict', id: 'edge_22222222-2222-4222-8222-222222222222', violation: 'second-parent' }
     ]);
+});
+
+test('relation değeri kaynak günlüğün kimliğini taşıyorsa hedef günlüğe döner; .git, node_modules ve geçici dosyalar alınmaz', async (t) => {
+    const source = makeSource(t, (root) => {
+        writeJson(root, PISI_MERGE_STORE_PATHS.properties, {
+            version: 1,
+            definitions: [{ id: 'prop_ilgili', name: 'İlgili', type: 'relation' }],
+            conflicts: [],
+            updatedAt: NOW.toISOString()
+        });
+        const note = readJson(root, SOURCE_NOTE);
+        note.properties = { prop_ilgili: { id: 'prop_ilgili', name: 'İlgili', type: 'relation', value: [SOURCE_DIARY_14_ID, 'Toplantı Notları.node'] } };
+        writeJson(root, SOURCE_NOTE, note);
+        fs.mkdirSync(path.join(root, '.git'));
+        fs.writeFileSync(path.join(root, '.git', 'config'), '[core]');
+        fs.mkdirSync(path.join(root, 'Ekler', 'node_modules', 'paket'), { recursive: true });
+        fs.writeFileSync(path.join(root, 'Ekler', 'node_modules', 'paket', 'index.js'), '');
+        fs.writeFileSync(path.join(root, 'Ekler', 'rapor.pdf'), 'pdf');
+        fs.writeFileSync(path.join(root, `.${SOURCE_NOTE}.123.abc.tmp`), '{');
+        fs.writeFileSync(path.join(root, '~$Rapor.docx'), 'kilit');
+    });
+    const { root: target } = await makeTarget(t);
+    const targetDiaryId = readJson(target, `diary/${TODAY}.node`).pisi.id;
+    apply(plan(source, target), source, target);
+    assert.deepEqual(auditKeys(target), []);
+
+    assert.deepEqual(readJson(target, `Kaynak/${SOURCE_NOTE}`).properties.prop_ilgili.value, [targetDiaryId, 'Kaynak/Toplantı Notları.node']);
+    assert.equal(fs.readFileSync(path.join(target, 'Kaynak', 'Ekler', 'rapor.pdf'), 'utf8'), 'pdf');
+    for (const left of ['.git', 'Ekler/node_modules', `.${SOURCE_NOTE}.123.abc.tmp`, '~$Rapor.docx']) {
+        assert.equal(fs.existsSync(path.join(target, 'Kaynak', left)), false, left);
+    }
+    assert.equal(isPisiMergeSkippedPath('Ekler/rapor.pdf'), false);
+    assert.equal(isPisiMergeSkippedPath('Ekler/Node_Modules/a.js'), true);
 });
 
 test('aynı girdi aynı planı verir; plan klasörü içindekilerden önce kurar ve hiçbir hedef dosyasını kopyayla ezmez', async (t) => {

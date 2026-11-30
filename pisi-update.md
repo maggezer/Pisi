@@ -1,5 +1,47 @@
 # PISI Güncelleme Takip Dosyası
 
+## 30-11-2026 — Proje birleştirme: main servisi ve sözleşmeler (PB2); PB1 düzeltmeleri
+
+Masaüstü işi; arayüz ve dosya biçimi değişmedi. Ayarlar'daki düğme PB3'te gelecek; bu sürümde birleştirme yalnız
+sözleşmelerden çağrılabilir.
+
+- `main/functions/project-merge.js` (PB2): kaynak klasörü yalnız okur, açık projeye tek atomik mutation'da yazar
+  (`project.merge.apply.v1`).
+    - Okuma: her girdi boyutu ve zamanıyla, notların, haritaların ve otoritelerin metni, bitmemiş mutation günlüğü ve
+      canlı `.pisi.lock` denetimi. `.git` ve `node_modules` gezilmez. Kaynağa kilit, günlük, geçmiş ya da senkron
+      durumu yazılmaz (BV1).
+    - Yeni durduran durumlar: kaynakta sembolik bağlantı ya da junction, okunamayan klasör, 200.000'den çok girdi,
+      diskte yetmeyen yer, masaüstünün ilişki deposunun yazarken düşüreceği ilişki (BV4).
+    - Önizleme bir parmak izi taşır: kaynağın her girdisi (boyut ve zaman), açık projenin adları ve metinleri,
+      yerleşim ve klasör adı. Önizlemeden sonra biri değişirse uygulama durur ve yeni önizlemeyi döndürür (BV3).
+    - Uygulama önce planın oluşturacağı yolların boş, yeniden yazacağı dosyaların önizlemedeki gibi olduğunu denetler.
+      Değişecek günlükler not geçmişine `before-project-merge` olarak yazılır (§3.4). Sonra klasörler, kopyalar
+      (geçici dosya + yeniden adlandırma) ve belgeler, en son otoriteler kendi yazıcılarıyla yazılır. Yazmalar
+      Pisi'nin kendi yazması olarak işaretlenir. Görevler commit'ten sonra `pisi:tasks-changed` (`source: 'merge'`)
+      ile duyurulur, ilerleme `pisi:progress` (`merge`) ile gider.
+- `main/functions/project-merge-domain.js`: `project.merge.source.choose.v1` (klasör penceresi; testte
+  `PISI_TEST_MERGE_SOURCE_DIR`), `project.merge.inspect.v1` (önizleme; yedek klasörü yoksa `no-backup-folder` uyarısı),
+  `project.merge.apply.v1`.
+    - Bilinmeyen alan `INVALID_FIELD` ile reddedilir.
+    - Yalnız pencereden seçilen klasör okunur (`MERGE_SOURCE_NOT_CHOSEN`).
+    - Yedek klasörü tanımlıysa önce yedek alınır; alınamazsa birleştirme başlamaz (`MERGE_BACKUP_FAILED`).
+    - Ayraç başlığı uygulamanın dilindedir ("‹Kaynak› projesinden" / "From the ‹Kaynak› project").
+- PB1 planlayıcısında düzeltilen hatalar (`project-merge-core.js`):
+    - Birleşen günlüğün kimlik eşlemesi `relation` özellik değerlerine uygulanmıyordu (plan §3.4). Değer kaynak
+      günlüğün kimliğini taşıyorsa artık hedef günlüğün kimliğine döner.
+    - `.git`, `node_modules`, yarım kalmış `.tmp` dosyaları ve Office kilit dosyaları (`~$…`) da kopyalanıyordu.
+      Project Integrity ve senkron bunları zaten atlıyordu; artık birleştirme de atlar.
+- Test: `tests/project-merge-service.test.mjs` (8 test). Gerçek klasörlerde seç → önizle → ekle; Integrity temiz,
+  kaynağın baytları ve klasörleri aynı.
+    - Fault injection dört yerde keser: ilk yazmadan sonra, yarıda, otoritelerden önce ve commit'ten hemen önce. Proje
+      her seferinde baytı baytına önceki hâlindedir. Kopya atomik günlüğe yazılmayınca test kırılır.
+    - Önizlemeden sonra kaynağın ya da açık projenin değişmesi, sözleşme alanları, sembolik bağlantı, bitmemiş
+      mutation, canlı kilit, düşecek ilişki, yedek ve dil ayrıca sınanır.
+    - Testler, uygulamanın son yüklediği depolama köprüsüyle (`storage-project-fs-bridge.js`) çalışır. Köprü yokken
+      görünmeyen bir hata böyle bulundu ve düzeltildi: köprü olmayan dosyayı `STORAGE_NOT_FOUND` ile bildirir.
+- `tests/project-merge-core.test.mjs` +1 test (iki düzeltme); iki testin ortak kurulumu
+  `tests/project-merge-harness.mjs`'te.
+
 ## 30-11-2026 — Proje birleştirme: plan ve saf planlayıcı (PB0, PB1)
 
 Masaüstü işi; arayüz ve dosya biçimi değişmedi, henüz hiçbir şey yazılmıyor.

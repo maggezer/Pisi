@@ -346,6 +346,11 @@
         ]
     },
     {
+        "module": "main.projectMergeDomain",
+        "path": "main/functions/project-merge-domain.js",
+        "bindings": ["PISI_PROJECT_MERGE_FIELDS", "choosePisiProjectMergeSource", "inspectPisiProjectMergeContract", "applyPisiProjectMergeContract"]
+    },
+    {
         "module": "main.perfProbe",
         "path": "main/functions/perf-probe.js",
         "bindings": ["readPisiPerfProbe", "installPisiPerfProbe"]
