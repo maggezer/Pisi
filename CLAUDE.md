@@ -128,6 +128,12 @@ Görev sistemi [`docs/task-plan.md`](docs/task-plan.md) belgesindeki fazlarla (G
 - G9'dan beri senkronda (`docs/task-plan.md` G9): `tasks.json` birleşiminin görev kuralları `shared/sync-merge-tasks.mjs`'tedir (`completions` tekrarın bitiş gününe göre birleşir, aynı tekrarda önce tamamlanan kalır; iki tarafta `done` olan tekrarsız görevde önce tamamlanan; ilerleme geri gitmez). Günlük görev bölümü birleştirilmez ve çakışma sayılmaz (yer tutucu uzak bölüm, son blok); masaüstü turun yazdığı her günlüğün bölümünü kuraldan yeniden üretir (`rewritePisiDiarySectionsForTaskChange` `days`). Çakışma kopyası görev bloklarını ve bölümü almaz. Vektörler `tests/fixtures/sync-vectors.json` `merges`; matris senaryoları 18–22.
 - G10 (cihazda kabul): [`docs/task-qa.md`](docs/task-qa.md), gerçek masaüstü, gerçek telefon ve kullanıcının sunucusuyla üç güne yayılan elle kabul listesi. Kullanıcı uygular; bulunan hata `pisi-error.md`'ye yazılır. Görev arayüzünde bir metin değişirse listedeki aynı metin de güncellenir.
 
+## Proje birleştirme
+
+Ayarlar → "Başka bir Pisi projesini bu projeye ekle" [`docs/project-merge-plan.md`](docs/project-merge-plan.md) belgesindeki fazlarla (PB0–PB4) geliştirilir. **Bu işte önce o belgeyi oku.** Değişmez kurallar §2'dedir (BV1–BV8): kaynak salt okunur, uygulama tek atomik mutation'dır, önce önizleme gelir, okunamayan otorite ve kimlik çakışması birleştirmeyi durdurur, senkron sıfırlanmaz.
+
+- PB1'den beri saf planlayıcı `main/functions/project-merge-core.js`'tedir (`planPisiProjectMerge`). İki projenin anlık görüntüsünü alır: girdiler, belge ve otorite metinleri. Çıktısı sıralı işlemler (`mkdir`, `copy`, `document`), birleşik otoriteler (`tasks`, `relationships`, `properties`, görünüm ve şablonlar), rapor ve uyarılardır. Aynı günün günlükleri birleşir; kaynak günlüğün kimliği hedefinkine eşlenir. Dokunulan her günlüğün görev bölümü birleşik `tasks.json`'dan `shared/task-diary.mjs` kuralıyla üretilir. Testler `tests/project-merge-core.test.mjs`: masaüstü fixture'ı mobil veri katmanıyla kurulan bir projeye eklenir ve masaüstü Project Integrity'si bulgu bulmamalıdır.
+
 ## Architecture
 
 ### Processes and boundaries
