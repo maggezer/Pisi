@@ -6,7 +6,8 @@
 //     backup folder is set.
 //   project.merge.apply.v1 (command): a backup first when a backup folder is set (a
 //     failed backup stops the merge), then the merge in one atomic mutation, with
-//     progress (`pisi:progress`, operation `merge`).
+//     progress (`pisi:progress`, operation `merge`); a merge that is done also
+//     brings the source's own Project Integrity findings (`sourceFindings`, PB3).
 // A field a contract does not take is refused (INVALID_FIELD).
 
 import fs from 'node:fs';
@@ -116,6 +117,24 @@ async function inspectPisiProjectMergeContract(payload) {
     return { ok: true, ...preview, warnings, backup: { folderSet: backupFolderSet } };
 }
 
+/**
+ * The source project's own Project Integrity findings (`{ code, entityId, path }`,
+ * paths relative to the source), so that the result can tell them from findings
+ * the merge would have made (BV8). The audit only reads (BV1); null when it fails.
+ */
+async function listPisiMergeSourceFindings(sourceFolder) {
+    try {
+        const report = await modules['main.projectIntegrity'].auditPisiProjectIntegrityAsync(sourceFolder);
+        return (Array.isArray(report?.issues) ? report.issues : []).map((issue) => ({
+            code: issue.code,
+            entityId: issue.entityId || null,
+            path: issue.path || ''
+        }));
+    } catch {
+        return null;
+    }
+}
+
 async function applyPisiProjectMergeContract(payload) {
     const { refusal, request } = readPisiProjectMergePayload('project.merge.apply.v1', payload);
     if (refusal) return refusal;
@@ -123,12 +142,15 @@ async function applyPisiProjectMergeContract(payload) {
     mergeState.running = true;
     try {
         const backup = isPisiBackupFolderSet() ? () => modules['main.externalBackup'].runPisiProjectBackup('project-merge') : null;
-        return await applyPisiProjectMerge(request.projectFolder, request.sourceFolder, {
+        const result = await applyPisiProjectMerge(request.projectFolder, request.sourceFolder, {
             ...makePisiMergeOptions(request),
             fingerprint: request.fingerprint,
             backup,
             onProgress: (done, total) => modules['main.projectRead']?.sendPisiProgress('merge', done, total)
         });
+        // The source is unchanged by the merge (BV1): its findings now are its findings before it.
+        if (result?.ok) result.sourceFindings = await listPisiMergeSourceFindings(request.sourceFolder);
+        return result;
     } finally {
         mergeState.running = false;
     }
@@ -146,7 +168,8 @@ const moduleApi = {
     PISI_PROJECT_MERGE_FIELDS,
     choosePisiProjectMergeSource,
     inspectPisiProjectMergeContract,
-    applyPisiProjectMergeContract
+    applyPisiProjectMergeContract,
+    listPisiMergeSourceFindings
 };
 
 registerMainModule('main.projectMergeDomain', moduleApi);

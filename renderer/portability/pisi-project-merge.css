@@ -1,0 +1,236 @@
+/* "Başka bir Pisi projesini bu projeye ekle" (docs/project-merge-plan.md PB3), loaded when the window first opens.
+   Opened from Settings (.pisi-command-center-overlay, 14000) and over every window up to the note window and its
+   popovers (32000); a confirmation (34000) and the notification strips (35000), the progress strip among them,
+   stay over it. */
+.pisi-project-merge-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 33000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 45%);
+}
+
+.pisi-project-merge-dialog {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    overflow: auto;
+    box-sizing: border-box;
+    padding: 20px;
+    border: 1px solid var(--pisi-theme-border, #444);
+    border-radius: 12px;
+    background: var(--pisi-theme-surface, #252526);
+    color: var(--pisi-theme-text, #d4d4d4);
+    box-shadow: 0 16px 40px var(--pisi-theme-shadow, rgb(0 0 0 / 45%));
+    font-size: 13px;
+}
+
+.pisi-project-merge-dialog h2 {
+    margin: 0 28px 0 0;
+    font-size: 16px;
+}
+
+.pisi-project-merge-dialog h3 {
+    margin: 0;
+    font-size: 15px;
+}
+
+.pisi-project-merge-dialog p {
+    margin: 0;
+    font-size: 13px;
+}
+
+.pisi-project-merge-close {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.pisi-project-merge-close:disabled {
+    cursor: default;
+    opacity: 0.4;
+}
+
+.pisi-project-merge-source {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 4px;
+    font-size: 13px;
+}
+
+.pisi-project-merge-source .pisi-project-merge-muted {
+    flex-basis: 100%;
+    overflow-wrap: anywhere;
+}
+
+.pisi-project-merge-muted,
+.pisi-project-merge-dialog p.pisi-project-merge-muted {
+    color: var(--pisi-theme-muted, #9da5b4);
+    font-size: 12px;
+}
+
+.pisi-project-merge-placement {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--pisi-theme-border, #444);
+    border-radius: 8px;
+}
+
+.pisi-project-merge-placement legend {
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pisi-project-merge-choice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.pisi-project-merge-folder-name {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px;
+    border: 1px solid var(--pisi-theme-border-strong, #555);
+    border-radius: 6px;
+    background: var(--pisi-theme-surface-alt, #1e1e1e);
+    color: inherit;
+    font: inherit;
+}
+
+.pisi-project-merge-folder-name:disabled {
+    opacity: 0.5;
+}
+
+.pisi-project-merge-status:empty {
+    display: none;
+}
+
+.pisi-project-merge-status[data-tone='error'] {
+    color: rgb(248 81 73);
+}
+
+.pisi-project-merge-status[data-tone='warning'] {
+    color: rgb(210 153 34);
+}
+
+.pisi-project-merge-preview,
+.pisi-project-merge-result,
+.pisi-project-merge-integrity {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.pisi-project-merge-preview[hidden],
+.pisi-project-merge-result[hidden],
+.pisi-project-merge-placement[hidden],
+.pisi-project-merge-actions [hidden] {
+    display: none;
+}
+
+.pisi-project-merge-verdict {
+    font-weight: 600;
+}
+
+.pisi-project-merge-verdict[data-pisi-merge-verdict='blocked'] {
+    color: rgb(248 81 73);
+}
+
+.pisi-project-merge-where strong {
+    overflow-wrap: anywhere;
+}
+
+.pisi-project-merge-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 6px;
+    margin: 0;
+}
+
+.pisi-project-merge-summary-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--pisi-theme-surface-alt, #1e1e1e);
+    font-size: 12px;
+}
+
+.pisi-project-merge-summary-row dt {
+    color: var(--pisi-theme-muted, #9da5b4);
+}
+
+.pisi-project-merge-summary-row dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.pisi-project-merge-issues,
+.pisi-project-merge-findings {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pisi-project-merge-issue,
+.pisi-project-merge-findings > li {
+    padding: 6px 10px;
+    border: 1px solid var(--pisi-theme-border, #444);
+    border-left-width: 3px;
+    border-radius: 6px;
+    font-size: 13px;
+}
+
+.pisi-project-merge-blockers .pisi-project-merge-issue,
+.pisi-project-merge-findings > li[data-severity='critical'],
+.pisi-project-merge-findings > li[data-severity='error'] {
+    border-left-color: rgb(248 81 73 / 85%);
+}
+
+.pisi-project-merge-warnings .pisi-project-merge-issue,
+.pisi-project-merge-findings > li[data-severity='warning'] {
+    border-left-color: rgb(210 153 34 / 85%);
+}
+
+.pisi-project-merge-findings > li[data-severity='info'] {
+    border-left-color: rgb(88 166 255 / 75%);
+}
+
+.pisi-project-merge-issue-detail {
+    color: var(--pisi-theme-muted, #9da5b4);
+    overflow-wrap: anywhere;
+}
+
+.pisi-project-merge-issue-items {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    color: var(--pisi-theme-muted, #9da5b4);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.pisi-project-merge-actions {
+    justify-content: flex-end;
+}

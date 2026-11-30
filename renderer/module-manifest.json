@@ -1008,6 +1008,19 @@
         ]
     },
     {
+        "module": "portability.projectMerge",
+        "path": "renderer/portability/pisi-project-merge.mjs",
+        "bindings": [
+            "pisiProjectMergeState",
+            "renderPisiProjectMergeSettings",
+            "startPisiProjectMerge",
+            "inspectPisiProjectMergeSource",
+            "applyPisiProjectMergeFromPreview",
+            "closePisiProjectMergeDialog",
+            "initializePisiProjectMerge"
+        ]
+    },
+    {
         "module": "portability.panel",
         "path": "renderer/portability/pisi-portability-panel.mjs",
         "bindings": [

@@ -176,6 +176,21 @@ PB1'de bulunan iki hata da bu fazda düzeltildi:
 - Locale TR/ENG, renderer manifest.
 - E2E: `scripts/electron-project-merge-e2e.mjs`. İki gerçek proje kurulur: notlarda ve günlükte görevler, aynı gün iki günlük, ilişkili harita, ek dosyası, özellik. Senaryo birleştirip şunları denetler: görevler panelde ve takvimde, harita çizgileri, günlük tek ve iki içerikli, ek açılıyor, Integrity temiz, kaynak değişmemiş. Kimlik çakışması ve bozuk `tasks.json` reddi de sınanır. Pencere katmanı `electron-dialog-layering-e2e` ile denetlenir.
 
+**Yapıldı (30-11-2026).**
+
+- Ayarlar'da "Başka bir projeyi ekle" bölümü (`pisi-project-merge.mjs`, `pisi:render-settings-sections`; Yedekleme ile Proje bütünlüğü arasında). Düğme önce `flushPisiPendingSaves` çağırır, sonra klasörü seçtirir.
+- Pencere Ayarlar'ın üstündedir (`z-index` 33000; onay ve bildirim şeritleri üstte kalır). İçinde kaynak, yer seçimi (klasör adı alanı; "Projenin köküne"), önizleme (sayılar, kırmızı durduran nedenler, sarı uyarılar, yedek notu), "Ekle" / "Vazgeç" vardır. Klasör adı yazılınca 400 ms sonra, yer değişince hemen önizleme yenilenir; sonraki istek kazanır.
+- "Ekle":
+    1. bekleyen kayıtlar yeniden yazılır;
+    2. açık projede Project Integrity çalışır (önceki bulgular);
+    3. `project.merge.apply.v1` çalışır;
+    4. `MERGE_PREVIEW_STALE` ya da `MERGE_BLOCKED` gelirse önizleme yenilenip sarı iletiyle gösterilir; öteki hatalar pencerede ve bildirimde gösterilir.
+- Başarıdan sonra şunlar yenilenir: arama dizini, Explorer, görev deposu (`loadPisiTaskStore({ force: true })`), takvimin günlük günleri. `updatedPaths` (ve ilişkiler ya da özellikler değiştiyse etkin harita) `reloadPisiWorkspaceAfterExternalChange` ile yeniden okunur. Ardından `pisi:project-merged` olayı gider.
+- Project Integrity yeniden çalışır. Bulgular üçe ayrılır (`classifyPisiMergeFindings`, BV8): önceden vardı, kaynaktan geldi, yeni. Kaynağın bulguları `project.merge.apply.v1` yanıtındaki `sourceFindings`'tir (kaynak yalnız okunarak denetlenir). Eşleşme kod ve kimlikle, kimlik yoksa eklenen klasörün altındaki aynı yolla yapılır.
+- İlerleme şeridinin etiketi "Proje ekleme"dir (`PISI_PROGRESS_LABELS.merge`).
+- Saf kurallar `renderer/portability/pisi-project-merge-core.mjs` (`tests/project-merge-window-core.test.mjs`).
+- E2E'nin kaynağı masaüstünün yaptığı projedir (`tests/fixtures/desktop-project`, özellik ve 14 Kasım metni eklenir); açık proje veri katmanıyla kurulur. Takvim Kasım 2026'ya çevrilip denetlenir. PDF açılışı `PISI_TEST_CAPTURE_EXTERNAL` günlüğüyle doğrulanır.
+
 ### PB4 — Senkron ve telefon
 
 - `tests/sync-server-contract-desktop.test.mjs` ya da S7 matrisine bir senaryo: senkronlu masaüstünde birleştirme yapılır, telefon (mobil derleme) bütün notları, görevleri ve günlükleri alır. İki tarafta Integrity temiz, en çok 4 turda durulur.

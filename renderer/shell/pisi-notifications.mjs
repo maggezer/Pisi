@@ -196,7 +196,7 @@ function pisiNotifyNoteSaveError(message, nodePath, detail = '') {
     });
 }
 
-const PISI_PROGRESS_LABELS = Object.freeze({ integrity: 'Bütünlük taraması', export: 'Markdown dışa aktarma' });
+const PISI_PROGRESS_LABELS = Object.freeze({ integrity: 'Bütünlük taraması', export: 'Markdown dışa aktarma', merge: 'Proje ekleme' });
 const pisiProgressStrips = new Map();
 
 function formatPisiProgressNumber(value) {
