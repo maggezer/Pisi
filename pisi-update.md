@@ -1,5 +1,33 @@
 # PISI Güncelleme Takip Dosyası
 
+## 30-11-2026 — Proje birleştirme: plan ve saf planlayıcı (PB0, PB1)
+
+Masaüstü işi; arayüz ve dosya biçimi değişmedi, henüz hiçbir şey yazılmıyor.
+
+- `docs/project-merge-plan.md`: Ayarlar → "Başka bir Pisi projesini bu projeye ekle" planı (PB0–PB4) onaylanan
+  kararlarla birlikte:
+    - kaynak varsayılan olarak `<kaynak adı>/` alt klasörüne gider, köke ekleme seçenektir;
+    - aynı günün günlükleri ayraçla birleşir;
+    - kimlik çakışması reddedilir;
+    - yedek klasörü varsa önceden yedek alınması zorunludur;
+    - kaynak proje dokunulmadan kalır.
+- `main/functions/project-merge-core.js` (PB1): iki projenin anlık görüntüsünden birleştirme planını üreten saf
+  modül. Diske dokunmaz; planı PB2'deki servis tek atomik mutation'da uygulayacak.
+    - Notlar, haritalar, yan klasörler, ekler ve not geçmişi kopyalanır.
+    - Köke eklemede ad çakışması uygulamanın `Başlık__kimlik` kuralıyla çözülür; `map.references` ve `relation`
+      yolları yeniden yazılır.
+    - Görevler, ilişkiler (masaüstü graf kurallarıyla), özellikler (aynı adlı başka türdeki tanım kaynak adıyla
+      ayrılır), görünümler ve şablonlar birleşir.
+    - Aynı günün günlüğü ayraç başlığıyla birleşir; ekleri hedef günlüğün yan klasörüne gider; kaynak günlüğe giden
+      bağlantı, ilişki ve harita kaydı hedef günlüğe döner. Dokunulan her günlüğün görev bölümü kuraldan yeniden
+      üretilir.
+    - Durduran durumlar: aynı ya da iç içe proje, Pisi projesi olmayan klasör, bitmemiş mutation, okunamayan otorite,
+      kimlik çakışması, ilişki kuralı ihlali.
+    - Uyarılar: belirsizleşen başlıklar, yol taşıyan eski işaretler, okunamayan belge, eski görev biçimi.
+- Test: `tests/project-merge-core.test.mjs` (7 test). Masaüstünün ürettiği fixture, mobil veri katmanıyla kurulan
+  başka bir projeye alt klasöre ve köke eklenir; masaüstü Project Integrity'si bulgu bulmaz ve kaynağın baytları
+  değişmez. Günlük bölümünü yeniden üretme adımı kapatılınca testlerin dördü kırılır.
+
 ## 30-11-2026 — Masaüstü: başka proje klasörü seçince proje değişir
 
 Masaüstü işi; dosya biçimi değişmedi, kullanıcı verisi kaybolmadı.
