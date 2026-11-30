@@ -233,7 +233,12 @@ async function loadProject(folderPath) {
 
     // Pending editor/map saves are written before any timer is cancelled or any
     // surface is closed. A failed save stops the load so nothing is discarded.
-    if (typeof flushPisiPendingSaves === 'function') {
+    // Only when the same project is loaded again: for another project the main
+    // process has already taken the new folder (the folder dialog, a restored
+    // backup), so the old project's paths are outside the active project and
+    // cannot be written any more; the callers write them before that switch
+    // (chooseAndLoadProject, restorePisiProjectFromBackup).
+    if (reloadingSameProject && typeof flushPisiPendingSaves === 'function') {
         let saved = false;
         try {
             saved = await flushPisiPendingSaves();

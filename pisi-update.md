@@ -1,5 +1,25 @@
 # PISI Güncelleme Takip Dosyası
 
+## 30-11-2026 — Masaüstü: başka proje klasörü seçince proje değişir
+
+Masaüstü işi; dosya biçimi değişmedi, kullanıcı verisi kaybolmadı.
+
+- Hata: bir not ya da harita açıkken "Proje klasörü seç" ile başka bir klasör seçilince proje değişmiyordu. Ekranda "İstenen
+  yol aktif proje klasörünün dışında." (×3) ve "Bekleyen değişiklikler kaydedilemedi; proje yeniden yüklenmedi."
+  şeritleri çıkıyor, eski proje ekranda kalıyordu. Bu arada main süreci yeni klasörü kilitlemiş ve son proje olarak
+  kaydetmişti, bu yüzden eski projenin sonraki kayıtları da reddediliyordu.
+- Neden: `chooseAndLoadProject` bekleyen kayıtları klasör seçiminden önce yazıyor, main seçilen klasörü hemen etkin
+  proje yapıyor (`project:choose-folder` → `tryLockProjectFolder`). Ardından `loadProject` aynı kayıtları ikinci kez
+  yazmaya çalışıyordu; eski projenin yolları artık etkin projenin dışında kaldığı için yazma reddediliyor ve yükleme
+  yarıda kesiliyordu.
+- Düzeltme: `loadProject` bekleyen kayıtları yalnız aynı proje yeniden yüklenirken yazar. Başka projeye geçişte bu
+  kayıtları çağıranlar geçişten önce yazar (`chooseAndLoadProject`, `restorePisiProjectFromBackup`). Yazılan metin
+  geçişten önce eski projeye kaydedilir.
+- Test: `scripts/electron-project-switch-e2e.mjs` (`npm run test:e2e` içinde): açık ve düzenlenmiş not varken başka
+  klasör seçilir. Yeni proje görünür, hiçbir şerit ya da sayfa hatası çıkmaz, yazılan metin eski projenin notunda durur
+  ve yeni klasör son proje olarak kaydedilir. Eski kodda yukarıdaki şeritlerle kırılır. Klasör penceresi testte
+  `PISI_TEST_PROJECT_DIR` ile yanıtlanır (yalnız paketlenmemiş derlemede).
+
 ## 30-11-2026 — Masaüstü: eşleştirme ve onay pencereleri Ayarlar'ın üstünde
 
 Masaüstü arayüz işi; dosya biçimi değişmedi.
