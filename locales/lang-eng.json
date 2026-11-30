@@ -1345,6 +1345,8 @@
         "Bir görevde en çok 20 etiket olabilir.": "A task can have at most 20 tags.",
         "Bağlantılı notu aç": "Open the linked note",
         "Etkilenecek görev": "Tasks affected",
-        "Bu map, günlük notlar veya görevler içinde kullanıcı etiketi yok.": "No user tags in this map, the diary notes or the tasks."
+        "Bu map, günlük notlar veya görevler içinde kullanıcı etiketi yok.": "No user tags in this map, the diary notes or the tasks.",
+        "Eklenecek Pisi projesini seç": "Choose the Pisi project to add",
+        "{value} projesinden": "From the {value} project"
     }
 }

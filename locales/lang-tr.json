@@ -1345,6 +1345,8 @@
         "Bir görevde en çok 20 etiket olabilir.": "Bir görevde en çok 20 etiket olabilir.",
         "Bağlantılı notu aç": "Bağlantılı notu aç",
         "Etkilenecek görev": "Etkilenecek görev",
-        "Bu map, günlük notlar veya görevler içinde kullanıcı etiketi yok.": "Bu map, günlük notlar veya görevler içinde kullanıcı etiketi yok."
+        "Bu map, günlük notlar veya görevler içinde kullanıcı etiketi yok.": "Bu map, günlük notlar veya görevler içinde kullanıcı etiketi yok.",
+        "Eklenecek Pisi projesini seç": "Eklenecek Pisi projesini seç",
+        "{value} projesinden": "{value} projesinden"
     }
 }

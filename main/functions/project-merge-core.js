@@ -50,6 +50,10 @@ const DIARY_MARKER = 'diary/.pisi-diary';
 const HISTORY_FOLDER = '.pisi-history';
 // Files of the system or of a Pisi write that never finished; they are not the user's content.
 const SKIPPED_NAMES = new Set(['.ds_store', 'thumbs.db', 'desktop.ini', '.pisi.lock']);
+// Folders no Pisi surface reads (Project Integrity and sync leave them out too), wherever they are.
+const SKIPPED_FOLDERS = new Set(['.git', 'node_modules']);
+// Temporary files of an atomic write or an Office lock file (shared/sync-paths.mjs leaves them out too).
+const SKIPPED_FILE_PATTERNS = Object.freeze([/\.tmp$/i, /^~\$/]);
 const SIDECAR_ID = /__((?:node|map)_[A-Za-z0-9_-]{1,96})$/;
 const NODE_LINK_ID = /(\bdata-pisi-node-id=")(node_[A-Za-z0-9_-]+)(")/g;
 const PATH_MARKERS = /\bdata-pisi-(?:block-ref|diary-node-path)=/;
@@ -134,13 +138,16 @@ function readDocuments(snapshot) {
     return { documents, unreadable };
 }
 
-function isSkippedSourcePath(filePath) {
-    const first = filePath.split('/')[0];
-    const name = lower(baseOf(filePath));
+/** Whether a source path is left out of the merge: the stores, history and journals, and what is not the user's content. */
+export function isPisiMergeSkippedPath(filePath) {
+    const parts = String(filePath).split('/');
+    const first = parts[0];
+    const name = lower(parts[parts.length - 1]);
     if (first === '.pisi' || first === '.pisi-sync' || first === HISTORY_FOLDER) return true;
     if (filePath === PISI_MERGE_STORE_PATHS.views || filePath === PISI_MERGE_STORE_PATHS.templates) return true;
+    if (parts.some((part) => SKIPPED_FOLDERS.has(lower(part)))) return true;
     if (SKIPPED_NAMES.has(name) || name.endsWith('.pisi-backup') || name.startsWith('.pisi-delete-') || name.startsWith('.pisi-transaction-')) return true;
-    return false;
+    return SKIPPED_FILE_PATTERNS.some((pattern) => pattern.test(name));
 }
 
 function isPisiProject(snapshot) {
@@ -324,7 +331,8 @@ function rewriteDocument(data, { remapId, remapPath, renamedProperties }) {
                 changed = true;
             }
             if (property.type === 'relation' && Array.isArray(property.value)) {
-                const value = property.value.map((item) => remapPath(item) ?? item);
+                // A value names a note by its path or by its id (renderer resolvePisiRelationDocuments): both follow the merge.
+                const value = property.value.map((item) => remapPath(item) ?? (typeof item === 'string' ? remapId(item) : item));
                 if (value.some((item, index) => item !== property.value[index])) {
                     property.value = value;
                     changed = true;
@@ -477,7 +485,7 @@ export function planPisiProjectMerge({ source, target, options = {} }) {
     const regular = [];
     const diaryEntries = [];
     for (const entry of sourceEntries) {
-        if (isSkippedSourcePath(entry.path) || mergedSourcePaths.has(entry.path) || inMergedSidecar(entry.path)) continue;
+        if (isPisiMergeSkippedPath(entry.path) || mergedSourcePaths.has(entry.path) || inMergedSidecar(entry.path)) continue;
         if (entry.path === DIARY_MARKER && !diaryMarkerNeeded) continue;
         if (entry.path === DIARY_FOLDER || entry.path.startsWith(`${DIARY_FOLDER}/`)) diaryEntries.push(entry);
         else regular.push(entry);
@@ -641,6 +649,7 @@ export function planPisiProjectMerge({ source, target, options = {} }) {
     for (const entry of sourceEntries) {
         const parts = entry.path.split('/');
         if (parts[0] !== HISTORY_FOLDER || parts.length < 2 || !importedIds.has(parts[1])) continue;
+        if (SKIPPED_FILE_PATTERNS.some((pattern) => pattern.test(lower(parts[parts.length - 1])))) continue;
         historyFolders.add(parts[1]);
         if (entry.kind === 'dir') operations.push({ op: 'mkdir', path: entry.path });
         else {
