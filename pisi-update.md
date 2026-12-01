@@ -1,14 +1,16 @@
 # PISI Güncelleme Takip Dosyası
 
-## 01-12-2026 — Sürüm 0.71.0 hazırlığı; bağımlılık güvenlik güncellemesi
+## 01-12-2026 — Sürüm 0.70.13 hazırlığı; bağımlılık güvenlik güncellemesi
 
 - `main`'deki CI'ın `validate` işi `npm run audit`'te düşüyordu: geliştirme bağımlılığı `cross-spawn` 7.0.6 için 28-11-2026'da
   kritik bir güvenlik bildirimi yayımlandı (GHSA-ghv9-86vm-4v8m, Windows'ta toplu dosya çalıştırırken komut enjeksiyonu).
   `cross-spawn`'ı `eslint`, `electron-builder` ve mobilde `@capacitor/cli` getiriyor; düzeltilmiş 7.1.2 hepsinin `^7`
   aralığında olduğundan `overrides` gerekmedi, yalnız `package-lock.json` ve `mobile/package-lock.json` güncellendi.
   Uygulamanın çalışma zamanı bağımlılıkları etkilenmiyordu. `npm run audit` ve `npm --prefix mobile run audit` temiz.
-- Sürüm 0.71.0: `package.json` ve `mobile/package.json` (Android uygulamasının "Hakkında" satırı da bunu gösterir),
-  sürüm notları `docs/releases/v0.71.0.md`. Kapsam: proje birleştirme (PB0–PB4), telefon hatırlatma bildirimleri ve
+- Sürüm 0.70.13: `package.json` ve `mobile/package.json` (Android uygulamasının "Hakkında" satırı da bunu gösterir),
+  sürüm notları `docs/releases/v0.70.13.md`. Önce 0.71.0 olarak hazırlanmıştı (#217); yayımlanmadan 0.70.x'e çevrildi.
+  Sürüm kuralı: 0.70.0'dan sonraki her değişiklik 0.70.x'tir ve x, `v0.70.0`'dan bu yana `main`'e birleşen PR sayısıdır;
+  sürümü ayarlayan PR da sayılır (#204–#217 arasında 12 PR, bu sürüm PR'ı 13.). Kapsam: proje birleştirme (PB0–PB4), telefon hatırlatma bildirimleri ve
   0.70.0 sonrasındaki mobil ve senkron düzeltmeleri.
 
 ## 01-12-2026 — Proje birleştirme: senkron ve telefon (PB4)

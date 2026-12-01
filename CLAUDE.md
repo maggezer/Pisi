@@ -207,4 +207,6 @@ Tests use `node:test` with `node:assert/strict` (`.test.js` CJS or `.test.mjs` E
 
 ## Release/packaging
 
+Sürüm numarası (kullanıcı kararı, 01-12-2026): 0.70.0'dan sonraki her değişiklik `0.70.x`'tir; `x`, `v0.70.0`'dan bu yana `main`'e birleşen PR sayısıdır ve sürümü ayarlayan PR'ın kendisi de sayılır: `x` = `git log --merges --first-parent --oneline v0.70.0..origin/main | wc -l` + 1. Sürüm çıkarmak için önce `package.json` ve `mobile/package.json` (ve iki `package-lock.json`) bu sürüme getirilir ve `docs/releases/v<sürüm>.md` yazılır; o PR birleşince `main`'e `v<sürüm>` etiketi konur.
+
 `electron-builder` config is in `package.json` (`dist:*` scripts). Tagged `v*.*.*` pushes run `release.yml`, which builds Windows NSIS/Portable, macOS DMG/ZIP and Linux AppImage/DEB. MSIX/Store is a separate workflow. See `docs/macos-linux-release.md`, `docs/microsoft-store.md`, `docs/auto-update.md` and `docs/windows-code-signing.md`. Release notes are in `docs/releases/`.
