@@ -1,6 +1,6 @@
 {
     "name": "pisi",
-    "version": "0.70.13",
+    "version": "0.71.7",
     "description": "Pisi desktop knowledge mapping app",
     "main": "main.mjs",
     "author": "Mumin Biyiklioglu",
