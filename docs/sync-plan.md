@@ -541,6 +541,7 @@ Her faz: amaç → okunacaklar → yapılacaklar → kabul kriterleri. Madde kim
     - Doğrulanamayan uzak değişiklikler (SV9) `state.unapplied`'da kalıyor, iki Ayarlar ekranında görünüyor ve bütün başlıklarla yeniden deneniyor.
     - Masaüstü `RATE_LIMITED`'da `Retry-After` kadar sonra kendisi yeniden deniyor.
     - Matris: 12. senaryo iki cihazın arayüzden yeniden eşleşmesiyle bitiyor; yeni 16. (hız sınırı, iletenin `limit` kuralı) ve 17. (son masaüstü ayrılır, alan silinir, telefon bırakır) senaryolar. Matris artık 16 senaryo çalıştırır.
+    - Sonradan eklenenler: 18–22 görev modelinin senaryolarıdır (`docs/task-plan.md` G9); 23. senaryo senkronlu masaüstünde başka bir projenin eklenmesidir (`docs/project-merge-plan.md` PB4, 01-12-2026): telefon her şeyi alır, eklenen ve birleşen her dosya sunucuya bir kez gider, alan ve eşleşme değişmez. Matris 22 senaryo çalıştırır.
     - Belgede olmayan kararlar: "yeniden eşleş" yalnız `SERVER_ROLLBACK`'le durmuş cihazda görünür; yeniden eşleşmede silmeler tahmin edilmez (yedekten sonra silinen dosya geri gelebilir); sunucuya ulaşılamazken masaüstünün bağı yalnız "yalnız burada kaldır" onayıyla bırakılır; uygulanmayan değişiklikler "Şimdi eşitle"de hemen, yoksa 15 dakikada bir denenir, `SERVER_REPLAY` ve `PATH_UNSAFE` denenmez.
 
 ### S8 · Cihazda kabul

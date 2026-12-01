@@ -4,7 +4,8 @@ name: Sync server
 # php -l, göç ve protokol sözleşme testleri (npm run test:sync-server). S3'ten beri aynı
 # sunucuya karşı masaüstü istemcisi: motorun sözleşme testleri ve gerçek Electron E2E'si.
 # S7'den beri iki cihazlı senaryo matrisi (scripts/sync-e2e-matrix.mjs): gerçek Electron
-# masaüstü, Playwright'ta mobil derleme ve aynı PHP sunucusu.
+# masaüstü, Playwright'ta mobil derleme ve aynı PHP sunucusu. PB4'ten beri matris proje eklemeyi
+# de sınar (senaryo 23), bu yüzden proje birleştirme dosyaları da bu işi tetikler.
 on:
     push:
         branches:
@@ -33,6 +34,8 @@ on:
             - 'scripts/sync-e2e-matrix.mjs'
             - 'scripts/sync-e2e/**'
             - 'scripts/sync-smoke.mjs'
+            - 'main/functions/project-merge*'
+            - 'renderer/portability/pisi-project-merge*'
             - 'preload.js'
             - '.cpanel.yml'
             - '.github/workflows/sync-server.yml'
@@ -61,6 +64,8 @@ on:
             - 'scripts/sync-e2e-matrix.mjs'
             - 'scripts/sync-e2e/**'
             - 'scripts/sync-smoke.mjs'
+            - 'main/functions/project-merge*'
+            - 'renderer/portability/pisi-project-merge*'
             - 'preload.js'
             - '.cpanel.yml'
             - '.github/workflows/sync-server.yml'

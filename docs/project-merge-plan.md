@@ -196,6 +196,22 @@ PB1'de bulunan iki hata da bu fazda düzeltildi:
 - `tests/sync-server-contract-desktop.test.mjs` ya da S7 matrisine bir senaryo: senkronlu masaüstünde birleştirme yapılır, telefon (mobil derleme) bütün notları, görevleri ve günlükleri alır. İki tarafta Integrity temiz, en çok 4 turda durulur.
 - `docs/sync-qa.md` ve `docs/mobile-qa.md`'ye cihazda kabul maddesi.
 
+**Yapıldı (01-12-2026).**
+
+- S7 matrisine 23. senaryo (`scripts/sync-e2e-matrix.mjs`; matris artık 22 senaryo çalıştırır). Eşleşmiş masaüstünde bugünün günlüğü editörde açıkken Ayarlar → "Başka bir Pisi projesini bu projeye ekle" arayüzden çalışır (`desktop.mergeProject()`, klasör penceresi `PISI_TEST_MERGE_SOURCE_DIR`). Senaryo şunları denetler:
+    - önizleme sayıları kaynağınkilerle aynı; sonuç penceresinde Integrity temiz; proje baştan yüklenmez, açık günlük yerinde yenilenir;
+    - ekleme yalnız eklenen klasöre, `diary/`'ye ve `.pisi/` otoritelerine yazar, hiçbir dosya silinmez;
+    - sunucuya eklenen ve birleşen her dosya **bir kez** gider, başka dosya gitmez; alan ve masaüstünün cihaz kaydı aynı kalır (BV7);
+    - telefon bütün görevleri, bütün günlükleri ve aynı kimlikli tek bugünkü günlüğü alır; Pisi sekmesinde iki projenin günlük metni, Görevler sekmesinde eklenen görev görünür; eklenen görevin hatırlatması telefonda planlanır (§3.3); eklenen harita notlarıyla ve çizgileriyle çizilir, haritadan açılan notun görseli iner;
+    - kaynak klasörün baytları değişmez (BV1); iki tarafta Integrity yeni bulgu vermez ve iki cihaz en çok 4 turda durulur.
+- Kaynak proje `scripts/sync-e2e/merge-source.mjs`'tedir: ölçüm üreteci (iki harita, ilişkiler, iki görsel, sürüm 2 görevler, günlükler) ve mobil veri katmanıyla eklenen günlük satırı ve hatırlatmalı görev. Bugün ve yarın iki projede de günlüklüdür; o iki gün birleşir.
+- Masaüstünde hatırlatma (§3.3): `scripts/electron-project-merge-e2e.mjs` kaynağa bir iki dakika sonrasına hatırlatmalı bir görev ekler; eklemeden sonra masaüstü onu planlar ve bildirimi gösterir.
+- Cihazda kabul: `docs/sync-qa.md` §7.1 ve `docs/mobile-qa.md` §4 "Senkron ve eşleştirme".
+- Bu fazda bulunan ve düzeltilenler:
+    - Proje üreteci (`scripts/generate-project-fixture.mjs`) günlüklerin yan klasörünü (`inv_GG-AA-YYYY__…`) oluşturmuyordu; Project Integrity her günlük için `document-sidecar-missing` veriyordu. Böyle bir kaynak eklenince bulgu hedefe de geçiyordu. Üretilen proje artık hiç bulgu vermez (`tests/project-fixture-generator-v2.test.mjs` bütün raporu denetler).
+    - Matrisin telefon denetimi, henüz inmemiş eki yalnız proje kökündeki notlar için "bekliyor" sayıyordu; alt klasördeki (eklenen projenin) notlarda eksik ek bulgusu sanıyordu.
+    - `sync-server.yml` proje birleştirme dosyaları değişince de çalışır.
+
 ## 6. Verilen kararlar (30-11-2026)
 
 1. **Dosyaların yeri:** Varsayılan `<kaynak adı>/` alt klasörüdür; "Köke ekle" seçenektir (§3.2).

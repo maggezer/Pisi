@@ -186,6 +186,19 @@ Masaüstünde yapın, sonra telefonda uygulamaya dönün ya da **Şimdi eşitle*
 - [x] Bugünün günlüğüne "masaüstünden günlük satırı" yazın: telefonda Pisi sekmesinin günlük alanında görünür.
 - [ ] Haritada bir notun yerini değiştirin: telefonda harita açıkken **Şimdi eşitle** sonrası harita kamerayı koruyarak güncellenir.
 
+### 7.1 Başka bir projeyi ekleme
+
+Masaüstünde senkronlu projeye başka bir Pisi projesi eklenir; telefon onu sıradan değişiklik olarak alır (`docs/project-merge-plan.md` PB4).
+Eklenecek proje olarak gerçek projenizin **başka** bir kopyasını kullanmayın: kimlikler aynı olduğu için eklenemez. Küçük bir deneme projesi hazırlayın: masaüstünde yeni bir proje açın; içine bir görselli not, bir harita, bugünün günlüğüne "eklenen projenin günlüğü" satırı ve yarına tarihli, **Hatırlatma zamanı** yarın 10:00 olan bir görev ekleyin. Sonra `Pisi Kabul` projesine dönün. Bugünün günlüğü `Pisi Kabul`'de de olmalıdır (§6).
+
+- [ ] Ayarlar → **Başka bir projeyi ekle** → **Başka bir Pisi projesini bu projeye ekle** → deneme projesinin klasörü: önizleme penceresi Ayarlar'ın üstünde açılır; eklenecek not, harita, görev sayıları ve "Birleşen günlük günü" en az 1 görünür. Kırmızı bir neden yoktur.
+- [ ] **Ekle**: ilerleme şeridi "Proje ekleme: n / m" diye sayar; pencerede "Proje eklendi." ve "Proje bütünlüğü: yeni bulgu yok." yazar. Gezgin'de deneme projesinin adında bir klasör görünür.
+- [ ] Masaüstünde Ayarlar → Senkron: alan ve cihazlar aynıdır, yeniden eşleştirme ya da alan açma istenmez; en çok bir dakikada "Son senkron: <saat>" güncellenir.
+- [ ] Telefonda **Şimdi eşitle**: Notlar sekmesinde eklenen notlar, Haritalar sekmesinde eklenen harita (notları ve çizgileriyle) görünür. Görselli not açılınca görsel "Görsel iniyor…" sonrası gelir.
+- [ ] Telefonda Pisi sekmesinde bugünün günlüğü **tek** günlüktür: kendi satırlarınız, "‹deneme projesinin adı› projesinden" başlığı ve "eklenen projenin günlüğü" satırı birlikte görünür. Eklenen projenin bugünkü görevleri Pisi sekmesinde ve Görevler sekmesinde görünür.
+- [ ] Ayarlar → **Hatırlatmalar**: "Planlanan hatırlatma" sayısı bir artar; yarın 10:00'da iki cihazda da bildirim çıkar.
+- [ ] Ayarlar → Proje'deki görev, not, günlük ve harita sayıları masaüstündekiyle aynıdır; Bütünlük "Sorun yok" yazar. Deneme projesinin klasörü değişmemiştir (masaüstünde açınca notları yerindedir).
+
 ## 8. Açık not ve imleç korunur
 
 - [ ] **Masaüstünde yazarken:** masaüstünde bir not açın, 3. paragrafın ortasına tıklayıp ağır ağır yazmaya başlayın. Telefonda aynı notun 5. paragrafını değiştirin. Masaüstünde yazmayı bir dakika boyunca sürdürün: 5. paragraf değişir; imleç yazdığınız yerde kalır, yazdığınız metin durur, sekmeler kapanmaz, "Diskteki sürüm yüklensin mi?" diye bir soru çıkmaz.
@@ -280,6 +293,7 @@ Aşağıdakiler sunucuyu bilerek bozmayı ya da geri almayı gerektirir; otomati
 - Sunucuda bozulan ya da başka dosyaya taşınan içerik (matris 13).
 - Yükleme ortasında kopan bağlantı (matris 10), günlerce çevrimdışı kalan telefon ve budanan değişiklik günlüğü (matris 9).
 - Hız sınırı (matris 16) ve son masaüstünün alandan ayrılıp alanı silmesi (matris 17).
+- Başka bir projeyi eklemenin her dosyayı bir kez göndermesi ve kaynak projenin baytlarının değişmemesi (matris 23; §7.1 bunun cihazdaki görünümüdür).
 
 Matris `scripts/sync-e2e-matrix.mjs` ile her PR'da çalışır (`sync-server.yml`, `sync-e2e-matrix` raporu); gerçek sunucu duman testi 20-11-2026'da geçti (`docs/sync-plan.md` S7).
 Deneme projesiyle işiniz bittiğinde sunucudaki alanı silmek isterseniz masaüstünde **Bu cihazın bağlantısını kaldır** → "Senkron alanı silinsin mi?" → **Alanı sil ve ayrıl** yolunu kullanabilirsiniz; bu da listeye sayılmaz.
