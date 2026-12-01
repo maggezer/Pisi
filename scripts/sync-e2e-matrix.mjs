@@ -9,8 +9,9 @@
 // The two pair through their own pairing screens (code and verification number). Every
 // scenario then runs on that pair, in order; after each one, Project Integrity — the
 // desktop's in the app, the same audit in Node on the phone's copy — reports nothing new
-// (scenario 15). Scenarios 18–22 are the task model's (docs/task-plan.md G9). The
-// destructive scenarios (revoke, rollback) come last.
+// (scenario 15). Scenarios 18–22 are the task model's (docs/task-plan.md G9); 23 adds
+// another project on the desktop (docs/project-merge-plan.md PB4). The destructive
+// scenarios (revoke, rollback) come last.
 //
 // `npm run test:sync-server` runs it when PISI_SYNC_MATRIX_E2E=1 (CI: sync-server.yml,
 // under xvfb). Needs MariaDB (PISI_SYNC_TEST_DB_*), PHP, the Electron binary (npm ci)
@@ -25,6 +26,7 @@ import { startSyncTestServer } from './start-sync-test-server.mjs';
 import { auditProjectFolder } from './sync-e2e/desktop-audit.mjs';
 import { assert, sleep, startDesktop } from './sync-e2e/desktop.mjs';
 import { startFaultProxy } from './sync-e2e/fault-proxy.mjs';
+import { MERGE_SOURCE_DIARY_TEXT, makeMergeSource } from './sync-e2e/merge-source.mjs';
 import { buildMobile, exportPhoneProject, startPhone } from './sync-e2e/phone.mjs';
 import {
     ageAndPrune,
@@ -99,12 +101,28 @@ async function prepareProject(projectPath) {
 
 const isAttachment = (key) => getPisiSyncFileClass(key) === 'asset';
 const isSynced = (key) => checkPisiSyncPath(key).ok;
+/** Every file under `root` as `key → sha256`, sorted (scenario 23: the source is not written, BV1). */
+async function snapshotFolder(root) {
+    const out = new Map();
+    const walk = async (folder) => {
+        for (const entry of (await fs.readdir(folder, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name))) {
+            const full = path.join(folder, entry.name);
+            if (entry.isDirectory()) await walk(full);
+            else out.set(path.relative(root, full).split(path.sep).join('/'), sha(await fs.readFile(full)));
+        }
+    };
+    await walk(root);
+    return out;
+}
 const isConflictCopy = (key) => /çakışma/.test(key) && key.endsWith('.node');
 const issueKey = (issue) => [issue.code, issue.path || issue.filePath || '', issue.taskId || issue.id || '', issue.message || ''].join('|');
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-sync-matrix-')));
 const projectPath = path.join(tempRoot, 'project');
 const phoneCopy = path.join(tempRoot, 'phone-copy');
+// Scenario 23's project, outside the synced one; the desktop's folder dialog answers with it.
+const MERGE_FOLDER = 'Eklenen Proje';
+const mergeSourcePath = path.join(tempRoot, MERGE_FOLDER);
 await fs.mkdir(projectPath, { recursive: true });
 await prepareProject(projectPath);
 
@@ -167,10 +185,13 @@ let phoneBaseline = new Set();
 async function phoneAudit() {
     await exportPhoneProject(phone, phoneCopy, isAttachment);
     const desktopKeys = new Set((await desktop.files(isAttachment)).keys());
-    // An attachment that has not come down yet is not "missing" (S6): it waits on the server.
-    return auditProjectFolder(phoneCopy).issues.filter(
-        (issue) => !(issue.code === 'attachment-target-missing' && [...desktopKeys].some((key) => issue.message.endsWith(key.slice(key.indexOf('/') + 1))))
-    );
+    // An attachment that has not come down yet is not "missing" (S6): it waits on the server. The finding
+    // names the note and the attachment's reference in its sidecar (`image/<sha>.png`), wherever the note lies.
+    const waiting = (issue) => {
+        const folder = issue.path.includes('/') ? issue.path.slice(0, issue.path.lastIndexOf('/') + 1) : '';
+        return [...desktopKeys].some((key) => key.startsWith(folder) && issue.message.endsWith(key.split('/').slice(-2).join('/')));
+    };
+    return auditProjectFolder(phoneCopy).issues.filter((issue) => !(issue.code === 'attachment-target-missing' && waiting(issue)));
 }
 
 /** Scenario 15: after every scenario neither device has a Project Integrity finding it did not have at the start. */
@@ -226,7 +247,11 @@ async function exchange(label) {
 
 try {
     // ── Set-up: the desktop opens a space, the phone pairs with the code. ──────────────
-    desktop = await startDesktop({ projectPath, userDataPath: path.join(tempRoot, 'user-data'), env: { TZ: TIME_ZONE } });
+    desktop = await startDesktop({
+        projectPath,
+        userDataPath: path.join(tempRoot, 'user-data'),
+        env: { TZ: TIME_ZONE, PISI_TEST_MERGE_SOURCE_DIR: mergeSourcePath }
+    });
     const startIssues = (await desktop.integrity()).issues;
     assert(Array.isArray(startIssues), 'Integrity denetimi çalışmadı');
     desktopBaseline = new Set(startIssues.map(issueKey));
@@ -846,6 +871,118 @@ try {
         await assertSameProject('22');
     });
 
+    // ── 23. Another project is added on the synced desktop: the phone gets all of it. ────
+    // docs/project-merge-plan.md PB4: Settings → "Başka bir Pisi projesini bu projeye ekle" with
+    // today's diary open in the editor; the merge is an ordinary local change (BV7): the space,
+    // the pairing and every other file stay as they were, each added or merged file goes up once.
+    await scenario(23, 'senkronlu masaüstünde başka bir proje eklenir; telefon hepsini alır', async () => {
+        const spaceId = onlySpaceId(server);
+        const source = await makeMergeSource(mergeSourcePath, { today, tomorrow });
+        const sourceBefore = await snapshotFolder(mergeSourcePath);
+        // Today and tomorrow have a diary on the desktop too (scenarios 4 and 18 make them): those days are merged.
+        for (const day of [today, tomorrow]) {
+            if (!(await desktop.exists(`diary/${day}.node`)))
+                await desktop.evaluate(`window.pisiProject.getOrCreateDiaryNode(window.currentProjectFolder, '${day}')`);
+        }
+        await desktop.openNote(DIARY);
+        await desktop.typeAtEditorEnd(' MASAUSTU-S23');
+        await desktop.flush();
+        await exchange('23: önce');
+        const selfDevice = async () => ((await desktop.evaluate('window.pisiSyncClient.devices()'))?.devices || []).find((device) => device.self) || null;
+        const deviceBefore = await selfDevice();
+        const statusBefore = await desktop.status();
+        const before = await desktop.files(isSynced);
+        const diaryId = (await desktop.readJson(DIARY)).pisi.id;
+        const merged = source.diaries.filter((key) => before.has(key));
+        assert(merged.includes(DIARY) && merged.includes(`diary/${tomorrow}.node`), '23: bugünün ve yarının günlüğü iki projede de var', merged);
+        const loadsBefore = await desktop.loadCount();
+        const mark = headSeq(server, spaceId);
+
+        const { preview, result } = await desktop.mergeProject();
+        assert(preview.verdict === 'ok' && preview.blockers.length === 0, '23: önizleme eklenebilir der', preview);
+        assert(preview.folder === MERGE_FOLDER, '23: kaynak kendi adlı klasöre gider', preview);
+        const counts = {
+            notes: String(source.notes.length),
+            maps: String(source.maps.length),
+            diaryDaysAdded: String(source.diaries.length - merged.length),
+            diaryDaysMerged: String(merged.length),
+            tasks: String(source.taskIds.length),
+            relationships: String(source.generated.relationships)
+        };
+        for (const [key, value] of Object.entries(counts))
+            assert(preview.counts[key] === value, `23: önizlemede ${key}`, { expected: counts, shown: preview.counts });
+        assert(result?.integrity === 'clean', '23: sonuç penceresinde yeni Integrity bulgusu yok', result);
+        assert(result.folder === MERGE_FOLDER, '23: sonuç klasörü adlandırır', result);
+        assert((await desktop.loadCount()) === loadsBefore, '23: proje baştan yüklenmez');
+        await desktop.waitUntil('23: açık günlük yeniden okundu', () =>
+            desktop.evaluate(`document.getElementById('center-node-editor-content')?.textContent.includes(${JSON.stringify(MERGE_SOURCE_DIARY_TEXT)})`)
+        );
+
+        // What the merge wrote: the source's files under the folder, the diaries and the stores; nothing removed.
+        await desktopQuiet();
+        const after = await desktop.files(isSynced);
+        for (const key of before.keys()) assert(after.has(key), '23: eklemede dosya silinmez', key);
+        const written = [...after].filter(([key, bytes]) => !before.get(key)?.equals(bytes)).map(([key]) => key);
+        const outside = written.filter((key) => !key.startsWith(`${MERGE_FOLDER}/`) && !key.startsWith('diary/') && !key.startsWith('.pisi/'));
+        assert(outside.length === 0, '23: ekleme başka dosyaya dokunmaz', outside);
+        for (const key of [...source.notes, ...source.maps, ...source.images]) assert(after.has(`${MERGE_FOLDER}/${key}`), '23: masaüstünde', key);
+        assert(written.includes('.pisi/tasks.json') && written.includes('.pisi/relationships.json'), '23: görevler ve ilişkiler yazıldı', written);
+
+        await exchange('23');
+        // Each written file went up once, and nothing else: the sync was not reset.
+        const changes = changesPerFid(server, spaceId, mark);
+        assert(changes.length === written.length && changes.every((row) => row.n === 1), '23: eklenen ve birleşen her dosya bir kez gider', {
+            changes: changes.length,
+            twice: changes.filter((row) => row.n > 1),
+            written: written.length
+        });
+        const statusAfter = await desktop.status();
+        assert(statusAfter.configured && !statusAfter.stopped && statusAfter.spaceName === statusBefore.spaceName, '23: masaüstü aynı alanda', statusAfter);
+        assert(deviceBefore && (await selfDevice())?.id === deviceBefore.id, '23: eşleşme aynı', { before: deviceBefore, after: await selfDevice() });
+
+        // The phone: every task, the merged diaries with one id, the notes and maps.
+        const phoneTasks = new Set(((await phone.readJson('.pisi/tasks.json'))?.tasks || []).map((task) => task.id));
+        for (const id of source.taskIds) assert(phoneTasks.has(id), '23: görev telefonda', id);
+        assert((await phone.readJson(DIARY))?.pisi.id === diaryId, '23: telefonda bugünün günlüğü aynı kimlikle tek');
+        for (const key of source.diaries) assert((await phone.read(key)) !== null, '23: günlük telefonda', key);
+        for (const id of source.taskIds.filter((id) => id !== source.reminderTaskId))
+            assert((await sectionIds(phone, today))?.includes(id), '23: bugünün bölümünde kaynak görevi', id);
+        await phone.home();
+        const diaryField = phone.page.locator('[data-diary="text"]');
+        await phone.until('23: Pisi sekmesinde iki projenin günlüğü', async () => {
+            const text = await diaryField.inputValue();
+            return text.includes(MERGE_SOURCE_DIARY_TEXT) && text.includes('MASAUSTU-S23');
+        });
+        await phone.openFromMenu('tasks');
+        await phone.page.locator('[data-view="today"]').tap();
+        await phone.page.getByRole('checkbox', { name: 'Tamamla: Görev 1', exact: true }).waitFor();
+        // The reminder of a task that came with the project is planned on the phone too (§3.3).
+        await phone.until('23: telefonda hatırlatma planlandı', () =>
+            phone.page.evaluate((id) => window.pisiDeveloper.notifications.scheduled().some((item) => item.extra?.taskId === id), source.reminderTaskId)
+        );
+        // The map draws its notes and its lines; its note with an image opens and the image comes down.
+        await phone.openFromMenu('maps');
+        const mapKey = `${MERGE_FOLDER}/${source.maps[0]}`;
+        await phone.tap(phone.page.locator(`[data-maps="list"] [data-map="${mapKey}"]`));
+        await phone.until('23: harita', async () => (await phone.screenName()) === 'map');
+        const viewport = phone.page.locator('[data-map="viewport"]');
+        await phone.until(
+            '23: haritanın notları ve çizgileri',
+            async () => (await viewport.getAttribute('data-nodes')) === '4' && (await viewport.getAttribute('data-edges')) === '3'
+        );
+        await phone.tap(phone.page.locator('.pisi-map-node', { hasText: 'Not 00001' }));
+        await phone.until('23: haritadan not', async () => (await phone.screenName()) === 'note');
+        const frame = phone.page.locator('.pisi-note-image');
+        await phone.until('23: görsel indi', async () => (await frame.getAttribute('data-attachment')) === 'local', 60000);
+        const imageKey = `${MERGE_FOLDER}/${source.images[0]}`;
+        assert(Buffer.from((await phone.read(imageKey)) || '', 'base64').equals(after.get(imageKey)), '23: görsel iki cihazda aynı', imageKey);
+        await phone.home();
+
+        const sourceAfter = await snapshotFolder(mergeSourcePath);
+        assert(JSON.stringify([...sourceAfter]) === JSON.stringify([...sourceBefore]), '23: kaynak proje değişmez (BV1)');
+        await assertSameProject('23');
+    });
+
     // ── 16. The server's rate limit answers with a Retry-After longer than the client waits inline. ──
     await scenario(16, 'sunucu hız sınırı: masaüstü Retry-After sonrası kendiliğinden yeniden dener', async () => {
         const retryAfter = 31;
@@ -1021,7 +1158,7 @@ try {
 
     console.log(`[matris] geçti: ${passed.map((item) => `${item.number} (${Math.round(item.ms / 1000)} sn)`).join(', ')}`);
     console.log(`[matris] 15. her senaryodan sonra iki cihazda Project Integrity yeni bulgu vermedi (${passed.length} denetim)`);
-    if (!only.length) assert(passed.length === 21, 'Matristeki 21 senaryonun hepsi çalıştı', passed);
+    if (!only.length) assert(passed.length === 22, 'Matristeki 22 senaryonun hepsi çalıştı', passed);
     if (process.env.PISI_SYNC_MATRIX_REPORT) {
         await fs.mkdir(path.dirname(path.resolve(process.env.PISI_SYNC_MATRIX_REPORT)), { recursive: true });
         await fs.writeFile(

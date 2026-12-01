@@ -1,5 +1,36 @@
 # PISI Güncelleme Takip Dosyası
 
+## 01-12-2026 — Proje birleştirme: senkron ve telefon (PB4)
+
+Test ve belge işi; uygulama davranışı ve dosya biçimi değişmedi. Proje ekleme artık senkronlu masaüstü ve telefonla
+birlikte uçtan uca sınanıyor (`docs/project-merge-plan.md` PB4).
+
+- İki cihazlı senaryo matrisine 23. senaryo (`scripts/sync-e2e-matrix.mjs`; matris 22 senaryo çalıştırır):
+    - eşleşmiş masaüstünde bugünün günlüğü açıkken Ayarlar → "Başka bir Pisi projesini bu projeye ekle" arayüzden
+      çalışır (`scripts/sync-e2e/desktop.mjs` `mergeProject()`); kaynak `scripts/sync-e2e/merge-source.mjs`: iki
+      harita, ilişkiler, görseller, sürüm 2 görevler, günlükler ve yarın 10:00'a hatırlatmalı bir görev;
+    - önizleme sayıları, temiz Integrity, projenin baştan yüklenmemesi, açık günlüğün yenilenmesi denetlenir; ekleme
+      yalnız eklenen klasöre, `diary/`'ye ve `.pisi/` otoritelerine yazar;
+    - eklenen ve birleşen her dosya sunucuya bir kez gider, başka dosya gitmez; alan ve cihaz kaydı aynı kalır;
+    - telefon bütün görevleri ve günlükleri alır; bugünün günlüğü aynı kimlikle tektir ve Pisi sekmesinde iki
+      projenin metnini gösterir; eklenen görev Görevler sekmesinde görünür, hatırlatması telefonda planlanır; eklenen
+      harita notları ve çizgileriyle çizilir, haritadan açılan notun görseli iner; kaynak klasör değişmez.
+- `scripts/electron-project-merge-e2e.mjs`: kaynağa bir iki dakika sonrasına hatırlatmalı görev eklendi; eklemeden
+  sonra masaüstü onu planlar ve bildirimi gösterir (plan §3.3).
+- Düzeltmeler:
+    - `scripts/generate-project-fixture.mjs` günlüklerin yan klasörünü oluşturmuyordu; üretilen projede Project
+      Integrity her günlük için `document-sidecar-missing` veriyordu. Artık oluşturur; `directories` sayısı da bunları
+      sayar. `tests/project-fixture-generator-v2.test.mjs` bütün raporun boş olduğunu, iki üreteç testi yan
+      klasörlerin varlığını denetler.
+    - Matrisin telefon denetimi, alt klasördeki notların henüz inmemiş eklerini eksik ek bulgusu sayıyordu; artık
+      eki notun klasörü ve `image/<sha>.png` referansıyla eşler.
+    - `.github/workflows/sync-server.yml` proje birleştirme dosyaları değişince de çalışır.
+    - `scripts/electron-tasks-integrity-e2e.mjs` CI'da Linux ve Windows'ta ara sıra düşüyordu: açık nottaki onarımdan
+      sonra Ayarlar projeyi yeniden denetlerken rapor düğmesiz "Denetleniyor…" gösteriyor, test bu ara durumu
+      "onarıldı" sanıp bir sonraki onarımın düğmesini bulamıyordu. Test artık raporun çizilmesini bekler.
+- Cihazda kabul: `docs/sync-qa.md` §7.1 (başka bir projeyi ekleme) ve `docs/mobile-qa.md` §4 "Senkron ve
+  eşleştirme"ye madde eklendi.
+
 ## 30-11-2026 — Proje birleştirme: Ayarlar arayüzü (PB3)
 
 Masaüstü işi; dosya biçimi değişmedi. Birleştirme artık Ayarlar'dan yapılabilir.

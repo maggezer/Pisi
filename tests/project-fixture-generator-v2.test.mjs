@@ -1,7 +1,8 @@
 // The project generator's version 2 tasks (scripts/generate-project-fixture.mjs
 // `taskModel: 2`, docs/task-plan.md G7): records in the shared normal form,
 // task blocks in their notes, the diary of every task day with the section
-// the rule gives, and no Project Integrity finding (GV14, GV15).
+// the rule gives, every diary's sidecar folder, and no Project Integrity finding
+// (GV14, GV15).
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -75,9 +76,14 @@ test('sürüm 2 görevli proje: bloklar notlarda, bölümler günlüklerde; Inte
         assert.deepEqual(section.taskIds, listPisiDiaryTaskIds(day, store.tasks), day);
     }
 
+    // No finding at all: every diary also has its sidecar folder, as the desktop makes it.
     const report = integrity.auditPisiProjectIntegrity(root);
     assert.deepEqual(
-        report.issues.filter((issue) => issue.domain === 'tasks').map((issue) => `${issue.code} ${issue.entityId || issue.path}`),
+        report.issues.map((issue) => `${issue.code} ${issue.entityId || issue.path}`),
         []
     );
+    for (const name of diaryFiles) {
+        const { sidecar } = JSON.parse(fs.readFileSync(path.join(root, 'diary', name), 'utf8')).pisi;
+        assert.ok(fs.statSync(path.join(root, 'diary', sidecar)).isDirectory(), sidecar);
+    }
 });

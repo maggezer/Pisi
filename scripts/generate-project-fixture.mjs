@@ -157,6 +157,8 @@ async function writeDiaryV2(projectFolder, days, withText, byDay) {
             : '';
         data.content = replacePisiDiaryTaskSection(text, isoDate, byDay.get(isoDate) || []) ?? text;
         await writeJson(path.join(projectFolder, ...getPisiDiaryNodeKey(isoDate).split('/')), data);
+        // Every document has its sidecar folder, as the desktop makes it (pisi-definition.md).
+        await fs.mkdir(path.join(projectFolder, 'diary', data.pisi.sidecar), { recursive: true });
     }
 }
 
@@ -217,6 +219,7 @@ async function writeDiary(projectFolder, days, today) {
         const data = makePisiDiaryDocumentData({ isoDate, id: formatPisiDocumentId('.node', uuid(`project-diary-${isoDate}`)), now: STAMP });
         data.content = `<div class="pisi-editor-block" data-pisi-block-id="blk_diary_${offset}" data-pisi-block-type="paragraph">${isoDate} günlüğü: yürüyüş, okuma ve toplantı.</div>`;
         await writeJson(path.join(projectFolder, ...getPisiDiaryNodeKey(isoDate).split('/')), data);
+        await fs.mkdir(path.join(projectFolder, 'diary', data.pisi.sidecar), { recursive: true });
     }
 }
 
@@ -339,7 +342,7 @@ export async function generatePisiProjectFixture(projectFolder, options = {}) {
         if (days.size) {
             await writeDiaryV2(projectFolder, days, withText, byDay);
             files += days.size + 1;
-            directories += 1;
+            directories += days.size + 1;
         }
     } else {
         if (taskCount) {
@@ -349,7 +352,7 @@ export async function generatePisiProjectFixture(projectFolder, options = {}) {
         if (diaryDays) {
             await writeDiary(projectFolder, diaryDays, today);
             files += diaryDays + 1;
-            directories += 1;
+            directories += diaryDays + 1;
         }
     }
     return {

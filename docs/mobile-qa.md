@@ -122,6 +122,7 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 - [ ] Bağlandıktan sonra Ayarlar'da proje adı, "Eşit" durumu ve son senkron saati görünür; masaüstündeki notlar Notlar sekmesine gelir.
 - [ ] Telefonda bir görev ve günlük yazın; birkaç saniye sonra (ya da "Şimdi eşitle" ile) masaüstünde bir sonraki turda görünür.
 - [ ] Uygulamayı tamamen kapatıp açın: eşleşme durur, yeniden eşleştirme istenmez.
+- [ ] **Başka bir projeyi ekleme (PB4):** masaüstünde Ayarlar → **Başka bir projeyi ekle** ile küçük bir deneme projesi eklendikten sonra telefonda "Şimdi eşitle": eklenen notlar (kendi klasöründe), harita, görevler ve günlükler gelir; aynı günün günlüğü tek günlükte "‹proje adı› projesinden" başlığıyla durur; Ayarlar → Proje'de Bütünlük "Sorun yok" yazar. Adımların tamamı `docs/sync-qa.md` §7.1'dedir.
 - [ ] Masaüstünde cihaz listesinden telefonu iptal edin: telefonda "bağlantısı masaüstünden kaldırıldı" uyarısı çıkar, notlar ve görevler telefonda kalır.
 
 ### Genel tarama (M10)

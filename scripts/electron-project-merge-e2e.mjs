@@ -23,7 +23,9 @@ import { assert, assertIntegrityClean, createPisiTasksE2E, diaryPath, readJson, 
 // strip, the result window with a clean Project Integrity; then the Explorer, the
 // task panel, the calendar, the map's lines, the one diary of 14 November with
 // both texts (in the open editor too), the image and the PDF of the copied note,
-// the property, Project Integrity, and the source's bytes are checked.
+// the property, Project Integrity, and the source's bytes are checked. The source
+// also has a task whose reminder is a minute or two away: once it is added, the
+// desktop plans and shows it (docs/project-merge-plan.md §3.3, PB4).
 
 // The data layer whose bytes the desktop accepts (tests/mobile-desktop-compat.test.mjs) makes the open project.
 // It is loaded by path: the mobile package has its own checks, the root checkJs does not cover it.
@@ -44,6 +46,7 @@ const FOLDER = 'Eski proje';
 // The source note with an image and a PDF in its sidecar.
 const MEETING_NOTE = 'Toplantı Notları.node';
 const MEETING_PDF = 'file/c0b5e49c4f24f5964ca1fd17270bb24279aaf87fdfa35a62bf2e6f1f038488ae.pdf';
+const REMINDER_TITLE = 'Kaynaktaki hatırlatma';
 process.env.PISI_TEST_CAPTURE_EXTERNAL = '1';
 const pisi = createPisiTasksE2E({ tempRoot, port: 9311, inspectPort: 9312 });
 const { waitUntil } = pisi;
@@ -82,6 +85,29 @@ async function makeSource() {
     const note = await readJson(path.join(sourcePath, 'Proje Planı.node'));
     note.properties = { prop_asama: { id: 'prop_asama', name: 'Aşama', type: 'text', value: 'Taslak' } };
     await writeJson(path.join(sourcePath, 'Proje Planı.node'), note);
+    // A task in the diary of 14 November whose reminder is the first whole minute a minute from now.
+    const project = createProject({ driver: createNodeFsDriver(sourcePath), now: () => new Date(), makeUuid: () => crypto.randomUUID() });
+    await project.open();
+    const at = new Date(Math.ceil((Date.now() + 60000) / 60000) * 60000);
+    const pad = (value) => String(value).padStart(2, '0');
+    const reminderAt = `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+    const created = await project.tasks.create({ title: REMINDER_TITLE, reminderAt }, { diaryDate: DAY });
+    assert(created.ok, 'the source task with a reminder', created);
+    await project.flush();
+    return created.task.id;
+}
+
+/** The desktop's notifications, written to the log in test mode (PISI_TEST_CAPTURE_EXTERNAL=1). */
+async function readNotifications() {
+    return fs
+        .readFile(path.join(tempRoot, 'user-data', 'pisi-notifications.log'), 'utf8')
+        .then((text) =>
+            text
+                .split('\n')
+                .filter(Boolean)
+                .map((line) => JSON.parse(line))
+        )
+        .catch(() => []);
 }
 
 async function makeTarget() {
@@ -150,7 +176,7 @@ async function readOpenLog() {
 }
 
 try {
-    await makeSource();
+    const reminderTaskId = await makeSource();
     await makeTarget();
     await fs.cp(sourcePath, brokenPath, { recursive: true });
     await fs.writeFile(path.join(brokenPath, '.pisi', 'tasks.json'), '{ "version": 2, "tasks": [');
@@ -190,7 +216,7 @@ try {
         `Object.fromEntries(Array.from(document.querySelectorAll('[data-pisi-merge-part="preview"] [data-pisi-merge-count]')).map((row) => [row.dataset.pisiMergeCount, row.querySelector('dd').textContent]))`
     );
     assert(
-        counts.notes === '4' && counts.maps === '1' && counts.diaryDaysAdded === '3' && counts.diaryDaysMerged === '1' && counts.tasks === '6',
+        counts.notes === '4' && counts.maps === '1' && counts.diaryDaysAdded === '3' && counts.diaryDaysMerged === '1' && counts.tasks === '7',
         'the preview counts what is added',
         counts
     );
@@ -350,13 +376,21 @@ try {
     );
     assert((await readJson(path.join(folderPath, 'Proje Planı.node'))).properties?.prop_asama?.value === 'Taslak', 'the property value');
 
+    // The added task's reminder is planned by the desktop and shown when its time comes (§3.3).
+    const reminder = await waitUntil(
+        'the reminder of the added task',
+        async () => (await readNotifications()).find((record) => record.taskId === reminderTaskId) || null,
+        180000
+    );
+    assert(reminder.body === REMINDER_TITLE, 'the notification names the task', reminder);
+
     await assertIntegrityClean(app, 'the merge');
     const sourceAfter = await snapshotBytes(sourcePath);
     assert(json([...sourceAfter.keys()].sort()) === json([...sourceBefore.keys()].sort()), 'the source has the same files (BV1)');
     for (const [key, value] of sourceBefore) assert(sourceAfter.get(key) === value, 'the source file is unchanged (BV1): ' + key);
 
     console.log(
-        '[E2E] Project merge passed: broken tasks.json and id collision refused without writes; preview counts, folder name, progress strip, clean Integrity in the result; Explorer, task panel, calendar, map lines, one merged diary (open editor too), image and PDF, property; source unchanged.'
+        '[E2E] Project merge passed: broken tasks.json and id collision refused without writes; preview counts, folder name, progress strip, clean Integrity in the result; Explorer, task panel, calendar, map lines, one merged diary (open editor too), image and PDF, property, the reminder of the added task; source unchanged.'
     );
 } finally {
     await pisi.stop();

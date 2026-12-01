@@ -51,7 +51,15 @@ test('üretici görevleri ve günlükleri ortak kurallarla yazar; mobil projeyi 
         assert.ok(store.tasks.every((task) => task.todoTag === `todo.${task.priority}.${task.dueDate.split('-').reverse().join('-')}`));
 
         const diary = fs.readdirSync(path.join(root, 'diary')).sort();
-        assert.deepEqual(diary, ['.pisi-diary', '2026-11-10.node', '2026-11-11.node', '2026-11-12.node', '2026-11-13.node', '2026-11-14.node']);
+        assert.deepEqual(
+            diary.filter((name) => !name.startsWith('inv_')),
+            ['.pisi-diary', '2026-11-10.node', '2026-11-11.node', '2026-11-12.node', '2026-11-13.node', '2026-11-14.node']
+        );
+        // Every diary has its sidecar folder, as the desktop makes it.
+        for (const name of diary.filter((item) => item.endsWith('.node'))) {
+            const { sidecar } = JSON.parse(fs.readFileSync(path.join(root, 'diary', name), 'utf8')).pisi;
+            assert.ok(fs.statSync(path.join(root, 'diary', sidecar)).isDirectory(), sidecar);
+        }
         const day = JSON.parse(fs.readFileSync(path.join(root, 'diary', '2026-11-14.node'), 'utf8'));
         assert.deepEqual([day.pisi.title, day.pisi.parentMap, day.pisi.diaryDate], ['14-11-2026', 'diary', '2026-11-14']);
         assert.equal(getPisiDiaryDateFromFileName('2026-11-14.node'), '2026-11-14');

@@ -239,6 +239,65 @@ export async function startDesktop({ projectPath, userDataPath, env = {} }) {
                 120000
             );
         },
+        /**
+         * Settings → "Başka bir Pisi projesini bu projeye ekle" (docs/project-merge-plan.md PB3):
+         * the folder dialog answers with PISI_TEST_MERGE_SOURCE_DIR (given at start), then the
+         * preview and "Ekle". Resolves with the preview (verdict, counts, blocker and warning
+         * codes) and, when it could be added, the result window's folder and Integrity state.
+         */
+        async mergeProject() {
+            await desktop.openSettings();
+            const started = await waitUntil('proje ekleme düğmesi', () =>
+                evaluate(`(() => {
+                    const button = document.querySelector('#pisi-e2e-settings [data-pisi-merge-action="start"]');
+                    if (!button || button.disabled) return null;
+                    button.click();
+                    return true;
+                })()`)
+            );
+            assert(started, 'Proje ekleme düğmesi');
+            const dialog = `document.querySelector('.pisi-project-merge-dialog')`;
+            await waitUntil(
+                'proje ekleme önizlemesi',
+                () =>
+                    evaluate(
+                        `${dialog}?.dataset.stage === 'preview' && Boolean(${dialog}.querySelector('[data-pisi-merge-part="preview"] [data-pisi-merge-verdict]'))`
+                    ),
+                60000
+            );
+            const preview = await evaluate(`(() => {
+                const part = ${dialog}.querySelector('[data-pisi-merge-part="preview"]');
+                return {
+                    verdict: part.querySelector('[data-pisi-merge-verdict]').dataset.pisiMergeVerdict,
+                    counts: Object.fromEntries(Array.from(part.querySelectorAll('[data-pisi-merge-count]')).map((row) => [row.dataset.pisiMergeCount, row.querySelector('dd')?.textContent || ''])),
+                    blockers: Array.from(part.querySelectorAll('[data-pisi-merge-blocker]')).map((item) => item.dataset.pisiMergeBlocker),
+                    warnings: Array.from(part.querySelectorAll('[data-pisi-merge-warning]')).map((item) => item.dataset.pisiMergeWarning),
+                    folder: part.querySelector('[data-pisi-merge-where="folder"] strong')?.textContent || null
+                };
+            })()`);
+            let result = null;
+            if (preview.verdict === 'ok') {
+                await evaluate(`(${dialog}.querySelector('[data-pisi-merge-action="apply"]').click(), true)`);
+                await waitUntil('proje eklendi', () => evaluate(`${dialog}?.dataset.stage === 'done'`), 120000);
+                const integrity = await waitUntil(
+                    'eklemeden sonra Integrity',
+                    () =>
+                        evaluate(`(() => {
+                            const state = document.querySelector('.pisi-project-merge-integrity')?.dataset.pisiMergeIntegrity;
+                            return state && state !== 'running' ? state : null;
+                        })()`),
+                    60000
+                );
+                result = {
+                    integrity,
+                    integrityText: await evaluate(`document.querySelector('.pisi-project-merge-integrity')?.textContent || ''`),
+                    folder: await evaluate(`document.querySelector('[data-pisi-merge-result-folder]')?.textContent || null`)
+                };
+            }
+            await evaluate(`(${dialog}.querySelector('[data-pisi-merge-action="cancel"]').click(), true)`);
+            await waitUntil('proje ekleme penceresi kapandı', () => evaluate(`!document.querySelector('.pisi-project-merge-overlay')`));
+            return { preview, result };
+        },
         async openNote(key) {
             const fullPath = abs(key);
             const name = path.basename(fullPath);

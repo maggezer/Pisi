@@ -127,9 +127,24 @@ async function auditInSettings() {
 
 const repairButtons = () => run(`Array.from(${SECTION}.querySelectorAll('.pisi-integrity-repair-one')).map((button) => button.dataset.repairAction)`);
 
+/**
+ * The "Onar" buttons of a drawn report, or null while the section audits again (it shows
+ * "Denetleniyor…" without any button then, e.g. after a repair of an open note).
+ */
+const settledRepairButtons = () =>
+    run(`(() => {
+        const section = ${SECTION};
+        if (!section?.querySelector('.pisi-integrity-status')) return null;
+        return Array.from(section.querySelectorAll('.pisi-integrity-repair-one')).map((button) => button.dataset.repairAction);
+    })()`);
+
 /** Clicks the "Onar" button of the first finding with `action`, accepts its confirmation and waits for the new report. */
 async function repairInSettings(action) {
-    const before = (await repairButtons()).length;
+    // The report of the previous repair is drawn before its buttons are counted or clicked.
+    const before = await waitUntil(action + ': report drawn', async () => {
+        const buttons = await settledRepairButtons();
+        return buttons?.includes(action) ? buttons.length : null;
+    });
     assert(
         await run(`(() => {
         const button = ${SECTION}.querySelector('.pisi-integrity-repair-one[data-repair-action=${json(action)}]');
@@ -142,7 +157,14 @@ async function repairInSettings(action) {
     const message = await waitUntil(action + ' confirmation', () => run("document.getElementById('pisi-confirm-message')?.textContent || null"));
     assert(/görev onarımı|task repair/i.test(message), action + ': confirmation names the repair', message);
     await run("document.getElementById('pisi-confirm-ok').click()");
-    await waitUntil(action + ' repaired', async () => (await repairButtons()).length < before, 30000);
+    await waitUntil(
+        action + ' repaired',
+        async () => {
+            const buttons = await settledRepairButtons();
+            return buttons !== null && buttons.length < before;
+        },
+        30000
+    );
 }
 
 try {
@@ -298,7 +320,8 @@ try {
         assert(section.taskIds.includes(lost.id) && section.taskIds.includes(PLACELESS) && section.last, 'today’s section names both', section);
     }
 
-    assert((await repairButtons()).length === 0, 'no task repair left', await repairButtons());
+    const left = await waitUntil('the last report drawn', () => settledRepairButtons());
+    assert(left.length === 0, 'no task repair left', left);
     await closeEditors();
     await assertIntegrityClean(app, 'after the repairs');
     const errors = await run('window.__pisiIntegrityErrors');
