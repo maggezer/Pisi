@@ -25,6 +25,9 @@ birlikte uçtan uca sınanıyor (`docs/project-merge-plan.md` PB4).
     - Matrisin telefon denetimi, alt klasördeki notların henüz inmemiş eklerini eksik ek bulgusu sayıyordu; artık
       eki notun klasörü ve `image/<sha>.png` referansıyla eşler.
     - `.github/workflows/sync-server.yml` proje birleştirme dosyaları değişince de çalışır.
+    - `scripts/electron-tasks-integrity-e2e.mjs` CI'da Linux ve Windows'ta ara sıra düşüyordu: açık nottaki onarımdan
+      sonra Ayarlar projeyi yeniden denetlerken rapor düğmesiz "Denetleniyor…" gösteriyor, test bu ara durumu
+      "onarıldı" sanıp bir sonraki onarımın düğmesini bulamıyordu. Test artık raporun çizilmesini bekler.
 - Cihazda kabul: `docs/sync-qa.md` §7.1 (başka bir projeyi ekleme) ve `docs/mobile-qa.md` §4 "Senkron ve
   eşleştirme"ye madde eklendi.
 
