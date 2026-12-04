@@ -174,7 +174,7 @@ jobs:
             - name: Install dependencies
               run: npm ci
 
-            - name: Build unsigned macOS packages
+            - name: Build unsigned macOS universal package
               run: |
                   npm run dist:mac -- \
                     -c.mac.identity=null \
@@ -187,17 +187,11 @@ jobs:
               run: |
                   set -euo pipefail
 
+                  version=$(node -p "require('./package.json').version")
                   dmg_count=$(find dist -maxdepth 1 -type f -name '*.dmg' | wc -l | tr -d ' ')
-                  zip_count=$(find dist -maxdepth 1 -type f -name '*.zip' | wc -l | tr -d ' ')
 
-                  [[ "$dmg_count" -ge 3 ]] || {
-                    echo "Expected x64, ARM64 and universal DMG packages; found $dmg_count." >&2
-                    find dist -maxdepth 1 -type f -print
-                    exit 1
-                  }
-
-                  [[ "$zip_count" -ge 3 ]] || {
-                    echo "Expected x64, ARM64 and universal ZIP packages; found $zip_count." >&2
+                  [[ "$dmg_count" -eq 1 && -s "dist/Pisi-$version-mac-universal.dmg" ]] || {
+                    echo "Expected exactly one universal DMG (Pisi-$version-mac-universal.dmg); found $dmg_count DMG files." >&2
                     find dist -maxdepth 1 -type f -print
                     exit 1
                   }
@@ -230,14 +224,14 @@ jobs:
                   mapfile -t debs < <(find dist -maxdepth 1 -type f -name '*.deb' -print)
                   mapfile -t appimages < <(find dist -maxdepth 1 -type f -name '*.AppImage' -print)
 
-                  [[ "${#debs[@]}" -ge 2 ]] || {
-                    echo "Expected x64 and ARM64 deb packages." >&2
+                  [[ "${#debs[@]}" -eq 1 ]] || {
+                    echo "Expected exactly one x64 deb package; found ${#debs[@]}." >&2
                     find dist -maxdepth 1 -type f -print
                     exit 1
                   }
 
-                  [[ "${#appimages[@]}" -ge 2 ]] || {
-                    echo "Expected x64 and ARM64 AppImage packages." >&2
+                  [[ "${#appimages[@]}" -eq 1 ]] || {
+                    echo "Expected exactly one x64 AppImage package; found ${#appimages[@]}." >&2
                     find dist -maxdepth 1 -type f -print
                     exit 1
                   }
