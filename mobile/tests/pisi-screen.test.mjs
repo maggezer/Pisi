@@ -43,14 +43,14 @@ const TASKS = [
 const tasksFile = (tasks = TASKS) => storeJson({ version: 2, updatedAt: null, tasks });
 const NOTES = { 'Ev.node': noteFile({ id: EV_ID, title: 'Ev' }) };
 
-async function start({ files = {}, deviceLanguage = 'tr-TR' } = {}) {
+async function start({ files = {}, deviceLanguage = 'tr-TR', storage = {} } = {}) {
     const platform = createFakePlatform();
     const memory = createMemoryProject(files);
     const errors = [];
     app = createApp({
         root,
         platform,
-        storage: createFakeStorage(),
+        storage: createFakeStorage(storage),
         systemTheme: createFakeSystemTheme(),
         deviceLanguage,
         project: memory.project,
@@ -210,14 +210,14 @@ describe('Pisi sekmesi: görevler', () => {
     it('grupları, tam genişlikte satırı ve meta satırını gösterir (G4, G5)', async () => {
         await start({ files: { '.pisi/tasks.json': tasksFile(), ...NOTES } });
         expect(all('.pisi-home-heading').map((heading) => heading.textContent)).toEqual(['Günlük', 'Görevler']);
-        expect(all('.pisi-task-group-title').map((title) => title.textContent)).toEqual(['Gecikmiş1', 'Bu gün2']);
-        expect(titles('overdue')).toEqual(['Kira ödemesi']);
+        // A late task is not carried to today (docs/task-plan.md §3.2.3).
+        expect(all('.pisi-task-group-title').map((title) => title.textContent)).toEqual(['Bu gün2']);
         expect(titles('day')).toEqual(['Sabah yürüyüşü', 'TÜBİTAK raporunun yöntem bölümünü gözden geçir']);
 
         const meta = (id) => all(`[data-task="${TASKS[id].id}"] .pisi-task-meta-item`).map((item) => item.textContent);
         expect(meta(0)).toEqual(['07:30', 'Orta', 'Her gün']);
         expect(meta(1)).toEqual(['10:00', 'Çok yüksek']);
-        expect(meta(2)).toEqual(['12 Kas', 'Yüksek', 'Ev']);
+        expect(meta(2)).toEqual([]);
         expect($(`[data-task="${TASKS[1].id}"] [data-priority]`).dataset.priority).toBe('5');
         expect($(`[data-task-toggle="${TASKS[0].id}"]`).getAttribute('aria-label')).toBe('Tamamla: Sabah yürüyüşü');
 
@@ -228,10 +228,13 @@ describe('Pisi sekmesi: görevler', () => {
         expect([$('[data-action="toggle-completed"]').getAttribute('aria-expanded'), titles('done')]).toEqual(['true', ['Dün biten']]);
     });
 
-    it('başka bir günde "Gecikmiş" görünmez; görevsiz günde boş durum ve ekleme satırı vardır', async () => {
+    it('geciken görev kendi gününde açıktır; görevsiz günde boş durum ve ekleme satırı vardır', async () => {
         await start({ files: { '.pisi/tasks.json': tasksFile(), ...NOTES } });
+        tap('[data-wheel="track"] [data-date="2026-11-12"]');
+        expect(titles('day')).toEqual(['Kira ödemesi']);
+        expect(all(`[data-task="${TASKS[2].id}"] .pisi-task-meta-item`).map((item) => item.textContent)).toEqual(['Yüksek', 'Ev']);
         tap('[data-wheel="track"] [data-date="2026-11-15"]');
-        expect([$('[data-group="overdue"]'), titles('day')]).toEqual([null, ['Yarınki iş']]);
+        expect(titles('day')).toEqual(['Yarınki iş']);
         tap('[data-wheel="track"] [data-date="2026-11-16"]');
         expect($('[data-tasks="empty"]').textContent).toBe('Bu gün için görev yok.');
         expect($('[data-action="add-task-input"]').placeholder).toBe('Görev ekle');
@@ -259,22 +262,46 @@ describe('Pisi sekmesi: görevler', () => {
         expect(snackbar()).toBe(null);
     });
 
-    it('"Geri al" 5 saniye sonra kaybolur; tamamlanan görev yeniden açılabilir', async () => {
+    it('"Geri al" 5 saniye sonra kaybolur; geçmiş günde tamamlanan görev o güne sayılır ve yeniden açılabilir', async () => {
         const { driver } = await start({ files: { '.pisi/tasks.json': tasksFile(), ...NOTES } });
+        tap('[data-wheel="track"] [data-date="2026-11-12"]');
         tap(`[data-task-toggle="${TASKS[2].id}"]`);
         await settle();
         expect(snackbar()).toBe('Görev tamamlandı.');
+        expect(storedTasks(driver)[2]).toMatchObject({ status: 'done', completedOn: '2026-11-12' });
         await vi.advanceTimersByTimeAsync(5000);
         expect(snackbar()).toBe(null);
-        expect($('[data-group="overdue"]')).toBe(null);
+        expect(titles('day')).toEqual([]);
 
         tap('[data-action="toggle-completed"]');
-        expect(titles('done')).toEqual(['Kira ödemesi', 'Dün biten']);
+        expect(titles('done')).toEqual(['Kira ödemesi']);
         expect($(`[data-task-toggle="${TASKS[2].id}"]`).getAttribute('aria-label')).toBe('Yeniden aç: Kira ödemesi');
         tap(`[data-task-toggle="${TASKS[2].id}"]`);
         await settle();
         expect(storedTasks(driver)[2].status).toBe('todo');
-        expect(titles('overdue')).toEqual(['Kira ödemesi']);
+        expect(titles('day')).toEqual(['Kira ödemesi']);
+        tap('[data-action="go-today"]');
+        expect(titles('day')).toEqual(['Sabah yürüyüşü', 'TÜBİTAK raporunun yöntem bölümünü gözden geçir']);
+    });
+
+    it('açılışta gün devri: dün yapılmayan tekrar dünde açık kalır, bugün yenisi; dünde işaretlenince görev bugünde kalır (§3.2.3)', async () => {
+        const walk = record(6, 'Akşam yürüyüşü', { dueDate: '2026-11-13', repeat: 'daily', diaryDate: '2026-11-13' });
+        const storage = { 'pisi.mobile.taskActiveDay': JSON.stringify({ day: '2026-11-13', previous: '2026-11-12' }) };
+        const { driver } = await start({ files: { '.pisi/tasks.json': tasksFile([...TASKS, walk]), ...NOTES }, storage });
+        expect(storedTasks(driver)[5]).toMatchObject({ dueDate: TODAY, missed: ['2026-11-13'] });
+        expect(titles('day')).toContain('Akşam yürüyüşü');
+
+        tap('[data-wheel="track"] [data-date="2026-11-13"]');
+        expect(titles('day')).toEqual(['Akşam yürüyüşü']);
+        tap(`[data-task-toggle="${walk.id}"]`);
+        await settle();
+        const stored = storedTasks(driver)[5];
+        expect(stored.dueDate).toBe(TODAY);
+        expect(stored.completions).toEqual([{ date: '2026-11-13', dueDate: '2026-11-13', at: NOW.toISOString() }]);
+        tap('[data-action="toggle-completed"]');
+        expect(titles('done')).toEqual(['Akşam yürüyüşü']);
+        tap('[data-action="go-today"]');
+        expect(titles('day')).toContain('Akşam yürüyüşü');
     });
 
     it('tekrar eden görev: tamamlanınca yeni kayıt açılmaz, ertesi güne ilerler ve bugün ☑ kalır; "Geri al" geri getirir (§3.2.3)', async () => {

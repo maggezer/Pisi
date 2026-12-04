@@ -386,7 +386,8 @@ Her faz: amaç → yapılacaklar → kabul kriterleri. Madde kimlikleri PR'larda
 3. **Görevler bölümü:**
     - Başlığı "Görevler".
     - Görevler şu gruplarda gösterilir:
-        - "Gecikmiş": yalnız seçili gün bugünse görünür.
+        - ~~"Gecikmiş": yalnız seçili gün bugünse görünür.~~ 04-12-2026'dan beri yok: geciken görev kendi gününde kalır,
+          tekrar eden görev bugüne gelir ve son açık gün o günde açık kalır (`docs/task-plan.md` §3.2.3).
         - "Bu gün".
         - "Tamamlanan (n)": varsayılan olarak kapalıdır.
     - Grupların tanımı `shared/task-views.mjs`'ten gelir.

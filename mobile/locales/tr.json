@@ -61,7 +61,6 @@
     "pisi.wheel": "Tarih çarkı",
     "pisi.openMenu": "Menüyü aç",
     "pisi.menu": "Menü",
-    "pisi.overdue": "Gecikmiş",
     "pisi.thisDay": "Bu gün",
     "pisi.completed": "Tamamlanan ({count})",
     "pisi.noTasks": "Bu gün için görev yok.",

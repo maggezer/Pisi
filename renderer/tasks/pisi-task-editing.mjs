@@ -270,7 +270,7 @@ async function createPisiDiaryTask(editor, note, { anchorRow, replace, title, fi
         else replace.innerHTML = '<br>';
         notifyPisiEditorTaskChange(editor);
     }
-    const row = window.makePisiPendingDiaryRow(section, title, { after: anchorRow?.closest?.('.pisi-diary-overdue') ? null : anchorRow });
+    const row = window.makePisiPendingDiaryRow(section, title, { after: anchorRow });
     const field = row.querySelector(PISI_TASK_TITLE_SELECTOR);
     if (focus) focusPisiTaskTitleField(field, caret);
     const sent = cleanPisiTaskTitle(title);

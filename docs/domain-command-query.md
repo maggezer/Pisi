@@ -40,7 +40,8 @@ Registered by `main/functions/task-domain.js`; the work is done by the task serv
 - `task.list.v1` (query): every task, the file version and `readOnly` (an unreadable `tasks.json` is never written).
 - `task.create.v1`: `{ task, target }`, target `{ noteId, notePath, afterBlockId }` or `{ diaryDate }`. Adds the block to a closed note, writes the diary sections of the task's days and creates a diary a task joins.
 - `task.update.v1`: field changes (not the place). A change of the due day rewrites the two days' sections; removing a "completed day" is a `completions` change here.
-- `task.complete.v1` / `task.reopen.v1`: the §3.2.3 rule; `complete` returns the `completion` that `reopen` takes back. An earlier completion is `TASK_COMPLETION_LOCKED`.
+- `task.complete.v1` / `task.reopen.v1`: the §3.2.3 rule; `complete` returns the `completion` that `reopen` takes back. An earlier completion is `TASK_COMPLETION_LOCKED`. `complete` takes `day`, the diary day of the ticked row: a past day's row counts on that day.
+- `task.rollover.v1`: the day rollover (§3.2.3). Repeating tasks with a fixed calendar whose due day has passed move on to today; the day this device last had Pisi open stays on its diary as a missed, open row (`missed`). The device's last day is kept in the app settings (`taskActiveDays`), not in the project. Writes nothing when no task is late.
 - `task.move.v1`: `{ target, fromNotePath }`; moves the block between closed notes and the sections.
 - `task.delete.v1`: sends the task to the Trash (a `task` item), removes its block from a closed note and its section rows.
 - `task.batch.v1`: `{ updates: [{ taskId, patch }] }`, one `tasks.json` write.

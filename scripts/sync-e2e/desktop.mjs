@@ -107,10 +107,17 @@ export async function startDesktop({ projectPath, userDataPath, env = {} }) {
     await fs.mkdir(userDataPath, { recursive: true });
     await fs.writeFile(path.join(userDataPath, 'pisi-settings.json'), JSON.stringify({ lastProjectFolder: projectPath }, null, 2));
     const port = await freePort();
+    const inspectPort = await freePort();
     const electronPath = /** @type {string} */ (require('electron'));
     const child = spawn(
         electronPath,
-        ['--remote-debugging-port=' + port, ...CHROMIUM_FLAGS, ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : []), repoRoot],
+        [
+            '--remote-debugging-port=' + port,
+            '--inspect=' + inspectPort,
+            ...CHROMIUM_FLAGS,
+            ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : []),
+            repoRoot
+        ],
         {
             cwd: repoRoot,
             env: { ...process.env, ...env, ELECTRON_ENABLE_LOGGING: '1', PISI_TEST_USER_DATA: userDataPath, PISI_SYNC_ALLOW_LOOPBACK_HTTP: '1' },
@@ -159,11 +166,25 @@ export async function startDesktop({ projectPath, userDataPath, env = {} }) {
     })()`);
 
     const evaluate = (expression) => cdp.evaluate(expression);
+    // The main process, over its inspector: connected on first use (a scenario that sets the task service clock).
+    let mainCdp = null;
+    async function evaluateMain(expression) {
+        if (!mainCdp) {
+            const target = await waitUntil('main inspector', async () => {
+                const response = await fetch('http://127.0.0.1:' + inspectPort + '/json/list');
+                return (await response.json())[0] || null;
+            });
+            mainCdp = new CdpClient(target.webSocketDebuggerUrl);
+            await mainCdp.open();
+        }
+        return mainCdp.evaluate(expression);
+    }
     const abs = (key) => path.join(projectPath, ...key.split('/'));
     const desktop = {
         projectPath,
         waitUntil,
         evaluate,
+        evaluateMain,
         insertText: (text) => cdp.request('Input.insertText', { text }),
         logs: () => logs,
         abs,
@@ -381,6 +402,7 @@ export async function startDesktop({ projectPath, userDataPath, env = {} }) {
         flush: () => evaluate('window.flushPisiPendingSaves()'),
         async stop() {
             cdp.close();
+            mainCdp?.close();
             if (child.exitCode === null) {
                 child.kill('SIGTERM');
                 await sleep(500);

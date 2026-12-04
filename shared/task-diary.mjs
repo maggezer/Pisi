@@ -5,7 +5,7 @@
 // tasks: readPisiDiaryTaskSection only tells whether a note's section is the
 // one the rule gives.
 
-import { getPisiLocalDay, getPisiTaskLatestCompletion, normalizePisiTaskDay } from './task-model.mjs';
+import { getPisiLocalDay, getPisiTaskLatestCompletion, getPisiTaskMissedDays, isPisiTaskMissedCompletion, normalizePisiTaskDay } from './task-model.mjs';
 import { PISI_DIARY_TASKS_BLOCK_TYPE, PISI_DIARY_TASKS_CLASS, findPisiElements } from './task-blocks.mjs';
 import { isPisiTaskId } from './ids.mjs';
 
@@ -27,7 +27,8 @@ export function getPisiTaskCompletedDay(task) {
 
 /**
  * Every day whose diary section lists the task, sorted: the day of its diary
- * (`diaryDate`), its due day and each day it was completed on.
+ * (`diaryDate`), its due day, each day it was completed on and each day a
+ * repeat of it was missed (`missed`, §3.2.3).
  */
 export function getPisiTaskDays(task) {
     if (!task || !isPisiTaskId(task.id)) return [];
@@ -39,6 +40,7 @@ export function getPisiTaskDays(task) {
         const day = normalizePisiTaskDay(entry?.date);
         if (day) days.add(day);
     }
+    for (const day of getPisiTaskMissedDays(task)) days.add(day);
     return [...days].sort();
 }
 
@@ -82,9 +84,13 @@ export function groupPisiTasksByDay(tasks) {
  * How a task looks on a day's diary (§3.2.2), or null when it is not on that day:
  * - `{ state: 'done', at, dueDate, locked }`: completed that day. For a
  *   repeating task `locked` is true unless it is the latest completion, the
- *   only one that can be taken back (§3.2.3).
+ *   only one that can be taken back (§3.2.3); a missed day's completion is
+ *   never locked.
  * - `{ state: 'open', status }` / `{ state: 'done', at, locked: false }`: due that day.
+ * - `{ state: 'open', status: 'todo', missed: true }`: a repeat missed that
+ *   day; it stays open there. A missed day that is completed (on any day) is done.
  * - `{ state: 'dated', status, dueDate }`: lives in that diary, dated another day (or undated).
+ * A task is never carried to another day: a late task shows on its own day only.
  */
 export function getPisiTaskStateOnDay(task, date) {
     const day = normalizePisiTaskDay(date);
@@ -92,33 +98,26 @@ export function getPisiTaskStateOnDay(task, date) {
     const onDay = completionsOf(task).filter((entry) => entry?.date === day);
     if (onDay.length) {
         const entry = onDay.reduce((latest, item) => (String(item.at) > String(latest.at) ? item : latest));
-        const latest = getPisiTaskLatestCompletion(task);
-        const locked = !latest || latest.at !== entry.at || latest.dueDate !== (entry.dueDate ?? null) || latest.date !== entry.date;
-        return { state: 'done', at: entry.at, dueDate: entry.dueDate ?? null, locked };
+        return { state: 'done', at: entry.at, dueDate: entry.dueDate ?? null, locked: isLockedCompletion(task, entry) };
     }
     if (getPisiTaskCompletedDay(task) === day)
         return { state: 'done', at: task.completedAt ?? null, dueDate: normalizePisiTaskDay(task.dueDate), locked: false };
     if (normalizePisiTaskDay(task.dueDate) === day) {
         return task.status === 'done' ? { state: 'done', at: task.completedAt ?? null, dueDate: day, locked: false } : { state: 'open', status: task.status };
     }
+    if (getPisiTaskMissedDays(task).includes(day)) {
+        const entry = completionsOf(task).find((item) => item?.dueDate === day);
+        return entry ? { state: 'done', at: entry.at, dueDate: day, locked: isLockedCompletion(task, entry) } : { state: 'open', status: 'todo', missed: true };
+    }
     if (normalizePisiTaskDay(task.diaryDate) === day) return { state: 'dated', status: task.status, dueDate: normalizePisiTaskDay(task.dueDate) };
     return null;
 }
 
-/**
- * Open tasks due before `today`, for the group drawn above today's section;
- * never written to a file. Tasks already in today's section are left out.
- * Oldest due day first, then the higher priority, then the id.
- */
-export function listPisiOverdueTasks(tasks, today) {
-    const day = normalizePisiTaskDay(today);
-    if (!day) return [];
-    return (Array.isArray(tasks) ? tasks : [])
-        .filter((task) => {
-            const due = normalizePisiTaskDay(task?.dueDate);
-            return due && due < day && task.status !== 'done' && !getPisiTaskDays(task).includes(day);
-        })
-        .sort((a, b) => (a.dueDate !== b.dueDate ? (a.dueDate < b.dueDate ? -1 : 1) : (b.priority ?? 3) - (a.priority ?? 3) || (a.id < b.id ? -1 : 1)));
+/** Can this completion no longer be taken back? Only the latest one moves the task back; a missed day's never moved it. */
+function isLockedCompletion(task, entry) {
+    if (isPisiTaskMissedCompletion(task, entry)) return false;
+    const latest = getPisiTaskLatestCompletion(task);
+    return !latest || latest.at !== entry.at || latest.dueDate !== (entry.dueDate ?? null) || latest.date !== entry.date;
 }
 
 /**

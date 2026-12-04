@@ -41,10 +41,11 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
         new MutationObserver(mark).observe(document, { childList: true, subtree: true });
     });
     await page.reload();
-    // The day's section: twelve tasks due today and the 500 daily tasks (every tenth) whose next occurrence is today; above it
-    // the overdue open tasks (§3.2.2). The Pisi tab reads tasks.json and the day's diary before the project is walked (M5).
+    // The day's section: twelve tasks due today and the 500 daily tasks (every tenth) whose next occurrence is today. The
+    // late open tasks stay on their own days (§3.2.3). The Pisi tab reads tasks.json and the day's diary before the project
+    // is walked (M5).
     await expect(page.locator('[data-group="day"] .pisi-task-title')).toHaveCount(511);
-    await expect(page.locator('[data-group="overdue"] .pisi-task-title')).toHaveCount(1776);
+    await expect(page.locator('[data-group="overdue"]')).toHaveCount(0);
     await expect(page.locator('[data-diary="text"]')).toHaveValue(/^2026-11-14 günlüğü/);
     const startup = await page.evaluate(() => window.pisiStartup);
     await shot(page, '94-large-pisi');

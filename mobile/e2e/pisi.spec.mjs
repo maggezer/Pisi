@@ -70,8 +70,8 @@ test('görevler: gruplar, iki satıra saran başlık, saat ve öncelik; tamamlam
     await open(page);
     await loadSampleProject(page);
 
-    await expect(group(page, 'overdue').locator('.pisi-task-group-title')).toContainText('Gecikmiş');
-    await expect(taskTitles(page, 'overdue')).toHaveText(['Kira ödemesi']);
+    // A late task is not carried to today (docs/task-plan.md §3.2.3): "Kira ödemesi" stays on 12 November.
+    await expect(group(page, 'overdue')).toHaveCount(0);
     // The day's section (docs/task-plan.md §3.2.2): its own tasks by time and priority, then the undated task living in today's diary.
     await expect(taskTitles(page, 'day')).toHaveText([
         'Sabah yürüyüşü',
@@ -93,7 +93,6 @@ test('görevler: gruplar, iki satıra saran başlık, saat ve öncelik; tamamlam
     expect(rowBox.width).toBeGreaterThan(page.viewportSize().width - 40);
     // G5: the planned time and the priority are on the meta line.
     await expect(long.locator('.pisi-task-meta-item')).toHaveText(['10:00', 'Çok düşük']);
-    await expect(group(page, 'overdue').locator('.pisi-task-meta-item')).toHaveText(['12 Kas', 'Düşük']);
     await expect(wheelDay(page, TODAY).locator('.pisi-day-dot')).toHaveCount(2);
     await expect(wheelDay(page, '2026-11-12').locator('.pisi-day-dot-tasks')).toHaveCount(1);
     await page.getByRole('status').waitFor({ state: 'detached' });
@@ -134,7 +133,7 @@ test('görevler: gruplar, iki satıra saran başlık, saat ve öncelik; tamamlam
     await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
-test('S20: uygulama açılınca bugünün günlüğü, günün görevleri ve gecikenler ek dokunuş olmadan görünür', async ({ page }) => {
+test('S20: uygulama açılınca bugünün günlüğü ve günün görevleri ek dokunuş olmadan görünür; geciken görev bugüne gelmez', async ({ page }) => {
     await open(page);
     await loadSampleProject(page);
     // A cold start: nothing is tapped after the app comes up.
@@ -142,14 +141,14 @@ test('S20: uygulama açılınca bugünün günlüğü, günün görevleri ve gec
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     await expect(dayTitle(page)).toHaveText('Cumartesi, 14 Kasım');
     await expect(diary(page)).toHaveValue('Örnek proje yüklendi.');
-    await expect(taskTitles(page, 'overdue')).toHaveText(['Kira ödemesi']);
+    await expect(group(page, 'overdue')).toHaveCount(0);
     await expect(taskTitles(page, 'day')).toHaveText([
         'Sabah yürüyüşü',
         'TÜBİTAK raporunun yöntem bölümünü gözden geçir',
         'Market alışverişi',
         'Okuma listesini düzenle'
     ]);
-    for (const locator of [diary(page), group(page, 'overdue'), group(page, 'day')]) await expect(locator).toBeInViewport();
+    for (const locator of [diary(page), group(page, 'day')]) await expect(locator).toBeInViewport();
     // The day's diary file holds the day's section with the ids only (§3.2.2); the screen draws the rest.
     const today = await readProjectJson(page, `diary/${TODAY}.node`);
     const ids = (await storedTasks(page)).filter((task) => task.diaryDate === TODAY || task.dueDate === TODAY).map((task) => task.id);
@@ -243,7 +242,6 @@ test('gün üç yolla değişir: çark, içerikte kaydırma ve tarih seçici', a
     await expect(dayTitle(page)).toHaveText('Cuma, 13 Kasım');
     await expect(page.locator('.pisi-day-today')).toBeHidden();
     await expect(page.locator('[data-action="go-today"]')).toBeVisible();
-    await expect(group(page, 'overdue')).toHaveCount(0);
     await expect(wheelDay(page, '2026-11-13')).toHaveAttribute('aria-pressed', 'true');
     await expect(wheelDay(page, TODAY)).toHaveAttribute('aria-pressed', 'false');
     await expect(wheelDay(page, TODAY)).toHaveAttribute('aria-current', 'date');
@@ -330,8 +328,8 @@ test('%130 yazıda taşma yok, dokunma hedefleri 48 px; İngilizcede metinler ç
     await expect(dayTitle(page)).toHaveText('Saturday, 14 November');
     await expect(page.locator('.pisi-day-today')).toHaveText('Today');
     await expect(page.locator('.pisi-wheel-month')).toHaveText('Nov');
-    await expect(group(page, 'overdue').locator('.pisi-task-group-title')).toContainText('Overdue');
-    await expect(group(page, 'overdue').locator('.pisi-task-meta-item')).toHaveText(['12 Nov', 'Low']);
+    await expect(group(page, 'day').locator('.pisi-task-group-title')).toContainText('This day');
+    await expect(group(page, 'day').locator('.pisi-task').first().locator('.pisi-task-meta-item')).toHaveText(['07:30', 'Medium', 'Every day']);
     await page.evaluate(() => (document.documentElement.style.fontSize = ''));
     await shot(page, '19-pisi-english');
 });

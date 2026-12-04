@@ -9,8 +9,9 @@
 // The two pair through their own pairing screens (code and verification number). Every
 // scenario then runs on that pair, in order; after each one, Project Integrity — the
 // desktop's in the app, the same audit in Node on the phone's copy — reports nothing new
-// (scenario 15). Scenarios 18–22 are the task model's (docs/task-plan.md G9); 23 adds
-// another project on the desktop (docs/project-merge-plan.md PB4). The destructive
+// (scenario 15). Scenarios 18–22 are the task model's (docs/task-plan.md G9), 24 the day
+// rollover of a late repeat (§3.2.3); 23 adds another project on the desktop
+// (docs/project-merge-plan.md PB4). The destructive
 // scenarios (revoke, rollback) come last.
 //
 // `npm run test:sync-server` runs it when PISI_SYNC_MATRIX_E2E=1 (CI: sync-server.yml,
@@ -342,26 +343,30 @@ try {
     });
 
     // ── 4. The same day's diary is new on both devices: one diary, both texts. ───────────
-    // It runs before 3: completing a task today puts it in today's diary (docs/task-plan.md §3.2.2),
-    // and this scenario needs a day without a diary on either device.
+    // Today's diary is there from the start (the fixture's late daily task came to today when the desktop
+    // opened, docs/task-plan.md §3.2.3), so the scenario writes a later day that has a diary on neither device.
     await scenario(4, 'aynı gün iki cihaz günlük yazar', async () => {
-        assert(!(await desktop.exists(DIARY)) && (await phone.read(DIARY)) === null, '4: günün günlüğü iki cihazda da yok');
+        const day = await dayWithoutDiary(addDays(today, 2));
+        const key = `diary/${day}.node`;
         phone.offline = true;
         await phone.home();
+        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${day}"]`));
         await phone.page.locator('[data-diary="text"]').fill('Telefonun günlüğü S4');
         await phone.page.locator('[data-diary="text"]').blur();
-        await phone.until('4: telefonda günlük', async () => (await phone.read(DIARY))?.includes('Telefonun günlüğü S4'));
-        await desktop.evaluate(`window.pisiProject.getOrCreateDiaryNode(window.currentProjectFolder, '${today}')`);
-        await desktop.openNote(DIARY);
+        await phone.until('4: telefonda günlük', async () => (await phone.read(key))?.includes('Telefonun günlüğü S4'));
+        await desktop.evaluate(`window.pisiProject.getOrCreateDiaryNode(window.currentProjectFolder, '${day}')`);
+        await desktop.openNote(key);
         await desktop.typeAtEditorEnd('Masaüstünün günlüğü S4');
         await desktop.flush();
         await desktop.syncOk('4');
         phone.offline = false;
         await exchange('4');
-        const diary = await desktop.read(DIARY);
+        const diary = await desktop.read(key);
         assert(diary.includes('Telefonun günlüğü S4') && diary.includes('Masaüstünün günlüğü S4'), '4: tek günlükte iki metin');
-        const stray = [...(await desktop.files((key) => /Günlük çakışması/.test(key))).keys()];
+        const stray = [...(await desktop.files((name) => /Günlük çakışması/.test(name))).keys()];
         assert(stray.length === 0, '4: günlük çakışma kopyası oluşmaz', stray);
+        await phone.home();
+        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${today}"]`));
         await assertSameProject('4');
     });
 
@@ -871,6 +876,99 @@ try {
         await assertSameProject('22');
     });
 
+    // 24. A late repeat (docs/task-plan.md §3.2.3): each device brings it to today on its own; the days each had Pisi
+    // open stay as missed days and come together (a union, no conflict). The phone then ticks yesterday on its own
+    // day while the desktop completes today: both completions stay, the task moves on once.
+    await scenario(24, 'iki cihaz geciken tekrarı ayrı ayrı bugüne getirir; telefon dünü kendi gününde işaretler', async () => {
+        const id = 'task_matrix_s24_0001';
+        const [twoDaysAgo, yesterday] = [addDays(today, -2), addDays(today, -1)];
+        // Made two days ago and seen that day; not brought forward since.
+        await desktop.evaluateMain(`(setPisiTaskServiceClock(() => new Date(${JSON.stringify(twoDaysAgo + 'T12:00:00')})), true)`);
+        let created;
+        try {
+            created = await desktopTask('task.create.v1', {
+                task: { id, title: 'Matris S24 spor', repeat: 'daily', dueDate: twoDaysAgo },
+                target: { diaryDate: twoDaysAgo }
+            });
+        } finally {
+            await desktop.evaluateMain('(setPisiTaskServiceClock(null), true)');
+        }
+        assert(created?.ok, '24: görev oluşturulur', created);
+        await desktop.syncOk('24');
+        // The phone gets it and brings it to today itself; its last open day is today, so only the day it was seen stays.
+        await phone.syncNow('24: görev telefona');
+        const onPhone = await phone.until('24: telefonda bugüne geldi', async () => {
+            const task = await storedTask(phone, id);
+            return task?.dueDate === today ? task : null;
+        });
+        phone.offline = true;
+        assert(JSON.stringify(onPhone.missed) === JSON.stringify([twoDaysAgo]), '24: telefonda görüldüğü gün açık kalır', onPhone);
+        // The desktop had Pisi open yesterday: it brings the task to today with yesterday as a missed day too.
+        await desktop.evaluateMain(
+            `(setPisiTaskActiveDayStore({ read: () => ({ day: ${JSON.stringify(yesterday)}, previous: null }), write: () => {} }), true)`
+        );
+        let rolled;
+        try {
+            rolled = await desktop.evaluate('window.rolloverPisiTasks()');
+        } finally {
+            await desktop.evaluateMain('(setPisiTaskActiveDayStore(null), true)');
+        }
+        assert(rolled?.ok && rolled.changed, '24: masaüstü bugüne getirir', rolled);
+        const onDesktop = await storedTask(desktop, id);
+        assert(
+            onDesktop.dueDate === today && JSON.stringify(onDesktop.missed) === JSON.stringify([twoDaysAgo, yesterday]),
+            '24: masaüstünde iki gün açık kalır',
+            onDesktop
+        );
+        await desktop.syncOk('24');
+        phone.offline = false;
+        await exchange('24');
+        for (const [side, device] of [
+            ['masaüstünde', desktop],
+            ['telefonda', phone]
+        ]) {
+            const task = await storedTask(device, id);
+            assert(
+                task?.dueDate === today && JSON.stringify(task.missed) === JSON.stringify([twoDaysAgo, yesterday]) && task.completions.length === 0,
+                `24: ${side} kaçırılan günler birleşir`,
+                task
+            );
+            for (const day of [twoDaysAgo, yesterday, today]) {
+                assert((await sectionIds(device, day))?.includes(id), `24: ${side} ${day} bölümünde`, await sectionIds(device, day));
+            }
+        }
+        assert(!(await conflictLog()).some((entry) => entry.recordId === id), '24: çakışma yok', await conflictLog());
+        await assertSameProject('24: devir');
+
+        // The phone, offline, ticks yesterday on yesterday's page; the desktop completes today.
+        phone.offline = true;
+        await phone.home();
+        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${yesterday}"]`));
+        await phone.tap(phone.page.getByRole('checkbox', { name: 'Tamamla: Matris S24 spor' }));
+        await phone.until('24: telefonda dün tamamlandı', async () => (await storedTask(phone, id))?.completions?.length === 1);
+        const completed = await desktopTask('task.complete.v1', { taskId: id, day: today });
+        assert(completed?.ok, '24: masaüstünde bugün tamamlanır', completed);
+        await desktop.syncOk('24');
+        phone.offline = false;
+        await exchange('24');
+        for (const [side, device] of [
+            ['masaüstünde', desktop],
+            ['telefonda', phone]
+        ]) {
+            const task = await storedTask(device, id);
+            const days = task?.completions.map((entry) => `${entry.date}/${entry.dueDate}`).sort();
+            assert(
+                task?.dueDate === tomorrow && JSON.stringify(days) === JSON.stringify([`${yesterday}/${yesterday}`, `${today}/${today}`]),
+                `24: ${side} iki tamamlama, görev yarına ilerler`,
+                task
+            );
+            assert((await sectionIds(device, tomorrow))?.includes(id), `24: ${side} yarının bölümünde`, await sectionIds(device, tomorrow));
+        }
+        await phone.home();
+        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${today}"]`));
+        await assertSameProject('24');
+    });
+
     // ── 23. Another project is added on the synced desktop: the phone gets all of it. ────
     // docs/project-merge-plan.md PB4: Settings → "Başka bir Pisi projesini bu projeye ekle" with
     // today's diary open in the editor; the merge is an ordinary local change (BV7): the space,
@@ -1158,7 +1256,7 @@ try {
 
     console.log(`[matris] geçti: ${passed.map((item) => `${item.number} (${Math.round(item.ms / 1000)} sn)`).join(', ')}`);
     console.log(`[matris] 15. her senaryodan sonra iki cihazda Project Integrity yeni bulgu vermedi (${passed.length} denetim)`);
-    if (!only.length) assert(passed.length === 22, 'Matristeki 22 senaryonun hepsi çalıştı', passed);
+    if (!only.length) assert(passed.length === 23, 'Matristeki 23 senaryonun hepsi çalıştı', passed);
     if (process.env.PISI_SYNC_MATRIX_REPORT) {
         await fs.mkdir(path.dirname(path.resolve(process.env.PISI_SYNC_MATRIX_REPORT)), { recursive: true });
         await fs.writeFile(

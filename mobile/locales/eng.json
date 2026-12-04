@@ -61,7 +61,6 @@
     "pisi.wheel": "Date wheel",
     "pisi.openMenu": "Open menu",
     "pisi.menu": "Menu",
-    "pisi.overdue": "Overdue",
     "pisi.thisDay": "This day",
     "pisi.completed": "Completed ({count})",
     "pisi.noTasks": "No tasks for this day.",

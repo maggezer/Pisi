@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { completePisiTask, normalizePisiTask, reopenPisiTask } from '../shared/task-model.mjs';
+import { completePisiTask, normalizePisiTask, reopenPisiTask, rollPisiTaskForward } from '../shared/task-model.mjs';
 import {
     getPisiTaskCalendarSummary,
     getPisiTaskDayChanges,
@@ -8,7 +8,6 @@ import {
     getPisiTaskStateOnDay,
     groupPisiTasksByDay,
     listPisiDiaryTaskIds,
-    listPisiOverdueTasks,
     makePisiDiaryTaskSectionHtml,
     readPisiDiaryTaskSection,
     replacePisiDiaryTaskSection
@@ -73,29 +72,47 @@ test('§3.2.3: her gün tekrar eden "Spor" adım adım (tablo)', () => {
             }
         },
         {
-            name: '5. 23-11deki tekrar yapılmadan 25-11 gelir: gecikende; 25-11de tamamlanınca 26-11e ilerler, 23-11den kalkar',
+            name: '5. 23-11deki tekrar yapılmadan 24-11 gelir (Pisi 23-11de açıktı): gün devri görevi 24-11e taşır, 23-11 açık kalır',
+            run: (task) => rollPisiTaskForward(task, { today: '2026-11-24', activeDay: '2026-11-23', now: at(24, 6) }).task,
+            expect: (task, before) => {
+                assert.deepEqual([task.dueDate, task.missed], ['2026-11-24', ['2026-11-23']]);
+                assert.deepEqual(getPisiTaskDayChanges(before, task), { added: ['2026-11-24'], removed: [], days: ['2026-11-24'] });
+                assert.deepEqual(states(task, ['2026-11-23', '2026-11-24']), { '2026-11-23': 'open', '2026-11-24': 'open' });
+                assert.equal(getPisiTaskStateOnDay(task, '2026-11-23').missed, true, '23-11 bugüne gelmez, kendi gününde açık kalır');
+                assert.deepEqual(getPisiTaskCalendarSummary([task]).get('2026-11-23'), { total: 1, open: 1, completed: 0 });
+            }
+        },
+        {
+            name: '6. 23-11 günlüğünde ☑: tamamlama 23-11de sayılır, görev 24-11de kalır; geri alınabilir',
             run: (task) => {
+                const missed = completePisiTask(task, { now: at(24, 20), day: '2026-11-23' });
+                assert.deepEqual(missed.completion, { date: '2026-11-23', dueDate: '2026-11-23', at: at(24, 20).toISOString(), status: 'todo' });
+                const undone = reopenPisiTask(missed.task, missed.completion, { now: at(24, 21) });
                 assert.deepEqual(
-                    listPisiOverdueTasks([task], '2026-11-25').map((item) => item.id),
-                    [task.id]
+                    [undone.task.dueDate, undone.task.missed, undone.task.completions.length],
+                    ['2026-11-24', ['2026-11-23'], task.completions.length]
                 );
-                return completePisiTask(task, { now: at(25, 20) }).task;
+                return completePisiTask(task, { now: at(24, 22), day: '2026-11-23' }).task;
             },
             expect: (task, before) => {
-                assert.deepEqual(task.completions.at(-1), { date: '2026-11-25', dueDate: '2026-11-23', at: at(25, 20).toISOString() });
-                assert.equal(task.dueDate, '2026-11-26');
-                assert.deepEqual(getPisiTaskDayChanges(before, task), {
-                    added: ['2026-11-25', '2026-11-26'],
-                    removed: ['2026-11-23'],
-                    days: ['2026-11-23', '2026-11-25', '2026-11-26']
+                assert.equal(task.dueDate, '2026-11-24');
+                assert.deepEqual(getPisiTaskDayChanges(before, task).days, []);
+                assert.deepEqual(states(task, ['2026-11-23', '2026-11-24']), { '2026-11-23': 'done', '2026-11-24': 'open' });
+                assert.equal(getPisiTaskStateOnDay(task, '2026-11-23').locked, false);
+                assert.equal(getPisiTaskStateOnDay(task, '2026-11-22').locked, false, 'kaçırılan günün tamamlaması kilidi değiştirmez');
+            }
+        },
+        {
+            name: '7. Pisi 25-11 ve 26-11de açılmadan 27-11 gelir: yalnız açık olunan son gün (24-11) yazılır',
+            run: (task) => rollPisiTaskForward(task, { today: '2026-11-27', activeDay: '2026-11-24', now: at(27, 8) }).task,
+            expect: (task) => {
+                assert.deepEqual([task.dueDate, task.missed], ['2026-11-27', ['2026-11-23', '2026-11-24']]);
+                assert.deepEqual(states(task, ['2026-11-24', '2026-11-25', '2026-11-26', '2026-11-27']), {
+                    '2026-11-24': 'open',
+                    '2026-11-25': null,
+                    '2026-11-26': null,
+                    '2026-11-27': 'open'
                 });
-                assert.deepEqual(states(task, ['2026-11-23', '2026-11-24', '2026-11-25', '2026-11-26']), {
-                    '2026-11-23': null,
-                    '2026-11-24': null,
-                    '2026-11-25': 'done',
-                    '2026-11-26': 'open'
-                });
-                assert.deepEqual(listPisiOverdueTasks([task], '2026-11-25'), []);
             }
         }
     ];
@@ -138,16 +155,17 @@ test('tekrarsız görevin tamamlanma günü completedOn; sürüm 1 kaydında com
     assert.deepEqual(getPisiTaskDays({ ...legacy, status: 'todo' }), ['2026-11-18']);
 });
 
-test('bugünün gecikenleri: açık, bugünden önce biten ve bugünün bölümünde olmayan görevler', () => {
-    const old = create({ title: 'Eski', dueDate: '2026-11-15', priority: 2 });
-    const older = create({ title: 'Daha eski', dueDate: '2026-11-10' });
-    const urgent = create({ title: 'Acil', dueDate: '2026-11-15', priority: 5 });
-    const done = completePisiTask(create({ title: 'Bitti', dueDate: '2026-11-12' }), { now: at(13) }).task;
-    const inToday = create({ title: 'Bugünün günlüğünde', noteId: null, diaryDate: '2026-11-21', dueDate: '2026-11-14' });
-    assert.deepEqual(
-        listPisiOverdueTasks([old, older, urgent, done, inToday], '2026-11-21').map((task) => task.title),
-        ['Daha eski', 'Acil', 'Eski']
-    );
+test('geciken görev bugüne gelmez: kendi gününde açık kalır, bugünün bölümüne girmez', () => {
+    const late = create({ title: 'Dün bitecekti', noteId: null, diaryDate: '2026-11-20', dueDate: '2026-11-20' });
+    const daily = create({ title: 'Her gün', dueDate: '2026-11-20', repeat: 'daily' });
+    for (const task of [late, daily]) {
+        assert.deepEqual(listPisiDiaryTaskIds('2026-11-21', [task]), [], task.title);
+        assert.deepEqual(getPisiTaskStateOnDay(task, '2026-11-20'), { state: 'open', status: 'todo' }, task.title);
+    }
+    // Ticked in its own (past) diary, a task that does not repeat counts as done on that day.
+    const done = completePisiTask(late, { now: at(21, 9), day: '2026-11-20' }).task;
+    assert.deepEqual([done.completedOn, getPisiTaskDays(done)], ['2026-11-20', ['2026-11-20']]);
+    assert.equal(getPisiTaskStateOnDay(done, '2026-11-20').state, 'done');
 });
 
 test("bölüm HTML'i §3.2.2 biçiminde; boş günde bölüm yok; geçersiz ve tekrarlanan kimlik düşer", () => {

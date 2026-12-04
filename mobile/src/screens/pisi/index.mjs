@@ -1,7 +1,7 @@
 // The Pisi tab, the start screen: the selected day's diary and tasks, the
 // date wheel in the corner and the menu button (docs/mobile-plan.md M5). The
-// tasks are the day's diary section and, today, the overdue ones, shown as
-// soon as the app opens without another tap (docs/task-plan.md §1.3, G8).
+// tasks are the day's diary section, shown as soon as the app opens without
+// another tap (docs/task-plan.md §1.3, G8); a late task stays on its own day.
 //
 // Unlike the other screens it is built once and then updated in place: the
 // diary is typed into directly and the wheel is scrolled, and neither would
@@ -146,7 +146,7 @@ export function createPisiScreen({
             renderTaskGroups({
                 t,
                 locale,
-                groups: groupDayTasks(tasks.getTasks(), { selectedDate, today }),
+                groups: groupDayTasks(tasks.getTasks(), { selectedDate }),
                 selectedDate,
                 today,
                 loaded: tasks.isLoaded(),

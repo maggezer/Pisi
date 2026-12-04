@@ -1,5 +1,38 @@
 # PISI Güncelleme Takip Dosyası
 
+## 04-12-2026 — Geciken görev kendi gününde kalır
+
+Kullanıcı bildirimi: masaüstünde ve telefonda dün tamamlanmayan görev bugüne geliyor, tekrar eden görev bugünde bir
+daha görünüyordu. Kullanıcının kararları: yapılmayan görev o günde kalır; tekrar eden görevin dünü açık kalır, bugün
+yeni tekrar görünür; Pisi'nin açılmadığı günler için tekrar oluşmaz; geçmiş bir günde işaretlenen görev o güne sayılır.
+
+- Bugünün günlüğündeki "Gecikenler" grubu (telefonda "Gecikmiş") kalktı. Geciken görev kendi gününün günlüğünde açık
+  kalır; görev panelinin "Geciken" süzgeci ve öncelik sırası değişmedi.
+- Gün devri: takvimli tekrar eden (`daily`, `weekdays`, `weekly`, `biweekly`, `monthly`) ve bitiş günü geçmiş görev, Pisi
+  açılınca, açıkken gün değişince, pencere/uygulama öne gelince (gün değiştiyse) ve senkronla görev gelince bugüne ya da
+  kuralın sonraki ilk tarihine gelir. Cihazın Pisi'yi en son açık tuttuğu gün (bilinmiyorsa görevin yazıldığı bitiş günü)
+  o günün günlüğünde açık satır olarak kalır; açılmayan günler için satır oluşmaz. Masaüstünde `task.rollover.v1`,
+  telefonda `TaskRepo.rollover` (`mobile/src/app/task-rollover.mjs`); kural `shared/task-model.mjs`
+  (`rollPisiTaskForward`, `listPisiTaskRollovers`, `stepPisiTaskActiveDay`). Son açık gün cihaz ayarıdır
+  (`pisi-settings.json` `taskActiveDays`, telefonda `pisi.mobile.taskActiveDay`) ve masaüstünde atomik mutation
+  commit edildikten sonra yazılır.
+- Tamamlama günü: `task.complete.v1` (ve telefonda `complete(id, { day })`) işaretlenen satırın gününü alır; geçmiş bir
+  günün satırı o güne, öteki her işaret bugüne sayılır. Yapılmayan günün işareti yalnız o günün tamamlamasını yazar,
+  görevi ilerletmez ve kilitlenmez; geri alınınca gün yeniden açılır.
+- Dosya biçimi: görev kaydına isteğe bağlı `missed` (`YYYY-MM-DD` listesi) eklendi; boşsa yazılmaz, eski kayıtlar
+  değişmeden okunur, eski sürüm alanı korur (GV12). Günlük bölümü yapılmayan günleri de listeler. Senkronda `missed`
+  iki tarafın birleşimidir, çakışma sayılmaz (`shared/sync-merge-tasks.mjs`, vektör `missed-days-of-both-devices`).
+- Testler: `tests/shared-task-missed.test.mjs` (yeni), `shared-task-diary`, `shared-task-random`, `shared-sync-merge`,
+  `task-edit-core`, `task-service` (gün devri, açık günlük GV9, son açık günün commit'ten sonra yazılması), GV15
+  uyumluluk testi (gün devri ve geçmiş günde tamamlama masaüstü ve telefonda aynı baytlar); mobilde `task-rollover`,
+  `data-tasks`, `pisi-model`, `pisi-screen`; E2E `scripts/electron-tasks-missed-e2e.mjs` (yeni: açılışta gün devri,
+  yapılmayan günün satırı, satırın gününde tamamlama), `electron-tasks-editor-e2e.mjs`, Playwright `pisi`, `calendar`,
+  `large-project`; senkron matrisine 24. senaryo (iki cihaz ayrı ayrı devreder, yapılmayan günler birleşir, telefon dünü
+  kendi gününde işaretler). Matrisin 4. senaryosu artık günlüğü olmayan ileri bir günde çalışır (fixture'ın geciken
+  günlük görevi açılışta bugüne geldiği için bugünün günlüğü baştan vardır).
+- Bilinen sınır: bir cihaz bir günü yazmadan gördüyse ve ertesi gün öbür cihaz önce devrettiyse o gün açık kalmayabilir
+  (`pisi-error.md` §5k).
+
 ## 04-12-2026 — Bağımlılık güvenlik güncellemesi: `tar` ve `minimatch`
 
 - CI'ın `validate` işi (masaüstü ve Mobile) `npm run audit`'te düşüyordu: geliştirme bağımlılıkları `tar` (bütün 7.x,

@@ -159,6 +159,8 @@
             "batchUpdatePisiTasks",
             "completePisiTaskCommand",
             "reopenPisiTaskCommand",
+            "setPisiTaskActiveDayStore",
+            "rolloverPisiTasksCommand",
             "movePisiTask",
             "deletePisiTask",
             "takePisiTasksOut",

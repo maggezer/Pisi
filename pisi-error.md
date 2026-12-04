@@ -211,6 +211,19 @@ zamanı bağımlılığını yeniden derlerken çalışır; Pisi'nin çalışma 
 etkisizdir. Yerel modüllü bir bağımlılık eklenirse paketleme bu noktada düşer. Çözüm: `electron-builder`/`node-gyp`
 ve `@capacitor/cli` tar 8'e geçince iki `overrides` girdisi kaldırılır.
 
+## 5k. Gün devri: iki cihazdan biri bir günü yazmadan gördüyse o gün açık kalmayabilir
+
+**[Düşük · tasks / senkron · kural gereği, çözülmedi]**
+04-12-2026'dan beri geciken takvimli tekrar uygulama açılınca bugüne gelir ve cihazın Pisi'yi en son açık tuttuğu gün
+o günün günlüğünde açık kalır (`missed`, `docs/task-plan.md` §3.2.3). Son açık gün cihaz ayarıdır, senkronla gitmez.
+Bir cihaz X gününde açıktı ama görevi yazmadı; ertesi gün önce öbür cihaz (X'te açık değildi) görevi bugüne getirir ve
+senkronlarsa, ilk cihaz açıldığında görev zaten bugündedir ve X açık gün olarak yazılmaz. Görev X'in günlüğünde
+görünmez; bugünkü tekrar doğru durur, veri kaybı yoktur. Görev X'te yazıldıysa (`updatedAt` o gün) X yine yazılır.
+Ayrıca bu sürümden eski bir Pisi (aynı projede, senkronla) `missed`'i korur (GV12) ama günlük bölümü kuralında
+bilmez: görevin günleri değişince yapılmayan günün satırını bölümden çıkarabilir ve eski sürümün Project Integrity'si
+o satırı fazla sayabilir. İki cihaz da güncellenince kural yeniden aynıdır. Çözüm önerisi (gerekirse): cihazların son
+açık günlerini senkron durumuyla paylaşmak.
+
 ## 6. Güncel doğrulama snapshot’ı
 
 6 Ekim 2026 current `main` kontrolü:

@@ -1,7 +1,8 @@
 // The task part of the Pisi tab: the groups of the selected day (its diary
-// section and, today, the overdue tasks). They are drawn again whenever the
-// tasks change; the "add task" line under them (ui/task-add.mjs) is built
-// once, so what is being typed survives.
+// section). A late task is not carried to today: it stays on its own day
+// (docs/task-plan.md §3.2.3). The groups are drawn again whenever the tasks
+// change; the "add task" line under them (ui/task-add.mjs) is built once, so
+// what is being typed survives.
 
 import { formatShortDay } from '../../ui/dates.mjs';
 import { h } from '../../ui/dom.mjs';
@@ -10,8 +11,8 @@ import { renderTaskRow } from '../../ui/task-row.mjs';
 import { getTaskTime } from './day-model.mjs';
 
 /**
- * The meta line of a task row. `showDate`: the task's own day is shown (an
- * overdue task, a task living in a diary of another day). `placeTitle`: the
+ * The meta line of a task row. `showDate`: the task's own day is shown (a
+ * task living in a diary of another day). `placeTitle`: the
  * note the task lives in, when the row is not in that note.
  */
 export function getTaskRowMeta({ task, day }, { t, locale, today, showDate = false, placeTitle = null }) {
@@ -32,8 +33,9 @@ export function getTaskCheckLabel(t, task, { done, locked = false }) {
 }
 
 /**
- * The groups: "Gecikmiş" (today only), the day itself and the collapsed
- * "Tamamlanan (n)". `getPlaceTitle(task)` names the note a task lives in.
+ * The groups: the day itself and the collapsed "Tamamlanan (n)". A checkbox
+ * completes the task on the selected day (on a past day, the completion counts
+ * there). `getPlaceTitle(task)` names the note a task lives in.
  */
 export function renderTaskGroups({
     t,
@@ -49,7 +51,7 @@ export function renderTaskGroups({
     onOpen,
     onToggleCompleted
 }) {
-    const row = (entry, options = {}) => {
+    const row = (entry) => {
         const done = entry.state.state === 'done' || entry.task.status === 'done';
         const locked = Boolean(entry.state.locked);
         return renderTaskRow({
@@ -57,36 +59,34 @@ export function renderTaskGroups({
             title: entry.task.title,
             done,
             locked,
-            late: Boolean(options.late),
             meta: getTaskRowMeta(entry, {
                 t,
                 locale,
                 today,
-                showDate: Boolean(options.late) || (entry.day ?? null) !== selectedDate,
+                showDate: (entry.day ?? null) !== selectedDate,
                 placeTitle: getPlaceTitle(entry.task)
             }),
             checkLabel: getTaskCheckLabel(t, entry.task, { done, locked }),
-            onToggle: (id) => onToggle(id, options.late ? null : selectedDate),
+            onToggle: (id) => onToggle(id, selectedDate),
             onOpen
         });
     };
-    const list = (entries, options) =>
+    const list = (entries) =>
         h(
             'ul',
             { class: 'pisi-task-list' },
-            entries.map((entry) => h('li', { class: 'pisi-task-item' }, row(entry, options)))
+            entries.map((entry) => h('li', { class: 'pisi-task-item' }, row(entry)))
         );
-    const group = (id, title, entries, options) =>
+    const group = (id, title, entries) =>
         h(
             'div',
             { class: `pisi-task-group pisi-task-group-${id}`, role: 'group', 'aria-label': title, dataset: { group: id } },
             h('h3', { class: 'pisi-task-group-title' }, title, h('span', { class: 'pisi-task-group-count' }, entries.length)),
-            list(entries, options)
+            list(entries)
         );
 
     const parts = [];
     if (readOnly) parts.push(h('p', { class: 'pisi-home-notice', role: 'alert', dataset: { tasks: 'read-only' } }, t('pisi.tasksReadOnly')));
-    if (groups.overdue.length) parts.push(group('overdue', t('pisi.overdue'), groups.overdue, { late: true }));
     if (groups.day.length) parts.push(group('day', t('pisi.thisDay'), groups.day));
     else if (loaded && !readOnly) {
         parts.push(h('p', { class: 'pisi-home-empty', dataset: { tasks: 'empty' } }, selectedDate === today ? t('pisi.noTasksToday') : t('pisi.noTasks')));

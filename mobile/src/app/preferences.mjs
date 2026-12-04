@@ -1,5 +1,7 @@
-// App preferences (theme, language, reminders). They are device settings, not
-// project data, so they live in the WebView's localStorage and never in the project.
+// App preferences (theme, language, reminders) and the phone's last day with
+// Pisi open (the task day rollover, docs/task-plan.md §3.2.3). They are device
+// settings, not project data, so they live in the WebView's localStorage and
+// never in the project.
 
 import { PISI_REMINDER_DEFAULT_TIME, normalizePisiReminderTimeOfDay } from '../../../shared/reminder-schedule.mjs';
 
@@ -10,6 +12,7 @@ const LANGUAGE_KEY = 'pisi.mobile.language';
 const REMINDERS_KEY = 'pisi.mobile.reminders';
 const REMINDER_TIME_KEY = 'pisi.mobile.reminderTime';
 const REMINDER_ASKED_KEY = 'pisi.mobile.reminderPermissionAsked';
+const TASK_ACTIVE_DAY_KEY = 'pisi.mobile.taskActiveDay';
 
 export function createPreferences(storage, languages) {
     const read = (key) => {
@@ -57,6 +60,18 @@ export function createPreferences(storage, languages) {
         wasReminderPermissionAsked: () => read(REMINDER_ASKED_KEY) === 'yes',
         markReminderPermissionAsked() {
             write(REMINDER_ASKED_KEY, 'yes');
+        },
+        /** `{ day, previous }` of the task day rollover (shared/task-model.mjs stepPisiTaskActiveDay), or null. */
+        getTaskActiveDay() {
+            try {
+                const stored = JSON.parse(read(TASK_ACTIVE_DAY_KEY) ?? 'null');
+                return stored && typeof stored === 'object' ? stored : null;
+            } catch {
+                return null;
+            }
+        },
+        setTaskActiveDay(state) {
+            write(TASK_ACTIVE_DAY_KEY, JSON.stringify({ day: state?.day ?? null, previous: state?.previous ?? null }));
         }
     };
 }

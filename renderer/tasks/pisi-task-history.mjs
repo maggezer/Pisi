@@ -54,7 +54,7 @@ async function runPisiTaskHistoryPlan(editor, plan) {
         }
     }
     for (const { taskId, completion } of plan.reopen) await run('task.reopen.v1', { taskId, completion });
-    for (const taskId of plan.complete) await run('task.complete.v1', { taskId });
+    for (const taskId of plan.complete) await run('task.complete.v1', plan.days?.[taskId] ? { taskId, day: plan.days[taskId] } : { taskId });
     if (plan.updates.length) {
         const result = await run('task.batch.v1', { updates: plan.updates });
         if (!result?.ok) window.pisiNotifyError?.(window.pisiT?.('Görev değişikliği kaydedilemedi.') ?? 'Görev değişikliği kaydedilemedi.');

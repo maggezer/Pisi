@@ -165,10 +165,6 @@
     line-height: var(--pisi-leading-tight);
 }
 
-.pisi-task-group-overdue .pisi-task-group-title {
-    color: var(--pisi-danger-text);
-}
-
 .pisi-task-group-count {
     min-width: 1.5rem;
     padding: 0.0625rem var(--pisi-space-2);
