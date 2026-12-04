@@ -1713,7 +1713,6 @@ html[data-pisi-theme='light'] .pisi-quick-add-error {
 
 .pisi-block-system > .pisi-editor-block.pisi-block-active {
     background: color-mix(in srgb, var(--accent-color) 7%, transparent);
-    box-shadow: inset 2px 0 color-mix(in srgb, var(--accent-color) 65%, transparent);
 }
 
 .pisi-block-system > [data-pisi-block-type='bullet'] {
