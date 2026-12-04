@@ -1191,7 +1191,7 @@
 #node-modal-content h3,
 #node-modal-content h4,
 #node-modal-content h5 {
-    color: #f39c12;
+    color: var(--pisi-node-header-color);
     margin: 0.55em 0 0.35em 0;
     line-height: 1.25;
     font-weight: 800;
