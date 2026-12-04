@@ -1,13 +1,14 @@
 // What the Pisi tab shows for one day, worked out from the stored tasks and
 // the diary days. Pure: no DOM and no storage. The day's tasks are its diary
-// section (docs/task-plan.md §3.2.2): living in that day's diary, due that day
-// or completed that day, each with its state on that day; today adds the open
-// tasks that are overdue. These rules come from shared/task-diary.mjs, the
-// desktop's (GV13); the Turkish date parser is the desktop's too.
+// section (docs/task-plan.md §3.2.2): living in that day's diary, due that day,
+// completed that day or a repeat missed that day, each with its state on that
+// day. A late task is not carried to today (§3.2.3). These rules come from
+// shared/task-diary.mjs, the desktop's (GV13); the Turkish date parser is the
+// desktop's too.
 
 import { PISI_TURKISH_MONTHS, parsePisiTurkishDateExpression } from '../../../../shared/date-parser.mjs';
 import { PISI_TASK_REPEATS, normalizePisiTaskDay } from '../../../../shared/task-model.mjs';
-import { getPisiTaskCalendarSummary, getPisiTaskStateOnDay, listPisiDiaryTaskIds, listPisiOverdueTasks } from '../../../../shared/task-diary.mjs';
+import { getPisiTaskCalendarSummary, getPisiTaskStateOnDay, listPisiDiaryTaskIds } from '../../../../shared/task-diary.mjs';
 import { isoToDate, shiftIsoDate } from '../../ui/dates.mjs';
 
 export const PISI_WHEEL_RADIUS = 45;
@@ -32,27 +33,25 @@ export function byTimeThenPriority(a, b) {
 
 /**
  * The task groups of the selected day:
- * - `overdue`: open tasks due before today, filled only when the selected day is today;
- * - `day`: the open tasks of the day's section (due that day, or living in
- *   that day's diary with another day or none, shown with their own day);
+ * - `day`: the open tasks of the day's section (due that day, a repeat missed
+ *   that day, or living in that day's diary with another day or none, shown
+ *   with their own day);
  * - `done`: the tasks done on that day, the last one first.
- * Every entry is `{ task, day, state }`: `day` the task's own day,
- * `state` its state on the selected day (getPisiTaskStateOnDay; `locked` on a
- * past completion of a repeating task that can no longer be taken back).
+ * Every entry is `{ task, day, state }`: `day` the task's own day (the
+ * selected day for a missed repeat), `state` its state on the selected day
+ * (getPisiTaskStateOnDay; `locked` on a past completion of a repeating task
+ * that can no longer be taken back).
  */
-export function groupDayTasks(tasks, { selectedDate, today }) {
-    const groups = { overdue: [], day: [], done: [] };
+export function groupDayTasks(tasks, { selectedDate }) {
+    const groups = { day: [], done: [] };
     const byId = new Map(tasks.map((task) => [task.id, task]));
     for (const id of listPisiDiaryTaskIds(selectedDate, tasks)) {
         const task = byId.get(id);
         const state = getPisiTaskStateOnDay(task, selectedDate);
         if (!state) continue;
-        const entry = { task, day: normalizePisiTaskDay(task.dueDate), state };
+        const entry = { task, day: state.missed ? selectedDate : normalizePisiTaskDay(task.dueDate), state };
         if (state.state === 'done' || task.status === 'done') groups.done.push(entry);
         else groups.day.push(entry);
-    }
-    if (selectedDate === today) {
-        for (const task of listPisiOverdueTasks(tasks, today)) groups.overdue.push({ task, day: task.dueDate, state: { state: 'open', status: task.status } });
     }
     // The day's own tasks first, then those living in its diary with another day; each by time and priority.
     const own = (entry) => (entry.day === selectedDate ? 0 : 1);

@@ -474,8 +474,9 @@ try {
             content
         );
         assert(section.taskIds.includes(elsewhere.id), 'a task of another note due today is in the section');
-        assert(await run(`Boolean(${EDITOR}.querySelector('.pisi-diary-overdue [data-pisi-task-row="${late.id}"]'))`), "today's diary shows the overdue task");
-        assert(!section.taskIds.includes(late.id), 'the overdue group is not written');
+        // A late task stays on its own day (§3.2.3): today's diary neither shows nor lists it.
+        assert(!(await run(`Boolean(${EDITOR}.querySelector('[data-pisi-task-row="${late.id}"]'))`)), "today's diary does not show the late task");
+        assert(!section.taskIds.includes(late.id), 'the late task is not in the section');
     }
     // Enter in a row makes another task of the day; the add field too.
     await focusTitle(diaryTaskId);

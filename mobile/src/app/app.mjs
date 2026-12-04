@@ -26,6 +26,8 @@ import { watchExternalChanges } from './external-changes.mjs';
 import { createLifecycle } from './lifecycle.mjs';
 import { PISI_THEME_PREFERENCES, createPreferences } from './preferences.mjs';
 import { createReminderScheduler } from './reminders.mjs';
+import { createTaskRollover } from './task-rollover.mjs';
+import { PISI_TASK_STORE_KEY } from '../data/task-repo.mjs';
 import { PISI_HOME_TAB, PISI_TABS, createRouter } from './router.mjs';
 import { PISI_THEME_BACKGROUNDS, resolveTheme } from './theme.mjs';
 
@@ -82,6 +84,17 @@ export function createApp({
 
     // One task list for both tabs that show tasks, and the task sheets either of them opens.
     const tasks = createTaskController({ project, platform, snackbar, now, getT: () => i18n.t, onError });
+    // A late repeating task moves on to today; the phone's last open day keeps an open row (docs/task-plan.md §3.2.3).
+    const rollover = project
+        ? createTaskRollover({
+              tasks,
+              preferences,
+              now,
+              setTimer: (callback, delay) => view.setTimeout(callback, delay),
+              clearTimer: (timer) => view.clearTimeout(timer),
+              onNewDay: (day) => moveToday(day)
+          })
+        : null;
     // Task reminders as notifications (app/reminders.mjs), planned again whenever the tasks change.
     const reminders = createReminderScheduler({
         notifier,
@@ -186,6 +199,7 @@ export function createApp({
             // The start screen reads its own two files and shows them before the whole project has been walked (M5).
             // What Android allows for reminders is waited for a moment only: the notes and the sync pairing never wait on it.
             await Promise.all([tasks.reload(), pisi.load(), reminders.ready(), calendarScreen.reload()]);
+            await rollover.run();
             await refreshProject();
             // A file that cannot be read is never overwritten; the user is told (rule V7).
             if (projectState.readOnlyFiles.length) snackbar.show({ message: i18n.t('project.readOnlyNotice', { count: projectState.readOnlyFiles.length }) });
@@ -489,10 +503,15 @@ export function createApp({
         // Time has passed and the permission may have been changed in Android's settings.
         reminders.refresh();
         // Midnight may have passed in the background. The selected day stays; what counts as today moves on.
-        const current = getPisiTodayIsoDate(now());
-        if (current === today) return;
-        today = current;
+        if (moveToday(getPisiTodayIsoDate(now()))) void rollover?.run();
+    }
+
+    /** What counts as today moves on to `day`; true when it changed. */
+    function moveToday(day) {
+        if (destroyed || day === today) return false;
+        today = day;
         render();
+        return true;
     }
 
     // Files changed outside the app (sync) are shown where they are on screen, without opening the project again (SV5).
@@ -505,6 +524,10 @@ export function createApp({
                   (key) => calendarScreen.handleExternal(key),
                   (key, info) => noteScreen.handleExternal(key, info),
                   (key, info) => mapViewer.handleExternal(key, info),
+                  // Tasks from another device may be late here (it did not roll them over yet).
+                  (key) => {
+                      if (key === PISI_TASK_STORE_KEY) void rollover.run();
+                  },
                   () => recount()
               ],
               onError
@@ -561,6 +584,7 @@ export function createApp({
             mapViewer.destroy();
             pairScreen?.destroy();
             reminders.destroy();
+            rollover?.stop();
             tasks.destroy();
             for (const stop of stops) stop?.();
             root.replaceChildren();

@@ -77,12 +77,12 @@ export function createTaskController({ project = null, platform, snackbar, getT,
         }
     }
 
-    async function complete(task) {
+    async function complete(task, day = null) {
         // The row moves at once; the file follows.
         state.tasks = state.tasks.map((item) => (item.id === task.id && item.repeat === 'none' ? { ...item, status: 'done' } : item));
         emit();
         platform.haptic();
-        const result = await project.tasks.complete(task.id);
+        const result = await project.tasks.complete(task.id, { day });
         if (destroyed || !result?.ok || !result.changed) return result;
         const t = getT();
         snackbar.show({
@@ -129,22 +129,42 @@ export function createTaskController({ project = null, platform, snackbar, getT,
 
         /**
          * The checkbox of a task, on the row of `day` when the row belongs to a
-         * day (the Pisi tab, a diary). Open: the task is completed today, with
-         * a five second undo. Done on that day: that completion is taken back,
-         * which only works for the latest one (§3.2.3). Without a day a done
-         * task opens again.
+         * day (the Pisi tab, a diary). Open: the task is completed, on that day
+         * when it is a past day and else today, with a five second undo. Done
+         * on that day: that completion is taken back, which only works for the
+         * latest one, or a missed day's (§3.2.3). Without a day a done task
+         * opens again.
          */
         toggle(id, { day = null } = {}) {
             const task = find(id);
             if (!task || !canWrite()) return Promise.resolve(null);
             const onDay = day ? getPisiTaskStateOnDay(task, day) : null;
             const done = onDay ? onDay.state === 'done' || (onDay.state === 'dated' && onDay.status === 'done') : task.status === 'done';
-            if (!done) return run(() => complete(task));
+            if (!done) return run(() => complete(task, day));
             if (onDay?.locked) {
                 say((t) => t('pisi.completionLocked'));
                 return Promise.resolve(null);
             }
             return run(() => project.tasks.reopen(id, completionOn(task, day)));
+        },
+
+        /**
+         * The day rollover (§3.2.3): late repeating tasks move on to today;
+         * `activeDay` (the phone's last day with Pisi open) stays on its diary as
+         * an open row. The tasks are read again only when one moved.
+         */
+        async rollover({ activeDay = null } = {}) {
+            if (!project || !canWrite()) return null;
+            try {
+                const result = await project.tasks.rollover({ activeDay });
+                if (!destroyed && result?.changed) await reload();
+                return result;
+            } catch (error) {
+                // A background job: nothing is said; a file that turned out unreadable shows as read-only.
+                onError(error);
+                await reload();
+                return null;
+            }
         },
 
         /** Sets the status. "done" completes the task, so a repeating task moves on to its next day. */

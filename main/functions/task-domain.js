@@ -17,7 +17,8 @@ const PISI_TASK_COMMANDS = Object.freeze([
     'task.reopen.v1',
     'task.move.v1',
     'task.delete.v1',
-    'task.batch.v1'
+    'task.batch.v1',
+    'task.rollover.v1'
 ]);
 
 function assertPisiTaskProjectRoot(projectFolder) {
@@ -76,8 +77,14 @@ function installPisiTaskDomainContracts() {
         const projectFolder = assertPisiTaskProjectRoot(payload.projectFolder);
         return taskService.completePisiTaskCommand(projectFolder, {
             taskId: String(payload.taskId || ''),
+            day: typeof payload.day === 'string' ? payload.day : null,
             openPaths: normalizePisiTaskOpenPaths(payload.openPaths)
         });
+    });
+
+    domain.registerPisiDomainCommand('task.rollover.v1', (payload) => {
+        const projectFolder = assertPisiTaskProjectRoot(payload.projectFolder);
+        return taskService.rolloverPisiTasksCommand(projectFolder, { openPaths: normalizePisiTaskOpenPaths(payload.openPaths) });
     });
 
     domain.registerPisiDomainCommand('task.reopen.v1', (payload) => {

@@ -228,7 +228,7 @@ describe('TaskRepo sürüm 2', () => {
         expect(result.completion).toMatchObject({ date: TODAY, dueDate: due });
     });
 
-    it('§3.2.3: günlük tekrar 21-11’de tamamlanır, 22-11’e ilerler; en son tamamlama geri alınır, öncekiler kilitli; geciken tekrar atlanır', async () => {
+    it('§3.2.3: günlük tekrar 21-11’de tamamlanır, 22-11’e ilerler; en son tamamlama geri alınır, öncekiler kilitli; kaçırılan gün kendi gününde kalır', async () => {
         const daily = storedTask({ id: ID, title: 'Spor', repeat: 'daily', dueDate: '2026-11-21', dueTime: '07:30', noteId: null, diaryDate: '2026-11-21' });
         const files = { [KEY]: store([daily]), [diaryKey('2026-11-21')]: diaryFile('2026-11-21', makePisiDiaryTaskSectionHtml('2026-11-21', [ID])) };
         const { project, driver, clock } = projectAt(files, new Date(2026, 10, 21, 7, 52));
@@ -252,12 +252,37 @@ describe('TaskRepo sürüm 2', () => {
         const earlier = read(driver).tasks[0].completions[0];
         expect(await project.tasks.reopen(ID, earlier)).toEqual({ ok: false, error: 'locked' });
 
-        // 5: 23-11 is not done; on 25-11 the task is overdue and completing it skips the missed days.
-        clock.now = new Date(2026, 10, 25, 9, 0);
-        const late = await project.tasks.complete(ID);
-        expect(late.task.dueDate).toBe('2026-11-26');
-        expect(late.task.completions.at(-1)).toMatchObject({ date: '2026-11-25', dueDate: '2026-11-23' });
-        expect([refs('2026-11-23'), refs('2026-11-25'), refs('2026-11-26')]).toEqual([0, 1, 1]);
+        // 5: 23-11 is not done while Pisi is open that day. On 24-11 the rollover brings the task to 24-11 and 23-11
+        //    keeps its row; ticked in the 23-11 diary, the completion counts on 23-11 and the task stays on 24-11.
+        clock.now = new Date(2026, 10, 24, 7, 0);
+        const rolled = await project.tasks.rollover({ activeDay: '2026-11-23' });
+        expect(rolled.tasks.map((task) => [task.dueDate, task.dueTime, task.missed])).toEqual([['2026-11-24', '07:30', ['2026-11-23']]]);
+        expect([refs('2026-11-23'), refs('2026-11-24')]).toEqual([1, 1]);
+        const writes = () => driver.calls.filter(([name]) => name === 'writeText' || name === 'rename').length;
+        const before = writes();
+        expect((await project.tasks.rollover({ activeDay: '2026-11-23' })).changed).toBe(false);
+        expect(writes()).toBe(before);
+
+        clock.now = new Date(2026, 10, 24, 21, 0);
+        const late = await project.tasks.complete(ID, { day: '2026-11-23' });
+        expect(late.task.dueDate).toBe('2026-11-24');
+        expect(late.task.completions.at(-1)).toMatchObject({ date: '2026-11-23', dueDate: '2026-11-23' });
+        expect([refs('2026-11-23'), refs('2026-11-24')]).toEqual([1, 1]);
+
+        // Pisi is not opened on 25-11 and 26-11: on 27-11 only 24-11 (the last open day) keeps a row.
+        clock.now = new Date(2026, 10, 27, 8, 0);
+        const skipped = await project.tasks.rollover({ activeDay: '2026-11-24' });
+        expect(skipped.tasks[0]).toMatchObject({ dueDate: '2026-11-27', missed: ['2026-11-23', '2026-11-24'] });
+        expect([refs('2026-11-25'), refs('2026-11-26'), refs('2026-11-27')]).toEqual([null, null, 1]);
+    });
+
+    it('geçmiş günün günlüğünde işaretlenen tekrarsız görev o günde tamamlanmış sayılır; bugüne gelmez', async () => {
+        const late = storedTask({ dueDate: '2026-11-12', noteId: null, diaryDate: '2026-11-12', dueTime: null });
+        const files = { [KEY]: store([late]), [diaryKey('2026-11-12')]: diaryFile('2026-11-12', makePisiDiaryTaskSectionHtml('2026-11-12', [ID])) };
+        const { project, driver } = projectAt(files);
+        const done = await project.tasks.complete(ID, { day: '2026-11-12' });
+        expect(done.task).toMatchObject({ status: 'done', completedOn: '2026-11-12' });
+        expect(driver.snapshot()[diaryKey(TODAY)]).toBeUndefined();
     });
 
     it('bozuk tasks.json ezilmez, salt okunur sayılır; günlük bölümü yazılmaz (V7, GV11)', async () => {

@@ -195,15 +195,16 @@ function describePisiTaskError(result) {
 
 /**
  * Ticks or unticks a task as it shows on `day` (the diary's day, or today):
- * an open task is completed; a task shown done that day is taken back, which
- * for a repeating task is only the latest completion (§3.2.3).
+ * an open task is completed (on that day when it is a past day); a task shown
+ * done that day is taken back, which for a repeating task is only the latest
+ * completion, or a missed day's (§3.2.3).
  */
 async function togglePisiTaskCompletion(taskId, day = null) {
     const task = window.getPisiTask?.(taskId);
     if (!task) return { ok: false, code: 'TASK_NOT_FOUND' };
     const onDay = day ? getPisiTaskStateOnDay(task, day) : null;
     const shownDone = onDay ? onDay.state === 'done' || (onDay.state === 'dated' && onDay.status === 'done') : task.status === 'done';
-    if (!shownDone) return runPisiTaskCommand('task.complete.v1', { taskId });
+    if (!shownDone) return runPisiTaskCommand('task.complete.v1', day ? { taskId, day } : { taskId });
     if (task.repeat !== 'none') {
         const entry = onDay?.state === 'done' ? (Array.isArray(task.completions) ? task.completions : []).find((item) => item.at === onDay.at) : null;
         const completion = entry || getPisiTaskLatestCompletion(task);
@@ -267,6 +268,61 @@ function getPisiTaskToday() {
     return getPisiTodayIsoDate(new Date());
 }
 
+// ---- The day rollover (§3.2.3) ------------------------------------------------------
+
+const pisiTaskRolloverState = { running: null, again: false, day: null, timer: null };
+
+/**
+ * Brings the repeating tasks whose due day has passed to today
+ * (task.rollover.v1). One run at a time; a call while one runs runs once more
+ * after it. Runs when the project's tasks are listed, when the day changes,
+ * when the window comes back on another day and after a sync turn changed
+ * tasks. A run with nothing to do writes nothing in the project.
+ */
+async function rolloverPisiTasks() {
+    if (!window.currentProjectFolder || !window.pisiDomain?.command) return null;
+    if (pisiTaskRolloverState.running) {
+        pisiTaskRolloverState.again = true;
+        return pisiTaskRolloverState.running;
+    }
+    const running = (async () => {
+        let result = null;
+        do {
+            pisiTaskRolloverState.again = false;
+            pisiTaskRolloverState.day = getPisiTaskToday();
+            result = await runPisiTaskCommand('task.rollover.v1', {}, { quiet: true });
+        } while (pisiTaskRolloverState.again && window.currentProjectFolder);
+        return result;
+    })();
+    pisiTaskRolloverState.running = running;
+    try {
+        return await running;
+    } finally {
+        pisiTaskRolloverState.running = null;
+        schedulePisiTaskRollover();
+    }
+}
+
+/** The next run at the start of the next local day (a sleeping computer catches up when its window comes back). */
+function schedulePisiTaskRollover() {
+    clearTimeout(pisiTaskRolloverState.timer);
+    const now = new Date();
+    const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 5);
+    pisiTaskRolloverState.timer = setTimeout(() => void rolloverPisiTasks(), Math.max(1000, next.getTime() - now.getTime()));
+}
+
+function rolloverPisiTasksOnNewDay() {
+    if (document.visibilityState === 'hidden' || pisiTaskRolloverState.day === getPisiTaskToday()) return;
+    void rolloverPisiTasks();
+}
+
+document.addEventListener('pisi:task-store-updated', (event) => {
+    const detail = event.detail || {};
+    // The tasks of a project were listed (it was opened), or another device's changes came in.
+    if ((detail.reset && window.currentProjectFolder && !window.isPisiTaskStoreReadOnly?.()) || detail.source === 'sync') void rolloverPisiTasks();
+});
+window.addEventListener('focus', rolloverPisiTasksOnNewDay);
+document.addEventListener('visibilitychange', rolloverPisiTasksOnNewDay);
 document.addEventListener('focusin', trackPisiFocusedNote, true);
 
 const moduleApi = {
@@ -278,7 +334,8 @@ const moduleApi = {
     togglePisiTaskCompletion,
     createPisiTaskInTarget,
     openPisiTaskLocation,
-    getPisiTaskToday
+    getPisiTaskToday,
+    rolloverPisiTasks
 };
 
 registerModule('tasks.actions', moduleApi);

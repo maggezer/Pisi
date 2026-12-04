@@ -95,30 +95,36 @@ describe('günün görev grupları', () => {
                 { date: '2026-11-13', dueDate: '2026-11-13', at: new Date(2026, 10, 13, 7).toISOString() },
                 { date: TODAY, dueDate: TODAY, at: new Date(2026, 10, 14, 7).toISOString() }
             ]
-        })
+        }),
+        // A daily task not done on the 12th while Pisi was open: that day keeps an open row (§3.2.3).
+        task('yürüyüş', { repeat: 'daily', dueDate: TODAY, missed: ['2026-11-12'] })
     ];
 
-    it('bugün: gecikmişler, günün görevleri (önce o günün saatlileri, sonra öncelik; sonra günlükteki başka günlüler) ve tamamlananlar', () => {
-        const groups = groupDayTasks(tasks, { selectedDate: TODAY, today: TODAY });
-        expect(ids(groups.overdue)).toEqual(['gecikmiş-eski', 'gecikmiş-yeni']);
-        expect(ids(groups.day)).toEqual(['saatli-erken', 'saatli-geç', 'saatsiz-yüksek', 'saatsiz-orta', 'günlükte-yarınlı']);
+    it('bugün: günün görevleri (önce o günün saatlileri, sonra öncelik; sonra günlükteki başka günlüler) ve tamamlananlar; geciken görev bugüne gelmez', () => {
+        const groups = groupDayTasks(tasks, { selectedDate: TODAY });
+        expect(groups.overdue).toBeUndefined();
+        expect(ids(groups.day)).toEqual(['saatli-erken', 'saatli-geç', 'saatsiz-yüksek', 'saatsiz-orta', 'yürüyüş', 'günlükte-yarınlı']);
         expect(ids(groups.done)).toEqual(['gecikmişti-bugün-bitti', 'bitti-bugün', 'spor']);
-        expect(groups.overdue[0].day).toBe('2026-11-01');
         expect(groups.day.at(-1)).toMatchObject({ day: '2026-11-16', state: { state: 'dated' } });
         expect(groups.done.at(-1).state).toMatchObject({ state: 'done', locked: false });
     });
 
-    it('başka bir günde "Gecikmiş" grubu boştur; geçmiş günde eski tamamlama kilitlidir', () => {
-        const tomorrow = groupDayTasks(tasks, { selectedDate: '2026-11-15', today: TODAY });
-        expect([ids(tomorrow.overdue), ids(tomorrow.day), ids(tomorrow.done)]).toEqual([[], ['spor', 'yarın'], []]);
-        const yesterday = groupDayTasks(tasks, { selectedDate: '2026-11-13', today: TODAY });
-        expect([ids(yesterday.overdue), ids(yesterday.day), ids(yesterday.done)]).toEqual([[], ['gecikmiş-yeni'], ['dün-bitti', 'spor']]);
+    it('geçmiş gün: geciken görev ve kaçırılan tekrar kendi gününde açıktır; eski tamamlama kilitlidir', () => {
+        const tomorrow = groupDayTasks(tasks, { selectedDate: '2026-11-15' });
+        expect([ids(tomorrow.day), ids(tomorrow.done)]).toEqual([['spor', 'yarın'], []]);
+        const yesterday = groupDayTasks(tasks, { selectedDate: '2026-11-13' });
+        expect([ids(yesterday.day), ids(yesterday.done)]).toEqual([['gecikmiş-yeni'], ['dün-bitti', 'spor']]);
         expect(yesterday.done.find((entry) => entry.task.title === 'spor').state).toMatchObject({ state: 'done', locked: true });
+        const missedDay = groupDayTasks(tasks, { selectedDate: '2026-11-12' });
+        expect(missedDay.day.map((entry) => [entry.task.title, entry.day, entry.state])).toEqual([
+            ['yürüyüş', '2026-11-12', { state: 'open', status: 'todo', missed: true }]
+        ]);
+        expect(ids(groupDayTasks(tasks, { selectedDate: '2026-11-01' }).day)).toEqual(['gecikmiş-eski']);
     });
 
     it('noktalar: o gün açık görevi olan günler (takvimin kuralı) ve günlüğü olan günler', () => {
         const marks = getDayMarks(tasks, ['2026-11-12', TODAY]);
-        expect([...marks.tasks].sort()).toEqual(['2026-11-01', '2026-11-13', TODAY, '2026-11-15', '2026-11-16']);
+        expect([...marks.tasks].sort()).toEqual(['2026-11-01', '2026-11-12', '2026-11-13', TODAY, '2026-11-15', '2026-11-16']);
         expect([...marks.diary]).toEqual(['2026-11-12', TODAY]);
     });
 

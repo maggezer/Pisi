@@ -95,9 +95,12 @@ export function createPisiTasksE2E({ tempRoot, port, inspectPort }) {
         throw new Error('Timed out waiting for ' + label + '. Last value: ' + JSON.stringify(lastValue));
     }
 
-    async function launch(project) {
+    /** Starts Pisi on `project`. `keepSettings` keeps the settings an earlier launch wrote (a restart), else they start empty. */
+    async function launch(project, { keepSettings = false } = {}) {
         await fs.mkdir(userDataPath, { recursive: true });
-        await fs.writeFile(path.join(userDataPath, 'pisi-settings.json'), JSON.stringify({ lastProjectFolder: project }, null, 2), 'utf8');
+        const settingsPath = path.join(userDataPath, 'pisi-settings.json');
+        const kept = keepSettings ? await fs.readFile(settingsPath, 'utf8').then(JSON.parse, () => ({})) : {};
+        await fs.writeFile(settingsPath, JSON.stringify({ ...kept, lastProjectFolder: project }, null, 2), 'utf8');
         const args = [
             '--remote-debugging-port=' + port,
             '--inspect=' + inspectPort,

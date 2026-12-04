@@ -370,6 +370,11 @@ const LENIENT_READERS = Object.freeze({
     completedOn: (value) => normalizePisiTaskDay(value)
 });
 
+/** The days of `value` that are days, each once, oldest first (the `missed` list, §3.2.3). */
+function readMissedDays(value) {
+    return Array.isArray(value) ? Array.from(new Set(value.filter((day) => normalizePisiTaskDay(day)))).sort() : [];
+}
+
 /** The version 2 fields in the order a new record is written (§3.1, plus `completedOn`). */
 export const PISI_TASK_FIELDS = Object.freeze([
     'id',
@@ -414,7 +419,28 @@ export function readPisiTask(record) {
         task.completedOn = null;
     }
     task.dependencies = task.dependencies.filter((id) => id !== task.id);
+    // `missed` is written only when it has a day (§3.2.3): an empty or invalid list is no list.
+    if (Object.hasOwn(record, 'missed')) {
+        const missed = readMissedDays(record.missed);
+        if (missed.length) task.missed = missed;
+        else delete task.missed;
+    }
     return task;
+}
+
+/**
+ * The days a repeating task was due and not done, while Pisi was open on that
+ * day (`missed`, written by rollPisiTaskForward, §3.2.3). Each one stays on its
+ * day's diary as an open row; a task that does not repeat has none.
+ */
+export function getPisiTaskMissedDays(task) {
+    return task && task.repeat && task.repeat !== 'none' ? readMissedDays(task.missed) : [];
+}
+
+/** True when `entry` completes a missed day: it was made in that day's diary and did not move the task on. */
+export function isPisiTaskMissedCompletion(task, entry) {
+    const dueDate = normalizePisiTaskDay(entry?.dueDate);
+    return Boolean(dueDate) && getPisiTaskMissedDays(task).includes(dueDate);
 }
 
 /** Where a task lives: a note, a day's diary, or nowhere (a version 1 record, §3.1). */
@@ -608,17 +634,97 @@ function stepRepeat(day, repeat) {
  * first day of its repeat rule after both its due day and today; missed
  * occurrences are skipped. `after-completion` is today plus its day count. A
  * repeating task without a due day counts from today. Null for `none`.
+ * `notBefore` (a day): the next due day is not earlier than it; a completion
+ * made in a past day's diary still brings the task to today at the earliest.
  */
-export function getNextPisiTaskDueDate(task, today) {
+export function getNextPisiTaskDueDate(task, today, notBefore = null) {
     const repeat = PISI_TASK_REPEATS.has(task?.repeat) ? task.repeat : 'none';
     if (repeat === 'none' || !normalizePisiTaskDay(today)) return null;
-    if (repeat === 'after-completion') return addPisiTaskDays(today, clampInteger(task.completionOffsetDays, 1, 3650) ?? 1);
+    const floor = normalizePisiTaskDay(notBefore);
+    if (repeat === 'after-completion') {
+        const next = addPisiTaskDays(today, clampInteger(task.completionOffsetDays, 1, 3650) ?? 1);
+        return floor && next < floor ? floor : next;
+    }
     let day = normalizePisiTaskDay(task.dueDate) ?? today;
     for (let step = 0; step < MAX_REPEAT_STEPS; step += 1) {
         day = stepRepeat(day, repeat);
-        if (day > today) return day;
+        if (day > today && (!floor || day >= floor)) return day;
     }
     return null;
+}
+
+/** The repeats with a fixed calendar: a day of theirs comes whether or not the task was done. */
+export const PISI_TASK_CALENDAR_REPEATS = new Set(['daily', 'weekdays', 'weekly', 'biweekly', 'monthly']);
+
+/**
+ * Brings a repeating task whose due day has passed to today (§3.2.3, the day
+ * rollover). Only the repeats with a fixed calendar move: the task goes to the
+ * first day of its rule that is today or later, and `reminderAt` moves with
+ * it. A day it passes stays in that day's diary as an open row (`missed`)
+ * only when Pisi was open that day:
+ * - `activeDay` is the last day before today on which this device ran the
+ *   rollover (null when it is not known: then only the due day counts as seen);
+ * - the due day counts as seen when the task was written on that day (another
+ *   device rolled it to that day, or the task was changed then).
+ * Days on which Pisi was not opened are not recorded, and no day before the
+ * task was created is. A day already completed is not missed. The status and
+ * every other field stay. A task that does not repeat, an `after-completion`
+ * task and a task that is not late do not change.
+ * Returns `{ ok: true, changed, task }`.
+ */
+export function rollPisiTaskForward(task, { today, activeDay = null, now }) {
+    const current = readPisiTask(task);
+    const day = normalizePisiTaskDay(today);
+    if (!current || !day) return { ok: false, error: 'invalid-task' };
+    if (!PISI_TASK_CALENDAR_REPEATS.has(current.repeat) || !current.dueDate || current.dueDate >= day) return { ok: true, changed: false, task };
+    const known = normalizePisiTaskDay(activeDay);
+    const writtenOn = getPisiLocalDay(current.updatedAt);
+    const createdOn = getPisiLocalDay(current.createdAt);
+    const completed = new Set(current.completions.map((entry) => entry.dueDate).filter(Boolean));
+    const missed = new Set(readMissedDays(current.missed));
+    let next = current.dueDate;
+    for (let step = 0; next < day && step < MAX_REPEAT_STEPS; step += 1) {
+        const seen = known ? next === known : next === current.dueDate;
+        const written = next === current.dueDate && writtenOn === next;
+        if ((seen || written) && !completed.has(next) && (!createdOn || next >= createdOn)) missed.add(next);
+        next = stepRepeat(next, current.repeat);
+    }
+    if (next < day) return { ok: false, error: 'no-next-date' };
+    const moved = getPisiTaskDaysBetween(current.dueDate, next);
+    const rolled = { ...current, dueDate: next, reminderAt: shiftReminderAt(current.reminderAt, moved), updatedAt: now.toISOString() };
+    if (missed.size) rolled.missed = [...missed].sort();
+    return { ok: true, changed: true, task: rolled };
+}
+
+/**
+ * The rollover of a whole task list: `[{ index, before, after }]` for each
+ * task that moves (rollPisiTaskForward); the list itself does not change.
+ */
+export function listPisiTaskRollovers(tasks, options) {
+    const changes = [];
+    (Array.isArray(tasks) ? tasks : []).forEach((task, index) => {
+        const result = rollPisiTaskForward(task, options);
+        if (result.ok && result.changed) changes.push({ index, before: task, after: result.task });
+    });
+    return changes;
+}
+
+/**
+ * The day the rollover counts as this device's last day with Pisi open, from
+ * the device's own record `{ day, previous }` (kept outside the project).
+ * Returns `{ activeDay, state }`: `activeDay` for rollPisiTaskForward and
+ * `state`, the record to keep. On the first run of a day `day` becomes
+ * `previous`; later runs that day use the same `previous`.
+ */
+export function stepPisiTaskActiveDay(stored, today) {
+    const day = normalizePisiTaskDay(today);
+    const last = normalizePisiTaskDay(stored?.day);
+    if (last && last === day) {
+        const previous = normalizePisiTaskDay(stored?.previous);
+        return { activeDay: previous && previous < day ? previous : null, state: { day, previous: previous && previous < day ? previous : null } };
+    }
+    const previous = last && day && last < day ? last : null;
+    return { activeDay: previous, state: { day, previous } };
 }
 
 function shiftReminderAt(reminderAt, days) {
@@ -626,11 +732,16 @@ function shiftReminderAt(reminderAt, days) {
     return `${addPisiTaskDays(reminderAt.slice(0, 10), days)}${reminderAt.slice(10)}`;
 }
 
-/** The completion that can still be taken back: the one done last. Null when there is none. */
+/**
+ * The completion that can still be taken back and moves the task back with
+ * it: the one done last. A missed day's completion (isPisiTaskMissedCompletion)
+ * is not counted; it can always be taken back. Null when there is none.
+ */
 export function getPisiTaskLatestCompletion(task) {
     const entries = LENIENT_READERS.completions(task?.completions);
     let latest = null;
     for (const entry of entries) {
+        if (isPisiTaskMissedCompletion(task, entry)) continue;
         if (!latest || entry.at > latest.at || (entry.at === latest.at && String(entry.dueDate) > String(latest.dueDate))) latest = entry;
     }
     return latest;
@@ -639,30 +750,47 @@ export function getPisiTaskLatestCompletion(task) {
 const sameCompletion = (a, b) => a.date === b.date && a.dueDate === b.dueDate && a.at === b.at;
 
 /**
- * Completes a task on the local day of `now` (§3.2.3).
+ * Completes a task (§3.2.3). `day` is the diary day of the row that was
+ * ticked (null: the panel, a note, a reminder). The completion counts on that
+ * day when it is a past day; on today otherwise.
  * - A task that does not repeat becomes `done`, with `completedAt` and
  *   `completedOn`. An already done task does not change.
- * - A repeating task gets `{ date, dueDate, at }` in `completions` and moves
- *   on to getNextPisiTaskDueDate; `reminderAt` moves by the same number of
- *   days and the status is `todo` again.
+ * - A missed day of a repeating task (getPisiTaskMissedDays), ticked in its
+ *   own diary, gets `{ date, dueDate: date, at }` in `completions` and
+ *   nothing else changes: the task stays where it is.
+ * - Otherwise a repeating task gets `{ date, dueDate, at }` in `completions`
+ *   and moves on to getNextPisiTaskDueDate, today at the earliest; the day
+ *   counts on a past day only when the task was due that day. `reminderAt`
+ *   moves by the same number of days and the status is `todo` again.
  * Returns `{ ok: true, changed, task, completion }`. `completion` is what
  * reopenPisiTask needs to take this back: the entry plus the status before.
  */
-export function completePisiTask(task, { now }) {
+export function completePisiTask(task, { now, day = null }) {
     const current = readPisiTask(task);
     if (!current) return { ok: false, error: 'invalid-task' };
     const nowIso = now.toISOString();
     const today = getPisiLocalDay(now);
+    const rowDay = normalizePisiTaskDay(day);
+    const past = rowDay && rowDay < today ? rowDay : null;
 
     if (current.repeat === 'none') {
         if (current.status === 'done') return { ok: true, changed: false, task, completion: null };
-        const completion = { date: today, dueDate: current.dueDate, at: nowIso, status: current.status };
-        return { ok: true, changed: true, task: { ...current, status: 'done', completedAt: nowIso, completedOn: today, updatedAt: nowIso }, completion };
+        const doneOn = past ?? today;
+        const completion = { date: doneOn, dueDate: current.dueDate, at: nowIso, status: current.status };
+        return { ok: true, changed: true, task: { ...current, status: 'done', completedAt: nowIso, completedOn: doneOn, updatedAt: nowIso }, completion };
     }
 
-    const nextDue = getNextPisiTaskDueDate(current, today);
+    if (past && getPisiTaskMissedDays(current).includes(past)) {
+        if (current.completions.some((entry) => entry.dueDate === past)) return { ok: true, changed: false, task, completion: null };
+        const entry = { date: past, dueDate: past, at: nowIso };
+        const next = { ...current, completions: [...current.completions, entry], updatedAt: nowIso };
+        return { ok: true, changed: true, task: next, completion: { ...entry, status: current.status } };
+    }
+
+    const doneOn = past && current.dueDate === past ? past : today;
+    const nextDue = getNextPisiTaskDueDate(current, doneOn, today);
     if (!nextDue) return { ok: false, error: 'no-next-date' };
-    const entry = { date: today, dueDate: current.dueDate, at: nowIso };
+    const entry = { date: doneOn, dueDate: current.dueDate, at: nowIso };
     const moved = getPisiTaskDaysBetween(current.dueDate ?? today, nextDue);
     const next = {
         ...current,
@@ -682,7 +810,11 @@ export function completePisiTask(task, { now }) {
  * - Repeating task: `completion` (or, when it is omitted, the latest one) is
  *   taken out of `completions` and the task returns to that occurrence's due
  *   day; `reminderAt` moves back with it. Only the latest completion can be
- *   taken back: an earlier one gives `{ ok: false, error: 'locked' }`.
+ *   taken back: an earlier one gives `{ ok: false, error: 'locked' }`. A
+ *   missed day's completion is only taken out: the day is open again and the
+ *   task stays where it is. A task with a fixed calendar whose completed day
+ *   has passed does not go back either: that day becomes a missed day and the
+ *   task stays on the first day of its rule that is today or later.
  * - A done task that does not repeat goes back to `completion.status`, else `todo`.
  * - Anything else does not change.
  * `updatedAt` becomes the time of `now`: undoing is a change of its own.
@@ -702,9 +834,40 @@ export function reopenPisiTask(task, completion = null, { now }) {
           : null;
     if (completion && !target && current.repeat !== 'none') return { ok: false, error: 'not-found' };
 
+    if (target && isPisiTaskMissedCompletion(current, target)) {
+        // A missed day's completion did not move the task: taking it back only opens that day again.
+        return {
+            ok: true,
+            changed: true,
+            task: { ...current, completions: current.completions.filter((item) => !sameCompletion(item, target)), updatedAt: nowIso }
+        };
+    }
+
     if (target) {
         const latest = getPisiTaskLatestCompletion(current);
         if (!sameCompletion(latest, target)) return { ok: false, error: 'locked' };
+        const today = getPisiLocalDay(now);
+        const occurrence = target.dueDate ?? target.date;
+        if (PISI_TASK_CALENDAR_REPEATS.has(current.repeat) && occurrence < today) {
+            // A past day taken back is not carried to today: it stays open on its own day (missed) and
+            // the task stays on the first day of its rule that is today or later.
+            let next = occurrence;
+            for (let step = 0; next < today && step < MAX_REPEAT_STEPS; step += 1) next = stepRepeat(next, current.repeat);
+            const moved = getPisiTaskDaysBetween(current.dueDate ?? next, next) ?? 0;
+            return {
+                ok: true,
+                changed: true,
+                task: {
+                    ...current,
+                    status: restoreStatus(current.status === 'done' ? 'todo' : current.status),
+                    dueDate: next,
+                    reminderAt: shiftReminderAt(current.reminderAt, moved),
+                    completions: current.completions.filter((item) => !sameCompletion(item, target)),
+                    missed: readMissedDays([...(current.missed ?? []), occurrence]),
+                    updatedAt: nowIso
+                }
+            };
+        }
         const back = getPisiTaskDaysBetween(current.dueDate ?? target.date, target.dueDate ?? target.date) ?? 0;
         return {
             ok: true,

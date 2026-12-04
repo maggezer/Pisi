@@ -322,8 +322,9 @@ tek satır, en çok 500 karakter), etiketler (`tags`), durum, öncelik (**1-5**)
 (`dueDate`, `YYYY-MM-DD`) ve saati (`dueTime`, `HH:MM`), tekrar
 (`repeat`, `completionOffsetDays`), hatırlatma (`reminderMode`, `reminderAt`),
 bağımlılıklar, elle sıra (`manualOrder`), yer (`noteId` ya da `diaryDate`),
-süreler, tekrar eden görevin tamamlanan günleri (`completions`) ve zaman
-damgaları (`createdAt`, `updatedAt`, `completedAt`, `completedOn`).
+süreler, tekrar eden görevin tamamlanan günleri (`completions`) ve yapılmayan
+günleri (`missed`), zaman damgaları (`createdAt`, `updatedAt`, `completedAt`,
+`completedOn`).
 
 ```json
 {
@@ -392,8 +393,20 @@ Etiketler ve not bağlantıları (`docs/task-plan.md` G6) da yalnız bu kayıtta
 Canonical priority aralığı **1-5**'tir. Canonical durumlar: `todo`, `doing`, `waiting`, `blocked`, `done`. Tekrar
 değerleri: `none`, `daily`, `weekdays`, `weekly`, `biweekly`, `monthly`,
 `after-completion`. Tekrar eden görev tamamlanınca yeni kayıt açılmaz:
-tamamlama `completions`'a yazılır ve görev, bitiş gününden ve bugünden sonraki
-ilk tekrara ilerler (`docs/task-plan.md` §3.2.3).
+tamamlama `completions`'a yazılır ve görev, tamamlandığı günden sonraki ve
+bugünden önce olmayan ilk tekrara ilerler (`docs/task-plan.md` §3.2.3).
+Tamamlama işaretlenen satırın gününe sayılır: geçmiş bir günün günlüğünde
+işaretlenen görev o gün, öteki her yerde bugün tamamlanır.
+
+Geciken görev bugüne taşınmaz, kendi gününde kalır. Takvimli tekrarda
+(`daily`, `weekdays`, `weekly`, `biweekly`, `monthly`) bitiş günü geçmiş görev
+uygulama açılınca ve gün değişince bugüne ya da kuralın sonraki ilk tarihine
+gelir (gün devri, `task.rollover.v1`). Cihazın Pisi'yi en son açık tuttuğu gün
+(ya da görevin yazıldığı bitiş günü) yapılmayan gün olarak `missed`'e
+(`YYYY-MM-DD`, sıralı; boşsa alan yazılmaz) girer ve o günün günlüğünde açık
+kalır; Pisi'nin açılmadığı günler girmez. Yapılmayan günde işaretlenen tamamlama
+`{ "date": gün, "dueDate": gün }` olur ve görevi ilerletmez. Son açık gün cihaz
+ayarıdır, projeye yazılmaz. Senkronda `missed` iki tarafın birleşimidir.
 
 ### Görevin yeri ve notta görev bloğu
 
@@ -445,7 +458,8 @@ marker'ı ile yönetilir. Tarihli node dosya adı `YYYY-MM-DD.node`, görünen
 başlık `DD-MM-YYYY` biçimindedir.
 
 Bir günün görevleri (`shared/task-diary.mjs`): yeri o günün günlüğü olan, bitiş
-günü o gün olan ve o gün tamamlanmış görevler. Günlüğün son bloğu bu görevlerin
+günü o gün olan, o gün tamamlanmış görevler ve o gün yapılmayan tekrarlar
+(`missed`). Günlüğün son bloğu bu görevlerin
 kimliklerini taşıyan görev bölümüdür:
 
 ```html
@@ -462,8 +476,8 @@ bir görev girene kadar yeniden oluşturulmaz. Başlık, durum, öncelik, saat y
 hatırlatma değişikliği bölümü değiştirmez. Günlük kaydedilince bölüm kuraldan
 yeniden üretilir. Günlükte oluşturulan görevin yeri o günlüktür ve bitiş günü
 varsayılan olarak o gündür. Editör bölümü başlık, satırlar (her satırın başlığı
-düzenlenir), bugünün günlüğünde geciken açık görevler ve sonda bir "Görev ekle"
-alanıyla çizer; bunların hiçbiri dosyaya yazılmaz. Eski günlüklerdeki
+düzenlenir) ve sonda bir "Görev ekle" alanıyla çizer; bunların hiçbiri dosyaya
+yazılmaz. Geciken görev bugünün günlüğünde gösterilmez. Eski günlüklerdeki
 `PISI_DIARY_MANAGED_START…END` bölümleri
 dönüştürülmez; sıradan içerik olarak kalır.
 

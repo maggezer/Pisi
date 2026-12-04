@@ -621,3 +621,25 @@ test('diğer dosyalarda çakışma kopyasının adı', () => {
     );
     assert.equal(pisiSyncJsonEqual({ a: 1, b: 2 }, { b: 2, a: 1 }), true);
 });
+
+test('tasks.json: kaçırılan günler (missed) iki tarafın birleşimidir; çakışma sayılmaz', () => {
+    const base = repeating({ dueDate: '2026-11-21', updatedAt: at(1) });
+    // The phone rolled the task over on the 22nd (it was open on the 21st), the desktop on the 23rd (open on the 22nd).
+    const phone = repeating({ dueDate: '2026-11-22', reminderAt: '2026-11-22T07:00', missed: ['2026-11-21'], updatedAt: at(10) });
+    const desktop = repeating({ dueDate: '2026-11-23', reminderAt: '2026-11-23T07:00', missed: ['2026-11-22'], updatedAt: at(20) });
+    const { record, conflicts } = merge(base, phone, desktop);
+    assert.deepEqual(record.missed, ['2026-11-21', '2026-11-22']);
+    assert.equal(
+        conflicts.some((conflict) => conflict.field === 'missed'),
+        false
+    );
+
+    // A side without the list takes the other's days; the same list on both sides stays as it is.
+    assert.deepEqual(merge(base, base, phone).record.missed, ['2026-11-21']);
+    assert.deepEqual(merge(base, phone, { ...phone, title: 'Yeni ad', updatedAt: at(30) }).record.missed, ['2026-11-21']);
+
+    // One device completed the day in its diary, the other rolled it over as missed: the day counts as completed.
+    const completed = repeating({ dueDate: '2026-11-22', completions: [done('2026-11-21', 12, '2026-11-21')], updatedAt: at(12) });
+    const both = merge(base, completed, phone).record;
+    assert.deepEqual([both.missed, both.completions, both.dueDate], [['2026-11-21'], [done('2026-11-21', 12, '2026-11-21')], '2026-11-22']);
+});

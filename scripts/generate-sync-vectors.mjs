@@ -140,6 +140,13 @@ function mergeVectors() {
             )
         },
         {
+            // Both devices rolled the task to 23-11 (§3.2.3): the desktop was open on 21-11, the phone on 22-11 and ticked it there.
+            name: 'missed-days-of-both-devices',
+            base: store(base),
+            local: store(vectorTask({ dueDate: '2026-11-23', missed: ['2026-11-21'], updatedAt: T(8) })),
+            remote: store(vectorTask({ dueDate: '2026-11-23', missed: ['2026-11-22'], completions: [done('2026-11-22', '2026-11-22', T(9))], updatedAt: T(9) }))
+        },
+        {
             name: 'done-on-both-without-repeat',
             base: store(vectorTask({ repeat: 'none', dueTime: null })),
             local: store(vectorTask({ repeat: 'none', dueTime: null, status: 'done', completedAt: T(10), completedOn: '2026-11-21', updatedAt: T(12) })),

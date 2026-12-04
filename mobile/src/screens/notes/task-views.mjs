@@ -45,16 +45,16 @@ export function drawTaskBlock(host, taskId, { t, locale, today, tasks, onOpen })
 /**
  * Fills `host` for the task section of the diary of `day`: the "Görevler"
  * heading and a row for each task of that day by the section rule, each with
- * its state on that day (§3.2.2; the overdue tasks above them on today's
- * diary). Rows are drawn from tasks.json, not from the ids in the file.
+ * its state on that day (§3.2.2; a late task stays on its own day, §3.2.3).
+ * Rows are drawn from tasks.json, not from the ids in the file.
  */
 export function drawDiarySection(host, day, { t, locale, today, tasks, onOpen }) {
     if (tasks.isReadOnly()) {
         host.replaceChildren(statusCard(t, 'unreadable'));
         return;
     }
-    const groups = groupDayTasks(tasks.getTasks(), { selectedDate: day, today });
-    const entries = [...groups.overdue.map((entry) => ({ ...entry, late: true })), ...groups.day, ...groups.done];
+    const groups = groupDayTasks(tasks.getTasks(), { selectedDate: day });
+    const entries = [...groups.day, ...groups.done];
     const rows = entries.map((entry) => {
         const done = entry.state.state === 'done' || entry.task.status === 'done';
         const locked = Boolean(entry.state.locked);
@@ -66,10 +66,9 @@ export function drawDiarySection(host, day, { t, locale, today, tasks, onOpen })
                 title: entry.task.title,
                 done,
                 locked,
-                late: Boolean(entry.late),
-                meta: getTaskRowMeta(entry, { t, locale, today, showDate: Boolean(entry.late) || entry.day !== day }),
+                meta: getTaskRowMeta(entry, { t, locale, today, showDate: entry.day !== day }),
                 checkLabel: getTaskCheckLabel(t, entry.task, { done, locked }),
-                onToggle: (id) => void tasks.toggle(id, { day: entry.late ? null : day }),
+                onToggle: (id) => void tasks.toggle(id, { day }),
                 onOpen
             })
         );

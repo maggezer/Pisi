@@ -235,16 +235,9 @@
     user-select: none;
 }
 
-.pisi-diary-tasks-heading,
-.pisi-diary-overdue-heading {
+.pisi-diary-tasks-heading {
     font-weight: 600;
     margin-bottom: 4px;
-}
-
-.pisi-diary-overdue {
-    margin-bottom: 8px;
-    padding: 4px 8px;
-    border-left: 3px solid color-mix(in srgb, #e74c3c 70%, var(--border-color, #555));
 }
 
 /* Task tags (docs/task-plan.md G6): the tag editor of the chip window and the detail window. */

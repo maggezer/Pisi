@@ -66,7 +66,7 @@ test('takvim: pazartesiyle başlayan ay, bugün işaretli, noktalar proje dosyal
     // G12: no Gregorian/Hijri/Chinese switch.
     await expect(page.locator('[data-screen="calendar"] select, [data-screen="calendar"] [role="radiogroup"]')).toHaveCount(0);
 
-    // Sample project: overdue rent on the 12th, today's tasks and diary, the weekly meeting on the 17th. Each task lives in
+    // Sample project: the late rent on the 12th, today's tasks and diary, the weekly meeting on the 17th. Each task lives in
     // its day's diary, so those days have a diary too (docs/task-plan.md §3.2.2).
     await expect.poll(() => shownMarks(page)).toEqual(['2026-11-12 tasks+diary', '2026-11-14 tasks+diary', '2026-11-17 tasks+diary']);
     expect(await shownMarks(page)).toEqual(await expectedMarks(page, '2026-11'));
@@ -88,13 +88,14 @@ test('takvimden güne dokununca Pisi sekmesi o günle açılır; orada yapılan 
     await loadSampleProject(page);
     await openFromMenu(page, 'calendar');
 
-    // The 12th: the overdue rent is that day's task on the Pisi tab.
+    // The 12th: the late rent stays that day's task on the Pisi tab; ticked there, it is done on the 12th.
     await cell(page, '2026-11-12').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     await expect(page.locator('h1 time')).toHaveText('Perşembe, 12 Kasım');
     await expect(page.locator('[data-group="day"] .pisi-task-title')).toHaveText(['Kira ödemesi']);
     await page.getByRole('checkbox', { name: 'Tamamla: Kira ödemesi' }).tap();
     await expect.poll(async () => (await readProjectJson(page, '.pisi/tasks.json')).tasks.find((task) => task.title === 'Kira ödemesi').status).toBe('done');
+    expect((await readProjectJson(page, '.pisi/tasks.json')).tasks.find((task) => task.title === 'Kira ödemesi').completedOn).toBe('2026-11-12');
     await diary(page).fill('Kira ödendi.');
     await expect.poll(async () => (await projectFiles(page)).some((file) => file.path === 'diary/2026-11-12.node')).toBe(true);
 

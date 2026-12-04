@@ -1,7 +1,15 @@
 // Seeded random checks of the task core (docs/task-plan.md G1): 1,000 cases each.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PISI_TASK_REPEATS, PISI_TASK_STATUSES, completePisiTask, normalizePisiTask, reopenPisiTask } from '../shared/task-model.mjs';
+import {
+    PISI_TASK_CALENDAR_REPEATS,
+    PISI_TASK_REPEATS,
+    PISI_TASK_STATUSES,
+    completePisiTask,
+    getPisiLocalDay,
+    normalizePisiTask,
+    reopenPisiTask
+} from '../shared/task-model.mjs';
 import { diffPisiTaskMembership, insertPisiTaskBlock, listPisiNoteTaskIds, makePisiTaskBlockHtml, removePisiTaskBlock } from '../shared/task-blocks.mjs';
 import { listPisiDiaryTaskIds, makePisiDiaryTaskSectionHtml, readPisiDiaryTaskSection, replacePisiDiaryTaskSection } from '../shared/task-diary.mjs';
 
@@ -49,7 +57,8 @@ function randomTask(random, index) {
 const randomNow = (random) => new Date(2026, random.int(0, 11), random.int(1, 28), random.int(0, 23), random.int(0, 59));
 const withoutUpdatedAt = (task) => ({ ...task, updatedAt: null });
 
-test('tamamla ve geri al kaydı aynen geri verir (updatedAt dışında)', () => {
+test('tamamla ve geri al kaydı aynen geri verir (updatedAt dışında); geçmiş gün o günde kaçırılmış kalır', () => {
+    let pastDays = 0;
     for (let seed = 1; seed <= CASES; seed += 1) {
         const random = makeRandom(seed);
         let task = randomTask(random, seed);
@@ -61,10 +70,24 @@ test('tamamla ve geri al kaydı aynen geri verir (updatedAt dışında)', () => 
 
         const done = completePisiTask(task, { now: later() });
         assert.equal(done.ok, true, `seed ${seed}`);
-        const back = reopenPisiTask(done.task, done.completion, { now: later() });
+        const reopenAt = later();
+        const back = reopenPisiTask(done.task, done.completion, { now: reopenAt });
         assert.equal(back.ok, true, `seed ${seed}: ${back.error}`);
-        assert.deepEqual(withoutUpdatedAt(back.task), withoutUpdatedAt(task), `seed ${seed}`);
+        const today = getPisiLocalDay(reopenAt);
+        const occurrence = done.completion.dueDate ?? done.completion.date;
+        if (PISI_TASK_CALENDAR_REPEATS.has(task.repeat) && occurrence < today) {
+            // The day taken back has passed: it stays open on its own day and the task is not carried back to it.
+            pastDays += 1;
+            assert.ok(back.task.missed.includes(occurrence), `seed ${seed}: missed`);
+            assert.ok(back.task.dueDate >= today, `seed ${seed}: ${back.task.dueDate} < ${today}`);
+            assert.deepEqual(back.task.completions, task.completions, `seed ${seed}`);
+            const rest = (record) => ({ ...withoutUpdatedAt(record), dueDate: null, reminderAt: null, missed: null });
+            assert.deepEqual(rest(back.task), rest(task), `seed ${seed}`);
+        } else {
+            assert.deepEqual(withoutUpdatedAt(back.task), withoutUpdatedAt(task), `seed ${seed}`);
+        }
     }
+    assert.ok(pastDays > 100, `geçmiş gün durumu yeterince sınanır (${pastDays})`);
 });
 
 const paragraph = (random, index) => {

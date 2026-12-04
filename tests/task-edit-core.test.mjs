@@ -105,7 +105,19 @@ test('geçmiş: tekrar eden görevde son tamamlama geri alınır, tarih alan ola
     assert.deepEqual(plan.updates, []);
     const redo = planPisiTaskHistoryRestore({ [before.id]: pickPisiTaskHistoryFields(before) }, { [before.id]: pickPisiTaskHistoryFields(after) });
     assert.deepEqual(redo.complete, [before.id]);
+    assert.deepEqual(redo.days, { [before.id]: after.completions[0].date }, 'yineleme tamamlamayı aynı güne yapar');
     assert.deepEqual(redo.updates, []);
+});
+
+test('geçmiş: kaçırılan günün tamamlaması geri alınır ve yinelenince yine o güne yazılır', () => {
+    const before = { ...makeTask({ title: 'Spor', repeat: 'daily', dueDate: '2026-11-22' }), missed: ['2026-11-20'] };
+    const after = completePisiTask(before, { now, day: '2026-11-20' }).task;
+    assert.equal(after.dueDate, '2026-11-22', 'görev yerinde kalır');
+    const undo = planPisiTaskHistoryRestore({ [before.id]: pickPisiTaskHistoryFields(after) }, { [before.id]: pickPisiTaskHistoryFields(before) });
+    assert.deepEqual(undo.reopen, [{ taskId: before.id, completion: after.completions.at(-1) }]);
+    assert.deepEqual(undo.updates, []);
+    const redo = planPisiTaskHistoryRestore({ [before.id]: pickPisiTaskHistoryFields(before) }, { [before.id]: pickPisiTaskHistoryFields(after) });
+    assert.deepEqual([redo.complete, redo.days], [[before.id], { [before.id]: '2026-11-20' }]);
 });
 
 test('geçmiş: kaydı olmayan görev geri gelir, adımda olmayan görev "gone" olur', () => {

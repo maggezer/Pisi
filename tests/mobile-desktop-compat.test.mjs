@@ -528,8 +528,27 @@ test('GV15: aynı görev işlemlerinden masaüstü servisi ve mobil depo aynı t
             () => desktopTasks.completePisiTaskCommand(desktopRoot, { taskId: B }),
             () => phone.tasks.complete(B),
             new Date(2026, 10, 16, 18, 0)
+        ],
+        [
+            // Both devices had Pisi open on 15-11 (§3.2.3): the late daily task comes to 16-11, 15-11 keeps its open row.
+            'gün devri: geciken tekrar bugüne gelir, son açık gün kaçırılan gün olur',
+            () => desktopTasks.rolloverPisiTasksCommand(desktopRoot, {}),
+            () => phone.tasks.rollover({ activeDay: '2026-11-15' })
+        ],
+        [
+            'kaçırılan gün kendi gününde tamamlanır',
+            () => desktopTasks.completePisiTaskCommand(desktopRoot, { taskId: idOf('Egzersiz'), day: '2026-11-15' }),
+            () => phone.tasks.complete(idOf('Egzersiz'), { day: '2026-11-15' })
+        ],
+        [
+            'geciken tekrarsız görev kendi gününde tamamlanır',
+            () => desktopTasks.completePisiTaskCommand(desktopRoot, { taskId: idOf('Toplantı odasını ayır'), day: '2026-11-12' }),
+            () => phone.tasks.complete(idOf('Toplantı odasını ayır'), { day: '2026-11-12' })
         ]
     ];
+    // The desktop's last open day is a device setting; here it is the same day as the phone's.
+    desktopTasks.setPisiTaskActiveDayStore({ read: () => ({ day: '2026-11-15', previous: '2026-11-14' }), write: () => {} });
+    t.after(() => desktopTasks.setPisiTaskActiveDayStore(null));
     for (const [name, desktop, mobile, at] of steps) {
         if (at) clock.now = at;
         const desktopResult = desktop();
@@ -552,6 +571,8 @@ test('GV15: aynı görev işlemlerinden masaüstü servisi ve mobil depo aynı t
         '2026-11-25.node',
         '2026-12-01.node'
     ]);
+    const egzersiz = readJson(mobileRoot, '.pisi/tasks.json').tasks.find((task) => task.title === 'Egzersiz');
+    assert.deepEqual([egzersiz.dueDate, egzersiz.missed, egzersiz.completions.at(-1).date], ['2026-11-16', ['2026-11-14', '2026-11-15'], '2026-11-15']);
     assert.deepEqual(issueKeys(desktopAudit(mobileRoot)), []);
 });
 

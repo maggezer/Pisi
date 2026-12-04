@@ -14,7 +14,9 @@
 import {
     findPisiTaskDependencyCycle,
     completePisiTask,
+    getPisiLocalDay,
     isSamePisiTask,
+    listPisiTaskRollovers,
     makePisiTaskStoreData,
     normalizePisiTask,
     readPisiTask,
@@ -181,13 +183,31 @@ export function createTaskRepo({ driver, writer, now, makeUuid }) {
         },
 
         /**
-         * Completes a task today (§3.2.3): a task that does not repeat becomes
-         * done; a repeating one records the completion and moves on to its next
-         * occurrence. `completion` in the result is what `reopen` needs to take
-         * it back.
+         * Completes a task (§3.2.3): a task that does not repeat becomes done; a
+         * repeating one records the completion and moves on to its next
+         * occurrence, or, for a missed day, only records it. `day` is the day
+         * of the ticked row: a past day's row counts on that day, anything
+         * else on today. `completion` in the result is what `reopen` needs to
+         * take it back.
          */
-        complete(taskId) {
-            return changeOne(taskId, (before, tasks, clock) => completePisiTask(before, { now: clock }));
+        complete(taskId, { day = null } = {}) {
+            return changeOne(taskId, (before, tasks, clock) => completePisiTask(before, { now: clock, day }));
+        },
+
+        /**
+         * The day rollover (§3.2.3, the desktop's task.rollover.v1): repeating
+         * tasks with a fixed calendar whose due day has passed move on to today;
+         * `activeDay`, the last day before today this phone had Pisi open, stays
+         * on its diary as an open row. One writer job; nothing is written when no
+         * task is late. Resolves `{ ok, changed, tasks, days }`.
+         */
+        rollover({ activeDay = null } = {}) {
+            return command((tasks, clock) => {
+                const changes = listPisiTaskRollovers(tasks, { today: getPisiLocalDay(clock), activeDay, now: clock });
+                for (const change of changes) tasks[change.index] = change.after;
+                const result = { ok: true, changed: changes.length > 0, tasks: changes.map((change) => readPisiTask(change.after)) };
+                return { result, pairs: changes.map(({ before, after }) => ({ before, after })) };
+            });
         },
 
         /**

@@ -13,6 +13,9 @@
 // - Progress does not go back: when the merged due day of a repeating task is
 //   not after every merged completion's due day, the due day (and `reminderAt`,
 //   which moves with it) comes from the side that is further on.
+// - `missed` (the days a repeat was missed, written by the day rollover) is the
+//   union of both sides: a day is only ever added, and a missed day that is
+//   also completed counts as completed (shared/task-diary.mjs).
 // A list in which a due day repeats (an 'after-completion' task completed twice
 // on one day) cannot be keyed and merges as a whole field, as before.
 //
@@ -124,6 +127,13 @@ export function resolvePisiSyncTaskFields({ recordId, base, local, remote, local
             resolved.set('completions', merged);
             completions = merged;
         }
+    }
+
+    // missed: the days of both sides, never a conflict.
+    const [lm, rm] = [read(local, 'missed'), read(remote, 'missed')];
+    if (changed(lm, rm)) {
+        const days = new Set([lm, rm].flatMap((list) => (Array.isArray(list) ? list.filter(isDay) : [])));
+        resolved.set('missed', days.size ? [...days].sort() : PISI_SYNC_ABSENT);
     }
 
     // A done task that does not repeat, completed on both devices: the earlier completion stays.

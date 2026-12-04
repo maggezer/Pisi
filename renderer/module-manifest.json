@@ -866,7 +866,8 @@
             "togglePisiTaskCompletion",
             "createPisiTaskInTarget",
             "openPisiTaskLocation",
-            "getPisiTaskToday"
+            "getPisiTaskToday",
+            "rolloverPisiTasks"
         ]
     },
     {

@@ -7,10 +7,13 @@ import {
     PISI_TASK_TITLE_MAX_LENGTH,
     completePisiTask,
     findPisiTaskDependencyCycle,
+    getPisiLocalDay,
     isSamePisiTask,
+    listPisiTaskRollovers,
     normalizePisiTask,
     readPisiTask,
-    reopenPisiTask
+    reopenPisiTask,
+    stepPisiTaskActiveDay
 } from '../../shared/task-model.mjs';
 import { diffPisiTaskMembership, insertPisiTaskBlock, listPisiTaskBlocks, makePisiTaskBlockHtml, removePisiTaskBlock } from '../../shared/task-blocks.mjs';
 import { getPisiTaskDayChanges, listPisiDiaryTaskIds, replacePisiDiaryTaskSection } from '../../shared/task-diary.mjs';
@@ -568,7 +571,8 @@ function completePisiTaskCommand(projectFolder, payload = {}) {
     if (index < 0) return makePisiTaskServiceError('TASK_NOT_FOUND', 'Görev bulunamadı.');
     const now = pisiTaskServiceClock();
     const before = tasks[index];
-    const result = completePisiTask(before, { now });
+    // The diary day of the ticked row: a past day's row counts on that day (§3.2.3).
+    const result = completePisiTask(before, { now, day: typeof payload.day === 'string' ? payload.day : null });
     if (!result.ok) return makePisiTaskServiceError('TASK_COMPLETE_FAILED', `Görev tamamlanamadı: ${result.error}`);
     const context = makePisiTaskCommandContext(payload);
     if (!result.changed) return { ok: true, changed: false, task: readPisiTask(before), completion: null, deferred: context.deferred };
@@ -605,6 +609,67 @@ function reopenPisiTaskCommand(projectFolder, payload = {}) {
     reachPisiTaskServicePoint('after-store-write');
     writePisiDiarySectionsForChanges(projectFolder, tasks, [{ before, after: result.task }], context);
     return finishPisiTaskCommand(projectFolder, context, { changed: true, task: readPisiTask(result.task) }, { changed: [result.task] });
+}
+
+// ---- The day rollover (§3.2.3) ---------------------------------------------------
+
+// This device's last day with Pisi open, per project (shared/task-model.mjs
+// stepPisiTaskActiveDay). It differs per device, so it is kept in the app's
+// settings, never in the project. Tests give a store of their own.
+const pisiTaskSettingsActiveDayStore = Object.freeze({
+    read: (projectFolder) => modules['main.pathSecurity'].readSettings()?.taskActiveDays?.[comparePisiTaskPath(projectFolder)] ?? null,
+    write: (projectFolder, state) => {
+        const pathSecurity = modules['main.pathSecurity'];
+        const settings = pathSecurity.readSettings() || {};
+        settings.taskActiveDays = { ...(settings.taskActiveDays || {}), [comparePisiTaskPath(projectFolder)]: state };
+        pathSecurity.writeSettings(settings);
+    }
+});
+let pisiTaskActiveDayStore = pisiTaskSettingsActiveDayStore;
+
+function setPisiTaskActiveDayStore(store) {
+    pisiTaskActiveDayStore = store && typeof store.read === 'function' && typeof store.write === 'function' ? store : pisiTaskSettingsActiveDayStore;
+}
+
+/**
+ * task.rollover.v1: brings the repeating tasks whose due day has passed to
+ * today (rollPisiTaskForward). A day this device had Pisi open stays on its
+ * diary as an open row; days it was not opened are not written. Runs when the
+ * project opens, when the day changes, when the window comes back and after a
+ * sync turn; a run that finds nothing to do writes nothing in the project.
+ */
+function rolloverPisiTasksCommand(projectFolder, payload = {}) {
+    const read = readPisiWritableTaskState(projectFolder);
+    if (read.error) return read.error;
+    const now = pisiTaskServiceClock();
+    const today = getPisiLocalDay(now);
+    const stored = pisiTaskActiveDayStore.read(projectFolder);
+    const step = stepPisiTaskActiveDay(stored, today);
+    const tasks = read.state.tasks.slice();
+    const changes = listPisiTaskRollovers(tasks, { today, activeDay: step.activeDay, now });
+    const context = makePisiTaskCommandContext(payload);
+    if (changes.length) {
+        for (const change of changes) tasks[change.index] = change.after;
+        taskStore.writePisiTaskStore(projectFolder, read.state, tasks, { now });
+        reachPisiTaskServicePoint('after-store-write');
+        writePisiDiarySectionsForChanges(projectFolder, tasks, changes, context);
+    }
+    // The day is a device setting outside the project: it is kept once the mutation is committed. A run
+    // that is rolled back keeps nothing and runs again with the same last day.
+    if (JSON.stringify(stored) !== JSON.stringify(step.state)) {
+        const keep = () => pisiTaskActiveDayStore.write(projectFolder, step.state);
+        const atomic = modules['main.atomicMutation'];
+        if (atomic?.getActivePisiAtomicMutation?.()) atomic.onPisiAtomicMutationCommit(keep);
+        else keep();
+    }
+    if (!changes.length) return { ok: true, changed: false, today, activeDay: step.activeDay, tasks: [], deferred: context.deferred };
+    const rolled = changes.map((change) => change.after);
+    return finishPisiTaskCommand(
+        projectFolder,
+        context,
+        { changed: true, today, activeDay: step.activeDay, tasks: rolled.map(readPisiTask) },
+        { changed: rolled }
+    );
 }
 
 function movePisiTask(projectFolder, payload = {}) {
@@ -980,6 +1045,8 @@ const moduleApi = {
     batchUpdatePisiTasks,
     completePisiTaskCommand,
     reopenPisiTaskCommand,
+    setPisiTaskActiveDayStore,
+    rolloverPisiTasksCommand,
     movePisiTask,
     deletePisiTask,
     takePisiTasksOut,

@@ -23,6 +23,9 @@ const atomicMutation = modules['main.atomicMutation'];
 
 let clock = new Date(2026, 10, 21, 9, 0);
 taskService.setPisiTaskServiceClock(() => clock);
+// The device's last open day (task.rollover.v1) is kept here instead of the app settings.
+const activeDays = new Map();
+taskService.setPisiTaskActiveDayStore({ read: (project) => activeDays.get(project) ?? null, write: (project, state) => activeDays.set(project, state) });
 
 function makeProject(t) {
     const project = fs.mkdtempSync(path.join(os.tmpdir(), 'pisi-task-service-'));
@@ -186,17 +189,100 @@ test('a repeating task: the five steps of §3.2.3 (S2, S11, S18, S21)', (t) => {
     assert.equal(locked.ok, false);
     assert.equal(locked.code, 'TASK_COMPLETION_LOCKED');
 
-    // 5. 23-11 is missed; done on 25-11: completion today for the 23-11 occurrence, next due 26-11.
-    clock = new Date(2026, 10, 25, 9, 0);
-    const late = taskService.completePisiTaskCommand(project, { taskId: task.id });
+    // 5. 23-11 is not done while Pisi is open that day. On 24-11 the rollover brings the task to 24-11 and
+    //    23-11 keeps an open row; ticked in the 23-11 diary, the completion counts on 23-11 and the task stays.
+    activeDays.set(project, { day: '2026-11-23', previous: '2026-11-22' });
+    clock = new Date(2026, 10, 24, 8, 0);
+    const rolled = taskService.rolloverPisiTasksCommand(project, {});
+    assert.deepEqual([rolled.ok, rolled.changed, rolled.activeDay], [true, true, '2026-11-23']);
+    stored = storedTask(project, task.id);
+    assert.deepEqual([stored.dueDate, stored.missed], ['2026-11-24', ['2026-11-23']]);
+    assert.deepEqual(diaryIds(project, '2026-11-23'), [task.id], 'kendi gününde açık kalır');
+    assert.deepEqual(diaryIds(project, '2026-11-24'), [task.id]);
+    assert.deepEqual(activeDays.get(project), { day: '2026-11-24', previous: '2026-11-23' });
+
+    clock = new Date(2026, 10, 24, 20, 0);
+    const late = taskService.completePisiTaskCommand(project, { taskId: task.id, day: '2026-11-23' });
     assert.equal(late.ok, true);
     stored = storedTask(project, task.id);
-    assert.deepEqual(stored.completions.at(-1).date, '2026-11-25');
-    assert.deepEqual(stored.completions.at(-1).dueDate, '2026-11-23');
-    assert.equal(stored.dueDate, '2026-11-26');
-    assert.deepEqual(diaryIds(project, '2026-11-25'), [task.id]);
-    assert.deepEqual(diaryIds(project, '2026-11-23'), []);
-    assert.deepEqual(diaryIds(project, '2026-11-26'), [task.id]);
+    assert.deepEqual(stored.completions.at(-1), { date: '2026-11-23', dueDate: '2026-11-23', at: clock.toISOString() });
+    assert.equal(stored.dueDate, '2026-11-24');
+    assert.deepEqual(diaryIds(project, '2026-11-23'), [task.id]);
+    assert.deepEqual(diaryIds(project, '2026-11-24'), [task.id]);
+});
+
+test('the day rollover: only late repeats move, only the touched diaries are written, days not opened are skipped (§3.2.3)', (t) => {
+    const { project, note } = makeProject(t);
+    const daily = create(project, { title: 'Spor', repeat: 'daily', dueDate: '2026-11-21' }, { diaryDate: '2026-11-21' });
+    const once = create(project, { title: 'Rapor', dueDate: '2026-11-21' }, { noteId: note.id, notePath: note.path });
+    const after = create(project, { title: 'Sulama', repeat: 'after-completion', completionOffsetDays: 2, dueDate: '2026-11-21' }, { diaryDate: '2026-11-21' });
+    activeDays.set(project, { day: '2026-11-21', previous: null });
+
+    // Pisi is not opened on 22-11 and 23-11.
+    clock = new Date(2026, 10, 24, 7, 0);
+    const result = taskService.rolloverPisiTasksCommand(project, {});
+    assert.deepEqual(
+        result.tasks.map((task) => [task.title, task.dueDate, task.missed]),
+        [['Spor', '2026-11-24', ['2026-11-21']]]
+    );
+    assert.deepEqual([result.createdDiaries, result.writtenDiaries], [['2026-11-24'], ['2026-11-24']], 'yalnız günleri değişen günlük yazılır (GV5)');
+    for (const day of ['2026-11-22', '2026-11-23']) assert.equal(fs.existsSync(diaryPath(project, day)), false, `${day}: Pisi açılmadı`);
+    assert.deepEqual(diaryIds(project, '2026-11-21').sort(), [daily.id, once.id, after.id].sort(), 'geciken görevler kendi gününde kalır');
+    assert.deepEqual(diaryIds(project, '2026-11-24'), [daily.id], 'yalnız bugünün tekrarı bugündedir');
+    assert.equal(storedTask(project, once.id).dueDate, '2026-11-21');
+    assert.equal(storedTask(project, after.id).dueDate, '2026-11-21');
+
+    // The same day again: no task is late; neither tasks.json nor any note is written.
+    const storeBefore = fs.readFileSync(taskStore.getPisiTaskStorePath(project), 'utf8');
+    const again = countNodeIo(() => taskService.rolloverPisiTasksCommand(project, {}));
+    assert.deepEqual([again.result.ok, again.result.changed, again.result.activeDay], [true, false, '2026-11-21']);
+    assert.deepEqual(again.counts, { reads: 0, writes: 0 });
+    assert.equal(fs.readFileSync(taskStore.getPisiTaskStorePath(project), 'utf8'), storeBefore);
+
+    // Ticked in its own (past) diary, a task that does not repeat counts as done on that day.
+    taskService.completePisiTaskCommand(project, { taskId: once.id, day: '2026-11-21' });
+    assert.deepEqual([storedTask(project, once.id).completedOn, diaryIds(project, '2026-11-24')], ['2026-11-21', [daily.id]]);
+});
+
+test('the day rollover leaves an open diary to the editor (GV9)', (t) => {
+    const { project } = makeProject(t);
+    const daily = create(project, { title: 'Spor', repeat: 'daily', dueDate: '2026-11-21' }, { diaryDate: '2026-11-21' });
+    clock = new Date(2026, 10, 22, 9, 0);
+    taskService.getOrCreatePisiDiaryWithTasks(project, '2026-11-22');
+    const before = fs.readFileSync(diaryPath(project, '2026-11-22'), 'utf8');
+    const result = taskService.rolloverPisiTasksCommand(project, { openPaths: [diaryPath(project, '2026-11-22')] });
+    assert.equal(result.changed, true);
+    assert.deepEqual(result.deferred.diaryDays, ['2026-11-22']);
+    assert.equal(fs.readFileSync(diaryPath(project, '2026-11-22'), 'utf8'), before);
+    assert.equal(storedTask(project, daily.id).dueDate, '2026-11-22');
+});
+
+test('the day rollover keeps the last open day outside the mutation, once it is committed', (t) => {
+    const { project } = makeProject(t);
+    const daily = create(project, { title: 'Spor', repeat: 'daily', dueDate: '2026-11-21' }, { diaryDate: '2026-11-21' });
+    activeDays.set(project, { day: '2026-11-21', previous: null });
+    const writes = [];
+    // The app settings live outside the project: a write inside the mutation would be refused.
+    taskService.setPisiTaskActiveDayStore({
+        read: (folder) => activeDays.get(folder) ?? null,
+        write: (folder, state) => writes.push({ state, inMutation: Boolean(atomicMutation.getActivePisiAtomicMutation()) })
+    });
+    t.after(() =>
+        taskService.setPisiTaskActiveDayStore({ read: (folder) => activeDays.get(folder) ?? null, write: (folder, state) => activeDays.set(folder, state) })
+    );
+    clock = new Date(2026, 10, 22, 9, 0);
+
+    const rolledBack = atomicMutation.runPisiAtomicMutation(project, 'task.rollover.v1', () => {
+        taskService.rolloverPisiTasksCommand(project, {});
+        return { ok: false, code: 'LATER_STEP_FAILED' };
+    });
+    assert.equal(rolledBack.atomic.rolledBack, true);
+    assert.deepEqual(writes, [], 'a run that is rolled back keeps no day');
+    assert.equal(storedTask(project, daily.id).dueDate, '2026-11-21', 'the task is back on its day');
+
+    const result = atomicMutation.runPisiAtomicMutation(project, 'task.rollover.v1', () => taskService.rolloverPisiTasksCommand(project, {}));
+    assert.equal(result.changed, true);
+    assert.deepEqual(writes, [{ state: { day: '2026-11-22', previous: '2026-11-21' }, inMutation: false }]);
 });
 
 test('a version 1 task without a place is completed and edited without a fake source (S4, GB4, GB5)', (t) => {

@@ -1,6 +1,6 @@
 import { registerModule } from '../core/module-registry.mjs';
 import { PISI_DIARY_TASKS_CLASS } from '../../shared/task-blocks.mjs';
-import { getPisiDiaryTaskSectionBlockId, getPisiTaskStateOnDay, listPisiDiaryTaskIds, listPisiOverdueTasks } from '../../shared/task-diary.mjs';
+import { getPisiDiaryTaskSectionBlockId, getPisiTaskStateOnDay, listPisiDiaryTaskIds } from '../../shared/task-diary.mjs';
 import {
     ensurePisiTaskChips,
     ensurePisiTaskTitleField,
@@ -18,9 +18,10 @@ import { openPisiTaskPopover } from './pisi-task-popover.mjs';
 
 // The task section of an open diary (docs/task-plan.md §3.2.2, G3.2). The file
 // holds the ids only; the editor draws a "Görevler" heading, a row per task
-// with its state on this day, the overdue open tasks above today's rows (never
-// written) and an "add a task" field at the end. Every title is editable. A
-// completion that is not the latest is locked (§3.2.3). A row whose task lives
+// with its state on this day and an "add a task" field at the end. A late task
+// is not carried to today: it stays open on its own day, and so does a missed
+// day of a repeating task (§3.2.3). Every title is editable. A completion that
+// is not the latest is locked (§3.2.3). A row whose task lives
 // in another note is not deleted from the keyboard: its menu changes the date
 // or takes it off this day (§1.4). Rows are reused when the section is drawn
 // again, so the caret in a title stays.
@@ -51,16 +52,16 @@ function isPisiDoneOnDay(state) {
     return state?.state === 'done' || (state?.state === 'dated' && state.status === 'done');
 }
 
-/** One row, reused from `previous` when there is one. `day` null: an overdue row (completed today). */
-function drawPisiDiaryTaskRow(previous, task, day, { readOnly, overdue = false, diaryDay }) {
+/** One row, reused from `previous` when there is one; its checkbox completes the task on `day` (§3.2.3). */
+function drawPisiDiaryTaskRow(previous, task, day, { readOnly }) {
     const row = previous || makePisiTaskView('div', 'pisi-diary-task-row');
     row.dataset.pisiTaskRow = task.id;
-    row.dataset.pisiDiaryDay = diaryDay;
-    const state = day ? getPisiTaskStateOnDay(task, day) || { state: 'open', status: task.status } : { state: 'open', status: task.status };
+    row.dataset.pisiDiaryDay = day;
+    const state = getPisiTaskStateOnDay(task, day) || { state: 'open', status: task.status };
     const done = isPisiDoneOnDay(state);
     const lockedDone = state.state === 'done' && state.locked;
     row.classList.toggle('pisi-task-done', done);
-    row.classList.toggle('pisi-task-overdue', overdue);
+    row.classList.toggle('pisi-task-missed', state.missed === true);
     row.classList.toggle('pisi-task-elsewhere', Boolean(task.noteId));
     let box = row.querySelector(':scope > .pisi-task-check');
     if (!box) {
@@ -76,8 +77,8 @@ function drawPisiDiaryTaskRow(previous, task, day, { readOnly, overdue = false, 
     }
     let text = '';
     if (state.state === 'done' && state.at) text = formatPisiTaskTime(state.at);
-    else if (overdue || (state.state === 'dated' && state.dueDate)) text = formatPisiTaskDay(task.dueDate);
-    else if (task.dueTime) text = task.dueTime;
+    else if (state.state === 'dated' && state.dueDate) text = formatPisiTaskDay(task.dueDate);
+    else if (task.dueTime && !state.missed) text = task.dueTime;
     if (info.textContent !== text) info.textContent = text;
     info.hidden = !text;
     ensurePisiTaskChips(row, task, { kinds: ['priority', 'repeat', 'tags'], readOnly: readOnly || lockedDone });
@@ -140,9 +141,7 @@ function syncPisiDiaryTaskSectionIn(editor, day) {
     section.dataset.pisiDiaryDate = day;
 
     const existing = new Map();
-    section
-        .querySelectorAll('[data-pisi-task-row]')
-        .forEach((row) => existing.set(`${row.closest('.pisi-diary-overdue') ? 'o' : 'r'}:${row.dataset.pisiTaskRow}`, row));
+    section.querySelectorAll(':scope > [data-pisi-task-row]').forEach((row) => existing.set(row.dataset.pisiTaskRow, row));
     for (const child of Array.from(section.childNodes)) {
         if (child.nodeType !== Node.ELEMENT_NODE || !child.hasAttribute('data-pisi-task-view')) child.remove();
     }
@@ -159,41 +158,17 @@ function syncPisiDiaryTaskSectionIn(editor, day) {
         problem = null;
     }
 
-    // Today's diary: the open tasks due before today, above the rows (never written).
-    let overdueGroup = section.querySelector(':scope > .pisi-diary-overdue');
-    const today = window.getPisiTaskToday?.();
-    const overdue = !readOnly && day === today ? listPisiOverdueTasks(tasks, today) : [];
-    if (overdue.length) {
-        if (!overdueGroup) {
-            overdueGroup = makePisiTaskView('div', 'pisi-diary-overdue');
-            overdueGroup.appendChild(makePisiTaskView('div', 'pisi-diary-overdue-heading'));
-        }
-        overdueGroup.firstElementChild.textContent = pisiTaskDiaryTranslate('Gecikenler');
-        const kept = new Set();
-        const wanted = [overdueGroup.firstElementChild];
-        for (const task of overdue) {
-            const { row } = drawPisiDiaryTaskRow(existing.get(`o:${task.id}`), task, null, { readOnly, overdue: true, diaryDay: day });
-            wanted.push(row);
-            kept.add(row);
-        }
-        for (const row of Array.from(overdueGroup.querySelectorAll('[data-pisi-task-row]'))) if (!kept.has(row)) row.remove();
-        placePisiInOrder(overdueGroup, wanted);
-    } else {
-        overdueGroup?.remove();
-        overdueGroup = null;
-    }
-
     const byId = new Map(tasks.map((task) => [task.id, task]));
     const entries = ids
         .map((id) => byId.get(id))
         .filter(Boolean)
-        .map((task) => ({ task, ...drawPisiDiaryTaskRow(existing.get(`r:${task.id}`), task, day, { readOnly, diaryDay: day }) }));
+        .map((task) => ({ task, ...drawPisiDiaryTaskRow(existing.get(task.id), task, day, { readOnly }) }));
     const rows = new Set(entries.map((entry) => entry.row));
     for (const row of Array.from(section.querySelectorAll(':scope > [data-pisi-task-row]'))) if (!rows.has(row)) row.remove();
     // Rows being created stay after the rows until their task arrives.
     const pending = Array.from(section.querySelectorAll(':scope > .pisi-diary-task-pending'));
     const add = ensurePisiDiaryAddRow(section, day, readOnly);
-    placePisiInOrder(section, [heading, problem, overdueGroup, ...sortPisiDiaryRows(entries).map((entry) => entry.row), ...pending, add].filter(Boolean));
+    placePisiInOrder(section, [heading, problem, ...sortPisiDiaryRows(entries).map((entry) => entry.row), ...pending, add].filter(Boolean));
     return before !== ids.join(',');
 }
 

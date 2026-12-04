@@ -5,23 +5,23 @@ Bu belge yeni görev sisteminin gerçek masaüstü, gerçek telefon ve kullanıc
 yeniden kurulması (G0–G10) kabul edilmiş olur.
 
 Otomatik testler (`tests/shared-task-*.test.mjs`, `scripts/electron-tasks-*-e2e.mjs`, `tests/mobile-desktop-compat.test.mjs`, mobil Playwright,
-senkron matrisi 18–22) her PR'da zaten geçiyor. Bu liste onların göremediğini denetler: gerçek pencere, klavye ve pano, sistem bildirimi,
+senkron matrisi 18–22 ve 24) her PR'da zaten geçiyor. Bu liste onların göremediğini denetler: gerçek pencere, klavye ve pano, sistem bildirimi,
 günün değişmesi (dün, bugün, yarın), gerçek Android telefon ve gerçek internet bağlantısı.
 
 ## 0. Okumadan önce
 
 ### 0.1 Birkaç terim
 
-| Terim           | Anlamı                                                                                                                                                    |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Görev kaydı     | Görevin bütün bilgisi (başlık, durum, tarih, öncelik, tekrar, hatırlatma, etiketler, yeri). Hepsi projedeki tek bir dosyada durur: `.pisi/tasks.json`.    |
-| Görev bloğu     | Normal bir nottaki görev satırı. Notta yalnız görevin kimliği yazılıdır; başlık ve onay kutusu kayıttan çizilir.                                          |
-| Görevin yeri    | Görevin durduğu not ya da günün günlüğü. Her görevin bir yeri vardır; Inbox (gelen kutusu) yoktur.                                                        |
-| Görev bölümü    | Günlüğün en altındaki "Görevler" bölümü: o güne ait görevler. Bölümün içine yazılamaz; satırlar görev kayıtlarından çizilir.                              |
-| Günün görevleri | Yeri o günün günlüğü olan, bitiş günü o gün olan ve o gün tamamlanan görevler. Günlük, takvim ve telefon aynı listeyi gösterir.                           |
-| Gecikenler      | Bitiş günü geçmiş, açık görevler. Yalnız bugünün günlüğünde (masaüstünde "Gecikenler", telefonda "Gecikmiş") görev bölümünün üstünde görünür.             |
-| Tekrar          | Tekrar eden görev tamamlanınca yeni görev açılmaz; aynı görev sonraki güne ilerler ve tamamlandığı gün görev ayrıntısındaki "Tamamlanan günler"e yazılır. |
-| Proje bütünlüğü | Ayarlar → **Proje bütünlüğü** → **Projeyi denetle**. Görev, not ve günlük arasındaki tutarsızlıkları bulur; görev bulgularında **Onar** düğmesi vardır.   |
+| Terim           | Anlamı                                                                                                                                                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Görev kaydı     | Görevin bütün bilgisi (başlık, durum, tarih, öncelik, tekrar, hatırlatma, etiketler, yeri). Hepsi projedeki tek bir dosyada durur: `.pisi/tasks.json`.                                                                                                                                                              |
+| Görev bloğu     | Normal bir nottaki görev satırı. Notta yalnız görevin kimliği yazılıdır; başlık ve onay kutusu kayıttan çizilir.                                                                                                                                                                                                    |
+| Görevin yeri    | Görevin durduğu not ya da günün günlüğü. Her görevin bir yeri vardır; Inbox (gelen kutusu) yoktur.                                                                                                                                                                                                                  |
+| Görev bölümü    | Günlüğün en altındaki "Görevler" bölümü: o güne ait görevler. Bölümün içine yazılamaz; satırlar görev kayıtlarından çizilir.                                                                                                                                                                                        |
+| Günün görevleri | Yeri o günün günlüğü olan, bitiş günü o gün olan, o gün tamamlanan görevler ve o gün yapılmayan tekrarlar. Günlük, takvim ve telefon aynı listeyi gösterir.                                                                                                                                                         |
+| Geciken görev   | Bitiş günü geçmiş, açık görev. Bugüne taşınmaz, kendi gününün günlüğünde açık kalır; görev panelinin "Geciken" süzgecinde görünür. Tekrar eden görev uygulama açılınca bugüne gelir; Pisi'nin en son açık olduğu gün o günün günlüğünde açık kalır (yapılmayan gün), Pisi'nin açılmadığı günler için satır oluşmaz. |
+| Tekrar          | Tekrar eden görev tamamlanınca yeni görev açılmaz; aynı görev sonraki güne ilerler ve tamamlandığı gün görev ayrıntısındaki "Tamamlanan günler"e yazılır.                                                                                                                                                           |
+| Proje bütünlüğü | Ayarlar → **Proje bütünlüğü** → **Projeyi denetle**. Görev, not ve günlük arasındaki tutarsızlıkları bulur; görev bulgularında **Onar** düğmesi vardır.                                                                                                                                                             |
 
 Masaüstündeki kısayollar Windows ve Linux için yazılmıştır; macOS'ta **Ctrl** yerine **Cmd** kullanın.
 
@@ -157,10 +157,11 @@ Bugünün günlüğünde "QA Spor" adlı bir görev yazın; ayrıntıdan **Tekra
 - [ ] Bugünün günlüğünde "QA Spor"un ☑'sini kaldırın (en son tamamlama olduğu için geri alınabilir): görev yeniden bugüne tarihlidir ve ☐'dir; yarının günlüğündeki satır kalkar; "Tamamlanan günler" boşalır ("Henüz tamamlanan gün yok."). Yarının günlük dosyası silinmez.
 - [ ] "QA Spor"u yeniden tamamlayın (2. gün için ileri gitmiş olsun).
 
-**Geciken tekrar:** Not A'da "QA Geciken" adlı bir görev yazın (günlükte değil: günlükte yazılan görev o günün bölümünde durur, gecikenlerde görünmez); ayrıntıdan **Tekrar**: "Her gün", tarih: **üç gün önce**.
+**Geciken görev:** Not A'da "QA Geciken" adlı bir görev yazın; ayrıntıdan tarih: **üç gün önce**. Not A'da "QA Geciken tekrar" adlı ikinci bir görev yazın; ayrıntıdan **Tekrar**: "Her gün", tarih: **üç gün önce**.
 
-- [ ] Bugünün günlüğünde görev bölümünün üstünde "Gecikenler" grubu görünür ve "QA Geciken" oradadır. (Bu grup dosyaya yazılmaz.)
-- [ ] "QA Geciken"i gecikenler grubunda tamamlayın: gecikenlerden çıkar, bugünün bölümünde ☑ görünür ve yarına ilerler; geçmiş günler (üç gün önce, iki gün önce, dün) atlanır. Üç gün önceki günlüğü açın: "QA Geciken" orada artık yoktur (o gün yapılmadı). Ayrıntıdaki "Tamamlanan günler"de yalnız bugün vardır.
+- [ ] Bugünün günlüğünde ikisi de görünmez; "Gecikenler" grubu yoktur. Sağdaki Görevler panelinde ikisi de geciken olarak en üsttedir.
+- [ ] Üç gün önceki günlüğü açın: "QA Geciken" orada ☐ görünür. Satırı işaretleyin: görev tamamlanır ve üç gün önceye sayılır (ayrıntıda tamamlanma günü o gündür); bugünün günlüğünde görünmez.
+- [ ] Pisi'yi kapatıp yeniden açın: "QA Geciken tekrar" bugüne gelir ve bugünün günlüğünde ☐ görünür; üç gün önceki günlükten kalkar. Üç gün önce, iki gün önce ve dün için açık satır oluşmaz (görev bugün yazıldı, Pisi o günlerde onu göstermedi). Bugün işaretleyin: yarına ilerler; "Tamamlanan günler"de yalnız bugün vardır.
 
 Ayarlar → **Proje bütünlüğü** → **Projeyi denetle**: yeni bulgu yoktur.
 
@@ -257,7 +258,7 @@ Telefon ve masaüstü eşleşmiş ve eşit olmalıdır (`docs/sync-qa.md` §0.3:
 
 - [ ] Hiçbir şey yapmadan iki cihazda da uygulamayı açın: gün kendiliğinden değişir (bugün 3. gündür); "QA Spor" bugünde ☐'dir, dün ve önceki gün ☑ kalır.
 - [ ] Masaüstünde "QA Spor"un ayrıntısında "Tamamlanan günler"den **1. günü** silin ("Bir günü silmek görevin tarihini değiştirmez."): görev bugünde kalır. 1. günün günlüğünde satır kalır (görevin yeri o günlüktür) ama ☑ değil, görevin tarih çipiyle görünür. Telefonda eşitleyip 1. günü seçince aynı görünür.
-- [ ] 2. gün tamamlanmadan bırakılan "QA İki cihaz yeni" bugünün "Gecikenler" grubundadır (2. gün onu tamamlamayın); telefonda "Gecikmiş" altında görünür. Telefonda tamamlayın: iki cihazda da bugün ☑, yarına ilerler, dünün günlüğünden kalkar.
+- [ ] 2. gün tamamlanmadan bırakılan "QA İki cihaz yeni" (2. gün onu tamamlamayın) bugüne gelmiştir ve iki cihazda da bugünde ☐'dir; bugünün günlüğünde "Gecikenler" grubu yoktur. Dünün (2. gün) günlüğünde satır ☐ olarak kalır (Pisi dün açıktı). Telefonda dünü seçip satırı işaretleyin: tamamlama düne sayılır, görev bugünde ☐ kalır; masaüstünde eşitleyince dünün satırı ☑ görünür. Bugün işaretleyin: iki cihazda da yarına ilerler.
 
 ## 14. Kapanış denetimi
 
@@ -277,7 +278,7 @@ Aşağıdakiler projeyi ya da dosyaları bilerek bozmayı gerektirir; otomatik t
 - `tasks.json` geçmişinden geri yükleme ve "Bu nota ait N görev notta görünmüyor." + **Sona ekle**: `scripts/electron-tasks-surfaces-e2e.mjs`.
 - 2.000 not ve 5.000 görevle ölçüm: `scripts/electron-tasks-scale-e2e.mjs`, sonuçlar `docs/task-scale-timing.json`.
 - Masaüstü ve telefonun aynı `tasks.json`'dan aynı günlük baytlarını üretmesi (GV15): `tests/mobile-desktop-compat.test.mjs`.
-- Senkron birleşiminin rastgele düzenlemelerle sınanması ve iki cihaz matrisi 18–22: `tests/shared-sync-merge-random.test.mjs`, `scripts/sync-e2e-matrix.mjs`.
+- Senkron birleşiminin rastgele düzenlemelerle sınanması ve iki cihaz matrisi 18–22 ve 24: `tests/shared-sync-merge-random.test.mjs`, `scripts/sync-e2e-matrix.mjs`.
 
 ## 16. Sorun kaydı
 

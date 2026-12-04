@@ -100,6 +100,8 @@ const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? nu
  * - `reopen`: `[{ taskId, completion }]`: a completion the step did not have
  *   (`completion` is the entry of a repeating task, or `{ status }`);
  * - `complete`: task ids the step had completed;
+ * - `days`: for a repeating task in `complete`, the day its completion was on
+ *   (`{ [taskId]: day }`), so that a past day's completion is made on that day again;
  * - `updates`: `[{ taskId, patch }]` for one `task.batch.v1`;
  * - `restore`: ids the step has but that have no record now (the Trash brings them back);
  * - `gone`: ids that have a record but that the step does not have.
@@ -107,7 +109,7 @@ const sameValue = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? nu
  * diary days and `completions` by their own rule.
  */
 export function planPisiTaskHistoryRestore(current = {}, target = {}) {
-    const plan = { reopen: [], complete: [], updates: [], restore: [], gone: [] };
+    const plan = { reopen: [], complete: [], days: {}, updates: [], restore: [], gone: [] };
     for (const [taskId, wanted] of Object.entries(target || {})) {
         if (!wanted) continue;
         const now = current?.[taskId];
@@ -136,6 +138,7 @@ export function planPisiTaskHistoryRestore(current = {}, target = {}) {
                 for (const field of ['status', 'dueDate', 'reminderAt']) skip.add(field);
             } else if (missing.length === 1 && !extra.length) {
                 plan.complete.push(taskId);
+                if (missing[0].date) plan.days[taskId] = missing[0].date;
                 for (const field of ['status', 'dueDate', 'reminderAt']) skip.add(field);
             }
         }
