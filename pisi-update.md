@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 04-12-2026 — Bağımlılık güvenlik güncellemesi: `tar` ve `minimatch`
+
+- CI'ın `validate` işi (masaüstü ve Mobile) `npm run audit`'te düşüyordu: geliştirme bağımlılıkları `tar` (bütün 7.x,
+  ilk temiz sürüm 8.0.2) ve `minimatch` (7.4.0–11.0.7) için yeni yüksek dereceli bildirimler yayımlandı. Uygulamanın
+  çalışma zamanı bağımlılıkları etkilenmiyordu.
+- `minimatch`: mevcut override hedefi `^11.0.8`'e çekildi; lock 11.0.10.
+- `tar`: `electron-builder` (`app-builder-lib`), `node-gyp` ve mobilde `@capacitor/cli` en yeni sürümlerinde bile `tar ^7`
+  istiyor; kökte ve `mobile/package.json`'da aralıkla sınırlı override `"tar@<8.0.2": "^8.0.2"` eklendi (lock 8.1.2).
+  tar 8 baştan yazılmış bir sürüm olduğu için çağıranlar sınandı: `cap sync android` Capacitor şablonunu tar 8 ile açtı,
+  `npm run dist:linux` AppImage ve deb üretti, electron-builder ve node-gyp'in dosyadan `create`/`extract` çağrıları aynı
+  seçeneklerle çalıştı. node-gyp'in dosyasız akış kullanımı tar 8'de çalışmıyor; Pisi'de yerel bağımlılık olmadığı için
+  bugün etkisiz (`pisi-error.md` §5j). Upstream tar 8'e geçince iki override kaldırılır.
+- `npm run audit` ve `npm --prefix mobile run audit` temiz.
 ## 04-12-2026 — Sürüm sayfası sadeleşti: platform başına bir indirme
 
 Paketleme ve yayın işi; uygulama davranışı ve dosya biçimi değişmedi. Sürüm sayfasında 22 dosya vardı (6'sı macOS

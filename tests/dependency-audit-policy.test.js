@@ -59,15 +59,36 @@ test('audit policy runs in CI and release without suppressing npm audit', () => 
     assert.doesNotMatch(release, /npm run audit\s*\|\|\s*true/);
 });
 
-test('vulnerable minimatch 7.x-11.0.0 is overridden to a patched release', () => {
+function lockedVersions(packageLock, name) {
+    const pattern = new RegExp('(^|/)node_modules/' + name + '$');
+    return Object.entries(packageLock.packages)
+        .filter(([node]) => pattern.test(node))
+        .map(([node, entry]) => [node, entry.version.split('.').map(Number)]);
+}
+
+test('vulnerable minimatch 7.4.0-11.0.7 is overridden to a patched release', () => {
     const packageJson = readJson('package.json');
     const packageLock = readJson('package-lock.json');
-    assert.equal(packageJson.overrides?.['minimatch@>=7.0.0 <11.0.1'], '^11.0.4');
+    assert.equal(packageJson.overrides?.['minimatch@>=7.0.0 <11.0.1'], '^11.0.8');
 
-    for (const [node, entry] of Object.entries(packageLock.packages)) {
-        if (!/(^|\/)node_modules\/minimatch$/.test(node)) continue;
-        const [major, minor, patch] = entry.version.split('.').map(Number);
-        const vulnerable = major >= 7 && (major < 11 || (major === 11 && minor === 0 && patch < 1));
-        assert.equal(vulnerable, false, node + '@' + entry.version);
+    for (const [node, [major, minor, patch]] of lockedVersions(packageLock, 'minimatch')) {
+        const atLeast740 = major > 7 || (major === 7 && minor >= 4);
+        const below1108 = major < 11 || (major === 11 && minor === 0 && patch < 8);
+        assert.equal(atLeast740 && below1108, false, node + '@' + [major, minor, patch].join('.'));
+    }
+});
+
+test('vulnerable tar before 8.0.2 is overridden in the desktop and mobile packages', () => {
+    for (const dir of ['.', 'mobile']) {
+        const packageJson = readJson(path.join(dir, 'package.json'));
+        const packageLock = readJson(path.join(dir, 'package-lock.json'));
+        assert.equal(packageJson.overrides?.['tar@<8.0.2'], '^8.0.2', dir);
+
+        const locked = lockedVersions(packageLock, 'tar');
+        assert.ok(locked.length > 0, dir + ' locks tar');
+        for (const [node, [major, minor, patch]] of locked) {
+            const vulnerable = major < 8 || (major === 8 && minor === 0 && patch < 2);
+            assert.equal(vulnerable, false, dir + ' ' + node + '@' + [major, minor, patch].join('.'));
+        }
     }
 });
