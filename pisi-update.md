@@ -1,5 +1,12 @@
 # PISI Güncelleme Takip Dosyası
 
+## 04-12-2026 — Seçili paragrafın soldaki turuncu çizgisi kalktı
+
+Kullanıcı bildirimi: editörde imlecin bulunduğu paragrafın solunda kalın, belirgin turuncu bir çizgi görünüyordu.
+
+- Etkin blokun (`.pisi-editor-block.pisi-block-active`) soldaki 2 px vurgu çizgisi kaldırıldı; yalnız çok hafif zemin
+  tonu kalır. Kural `styles/58-workspaces-platform.css`. Rollup, dosya ve görsel bloklarının etkin görünümü değişmedi.
+
 ## 04-12-2026 — Başlıklar ve yazı renkleri temaya uyar
 
 Kullanıcı bildirimi: not başlıkları her iki temada da aynı turuncuydu; açık temada seçilen bir yazı rengi (ör. gri)
