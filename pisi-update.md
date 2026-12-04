@@ -13,6 +13,7 @@
   seçeneklerle çalıştı. node-gyp'in dosyasız akış kullanımı tar 8'de çalışmıyor; Pisi'de yerel bağımlılık olmadığı için
   bugün etkisiz (`pisi-error.md` §5j). Upstream tar 8'e geçince iki override kaldırılır.
 - `npm run audit` ve `npm --prefix mobile run audit` temiz.
+
 ## 04-12-2026 — Sürüm sayfası sadeleşti: platform başına bir indirme
 
 Paketleme ve yayın işi; uygulama davranışı ve dosya biçimi değişmedi. Sürüm sayfasında 22 dosya vardı (6'sı macOS
