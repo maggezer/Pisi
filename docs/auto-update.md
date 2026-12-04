@@ -138,9 +138,13 @@ Use a public binary-only endpoint instead. It can be a small public release
 repository, object storage/CDN, or a static HTTPS site. Mirror these files from
 the release job:
 
-- `latest.json`
+- `latest.json` (and `latest.json.sig`)
 - `Pisi-<version>-Setup-x64.exe`
 - `Pisi-<version>-Setup-arm64.exe`
+
+Only `Pisi-<version>-Setup-x64.exe` is on the GitHub release page. The others
+are in the `pisi-extra-files` artifact of the release workflow run
+(`docs/macos-linux-release.md`, "What the release page shows").
 
 Until `PISI_UPDATE_FEED_URL` exists, direct NSIS builds continue to work but
 their updater stays disabled.

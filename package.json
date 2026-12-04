@@ -27,8 +27,8 @@
         "check:types": "node scripts/generate-checkjs-globals.js && tsc -p tsconfig.checkjs.json",
         "dist:store:x64": "electron-builder --win dir --x64 --publish never -c.directories.output=dist-store/x64 -c.extraMetadata.pisiDistribution=store",
         "dist:store:arm64": "electron-builder --win dir --arm64 --publish never -c.directories.output=dist-store/arm64 -c.extraMetadata.pisiDistribution=store",
-        "dist:mac": "electron-builder --mac dmg zip --x64 --arm64 --universal --publish never",
-        "dist:linux": "electron-builder --linux AppImage deb --x64 --arm64 --publish never",
+        "dist:mac": "electron-builder --mac dmg --universal --publish never",
+        "dist:linux": "electron-builder --linux AppImage deb --x64 --publish never",
         "format": "prettier . --write --ignore-unknown",
         "format:check": "prettier . --check --ignore-unknown",
         "validate:source": "npm run check:syntax && npm run check:architecture && npm run check:branding && npm run check:i18n && npm run check:types && npm run lint && npm test"
@@ -96,16 +96,6 @@
                 {
                     "target": "dmg",
                     "arch": [
-                        "x64",
-                        "arm64",
-                        "universal"
-                    ]
-                },
-                {
-                    "target": "zip",
-                    "arch": [
-                        "x64",
-                        "arm64",
                         "universal"
                     ]
                 }
@@ -138,15 +128,13 @@
                 {
                     "target": "AppImage",
                     "arch": [
-                        "x64",
-                        "arm64"
+                        "x64"
                     ]
                 },
                 {
                     "target": "deb",
                     "arch": [
-                        "x64",
-                        "arm64"
+                        "x64"
                     ]
                 }
             ],

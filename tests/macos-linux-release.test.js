@@ -9,7 +9,7 @@ const yaml = require('js-yaml');
 const root = path.resolve(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 
-test('electron-builder declares macOS and Linux multi-architecture packages', () => {
+test('electron-builder builds one universal macOS DMG and x64 Linux packages', () => {
     const packageJson = JSON.parse(read('package.json'));
     const build = packageJson.build;
 
@@ -18,16 +18,14 @@ test('electron-builder declares macOS and Linux multi-architecture packages', ()
     assert.equal(build.mac.entitlements, 'build/entitlements.mac.plist');
     assert.equal(build.mac.entitlementsInherit, 'build/entitlements.mac.inherit.plist');
 
-    const macTargets = Object.fromEntries(build.mac.target.map((entry) => [entry.target, entry.arch]));
-    assert.deepEqual(macTargets.dmg, ['x64', 'arm64', 'universal']);
-    assert.deepEqual(macTargets.zip, ['x64', 'arm64', 'universal']);
+    assert.deepEqual(build.mac.target, [{ target: 'dmg', arch: ['universal'] }]);
+    assert.deepEqual(build.linux.target, [
+        { target: 'AppImage', arch: ['x64'] },
+        { target: 'deb', arch: ['x64'] }
+    ]);
 
-    const linuxTargets = Object.fromEntries(build.linux.target.map((entry) => [entry.target, entry.arch]));
-    assert.deepEqual(linuxTargets.AppImage, ['x64', 'arm64']);
-    assert.deepEqual(linuxTargets.deb, ['x64', 'arm64']);
-
-    assert.match(packageJson.scripts['dist:mac'], /--x64 --arm64 --universal/);
-    assert.match(packageJson.scripts['dist:linux'], /AppImage deb --x64 --arm64/);
+    assert.equal(packageJson.scripts['dist:mac'], 'electron-builder --mac dmg --universal --publish never');
+    assert.equal(packageJson.scripts['dist:linux'], 'electron-builder --linux AppImage deb --x64 --publish never');
 });
 
 test('macOS release signing and notarization are credential-gated', () => {
@@ -118,4 +116,35 @@ test('the final job publishes the release instead of leaving it as a draft', () 
     assert.match(edit, /--prerelease/);
     assert.match(edit, /--draft=false/);
     assert.match(publish, /--json isDraft/);
+});
+
+test('the release page gets only the chosen downloads; the other files stay a workflow artifact', () => {
+    const workflow = yaml.load(read('.github/workflows/release.yml'));
+    const steps = workflow.jobs['publish-release'].steps;
+    const names = steps.map((step) => step.name);
+
+    const choose = steps.find((step) => step.name === 'Choose the files shown on the release page');
+    assert.ok(choose, 'publish job chooses the shown files');
+    assert.match(choose.run, /node scripts\/release-assets\.mjs "\$version" final-release release-assets "\$RUNNER_TEMP\/release-notes\.md"/);
+
+    const keep = steps.find((step) => step.name === 'Keep the other release files as a workflow artifact');
+    assert.equal(keep.with.path, 'final-release/*');
+    assert.ok(!keep.with.name.startsWith('pisi-release-'), 'the cleanup step must not delete the kept files');
+
+    const publish = steps.find((step) => step.name === 'Publish GitHub beta release').run;
+    assert.match(publish, /find release-assets -maxdepth 1 -type f/);
+    assert.doesNotMatch(publish, /find final-release/);
+    assert.match(publish, /--notes-file "\$RUNNER_TEMP\/release-notes\.md"/);
+
+    const order = [
+        'Verify release payload',
+        'Choose the files shown on the release page',
+        'Keep the other release files as a workflow artifact',
+        'Publish GitHub beta release'
+    ];
+    const positions = order.map((name) => names.indexOf(name));
+    assert.ok(
+        positions.every((position, index) => position >= 0 && (index === 0 || position > positions[index - 1])),
+        `step order: ${positions.join(', ')}`
+    );
 });
