@@ -198,6 +198,19 @@ altındaki metin yer değiştirir: kullanıcının üstüne geldiği `[[Not]]` b
 test artık önce fareyi satıra getirip yerleşim durulduktan sonra ölçüyor. Çözüm önerisi: boş çiplerin yerini
 her zaman ayırmak (`visibility`/`opacity`) ya da çipleri başlığın akışından çıkarmak.
 
+## 5j. `tar` 8 zorlaması node-gyp'in başlık indirmesini bozar (yerel bağımlılık eklenirse)
+
+**[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
+04-12-2026'da `tar` 7.x'in tamamını kapsayan güvenlik bildirimleri yayımlandı; ilk temiz sürüm 8.0.2. `electron-builder`
+(`app-builder-lib` 26.18), `node-gyp` 13.1 ve `@capacitor/cli` 9.0 hâlâ `tar ^7` istediği için `package.json` ve
+`mobile/package.json` `overrides` ile `tar`'ı 8'e zorlar. tar 8 baştan yazılmış bir sürümdür: dosyadan `extract`/`create`
+(electron-builder, Capacitor şablonları, node-gyp'in yerel arşivden açması) çalışır, ama dosyasız `tar.extract({...})`
+artık akış değil Promise döndürür ve "extract needs input or file" hatası verir. node-gyp Node/Electron başlıklarını
+indirirken bu akışı kullanır (`node-gyp/lib/install.js`). Bu yol yalnız `electron-builder` yerel (native) bir çalışma
+zamanı bağımlılığını yeniden derlerken çalışır; Pisi'nin çalışma zamanı bağımlılığı yoktur, bu yüzden bugün
+etkisizdir. Yerel modüllü bir bağımlılık eklenirse paketleme bu noktada düşer. Çözüm: `electron-builder`/`node-gyp`
+ve `@capacitor/cli` tar 8'e geçince iki `overrides` girdisi kaldırılır.
+
 ## 6. Güncel doğrulama snapshot’ı
 
 6 Ekim 2026 current `main` kontrolü:
