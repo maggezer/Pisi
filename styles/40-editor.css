@@ -59,7 +59,7 @@
 #center-node-editor-content h3,
 #center-node-editor-content h4,
 #center-node-editor-content h5 {
-    color: #f39c12;
+    color: var(--pisi-node-header-color);
     margin: 0.55em 0 0.35em 0;
     line-height: 1.25;
     font-weight: 800;
@@ -103,7 +103,7 @@
     --pisi-map-node-title-size: 13px;
     --pisi-map-node-text-size: 12px;
 
-    --pisi-node-header-color: #f39c12;
+    --pisi-node-header-color: #f5b041;
 }
 
 #arrow-colevel path,
@@ -126,6 +126,20 @@
 #center-node-editor-content h4,
 #center-node-editor-content h5 {
     color: var(--pisi-node-header-color);
+}
+
+/* THEME-READABLE TEXT COLORS
+   The toolbar's text color is stored as <font color> and stays unchanged in the
+   note. On screen it keeps its hue but stays readable on the active theme: on
+   the dark editor a too dark color is shown lighter (black, gray, navy), on
+   the light editor a too light color is shown darker (white, yellow). Colors
+   that already read well barely move. Highlighted text keeps its own color. */
+html[data-pisi-theme='dark'] .pisi-rich-editor font[color]:not([style*='background-color'] font) {
+    color: oklch(from attr(color type(<color>), currentColor) max(l, calc(0.68 + l * 0.08)) c h);
+}
+
+html[data-pisi-theme='light'] .pisi-rich-editor font[color]:not([style*='background-color'] font) {
+    color: oklch(from attr(color type(<color>), currentColor) min(l, calc(0.42 + l * 0.07)) c h);
 }
 
 /* CUSTOMIZE PANEL */

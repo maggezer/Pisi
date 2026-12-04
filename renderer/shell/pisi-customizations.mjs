@@ -1,13 +1,16 @@
 import { registerModule } from '../core/module-registry.mjs';
+import {
+    PISI_THEME_DEFAULT_COLORS,
+    inferPisiExplicitThemeColorKeys,
+    isPisiThemeColorKey,
+    normalizePisiExplicitThemeColorKeys,
+    resolvePisiThemeColor
+} from './pisi-theme-colors-core.mjs';
 
 const PISI_CUSTOMIZATION_STORAGE_KEY = 'pisi.customization.v1';
 const PISI_THEME_STORAGE_KEY = 'pisi.theme.v1';
 const PISI_THEME_VALUES = new Set(['dark', 'light']);
 const PISI_EXPLICIT_THEME_COLOR_KEYS = '_explicitThemeColorKeys';
-const PISI_THEME_MAP_NODE_BOX_COLORS = {
-    dark: '#252526',
-    light: '#ffffff'
-};
 const PISI_LEGACY_MAP_NODE_DEFAULT_FONT = '"Segoe UI Variable Text", "Segoe UI", Arial, sans-serif';
 const PISI_MAP_NODE_FONT_OPTIONS = [
     ['"Vincendo", "Segoe UI", Tahoma, sans-serif', 'Vincendo'],
@@ -23,12 +26,12 @@ const PISI_DEFAULT_CUSTOMIZATION = {
     mapDownHubColor: '#f39c12',
     mapCoLevelColor: '#34ace0',
     mapStreamColor: '#2ecc71',
-    mapNodeBoxColor: PISI_THEME_MAP_NODE_BOX_COLORS.dark,
+    mapNodeBoxColor: PISI_THEME_DEFAULT_COLORS.mapNodeBoxColor.dark,
     mapNodeTitleColor: '#f39c12',
     mapNodeFontFamily: PISI_MAP_NODE_FONT_OPTIONS[0][0],
     mapNodeTitleSize: 13,
     mapNodeTextSize: 12,
-    nodeHeaderColor: '#f39c12'
+    nodeHeaderColor: PISI_THEME_DEFAULT_COLORS.nodeHeaderColor.dark
 };
 
 const PISI_CUSTOMIZATION_CSS_VARIABLES = {
@@ -142,25 +145,15 @@ function loadPisiCustomizationSettings() {
         }
         delete parsed.mapConnectionColor;
 
-        const explicitThemeColorKeys = new Set(normalizePisiExplicitThemeColorKeys(parsed[PISI_EXPLICIT_THEME_COLOR_KEYS]));
-        const storedNodeBoxColor = String(parsed.mapNodeBoxColor || '').toLowerCase();
-        const themeNodeBoxColors = Object.values(PISI_THEME_MAP_NODE_BOX_COLORS);
-
-        // Eski sürümler açık temadaki beyazı kalıcı bir özelleştirme gibi
-        // saklayabiliyordu. Tema renklerinden farklı eski değerler gerçek
-        // kullanıcı tercihi sayılır; beyaz/koyu palet değerleri temayı izler.
-        if (
-            !Array.isArray(parsed[PISI_EXPLICIT_THEME_COLOR_KEYS]) &&
-            isValidPisiHexColor(storedNodeBoxColor) &&
-            !themeNodeBoxColors.includes(storedNodeBoxColor)
-        ) {
-            explicitThemeColorKeys.add('mapNodeBoxColor');
-        }
+        // Eski sürümler tema varsayılanlarını (açık temadaki beyaz kart, eski
+        // turuncu başlık) kalıcı bir özelleştirme gibi saklayabiliyordu. Bu
+        // değerler temayı izler; başka bir renk kullanıcının seçimidir.
+        const explicitThemeColorKeys = inferPisiExplicitThemeColorKeys(parsed, PISI_EXPLICIT_THEME_COLOR_KEYS);
 
         return {
             ...PISI_DEFAULT_CUSTOMIZATION,
             ...parsed,
-            [PISI_EXPLICIT_THEME_COLOR_KEYS]: Array.from(explicitThemeColorKeys)
+            [PISI_EXPLICIT_THEME_COLOR_KEYS]: explicitThemeColorKeys
         };
     } catch (error) {
         console.warn('[PISI] Customize ayarları okunamadı:', error);
@@ -181,10 +174,6 @@ function savePisiCustomizationSettings(settings) {
 
 function isValidPisiHexColor(value) {
     return /^#[0-9a-fA-F]{6}$/.test(String(value || ''));
-}
-
-function normalizePisiExplicitThemeColorKeys(value) {
-    return Array.from(new Set((Array.isArray(value) ? value : []).filter((key) => key === 'mapNodeBoxColor')));
 }
 
 function normalizePisiSizeValue(value, fallback, min = 8, max = 32) {
@@ -211,15 +200,11 @@ function resolvePisiCustomizationValue(key, settings = loadPisiCustomizationSett
 
     const value = isValidPisiHexColor(settings?.[key]) ? settings[key] : fallback;
 
-    if (key === 'mapNodeBoxColor') {
-        const normalizedValue = value.toLowerCase();
-        const explicitThemeColorKeys = normalizePisiExplicitThemeColorKeys(settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS]);
-        const isThemePaletteColor = Object.values(PISI_THEME_MAP_NODE_BOX_COLORS).includes(normalizedValue);
-        const isExplicit = explicitThemeColorKeys.includes(key) || !isThemePaletteColor;
-
-        if (!isExplicit) {
-            return PISI_THEME_MAP_NODE_BOX_COLORS[getPisiAppliedTheme()];
-        }
+    if (isPisiThemeColorKey(key)) {
+        return resolvePisiThemeColor(key, value, {
+            theme: getPisiAppliedTheme(),
+            explicitKeys: settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS]
+        });
     }
     return value;
 }
@@ -319,7 +304,7 @@ function bindPisiCustomizationPreferenceControls(panel) {
             if (!PISI_DEFAULT_CUSTOMIZATION[key]) return;
             if (!isValidPisiHexColor(input.value)) return;
 
-            if (key === 'mapNodeBoxColor') {
+            if (isPisiThemeColorKey(key)) {
                 const explicitThemeColorKeys = new Set(normalizePisiExplicitThemeColorKeys(settings[PISI_EXPLICIT_THEME_COLOR_KEYS]));
                 explicitThemeColorKeys.add(key);
                 settings = {

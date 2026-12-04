@@ -1,5 +1,24 @@
 # PISI Güncelleme Takip Dosyası
 
+## 04-12-2026 — Başlıklar ve yazı renkleri temaya uyar
+
+Kullanıcı bildirimi: not başlıkları her iki temada da aynı turuncuydu; açık temada seçilen bir yazı rengi (ör. gri)
+koyu temada siyah zeminde görünmüyordu. Kullanıcının kararı: başlıklar koyu temada açık turuncu, açık temada koyu
+turuncu olsun.
+
+- Başlık rengi temayı izler: koyu temada `#f5b041` (zeminle 8,9:1), açık temada `#a85a00` (5,1:1). Ayarlar → Node →
+  "Headerlar"dan elle seçilen renk iki temada da korunur; "Varsayılanlara dön" yeniden temayı izletir. Eski varsayılan
+  turuncu (`#f39c12`) kayıtlıysa kullanıcı seçimi sayılmaz, temayı izler. Kural tek yerde:
+  `renderer/shell/pisi-theme-colors-core.mjs` (harita kartı rengi de aynı kuralla temayı izlemeye devam eder).
+- Yazı rengi (araç çubuğu, `<font color>`) notta değişmeden saklanır; yalnız ekranda okunur tutulur: koyu temada fazla
+  koyu renk aynı tonda açılır (siyah, gri, lacivert), açık temada fazla açık renk koyulaşır (beyaz, sarı). Zaten okunan
+  renkler neredeyse değişmez; her sRGB rengi zeminle en az 4,5:1 olur. Vurgulu metnin rengine dokunulmaz. Kural
+  `styles/40-editor.css` (CSS `attr()` + göreli renk; dosya biçimi ve telefon değişmedi).
+- Testler: `tests/theme-colors-core.test.mjs` (yeni), `tests/theme-preferences.test.js` (harita kartı ve başlık rengi
+  tema değişiminde davranış testi; regex testi davranış testine çevrildi); E2E
+  `scripts/electron-editor-theme-colors-e2e.mjs` (yeni, kullanıcı akışı E2E'sinden çalışır: Tercihler'den tema seçimi,
+  araç çubuğu renk komutu, iki temada başlık rengi ve kontrast ölçümü, saklanan rengin değişmemesi).
+
 ## 04-12-2026 — Geciken görev kendi gününde kalır
 
 Kullanıcı bildirimi: masaüstünde ve telefonda dün tamamlanmayan görev bugüne geliyor, tekrar eden görev bugünde bir

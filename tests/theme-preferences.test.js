@@ -6,8 +6,15 @@ const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
 
+const { pathToFileURL } = require('node:url');
+
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+
+let themeColorsCore = null;
+test.before(async () => {
+    themeColorsCore = await import(pathToFileURL(path.join(root, 'renderer/shell/pisi-theme-colors-core.mjs')).href);
+});
 
 function loadCustomizationRuntime(initialStorage = {}) {
     const storage = new Map(Object.entries(initialStorage));
@@ -48,11 +55,12 @@ function loadCustomizationRuntime(initialStorage = {}) {
             }
         },
         CustomEvent: class CustomEvent {},
-        registerModule() {}
+        registerModule() {},
+        ...themeColorsCore
     };
     const source =
         read('renderer/shell/pisi-customizations.mjs')
-            .replace(/^import[^\n]+\n/, '')
+            .replace(/^import[\s\S]*?from '[^']+';\n/gm, '')
             .replace(/\nexport\s*\{[\s\S]*?\};\s*$/, '') +
         `
 globalThis.__pisiThemeTest = {
@@ -104,17 +112,42 @@ test('light palette son CSS katmanında ana Pisi yüzeylerini kapsar', () => {
 });
 
 test('map node varsayılanı iki yönde tema ile değişir, açık kullanıcı rengi korunur', () => {
-    const customizations = read('renderer/shell/pisi-customizations.mjs');
+    const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': 'dark' });
+    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#252526');
 
-    assert.match(customizations, /key === 'mapNodeBoxColor'/);
-    assert.match(customizations, /PISI_THEME_MAP_NODE_BOX_COLORS/);
-    assert.match(customizations, /dark: '#252526'/);
-    assert.match(customizations, /light: '#ffffff'/);
-    assert.match(customizations, /document\.documentElement\?\.dataset\?\.pisiTheme/);
-    assert.match(customizations, /PISI_EXPLICIT_THEME_COLOR_KEYS/);
-    assert.match(customizations, /explicitThemeColorKeys\.add\(key\)/);
-    assert.match(customizations, /syncPisiCustomizationInputs\(settings\)/);
-    assert.match(customizations, /root\.style\.setProperty\(cssVariable, value\)/);
+    runtime.api.setPisiThemePreference('light');
+    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#ffffff');
+    runtime.api.setPisiThemePreference('dark');
+    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#252526');
+
+    const chosen = loadCustomizationRuntime({
+        'pisi.theme.v1': 'dark',
+        'pisi.customization.v1': JSON.stringify({ mapNodeBoxColor: '#ffffff', _explicitThemeColorKeys: ['mapNodeBoxColor'] })
+    });
+    assert.equal(chosen.cssVariables.get('--pisi-map-node-box-color'), '#ffffff');
+    chosen.api.setPisiThemePreference('light');
+    assert.equal(chosen.cssVariables.get('--pisi-map-node-box-color'), '#ffffff');
+});
+
+test('not başlıkları koyu temada açık, açık temada koyu turuncudur; eski varsayılan turuncu temayı izler', () => {
+    const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': 'dark' });
+    assert.equal(runtime.cssVariables.get('--pisi-node-header-color'), '#f5b041');
+    runtime.api.setPisiThemePreference('light');
+    assert.equal(runtime.cssVariables.get('--pisi-node-header-color'), '#a85a00');
+
+    const legacy = loadCustomizationRuntime({
+        'pisi.theme.v1': 'light',
+        'pisi.customization.v1': JSON.stringify({ nodeHeaderColor: '#f39c12', _explicitThemeColorKeys: [] })
+    });
+    assert.equal(legacy.cssVariables.get('--pisi-node-header-color'), '#a85a00');
+
+    const custom = loadCustomizationRuntime({
+        'pisi.theme.v1': 'light',
+        'pisi.customization.v1': JSON.stringify({ nodeHeaderColor: '#3366cc', _explicitThemeColorKeys: [] })
+    });
+    assert.equal(custom.cssVariables.get('--pisi-node-header-color'), '#3366cc');
+    custom.api.setPisiThemePreference('dark');
+    assert.equal(custom.cssVariables.get('--pisi-node-header-color'), '#3366cc');
 });
 
 test('map node fontu ve boyutları Preferences ayarlarından uygulanır', () => {
