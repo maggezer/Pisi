@@ -1,5 +1,38 @@
 # PISI Güncelleme Takip Dosyası
 
+## 04-12-2026 — Kopyala-yapıştırda biçim, boşluk ve vurgu hataları
+
+Kullanıcı bildirimi: not yazarken kopyala-yapıştırda biçim bazen korunmuyor, fazladan boşluk ekleniyor ya da metin
+vurgulu (highlight) geliyordu. Hatalar gerçek uygulamada Ctrl+C/Ctrl+V ile ve Word, Google Docs, web sayfası ve
+VS Code pano örnekleriyle doğrulandı. Kullanıcının kararları: dışarıdan gelen yazı tipi ve boyutu atılır (not kendi
+yazı tipiyle görünür); yazı rengi korunur ama temaya uyarlanır.
+
+- Pisi'nin kendi kopyalaması: tarayıcı kopyalanan metnin ekrandaki stilini panoya yazıyordu (koyu temanın zemini
+  `rgb(30, 30, 30)`, yazı rengi, `Verdana`, `15px`). Yapıştırılan kelimenin arkasında koyu kutu çıkıyor, kopyalanan
+  satırlar temaya sabitleniyordu (açık temada açık gri yazı). Artık kopyala ve kes notun kendi HTML'ini yazar
+  (`renderer/editor/pisi-editor-clipboard.mjs`). Bir bloğun içinden seçilen parça satır içi yapıştırılır: başlıktan
+  bir kelime paragrafa yapıştırılınca yeni başlık bloğu oluşmaz. Üç tıklamayla seçilen satır fazladan boş satır
+  getirmez. Görev, görsel, dosya, Sheet, Canvas ve rollup içeren seçimler kendi işleyicilerinde kalır.
+- Tarayıcının hesaplanmış stili (Pisi'den ya da başka bir sayfadan) tanınır ve atılır; kalın, italik, altı çizili,
+  üstü çizili ve hizalama kalır. Sayfa ve blok zemini (beyaz, gri, siyah) vurgu olarak gelmez; gerçek vurgu (Docs,
+  Word sarısı) kalır. Yazı rengi `<font color>` olur, iki temada da okunur; düz siyah atılır. Yazı tipi ve boyut
+  atılır, başlıklar Pisi'nin başlık görünümünü alır. Stil artık hem bloğa hem iç `span`'a iki kez yazılmaz.
+- Boşluklar: editör boşlukları olduğu gibi gösterdiği için dış HTML'deki girinti ve satır sonları metne boşluk olarak
+  giriyordu. Artık tarayıcıdaki gibi tek boşluğa iner, satır başı ve sonundaki boşluk gider; `pre`/`pre-wrap` metin ve
+  `&nbsp;` korunur.
+- Google Docs içeriği tek bloğa giriyordu (`<b id="docs-internal-guid…">` sarmalayıcısı); paragraflar artık ayrı
+  bloklardır. Word madde listeleri `·        Birinci madde` metni yerine düzeyine göre madde ya da numaralı bloktur.
+- Tek satırlık yapıştırma boş bir satırda da o satırın türünü korur (boş başlık satırına yapıştırılan metin başlık
+  kalır).
+- Dosya biçimi değişmedi. Bu tarihten önce yapıştırılmış, rengi sabitlenmiş metin kendiliğinden düzelmez; "Biçimi
+  temizle" kaldırır.
+- Kurallar: `renderer/tags/pisi-paste-style-core.mjs` (saf), `pisi-paste-sanitize.mjs`, `pisi-paste-blocks.mjs`,
+  `pisi-editor-blocks.mjs`; `docs/editor-paste-rules.md` güncellendi. `pisi-error.md` §5l'nin yapıştırma kısmı çözüldü.
+- Testler: `tests/editor-paste-style-core.test.mjs` (yeni); `scripts/electron-editor-paste-e2e.mjs` gerçek
+  Ctrl+C/Ctrl+X/Ctrl+V (blok içi parça, başlıktan kelime, madde blokları, üç tıklama, kes + geri al) ve Google Docs,
+  Word, web, girintili HTML örnekleri. Yapıştırma kaynağını regex ile okuyan iki eski test kaldırıldı (davranışları
+  bu E2E'de).
+
 ## 04-12-2026 — Seçili paragrafın soldaki turuncu çizgisi kalktı
 
 Kullanıcı bildirimi: editörde imlecin bulunduğu paragrafın solunda kalın, belirgin turuncu bir çizgi görünüyordu.

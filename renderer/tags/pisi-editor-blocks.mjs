@@ -433,10 +433,11 @@ function handlePisiEditorPaste(editor, event) {
         blocks = [{ tag: 'div', type: 'paragraph', text }];
     }
     const inserted = [];
-    const itemToFragment = (item) => {
+    // An item's style goes on its block; only text joining an existing block carries it in a span.
+    const itemToFragment = (item, inline = true) => {
         if (typeof item.html === 'string') {
             const fragment = createPisiInertHtmlTemplate(item.html).content.cloneNode(true);
-            if (item.style) {
+            if (inline && item.style) {
                 const span = document.createElement('span');
                 span.setAttribute('style', item.style);
                 span.append(...fragment.childNodes);
@@ -483,7 +484,7 @@ function handlePisiEditorPaste(editor, event) {
             block.dataset.pisiBulletIndent = String(resolvedIndent);
             block.style.setProperty('--pisi-bullet-indent', String(resolvedIndent));
         }
-        block.appendChild(itemToFragment(item));
+        block.appendChild(itemToFragment(item, false));
         if (!block.textContent && !block.querySelector('br, img, table, canvas')) block.appendChild(document.createElement('br'));
         inserted.push(block);
         return block;
@@ -494,10 +495,13 @@ function handlePisiEditorPaste(editor, event) {
     const caretMarker = document.createElement('span');
     caretMarker.dataset.pisiPasteCaret = '1';
 
-    if (blocks.length === 1 && blocks[0].type === 'paragraph' && !blocks[0].composite && currentBlock && !isBlockEmpty(currentBlock)) {
+    if (blocks.length === 1 && blocks[0].type === 'paragraph' && !blocks[0].composite && currentBlock) {
+        // One line of text joins the block at the caret and keeps its type (a heading stays a heading).
+        const placeholders = isBlockEmpty(currentBlock) ? Array.from(currentBlock.childNodes) : [];
         const frag = itemToFragment(blocks[0]);
         frag.appendChild(caretMarker);
         range.insertNode(frag);
+        placeholders.forEach((node) => node.parentNode === currentBlock && !node.contains(caretMarker) && node.remove());
     } else if (currentBlock && isBlockEmpty(currentBlock)) {
         const inheritBullet = currentBlock.dataset?.pisiBlockType === 'bullet';
         const inheritIndent = parseInt(currentBlock.dataset?.pisiBulletIndent || '0', 10) || 0;

@@ -1,8 +1,12 @@
-import { sanitizePisiPasteHtml } from './pisi-paste-sanitize.mjs';
+import { normalizePisiClipboardStyleDumps, sanitizePisiPasteHtml } from './pisi-paste-sanitize.mjs';
 import { parsePisiPlainPaste } from './pisi-paste-plain.mjs';
 
 const blockTags = new Set('DIV P SECTION ARTICLE MAIN HEADER FOOTER ASIDE BLOCKQUOTE PRE UL OL LI H1 H2 H3 H4 H5 H6 DD DT DL FIGCAPTION TABLE'.split(' '));
 const internalTypes = /^(?:paragraph|heading[1-5]|quote|code|bullet|number)$/;
+const blockSelector = Array.from(blockTags, (tag) => tag.toLowerCase()).join(', ');
+
+/** The attribute that marks text Pisi copied from inside one block (renderer/editor/pisi-editor-clipboard.mjs). */
+export const PISI_INLINE_CLIPBOARD_ATTRIBUTE = 'data-pisi-clipboard';
 
 export function isPisiInternalPaste(html = '') {
     const template = document.createElement('template');
@@ -39,13 +43,33 @@ function preText(node) {
     return Array.from(node.childNodes).map(preText).join('');
 }
 
+function sanitizePisiInternalHtml(html) {
+    return typeof window.sanitizePisiEditorHtml === 'function' ? window.sanitizePisiEditorHtml(html) : sanitizePisiPasteHtml(html, true);
+}
+
 export function extractPisiPasteBlocks(html = '', plain = '') {
-    const plainBlocks = () => parsePisiPlainPaste(plain).map((item) => (item.html ? { ...item, html: sanitizePisiPasteHtml(item.html) } : item));
+    const plainBlocks = () =>
+        parsePisiPlainPaste(plain).map((item) =>
+            item.html ? { ...item, html: sanitizePisiPasteHtml(item.html, false, { collapseWhitespace: false }) } : item
+        );
     if (!String(html).trim()) return plainBlocks();
+    const source = document.createElement('template');
+    source.innerHTML = String(html);
+    // Text Pisi copied from inside one block is inline text: it joins the block it is pasted into.
+    const inline = source.content.querySelector(`[${PISI_INLINE_CLIPBOARD_ATTRIBUTE}="inline"]`);
+    if (inline) {
+        normalizePisiClipboardStyleDumps(inline);
+        const inlineHtml = sanitizePisiInternalHtml(inline.innerHTML);
+        return inlineHtml ? [{ tag: 'div', type: 'paragraph', indent: 0, attributes: {}, style: '', html: inlineHtml }] : plainBlocks();
+    }
     const internal = isPisiInternalPaste(html);
     const template = document.createElement('template');
-    template.innerHTML =
-        internal && typeof window.sanitizePisiEditorHtml === 'function' ? window.sanitizePisiEditorHtml(html) : sanitizePisiPasteHtml(html, internal);
+    if (internal) {
+        // A native copy (one with composite blocks) carries Chromium's computed styles: they are not kept.
+        source.content.querySelectorAll('br.Apple-interchange-newline').forEach((element) => element.remove());
+        normalizePisiClipboardStyleDumps(source.content);
+        template.innerHTML = sanitizePisiInternalHtml(source.innerHTML);
+    } else template.innerHTML = sanitizePisiPasteHtml(html, false);
     const blocks = [];
     const base = { tag: 'div', type: 'paragraph', indent: 0, attributes: {} };
     const emit = (nodes, meta, explicit = false) => {
@@ -61,6 +85,12 @@ export function extractPisiPasteBlocks(html = '', plain = '') {
             buffer = [];
         };
         for (const child of Array.from(container.childNodes)) {
+            // An inline wrapper around blocks (Google Docs wraps everything in <b>) is not a block of its own.
+            if (child.nodeType === Node.ELEMENT_NODE && !blockTags.has(child.tagName) && child.querySelector(blockSelector)) {
+                flush();
+                walk(child, inherited);
+                continue;
+            }
             if (child.nodeType !== Node.ELEMENT_NODE || !blockTags.has(child.tagName)) {
                 buffer.push(child);
                 continue;

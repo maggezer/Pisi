@@ -1,17 +1,43 @@
 # Note editor paste rules
 
 External HTML and Pisi block HTML have separate parsing paths. Both are sanitized
-before insertion. External HTML keeps supported inline styles, links, headings,
-lists, code and table structure. Page layout, event handlers, scripts, embedded
-documents and application metadata are not imported from external HTML.
+before insertion. External HTML keeps formatting, links, headings, lists, code and
+table structure. Page layout, event handlers, scripts, embedded documents and
+application metadata are not imported from external HTML.
+
+- Copy and cut in a note write the note's own HTML, not the computed style the
+  browser would copy (`renderer/editor/pisi-editor-clipboard.mjs`). Text selected
+  inside one block is inline text: pasted, it joins the block at the caret and
+  takes that block's type (a word of a heading pasted into a paragraph is
+  paragraph text). A selection that reaches into the next block copies blocks
+  with their types; a triple-clicked line copies its block without an extra
+  empty line. Selections with task, image, file, sheet, canvas or rollup blocks
+  keep their own handlers or the browser's copy.
+- Chromium's computed style on copied text (recognized by `orphans`, `widows` or
+  `-webkit-text-stroke-width`) is not formatting: its colors, background, font
+  and size are dropped, bold, italic, underline, strike and alignment stay. This
+  applies to Pisi and external HTML (`renderer/tags/pisi-paste-style-core.mjs`).
 
 - Plain text keeps Unicode, indentation, empty paragraphs and trailing lines.
 - Supported Markdown headings, lists, quotes, task markers and fenced code become
   editor blocks. Text pasted into an existing code block stays literal text.
 - Explicit HTML blank paragraphs and soft line breaks are preserved. Formatting
   whitespace between HTML block elements does not create extra paragraphs.
-- Safe font family, size, weight, style, decoration, color and alignment survive.
-  External paragraph margins and padding are removed.
+- HTML whitespace collapses as a browser shows it: runs of spaces, tabs and line
+  breaks become one space and spaces at line edges go, because the editor shows
+  spaces as they are. `pre`, `pre-wrap` and `break-spaces` text and `&nbsp;` keep
+  theirs. Chromium's `Apple-interchange-newline` marker adds no empty line.
+- Bold, italic, underline, strike and alignment other than the start survive. A
+  highlight (a background with a hue, on inline text) survives; a page or block
+  background (white, grey, black, transparent) does not. A text color becomes a
+  `<font color>`, the toolbar's form, so the theme keeps it readable; plain black
+  is dropped. Font family and size are dropped: the note's own font applies.
+  Headings take Pisi's heading look. External paragraph margins and padding are
+  removed.
+- An inline wrapper around blocks (Google Docs' `<b id="docs-internal-guid…">`)
+  is not a block: its paragraphs stay separate. Word list paragraphs
+  (`mso-list: l0 level2`) become bullet or numbered blocks of their level, without
+  the marker Word writes as text.
 - Web, mail and local anchor links survive. Script, data-document and local file
   link destinations are removed. Unsupported remote images retain their alt text.
 - Pisi copies get new block identities, with copied internal references remapped
@@ -39,6 +65,9 @@ documents and application metadata are not imported from external HTML.
   target note's sidecar.
 
 Paste uses the ordinary editor input, save and undo/redo pipeline. The Electron
-suite tests the real paste handler with Word/web HTML, Markdown, Pisi blocks,
-plain text, unsafe markup, tables, Unicode, code whitespace, selections and
-undo/redo. The pure parser and link policy also have unit tests.
+suite tests the real paste handler with Word, Google Docs and web HTML, Markdown,
+Pisi blocks, plain text, unsafe markup, tables, Unicode, code whitespace,
+selections and undo/redo, and real Ctrl+C, Ctrl+X and Ctrl+V through Chromium's
+clipboard (`scripts/electron-editor-paste-e2e.mjs`). The pure parser, style
+rules (`tests/editor-paste-style-core.test.mjs`) and link policy also have unit
+tests.

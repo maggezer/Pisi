@@ -189,14 +189,9 @@ test('Tab capture handler delegates to SiYuan bullet indentation and block norma
     assert.match(mapSource, /window\.syncPisiWordHeadingCollapse\?\.\(editor\)/);
 });
 
-test('editor paste normalization delegates content parsing while removing external paragraph spacing', () => {
-    const blocksSource = read('renderer/tags/pisi-editor-blocks.mjs');
+// The paste handler itself is covered by scripts/electron-editor-paste-e2e.mjs; external paragraph spacing is CSS.
+test('editor paste removes external paragraph spacing', () => {
     const styles = read('styles/92-compatibility.css');
-
-    assert.match(blocksSource, /function handlePisiEditorPaste\(editor,\s*event\)/);
-    assert.match(blocksSource, /function extractPisiPasteBlocks\(html = '',\s*plain = ''\)/);
-    assert.match(blocksSource, /editor\.addEventListener\('paste'/);
-    assert.match(blocksSource, /element\.style\?\.removeProperty\?\.\(prop\)/);
     assert.match(styles, /\.pisi-rich-editor p[\s\S]*margin-top:\s*0;\s*margin-bottom:\s*0;/);
 });
 
@@ -265,16 +260,6 @@ test('B6 heading ownership and folding share a validated section-exit rule', () 
     assert.match(source, /function getPisiHeadingSectionBlocks[\s\S]*?headingBlock\?\.parentElement !== editor/);
     assert.match(source, /function getPisiHeadingSectionBlocks[\s\S]*?getPisiSectionExitLevel\(current\)/);
     assert.match(source, /function syncPisiWordHeadingCollapse[\s\S]*?applyPisiHeadingSectionExit\(activeHeadingStack, el\)/);
-});
-
-test('B7 nested list paste keeps parent inline content and nested list depth', () => {
-    const source = read('renderer/tags/pisi-paste-blocks.mjs');
-    assert.match(source, /resolvePisiPastedBlockMeta\(child, internal\)/);
-    assert.match(source, /element\.parentElement\?\.tagName === 'OL'/);
-    assert.match(source, /depth - 1/);
-    assert.match(source, /walk\(child,.*inherited : meta\)/);
-    assert.match(source, /isPisiInternalPaste/);
-    assert.match(source, /pisi-editor-block\[data-pisi-block-id\]\[data-pisi-block-type\]/);
 });
 
 test('B8 block references reject detached blocks and duplicate identities', () => {

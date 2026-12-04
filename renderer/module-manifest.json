@@ -912,6 +912,11 @@
         "bindings": ["capturePisiTaskHistoryState", "restorePisiTaskHistoryState", "makePisiTaskHistoryKey"]
     },
     {
+        "module": "editor.clipboard",
+        "path": "renderer/editor/pisi-editor-clipboard.mjs",
+        "bindings": ["makePisiEditorClipboard"]
+    },
+    {
         "module": "tasks.clipboard",
         "path": "renderer/tasks/pisi-task-clipboard.mjs",
         "bindings": ["settlePisiPastedTasks"]
