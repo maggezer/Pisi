@@ -13,6 +13,23 @@
   seçeneklerle çalıştı. node-gyp'in dosyasız akış kullanımı tar 8'de çalışmıyor; Pisi'de yerel bağımlılık olmadığı için
   bugün etkisiz (`pisi-error.md` §5j). Upstream tar 8'e geçince iki override kaldırılır.
 - `npm run audit` ve `npm --prefix mobile run audit` temiz.
+## 04-12-2026 — Sürüm sayfası sadeleşti: platform başına bir indirme
+
+Paketleme ve yayın işi; uygulama davranışı ve dosya biçimi değişmedi. Sürüm sayfasında 22 dosya vardı (6'sı macOS
+paketi); kullanıcı hangisini indireceğini bulamıyordu.
+
+- Sürüm sayfasında yalnız şunlar görünür: Windows Setup x64, Windows Portable x64, macOS universal DMG, Linux x64
+  AppImage ve Android APK. Bu beş dosyanın SHA-256 değerleri sürüm notunun altında katlanmış "SHA-256" bölümündedir.
+  GitHub'ın kendi eklediği iki "Source code" arşivi kaldırılamaz.
+- Öteki dosyalar yine üretilir ve doğrulanır ama sürüm sayfasına konmaz: Windows ARM64 Setup ve Portable, Linux deb,
+  güncelleme manifesti `latest.json` (+ `.sig`), `SHA256SUMS*.txt` listeleri ve isteğe bağlı GPG imzası. Bunlar yayın
+  workflow çalışmasının `pisi-extra-files` artifact'ında 90 gün durur. Seçim `scripts/release-assets.mjs`'tedir
+  (eksik indirme yayını durdurur); test `tests/release-assets.test.mjs`.
+- macOS: yalnız universal DMG üretilir (Intel ve Apple silicon'da yerel çalışır). Ayrı x64/ARM64 DMG'ler ve üç ZIP
+  kalktı; ZIP yalnız macOS uygulama içi güncellemesi için gerekir, Pisi'nin güncelleyicisi yalnız Windows'tadır.
+- Linux: ARM64 AppImage ve deb kalktı; x64 AppImage ve deb üretilir.
+- `release.yml` ve `packaging-smoke.yml` paket sayısı denetimleri yeni hedeflere göre (tam bir DMG, tam bir x64
+  AppImage ve deb); belgeler `docs/macos-linux-release.md`, `docs/auto-update.md`, `README.md`.
 
 ## 01-12-2026 — Sürüm 0.71.7 hazırlığı; bağımlılık güvenlik güncellemesi
 

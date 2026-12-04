@@ -187,9 +187,16 @@ Tagged `v*.*.*` release hattı önce audit/format/source validation çalıştır
 ardından aynı beta release için şu paketleri üretir:
 
 - Windows x64/ARM64 NSIS Setup ve Portable,
-- macOS x64/ARM64/universal DMG ve ZIP,
-- Linux x64/ARM64 AppImage ve DEB,
-- platform checksum dosyaları.
+- macOS universal DMG (Intel ve Apple silicon),
+- Linux x64 AppImage ve DEB,
+- Android APK,
+- platform checksum dosyaları ve güncelleme manifesti.
+
+Sürüm sayfasında yalnız platform başına bir indirme ve Windows Portable görünür:
+Windows Setup x64, Windows Portable x64, macOS universal DMG, Linux x64 AppImage
+ve Android APK. SHA-256 değerleri sürüm notunun altındadır. Öteki dosyalar
+üretilir ve doğrulanır ama sürüm sayfasına konmaz; workflow çalışmasının
+`pisi-extra-files` artifact'ında 90 gün durur (`docs/macos-linux-release.md`).
 
 Windows direct-download Authenticode signing optional’dır; kimlik sağlanırsa
 workflow final EXE imzalarını ayrıca doğrular. macOS signing/notarization da
@@ -209,8 +216,7 @@ olarak self-update yapmaz.
 
 Package-related `main` değişikliklerinde `Cross-platform Packaging Smoke`
 gerçek platform runner’larında Windows unsigned NSIS + Portable x64/ARM64,
-macOS DMG/ZIP x64/ARM64/universal ve Linux AppImage/DEB x64/ARM64 paketlerini
-üretip doğrular. Windows smoke dört EXE’nin varlığını, boş olmadığını ve PE
+macOS universal DMG ve Linux x64 AppImage/DEB paketlerini üretip doğrular. Windows smoke dört EXE’nin varlığını, boş olmadığını ve PE
 `MZ` imzasını kontrol eder; signing credentials gerektirmez.
 
 ## Proje verileri

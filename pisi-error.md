@@ -19,9 +19,9 @@ Kaynakta mevcut olanlar:
 - Windows x64/ARM64 NSIS Setup + Portable release hattı,
 - optional Authenticode signing ve final EXE signature verification,
 - direct NSIS için SHA-256 doğrulamalı `latest.json` updater altyapısı,
-- macOS x64/ARM64/universal DMG + ZIP paketleme,
+- macOS universal DMG paketleme,
 - optional Developer ID signing + App Store Connect notarization,
-- Linux x64/ARM64 AppImage + DEB paketleme,
+- Linux x64 AppImage + DEB paketleme,
 - optional OpenPGP checksum signature,
 - x64 + ARM64 Microsoft Store MSIX bundle / `.msixupload` üretimi,
 - optional Partner Center publish ve Store-managed update modu.

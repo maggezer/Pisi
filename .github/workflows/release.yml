@@ -402,7 +402,7 @@ jobs:
                     echo "::warning::No Developer ID certificate configured. macOS artifacts will be unsigned."
                   fi
 
-            - name: Build macOS x64, ARM64 and universal packages
+            - name: Build macOS universal package
               shell: bash
               run: |
                   set -euo pipefail
@@ -463,18 +463,20 @@ jobs:
                   set -euo pipefail
                   mkdir -p release-macos
 
-                  find dist -maxdepth 1 -type f \( -name '*.dmg' -o -name '*.zip' \) -exec cp {} release-macos/ \;
+                  version=$(node -p "require('./package.json').version")
+                  dmg="dist/Pisi-$version-mac-universal.dmg"
 
-                  count=$(find release-macos -maxdepth 1 -type f \( -name '*.dmg' -o -name '*.zip' \) | wc -l | tr -d ' ')
-                  if [[ "$count" -lt 6 ]]; then
-                    echo "Expected x64, ARM64 and universal DMG/ZIP packages; found $count artifacts." >&2
-                    find release-macos -maxdepth 1 -type f -print
+                  count=$(find dist -maxdepth 1 -type f -name '*.dmg' | wc -l | tr -d ' ')
+                  if [[ "$count" -ne 1 || ! -f "$dmg" ]]; then
+                    echo "Expected exactly one universal DMG ($dmg); found $count DMG files." >&2
+                    find dist -maxdepth 1 -type f -print
                     exit 1
                   fi
 
+                  cp "$dmg" release-macos/
                   (
                     cd release-macos
-                    shasum -a 256 *.dmg *.zip > SHA256SUMS-macOS.txt
+                    shasum -a 256 *.dmg > SHA256SUMS-macOS.txt
                   )
 
             - name: Record unsigned macOS warning
@@ -484,7 +486,7 @@ jobs:
                   {
                     echo "### macOS signing"
                     echo
-                    echo "Developer ID credentials are not configured. DMG/ZIP artifacts are unsigned and can trigger Gatekeeper."
+                    echo "Developer ID credentials are not configured. The DMG is unsigned and can trigger Gatekeeper."
                   } >> "$GITHUB_STEP_SUMMARY"
 
             - name: Upload macOS release artifact
@@ -527,12 +529,12 @@ jobs:
                   mapfile -t debs < <(find dist -maxdepth 1 -type f -name '*.deb' -print)
                   mapfile -t appimages < <(find dist -maxdepth 1 -type f -name '*.AppImage' -print)
 
-                  [[ "${#debs[@]}" -ge 2 ]] || {
-                    echo "Expected x64 and ARM64 deb packages." >&2
+                  [[ "${#debs[@]}" -eq 1 ]] || {
+                    echo "Expected exactly one x64 deb package; found ${#debs[@]}." >&2
                     exit 1
                   }
-                  [[ "${#appimages[@]}" -ge 2 ]] || {
-                    echo "Expected x64 and ARM64 AppImage packages." >&2
+                  [[ "${#appimages[@]}" -eq 1 ]] || {
+                    echo "Expected exactly one x64 AppImage package; found ${#appimages[@]}." >&2
                     exit 1
                   }
 
@@ -782,7 +784,10 @@ jobs:
                     "Pisi-$version-Portable-arm64.exe"
                     "latest.json"
                     "SHA256SUMS.txt"
+                    "Pisi-$version-mac-universal.dmg"
                     "SHA256SUMS-macOS.txt"
+                    "Pisi-$version-linux-x86_64.AppImage"
+                    "Pisi-$version-linux-amd64.deb"
                     "SHA256SUMS-Linux.txt"
                     "Pisi-$version-Android.apk"
                     "SHA256SUMS-Android.txt"
@@ -801,6 +806,28 @@ jobs:
 
                   find final-release -maxdepth 1 -type f -print | sort
 
+            # The release page shows one download per platform plus the Windows
+            # portable build (scripts/release-assets.mjs). Their SHA-256 values go
+            # into the release notes; every other file stays in final-release/.
+            - name: Choose the files shown on the release page
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  version=$(node -p "require('./package.json').version")
+                  cp "docs/releases/v$version.md" "$RUNNER_TEMP/release-notes.md"
+                  node scripts/release-assets.mjs "$version" final-release release-assets "$RUNNER_TEMP/release-notes.md"
+
+            # ARM64 Windows builds, the Linux deb, the update feed manifest, checksum
+            # lists and signatures are built but not shown on the release page.
+            - name: Keep the other release files as a workflow artifact
+              uses: actions/upload-artifact@v4
+              with:
+                  name: pisi-extra-files
+                  path: final-release/*
+                  if-no-files-found: error
+                  retention-days: 90
+                  overwrite: true
+
             - name: Publish GitHub beta release
               env:
                   GH_TOKEN: ${{ github.token }}
@@ -810,7 +837,7 @@ jobs:
 
                   version=$(node -p "require('./package.json').version")
 
-                  mapfile -t assets < <(find final-release -maxdepth 1 -type f -print | sort)
+                  mapfile -t assets < <(find release-assets -maxdepth 1 -type f -print | sort)
 
                   tag="v$version"
 
@@ -825,7 +852,7 @@ jobs:
                   # once every asset is there it is published as a beta (pre-release).
                   gh release edit "$tag" \
                     --title "Pisi $version Beta" \
-                    --notes-file "docs/releases/$tag.md" \
+                    --notes-file "$RUNNER_TEMP/release-notes.md" \
                     --prerelease \
                     --draft=false
 
