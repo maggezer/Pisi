@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 05-12-2026 — Sağ paneldeki Arama boş açılır
+
+Kullanıcı bildirimi: sağ paneldeki Arama sekmesi açılınca hiçbir şey yazılmadan sonuç listesi doluyordu (son açılanlar
+ve proje öğeleri). Artık liste boş açılır ve durum satırında "Aramak için yazmaya başlayın." yazar; sonuçlar yazdıkça
+gelir, arama kutusu silinince liste yeniden boşalır. Genel arama penceresi (Mod+P) değişmedi.
+
+- Kural `renderer/search/pisi-search-panel.mjs` (`renderPisiRightSearchIdle`); yeni metin TR ve ENG locale'lerinde.
+- Test: `scripts/electron-shell-e2e.mjs` (sekme açılınca liste boş, yazınca sonuç ve sayısı gelir, Ctrl+A + Backspace
+  ile silinince boşalır).
+
 ## 04-12-2026 — Kopyala-yapıştırda biçim, boşluk ve vurgu hataları
 
 Kullanıcı bildirimi: not yazarken kopyala-yapıştırda biçim bazen korunmuyor, fazladan boşluk ekleniyor ya da metin
