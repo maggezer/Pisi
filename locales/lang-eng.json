@@ -424,6 +424,7 @@
         "sonuç": "results",
         "İndeks kısmi": "Partial index",
         "Sonuç bulunamadı.": "No results found.",
+        "Aramak için yazmaya başlayın.": "Start typing to search.",
         "Farklı bir başlık, görev, etiket veya dosya yolu dene.": "Try another title, task, tag, or file path.",
         "Arama için önce bir proje klasörü aç.": "Open a project folder before searching.",
         "Bağlantılar": "Links",

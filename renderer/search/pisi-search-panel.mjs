@@ -130,7 +130,20 @@ function getPisiRightSearchOptions(state) {
     };
 }
 
+// With no query the list stays empty: results come as the user types.
+function renderPisiRightSearchIdle(state) {
+    state.matches = [];
+    state.selectedIndex = 0;
+    setPisiRightSearchStatus(state, 'Aramak için yazmaya başlayın.', 'idle');
+    state.results.replaceChildren();
+    state.input.removeAttribute('aria-activedescendant');
+}
+
 function renderPisiRightSearchResults(state) {
+    if (!state.input.value.trim()) {
+        renderPisiRightSearchIdle(state);
+        return;
+    }
     if (!state.index) {
         renderPisiRightSearchEmpty(state, 'Arama indeksi hazırlanıyor…');
         return;
@@ -198,7 +211,7 @@ function makePisiRightSearchState(page) {
     input.setAttribute('aria-autocomplete', 'list');
     inputRow.append(icon, input);
     const syntax = makePisiRightSearchElement('div', 'pisi-right-search-syntax', 'type:task · map:… · status:todo · #tag');
-    const status = makePisiRightSearchElement('div', 'pisi-right-search-status', pisiRightSearchTranslate('Arama indeksi hazırlanıyor…'));
+    const status = makePisiRightSearchElement('div', 'pisi-right-search-status', pisiRightSearchTranslate('Aramak için yazmaya başlayın.'));
     status.setAttribute('role', 'status');
     const results = makePisiRightSearchElement('div', 'pisi-right-search-results');
     results.id = 'pisi-right-search-results';
@@ -286,7 +299,7 @@ async function activatePisiRightSearchPanel(options = {}) {
     }
     state.recentById = makePisiSearchRecentMap(window.currentProjectFolder || '');
     state.index = getPisiStaleSearchIndex(window.currentProjectFolder);
-    if (state.index) {
+    if (state.index || !state.input.value.trim()) {
         renderPisiRightSearchResults(state);
     } else if (!hadMatches) {
         setPisiRightSearchStatus(state, 'Arama indeksi hazırlanıyor…', 'loading');

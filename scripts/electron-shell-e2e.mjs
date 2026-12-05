@@ -244,6 +244,27 @@ try {
     await key(cdp, 'Escape', 'Escape', 27);
     await waitUntil('global search closed', () => cdp.evaluate("document.querySelector('.pisi-global-search-input')?.closest('[hidden]') !== null"));
 
+    // 2b. The right panel's Search opens empty and fills as the user types.
+    const searchState = `(() => ({
+        active: document.getElementById('right-tab-search')?.classList.contains('active') === true,
+        focused: document.activeElement?.id === 'pisi-right-search-input',
+        rows: document.querySelectorAll('#pisi-right-search-results .pisi-right-search-result').length,
+        status: document.querySelector('#right-tab-search .pisi-right-search-status')?.textContent || ''
+    }))()`;
+    await cdp.evaluate("document.getElementById('pisi-search-tab-button').click()");
+    const opened = await waitUntil('search tab open', () => cdp.evaluate(searchState).then((state) => (state.active && state.focused ? state : null)));
+    await sleep(500);
+    const idle = await cdp.evaluate(searchState);
+    assert(idle.rows === 0 && opened.rows === 0, 'The search list is empty before anything is typed', idle);
+    assert(idle.status === 'Aramak için yazmaya başlayın.', 'The empty search asks the user to type', idle);
+    await cdp.request('Input.insertText', { text: 'Yazdırılacak' });
+    const typed = await waitUntil('search results while typing', () => cdp.evaluate(searchState).then((state) => (state.rows > 0 ? state : null)));
+    assert(/sonuç/.test(typed.status), 'Typing shows the results and their count', typed);
+    await key(cdp, 'a', 'KeyA', 65, CTRL);
+    await key(cdp, 'Backspace', 'Backspace', 8);
+    const cleared = await waitUntil('search cleared', () => cdp.evaluate(searchState).then((state) => (state.rows === 0 ? state : null)));
+    assert(cleared.status === 'Aramak için yazmaya başlayın.', 'Clearing the query empties the list again', cleared);
+
     // 3. Print: Mod+Alt+P and the export panel send the PDF-export document.
     await cdp.evaluate("document.getElementById('center-node-editor-content').focus()");
     await key(cdp, 'p', 'KeyP', 80, CTRL | ALT);
@@ -350,7 +371,7 @@ try {
     });
 
     console.log(
-        '[E2E] Window shell passed: editor and link context menus, no native menu over Sheet and map menus, Mod+P search kept, Mod+Alt+P and export panel print the PDF template, interface zoom keys (also on a map) persisted across restart, Settings zoom and spell checking.'
+        '[E2E] Window shell passed: editor and link context menus, no native menu over Sheet and map menus, Mod+P search kept, right panel search empty until typed, Mod+Alt+P and export panel print the PDF template, interface zoom keys (also on a map) persisted across restart, Settings zoom and spell checking.'
     );
 } finally {
     await stop(cdp);
