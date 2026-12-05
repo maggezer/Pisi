@@ -224,16 +224,16 @@ bilmez: görevin günleri değişince yapılmayan günün satırını bölümden
 o satırı fazla sayabilir. İki cihaz da güncellenince kural yeniden aynıdır. Çözüm önerisi (gerekirse): cihazların son
 açık günlerini senkron durumuyla paylaşmak.
 
-## 5l. Yapıştırılan metnin ve Sheet hücresinin yazı rengi temaya uymuyor
+## 5l. Sheet hücresinin yazı rengi ve vurgulu metnin yazısı temaya uymuyor
 
-**[Düşük · editor / tema · kod ile doğrulandı, çözülmedi]**
+**[Düşük · editor / tema · kod ile doğrulandı, kısmen çözüldü]**
 04-12-2026'dan beri araç çubuğuyla verilen yazı rengi (`<font color>`) ekranda temaya göre okunur tutulur
-(`styles/40-editor.css`). Başka bir yerden yapıştırılan metnin rengi ise satır içi `style="color: …"` olarak kalır
-(yapıştırma temizleyicisi `color`'ı korur) ve Sheet hücresinin yazı rengi de satır içi stildir; satır içi stil CSS
-kuralından güçlü olduğu için bu renkler ayarlanmaz: koyu renkli yapıştırılmış metin koyu temada okunmayabilir. Vurgu
-(arka plan) rengi de temaya göre değişmez; koyu temada açık renkli vurgunun üstündeki varsayılan açık yazı zor okunur.
-Çözüm önerisi: yapıştırmada satır içi yazı rengini `<font color>`'a çevirmek (geriye uyumlu), Sheet hücreleri için
-aynı kuralı hücre rengine uygulamak, vurgulu metinde yazıyı vurgunun parlaklığına göre seçmek.
+(`styles/40-editor.css`). Yapıştırılan metnin rengi de 04-12-2026'dan beri `<font color>`'a çevrilir (düz siyah atılır;
+`renderer/tags/pisi-paste-sanitize.mjs`), bu kısım çözüldü. Bu tarihten önce yapıştırılmış metinde satır içi
+`style="color: …"` kalır; "Biçimi temizle" kaldırır. Sheet hücresinin yazı rengi hâlâ satır içi stildir ve satır içi
+stil CSS kuralından güçlü olduğu için ayarlanmaz. Vurgu (arka plan) rengi de temaya göre değişmez; koyu temada açık
+renkli vurgunun üstündeki varsayılan açık yazı zor okunur. Çözüm önerisi: Sheet hücreleri için aynı kuralı hücre
+rengine uygulamak, vurgulu metinde yazıyı vurgunun parlaklığına göre seçmek.
 
 ## 6. Güncel doğrulama snapshot’ı
 

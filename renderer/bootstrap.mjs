@@ -71,6 +71,7 @@ import './tasks/pisi-task-diary.mjs';
 import './tasks/pisi-task-editing.mjs';
 import './tasks/pisi-task-history.mjs';
 import './tasks/pisi-task-clipboard.mjs';
+import './editor/pisi-editor-clipboard.mjs';
 import './tasks/pisi-task-panel.mjs';
 import './tasks/pisi-task-workspace.mjs';
 import './tasks/pisi-task-detail.mjs';
