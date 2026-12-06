@@ -235,6 +235,18 @@ stil CSS kuralından güçlü olduğu için ayarlanmaz. Vurgu (arka plan) rengi 
 renkli vurgunun üstündeki varsayılan açık yazı zor okunur. Çözüm önerisi: Sheet hücreleri için aynı kuralı hücre
 rengine uygulamak, vurgulu metinde yazıyı vurgunun parlaklığına göre seçmek.
 
+## 5m. `rimraf` 6 zorlaması `temp`'in eşzamansız temizliğini bozar (Squirrel hedefi kullanılırsa)
+
+**[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
+06-12-2026'da `glob` 14.0.5 ve öncesini kapsayan bir güvenlik bildirimi yayımlandı (GHSA-c6wh-w8c3-cv3g); `glob` 7'nin
+düzeltilmiş sürümü yoktur. `electron-builder` 26.18 `@electron/asar` 3.4.1'i ve `electron-winstaller` → `temp` 0.9.4 →
+`rimraf` 2.6.3'ü getirdiği için `package.json` `overrides` ile `@electron/asar`'ı 4.3.4'e ve `temp`'in `rimraf`'ını 6.1.4'e
+zorlar. asar 4 sınandı (Linux paketi, `@electron/universal`'ın asar birleştirmesi). rimraf 6 geri çağırmalı API'yi
+bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(callback)` "rimraf is not a function" verir.
+`electron-winstaller` yalnız Windows Squirrel hedefinde yüklenir ve `cleanup(callback)` çağırmaz; Pisi NSIS ve Portable
+ürettiği için bugün etkisizdir. Çözüm: `electron-builder` asar 4'e ve `temp`'siz ya da `glob` 7'siz bir
+`electron-winstaller`'a geçince iki `overrides` girdisi kaldırılır (`electron-builder` 27 asar 4 kullanıyor).
+
 ## 6. Güncel doğrulama snapshot’ı
 
 6 Ekim 2026 current `main` kontrolü:
