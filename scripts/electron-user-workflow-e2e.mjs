@@ -229,6 +229,9 @@ try {
     cdp = new CdpClient(page.webSocketDebuggerUrl);
     await cdp.open();
     await cdp.request('Runtime.enable');
+    // Real mouse clicks are used below (editor paste: triple click); the first-run tutorial
+    // starts once focus leaves the editor and its card would take the clicks.
+    await cdp.evaluate("(localStorage.setItem('pisi.tutorial.v1.completed', '1'), window.finishPisiTutorial?.(true))");
 
     const startup = await waitForRendererState(cdp);
     if (path.resolve(startup.currentProjectFolder) !== path.resolve(projectPath)) {
