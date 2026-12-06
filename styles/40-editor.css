@@ -129,17 +129,59 @@
 }
 
 /* THEME-READABLE TEXT COLORS
-   The toolbar's text color is stored as <font color> and stays unchanged in the
-   note. On screen it keeps its hue but stays readable on the active theme: on
-   the dark editor a too dark color is shown lighter (black, gray, navy), on
-   the light editor a too light color is shown darker (white, yellow). Colors
-   that already read well barely move. Highlighted text keeps its own color. */
-html[data-pisi-theme='dark'] .pisi-rich-editor font[color]:not([style*='background-color'] font) {
-    color: oklch(from attr(color type(<color>), currentColor) max(l, calc(0.68 + l * 0.08)) c h);
+   A text color (<font color>, a Sheet cell's --pisi-sheet-text-color) stays
+   unchanged in the note; on screen its lightness is mirrored the way Word's
+   dark mode does it, keeping the hue: on the dark editor black is drawn near
+   white, dark gray light gray, navy light blue; on the light editor white is
+   drawn near black, yellow dark yellow. Darker stays darker, lighter stays
+   lighter among the colors that move. Colors that already read well are drawn
+   as picked. Every color keeps 4.5:1 against the editor.
+   Dark:  L' = max(L, 0.96 - 0.28 L)  (0 → 0.96, crosses at 0.75, never below 0.68)
+   Light: L' = min(L, 0.69 - 0.47 L)  (1 → 0.22, crosses at 0.47) */
+html[data-pisi-theme='dark'] .pisi-rich-editor font[color] {
+    color: oklch(from attr(color type(<color>), currentColor) max(l, calc(0.96 - l * 0.28)) c h);
 }
 
-html[data-pisi-theme='light'] .pisi-rich-editor font[color]:not([style*='background-color'] font) {
-    color: oklch(from attr(color type(<color>), currentColor) min(l, calc(0.42 + l * 0.07)) c h);
+html[data-pisi-theme='light'] .pisi-rich-editor font[color] {
+    color: oklch(from attr(color type(<color>), currentColor) min(l, calc(0.69 - l * 0.47)) c h);
+}
+
+html[data-pisi-theme='dark'] .pisi-rich-editor td[style*='--pisi-sheet-text-color'] {
+    color: oklch(from var(--pisi-sheet-text-color) max(l, calc(0.96 - l * 0.28)) c h);
+}
+
+html[data-pisi-theme='light'] .pisi-rich-editor td[style*='--pisi-sheet-text-color'] {
+    color: oklch(from var(--pisi-sheet-text-color) min(l, calc(0.69 - l * 0.47)) c h);
+}
+
+/* Highlights (an inline background, a filled Sheet cell) keep their color in
+   both themes. pisi-editor-ink.mjs marks each one light or dark on screen
+   (data-pisi-hl-tone, not saved); the text on it is drawn dark on a light
+   highlight and light on a dark one, keeping the hue of a text color. */
+html[data-pisi-theme] .pisi-rich-editor [data-pisi-hl-tone='light'] {
+    color: oklch(from currentColor min(l, 0.32) c h);
+}
+
+html[data-pisi-theme] .pisi-rich-editor [data-pisi-hl-tone='dark'] {
+    color: oklch(from currentColor max(l, 0.9) c h);
+}
+
+html[data-pisi-theme] .pisi-rich-editor [data-pisi-hl-tone='light'] font[color],
+html[data-pisi-theme] .pisi-rich-editor font[color][data-pisi-hl-tone='light'] {
+    color: oklch(from attr(color type(<color>), currentColor) min(l, 0.32) c h);
+}
+
+html[data-pisi-theme] .pisi-rich-editor [data-pisi-hl-tone='dark'] font[color],
+html[data-pisi-theme] .pisi-rich-editor font[color][data-pisi-hl-tone='dark'] {
+    color: oklch(from attr(color type(<color>), currentColor) max(l, 0.9) c h);
+}
+
+html[data-pisi-theme] .pisi-rich-editor td[data-pisi-hl-tone='light'][style*='--pisi-sheet-text-color'] {
+    color: oklch(from var(--pisi-sheet-text-color) min(l, 0.32) c h);
+}
+
+html[data-pisi-theme] .pisi-rich-editor td[data-pisi-hl-tone='dark'][style*='--pisi-sheet-text-color'] {
+    color: oklch(from var(--pisi-sheet-text-color) max(l, 0.9) c h);
 }
 
 /* CUSTOMIZE PANEL */

@@ -224,17 +224,6 @@ bilmez: görevin günleri değişince yapılmayan günün satırını bölümden
 o satırı fazla sayabilir. İki cihaz da güncellenince kural yeniden aynıdır. Çözüm önerisi (gerekirse): cihazların son
 açık günlerini senkron durumuyla paylaşmak.
 
-## 5l. Sheet hücresinin yazı rengi ve vurgulu metnin yazısı temaya uymuyor
-
-**[Düşük · editor / tema · kod ile doğrulandı, kısmen çözüldü]**
-04-12-2026'dan beri araç çubuğuyla verilen yazı rengi (`<font color>`) ekranda temaya göre okunur tutulur
-(`styles/40-editor.css`). Yapıştırılan metnin rengi de 04-12-2026'dan beri `<font color>`'a çevrilir (düz siyah atılır;
-`renderer/tags/pisi-paste-sanitize.mjs`), bu kısım çözüldü. Bu tarihten önce yapıştırılmış metinde satır içi
-`style="color: …"` kalır; "Biçimi temizle" kaldırır. Sheet hücresinin yazı rengi hâlâ satır içi stildir ve satır içi
-stil CSS kuralından güçlü olduğu için ayarlanmaz. Vurgu (arka plan) rengi de temaya göre değişmez; koyu temada açık
-renkli vurgunun üstündeki varsayılan açık yazı zor okunur. Çözüm önerisi: Sheet hücreleri için aynı kuralı hücre
-rengine uygulamak, vurgulu metinde yazıyı vurgunun parlaklığına göre seçmek.
-
 ## 5m. `rimraf` 6 zorlaması `temp`'in eşzamansız temizliğini bozar (Squirrel hedefi kullanılırsa)
 
 **[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
@@ -288,7 +277,9 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
   row/column mutation ve structural formula reference rewrite,
 - Windows Store-aware auto-update mimarisi,
 - macOS/Linux paket hedefleri,
-- gerçek kullanıcı akışını kapsayan Electron E2E.
+- gerçek kullanıcı akışını kapsayan Electron E2E,
+- eski §5l: Sheet hücresinin yazı rengi, vurgulu metnin yazısı ve eski notlardaki satır içi renk temaya uyar
+  (06-12-2026, `pisi-update.md`).
 
 Yeni bir kaynak-kod açığı doğrulandığında bu dosyaya ayrı başlık olarak
 eklenmelidir; tarihsel tamamlanmış maddeler yeniden “current issue” gibi

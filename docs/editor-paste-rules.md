@@ -30,8 +30,13 @@ application metadata are not imported from external HTML.
 - Bold, italic, underline, strike and alignment other than the start survive. A
   highlight (a background with a hue, on inline text) survives; a page or block
   background (white, grey, black, transparent) does not. A text color becomes a
-  `<font color>`, the toolbar's form, so the theme keeps it readable; plain black
-  is dropped. Font family and size are dropped: the note's own font applies.
+  `<font color>`, the toolbar's form, so the theme keeps it readable (its lightness
+  is mirrored on screen like Word's dark mode, `styles/40-editor.css`); plain black
+  is dropped. An inline text color of a note pasted before this rule becomes a
+  `<font color>` the same way when the note is read
+  (`renderer/editor/pisi-editor-ink.mjs`). Text on a highlight is drawn dark on a
+  light highlight and light on a dark one. Font family and size are dropped: the
+  note's own font applies.
   Headings take Pisi's heading look. External paragraph margins and padding are
   removed.
 - An inline wrapper around blocks (Google Docs' `<b id="docs-internal-guid…">`)
