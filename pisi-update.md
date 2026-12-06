@@ -1,5 +1,21 @@
 # PISI Güncelleme Takip Dosyası
 
+## 06-12-2026 — Sürüm 0.73.0 hazırlığı; bağımlılık güvenlik güncellemesi: `glob`
+
+- `main`'deki CI'ın `validate` işi `npm run audit`'te düşüyordu: `glob` 14.0.5 ve öncesi için yeni bir orta dereceli
+  güvenlik bildirimi yayımlandı (GHSA-c6wh-w8c3-cv3g, `root`/`cwd` yolunda süslü parantez varsa mutlak `ignore` deseni
+  atlanır). `glob` 7'yi `electron-builder`'ın getirdiği `@electron/asar` 3.4.1 ve `temp` → `rimraf` 2.6.3 kullanıyordu;
+  `glob` 7'nin düzeltilmiş sürümü yok. Uygulamanın çalışma zamanı bağımlılıkları etkilenmiyordu.
+- Kökte aralıkla sınırlı override'lar: `"@electron/asar@<4.3.2": "^4.3.4"` (electron-builder 27 de asar 4 kullanıyor;
+  API aynı) ve `"temp": { "rimraf": "^6.1.4" }`; lock'ta `glob` yalnız 14.0.7. Sınandı: `npm ci` (npm 11),
+  `electron-builder --linux dir` asar 4 ile `app.asar` üretti, `@electron/universal`'ın asar yardımcıları
+  (`mergeASARs`, `generateAsarIntegrity`, `detectAsarMode`) asar 4 ile çalıştı, `temp.track()` + `cleanupSync` çalıştı.
+  rimraf 6'nın bıraktığı geri çağırmalı API yalnız Squirrel hedefinde etkili olabilir (`pisi-error.md` §5m).
+- `npm run audit` ve `npm --prefix mobile run audit` temiz; `npm run validate` geçti.
+- Sürüm 0.73.0: `package.json`, `mobile/package.json` ve iki `package-lock.json`; sürüm notları `docs/releases/v0.73.0.md`.
+  0.71.7'den sonra 13 değişiklik var (kopyala-yapıştır düzeltmesi beş, başlık ve yazı rengi iki değişiklik sayıldı);
+  liste sürüm notlarında.
+
 ## 05-12-2026 — Sağ paneldeki Arama boş açılır
 
 Kullanıcı bildirimi: sağ paneldeki Arama sekmesi açılınca hiçbir şey yazılmadan sonuç listesi doluyordu (son açılanlar

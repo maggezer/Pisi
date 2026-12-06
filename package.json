@@ -1,6 +1,6 @@
 {
     "name": "pisi",
-    "version": "0.71.7",
+    "version": "0.73.0",
     "description": "Pisi desktop knowledge mapping app",
     "main": "main.mjs",
     "author": "Mumin Biyiklioglu",
@@ -155,7 +155,11 @@
         "typescript": "5.9.3"
     },
     "overrides": {
+        "@electron/asar@<4.3.2": "^4.3.4",
         "minimatch@>=7.0.0 <11.0.1": "^11.0.8",
-        "tar@<8.0.2": "^8.0.2"
+        "tar@<8.0.2": "^8.0.2",
+        "temp": {
+            "rimraf": "^6.1.4"
+        }
     }
 }
