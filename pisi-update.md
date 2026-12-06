@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 06-12-2026 — Windows E2E: ilk açılış rehberi yapıştırma testinin tıklamasını alıyordu
+
+- `main`'de (0.73.0 birleşmesi) Electron E2E'nin Windows işi `scripts/electron-user-workflow-e2e.mjs`'te düştü: üç
+  tıklamayla kopyalanan satır yerine `Adım 1 / 8` yapıştırıldı. Neden: bu betik ilk açılış rehberini kapatmıyordu.
+  Editörden odak çıkınca rehber 500 ms'lik zamanlayıcıyla başlar (`renderer/shell/pisi-tutorial.mjs`); yapıştırma
+  testinin gerçek fare tıklamaları zamanlamaya göre rehber kartına düşüyordu. Uygulama hatası değil, yalnız test.
+- Betik, öteki E2E betikleri gibi rehberi açılışta tamamlanmış sayar (`pisi.tutorial.v1.completed`).
+- Doğrulama: yerelde editörden odak alınıp 1,5 sn beklenince düzeltmeden önce rehber açıldı ve test aynı hatayla
+  (`'Adım 1 / 8'`) düştü; düzeltmeyle rehber açılmadı ve test geçti. Betik `xvfb-run -a` ile baştan sona geçti.
+
 ## 06-12-2026 — Sürüm 0.73.0 hazırlığı; bağımlılık güvenlik güncellemesi: `glob`
 
 - `main`'deki CI'ın `validate` işi `npm run audit`'te düşüyordu: `glob` 14.0.5 ve öncesi için yeni bir orta dereceli
