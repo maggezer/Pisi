@@ -181,6 +181,11 @@
         ]
     },
     {
+        "module": "editor.ink",
+        "path": "renderer/editor/pisi-editor-ink.mjs",
+        "bindings": ["liftPisiInlineTextColors", "applyPisiHighlightTones"]
+    },
+    {
         "module": "editor.sheet",
         "path": "renderer/editor/pisi-editor-sheet.mjs",
         "bindings": [

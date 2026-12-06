@@ -2,11 +2,16 @@ import { registerModule } from '../core/module-registry.mjs';
 import { getPisiSheetConditionalColorMatchesForItem } from './pisi-editor-sheet-view-query.mjs';
 import { finalizePisiSheetVirtualRender, getPisiSheetVirtualRenderState } from './pisi-editor-sheet-virtual-scroll.mjs';
 
+// A cell's text color is drawn through --pisi-sheet-text-color, not `color`:
+// the theme rules (styles/40-editor.css) mirror it like a note's text color,
+// and an inline `color` would win over them. The model keeps the color as picked.
+const PISI_SHEET_TEXT_COLOR_PROPERTY = '--pisi-sheet-text-color';
+
 function capturePisiSheetCellFormat(cell) {
     const format = {};
 
     for (const property of PISI_SHEET_FORMAT_PROPERTIES) {
-        const value = cell?.style?.[property];
+        const value = property === 'color' ? cell?.style?.getPropertyValue(PISI_SHEET_TEXT_COLOR_PROPERTY) || cell?.style?.color : cell?.style?.[property];
 
         if (typeof value === 'string' && value) {
             format[property] = value;
@@ -20,7 +25,14 @@ function applyPisiSheetCellFormatToDom(cell, format = {}) {
     if (!cell) return;
 
     for (const property of PISI_SHEET_FORMAT_PROPERTIES) {
-        cell.style[property] = typeof format[property] === 'string' ? format[property] : '';
+        const value = typeof format[property] === 'string' ? format[property] : '';
+        if (property === 'color') {
+            cell.style.color = '';
+            if (value) cell.style.setProperty(PISI_SHEET_TEXT_COLOR_PROPERTY, value);
+            else cell.style.removeProperty(PISI_SHEET_TEXT_COLOR_PROPERTY);
+        } else {
+            cell.style[property] = value;
+        }
     }
 }
 

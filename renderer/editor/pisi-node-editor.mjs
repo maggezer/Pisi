@@ -316,7 +316,7 @@ function sanitizePisiEditorHtml(html = '') {
             element.setAttribute('contenteditable', value === 'false' ? 'false' : 'true');
         }
     });
-
+    liftPisiInlineTextColors(wrapper); // older notes' inline text colors become <font color> (pisi-editor-ink.mjs)
     return wrapper.innerHTML;
 }
 

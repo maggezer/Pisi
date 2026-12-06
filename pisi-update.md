@@ -1,5 +1,41 @@
 # PISI Güncelleme Takip Dosyası
 
+## 06-12-2026 — Yazı renkleri Word'ün koyu modu gibi temaya uyar; vurgu ve Sheet hücreleri de
+
+Kullanıcı bildirimi: yazı rengi tema değişince sabit kalıyordu; Word'de koyu temaya geçince siyah yazı beyaz, koyu
+renkler açık görünüyor. Kullanıcının kararı: üç kısım birden (renkleri Word gibi ters çevirmek, eski notlar ve Sheet
+hücreleri, vurgulu metin).
+
+- Word'ün yöntemi belgelenmemiş; Microsoft'un tarifi "renkler yeni kontrasta uyacak biçimde kaydırılır", rengin kendisi
+  belgede değişmez. Görünen davranış: ton (kırmızılık, mavilik) kalır, açıklık ters çevrilir.
+- Yazı rengi (`<font color>`): 04-12-2026'dan beri koyu temada koyu renkler bir alt sınıra kadar açılıyordu; siyah,
+  koyu gri ve gri aynı soluk griye (yaklaşık `#989898`) toplanıyor, renk "sabit" görünüyordu. Artık açıklık ayna gibi
+  çevrilir ve ton korunur: koyu temada siyah neredeyse beyaz, koyu gri açık gri, lacivert açık mavi; açık
+  temada beyaz neredeyse siyah, açık gri koyu gri, sarı koyu sarı. Hareket eden renkler arasında koyu olan koyu, açık
+  olan açık kalır; zaten okunan renkler seçildiği gibi görünür. Araç çubuğu paletinin 24 rengi iki temada da editörle
+  en az 4,5:1 kontrastlıdır. Kural `styles/40-editor.css` (OKLCH açıklığı: koyu `max(L, 0,96 − 0,28 L)`, açık
+  `min(L, 0,69 − 0,47 L)`).
+- Eski notlar: 04-12-2026'dan önce yapıştırılmış metindeki satır içi `color` (ör. `style="color: rgb(64, 64, 64)"`)
+  temaya hiç uymuyordu. Not okunurken `<font color>`'a çevrilir (yapıştırmanın bugünkü biçimi); düz siyah atılır ve
+  temayı izler. Not dosyası yalnız not kaydedilince bu biçimle yazılır; eski sürümler `<font color>`'ı zaten gösterir,
+  telefon not rengini göstermez. Kural `renderer/editor/pisi-editor-ink.mjs` (`liftPisiInlineTextColors`,
+  `sanitizePisiEditorHtml` çağırır). Sheet tabloları ve düzenlenemeyen parçalar dönüştürülmez.
+- Sheet hücresinin yazı rengi ekranda `--pisi-sheet-text-color` ile çizilir ve not yazısıyla aynı kuralla çevrilir;
+  Sheet modeli rengi seçildiği gibi tutar (`pisi-editor-sheet-database-dom.mjs`).
+- Vurgu: vurgunun (satır içi zemin, dolgulu Sheet hücresi) rengi iki temada da aynı kalır; üstündeki yazı açık vurguda
+  koyu, koyu vurguda açık çizilir, yazı renginin tonu korunur (sarı vurgudaki kırmızı yazı kırmızı kalır). Vurgunun açık
+  mı koyu mu olduğunu `pisi-editor-ink.mjs` editördeki bir MutationObserver ile işaretler (`data-pisi-hl-tone`; yükleme,
+  yazma, araç çubuğu, yapıştırma, geri alma ve Sheet çizimi); işaret kayıtta süzülür, dosyaya yazılmaz. Saf kural
+  `renderer/editor/pisi-editor-ink-core.mjs` (`getPisiHighlightTone`: koyu ve açık yazıdan hangisi daha okunuyorsa;
+  saydam ya da okunamayan zemin temanın yazı rengini alır).
+- `pisi-error.md` §5l çözüldü. `docs/editor-paste-rules.md` güncellendi.
+- Testler: `tests/editor-ink-core.test.mjs` (yeni); `scripts/electron-editor-theme-colors-e2e.mjs` (kullanıcı akışı
+  E2E'sinden çalışır): araç çubuğuyla verilen renklerin iki temada ters çevrilmesi ve sırası, paletin tamamında 4,5:1,
+  saklanan rengin değişmemesi, eski satır içi rengin `<font color>`'a dönmesi ve kaydı, adlı vurgu rengi, araç
+  çubuğuyla verilen sarı ve lacivert vurgu ile sarı vurgudaki kırmızı yazı, işaretin kaydedilmemesi ve vurgu
+  kalkınca silinmesi, Sheet hücresinin lacivert yazısı ve sarı dolgusu. Yeni test eski kodla düştü (siyah koyu temada
+  `[152, 152, 152]`).
+
 ## 06-12-2026 — Windows E2E: ilk açılış rehberi yapıştırma testinin tıklamasını alıyordu
 
 - `main`'de (0.73.0 birleşmesi) Electron E2E'nin Windows işi `scripts/electron-user-workflow-e2e.mjs`'te düştü: üç
