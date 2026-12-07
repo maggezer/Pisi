@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
-Node.js 24 is used in CI (`.github/workflows/ci.yml`).
+Node.js 24 is used in CI (`.github/workflows/ci.yml`). On a push to `main`, CI validate, Coverage and Electron E2E skip themselves when `main` is the exact tree their pull request tested and those jobs passed there (`scripts/ci-verified-gate.mjs`, a `gate` job in each workflow; a renamed job must be renamed in its gate too, `tests/ci-verified-gate.test.mjs`). Electron E2E runs only for paths that can reach the desktop app (not `*.md`, `docs/`, `server/`, `.github/` or `mobile/` outside `mobile/src/data/`).
 
 ```bash
 npm ci                      # full install (downloads Electron binary; needed for npm start / e2e)
