@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const yaml = require('js-yaml');
 
 const root = path.resolve(__dirname, '..');
 const { validateFullAudit, validateRuntimeAudit } = require('../scripts/audit-dependencies.js');
@@ -46,18 +47,41 @@ test('full dependency audit fails closed on any moderate+ finding without except
     assert.throws(() => validateFullAudit({ error: { summary: 'offline' } }, 1), /failed to produce a vulnerability report/);
 });
 
-test('audit policy runs in CI and release without suppressing npm audit', () => {
-    const ci = fs.readFileSync(path.join(root, '.github/workflows/ci.yml'), 'utf8');
+test('audit policy runs in release without suppressing npm audit', () => {
     const release = fs.readFileSync(path.join(root, '.github/workflows/release.yml'), 'utf8');
     const script = fs.readFileSync(path.join(root, 'scripts/audit-dependencies.js'), 'utf8');
 
     assert.match(script, /--omit=dev/);
     assert.doesNotMatch(script, /KNOWN_DEV_AUDIT_EXCEPTION/);
-    assert.match(ci, /npm run audit/);
     assert.match(release, /npm run audit/);
-    assert.doesNotMatch(ci, /npm run audit\s*\|\|\s*true/);
     assert.doesNotMatch(release, /npm run audit\s*\|\|\s*true/);
 });
+
+for (const workflowPath of ['.github/workflows/ci.yml', '.github/workflows/mobile.yml']) {
+    test(workflowPath + ': the audit is its own failing job and does not gate validation', () => {
+        const workflow = yaml.load(fs.readFileSync(path.join(root, workflowPath), 'utf8'));
+        const runsAudit = (job) => (job.steps || []).some((step) => /\bnpm run audit\b/.test(String(step.run || '')));
+        const auditJobs = Object.entries(workflow.jobs).filter(([, job]) => runsAudit(job));
+
+        assert.deepEqual(
+            auditJobs.map(([name]) => name),
+            ['audit'],
+            'only the audit job runs npm run audit'
+        );
+        const audit = workflow.jobs.audit;
+        assert.notEqual(audit['continue-on-error'], true, 'a red audit must fail the check');
+        for (const step of audit.steps) {
+            assert.notEqual(step['continue-on-error'], true, 'audit step ' + step.name + ' must not be allowed to fail');
+            assert.doesNotMatch(String(step.run || ''), /npm run audit\s*\|\|/, 'npm audit is not suppressed');
+        }
+        assert.equal(audit.if, undefined, 'the audit runs on every trigger');
+        for (const [name, job] of Object.entries(workflow.jobs)) {
+            const needs = [].concat(job.needs || []);
+            assert.ok(!needs.includes('audit'), name + ' does not wait for the audit');
+        }
+        assert.ok(workflow.jobs.validate, 'validation stays a separate job');
+    });
+}
 
 function lockedVersions(packageLock, name) {
     const pattern = new RegExp('(^|/)node_modules/' + name + '$');

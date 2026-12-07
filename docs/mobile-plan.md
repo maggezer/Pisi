@@ -272,7 +272,8 @@ Her faz: amaç → yapılacaklar → kabul kriterleri. Madde kimlikleri PR'larda
     - Tetikleyiciler: `main`'e yapılan push ve PR'lar. Yol filtresi: `mobile/**`, `shared/**` ve iş akışı dosyasının kendisi.
     - Ortam: Node 24, Java 21 (temurin).
     - İşler:
-        - **validate:** format, lint, i18n, test, build ve audit.
+        - **validate:** format, lint, i18n, test ve build.
+        - **audit:** `npm run audit` ayrı iştir; yeni bir güvenlik uyarısı yalnız bu işi kırmızı yapar, doğrulamayı durdurmaz.
         - **e2e:** Playwright ile çalışır, ekran görüntülerini `pisi-mobile-screens` artifact'ı olarak yükler.
         - **android:** test APK'sını üretir, imzasını doğrular ve `Pisi-mobile-apk` artifact'ı olarak yükler (14 gün saklanır). Bu artifact **her PR'da** üretilir.
 5. Kök araçlarla uyum:

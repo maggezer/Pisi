@@ -1,5 +1,19 @@
 # PISI Güncelleme Takip Dosyası
 
+## 07-12-2026 — CI: bağımlılık denetimi ayrı iş, yeni uyarı testleri durdurmaz
+
+CI'da (`ci.yml`) ve Mobil iş akışında (`mobile.yml`) `npm run audit`, doğrulama işinin ikinci adımıydı. Yeni bir
+güvenlik uyarısı yayımlandığı gün audit düşüyor, aynı işteki biçim denetimi, lint ve testler o commit için hiç
+çalışmıyordu. Son üç haftada başarısız CI işlerinin üçte biri (72'de 24) buydu; 05-12-2026'da `main`'e giren iki
+birleştirmede testler bu yüzden hiç çalışmadı.
+
+- Audit iki iş akışında da kendi `audit` işidir ve doğrulamayla paralel çalışır. Yeni bir uyarı yalnız `audit`
+  satırını kırmızı yapar; `validate` kodun durumunu ayrıca gösterir. Kural değişmedi: orta düzey ve üstü her
+  bulguda iş kırmızıdır, istisna yoktur. Sürüm ve Store iş akışlarında audit yayından önce çalışmaya devam eder.
+- Test: `tests/dependency-audit-policy.test.js` iki iş akışını YAML olarak okur. `npm run audit` yalnız `audit`
+  işinde çalışmalı; ne iş ne adım düşmesine izin vermeli (`continue-on-error`); hiçbir iş onu beklememeli.
+  Eski regex denetimi bu yapı denetimine çevrildi; yeni test eski iş akışlarıyla düştü.
+
 ## 07-12-2026 — Windows E2E: duman testi soğuk açılışta 15 sn'yi aşıyordu
 
 `main`'deki "Electron E2E" (windows-latest) çalıştırması `scripts/electron-smoke-e2e.mjs`'te "Renderer startup did not
