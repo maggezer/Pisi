@@ -54,7 +54,12 @@ child.stderr?.on('data', collect);
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function waitForPage(timeoutMs = 15000) {
+// This is the first script of the E2E run, so it pays the cold start: on Windows CI the
+// freshly downloaded Electron binary is scanned on first launch and the renderer took
+// 18 s to load (06-12-2026). Only the startup waits get this budget.
+const PISI_E2E_STARTUP_TIMEOUT_MS = 60000;
+
+async function waitForPage(timeoutMs = PISI_E2E_STARTUP_TIMEOUT_MS) {
     const started = Date.now();
     while (Date.now() - started < timeoutMs) {
         if (child.exitCode !== null) {
@@ -125,7 +130,7 @@ class CdpClient {
     }
 }
 
-async function waitForRendererState(cdp, timeoutMs = 15000) {
+async function waitForRendererState(cdp, timeoutMs = PISI_E2E_STARTUP_TIMEOUT_MS) {
     const expression =
         "(() => ({ readyState: document.readyState, currentProjectFolder: window.currentProjectFolder || null, projectModalVisible: document.getElementById('project-modal')?.classList.contains('visible') === true, projectTitle: document.getElementById('project-title')?.textContent || '', tagsBound: document.querySelector('[data-right-tab=\\\"tags\\\"]')?.dataset.bound || null }))()";
     const started = Date.now();
