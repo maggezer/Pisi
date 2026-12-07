@@ -1,5 +1,16 @@
 # PISI Güncelleme Takip Dosyası
 
+## 07-12-2026 — Windows E2E: duman testi soğuk açılışta 15 sn'yi aşıyordu
+
+`main`'deki "Electron E2E" (windows-latest) çalıştırması `scripts/electron-smoke-e2e.mjs`'te "Renderer startup did not
+reach interactive state." ile düştü; öteki 29 betik geçti. Betik çalıştırmanın ilki olduğu için soğuk açılışı öder:
+Electron ikilisi yeni indirilmişti ve arayüz 18 sn'de yüklendi (`Temiz arayüz yüklendi`), betik ise 15 sn bekleyip arayüz
+hazır olduktan 0,8 sn sonra vazgeçti. Önceki başarılı çalıştırmada aynı betik toplam 11,6 sn sürmüştü. Uygulamada
+hata yok.
+
+- Yalnız açılış beklemeleri (DevTools sayfası ve etkileşimli renderer) 60 sn'ye çıktı
+  (`PISI_E2E_STARTUP_TIMEOUT_MS`); sonraki adımların süreleri değişmedi.
+
 ## 06-12-2026 — Yazı renkleri Word'ün koyu modu gibi temaya uyar; vurgu ve Sheet hücreleri de
 
 Kullanıcı bildirimi: yazı rengi tema değişince sabit kalıyordu; Word'de koyu temaya geçince siyah yazı beyaz, koyu
