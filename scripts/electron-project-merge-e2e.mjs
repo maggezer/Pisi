@@ -249,7 +249,8 @@ try {
         document.querySelector('[data-pisi-merge-action="apply"]').click();
         return true;
     })()`);
-    await waitUntil('merge done', async () => (await dialogStage()) === 'done', 30000);
+    // A wait, not a time limit: a slowed Windows runner once needed more than 30 s (04-12-2026).
+    await waitUntil('merge done', async () => (await dialogStage()) === 'done', 120000);
     const integrity = await waitUntil(
         'integrity in the result',
         () =>
