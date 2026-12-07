@@ -241,6 +241,9 @@ try {
     // 2. Mod+P stays project search.
     await key(cdp, 'p', 'KeyP', 80, CTRL);
     await waitUntil('global search open', () => cdp.evaluate("document.querySelector('.pisi-global-search-input')?.closest('[hidden]') === null"));
+    // The input gets focus one animation frame after the window shows (openPisiGlobalSearch);
+    // an Escape sent before that goes to the editor and the window stays open.
+    await waitUntil('global search input focused', () => cdp.evaluate("document.activeElement?.classList.contains('pisi-global-search-input') === true"));
     await key(cdp, 'Escape', 'Escape', 27);
     await waitUntil('global search closed', () => cdp.evaluate("document.querySelector('.pisi-global-search-input')?.closest('[hidden]') !== null"));
 

@@ -1,5 +1,21 @@
 # PISI Güncelleme Takip Dosyası
 
+## 07-12-2026 — E2E: genel arama testindeki yarış ve Windows'ta süre eşikleri
+
+Yalnız testler; uygulama davranışı değişmedi.
+
+- `scripts/electron-shell-e2e.mjs`: Mod+P ile açılan genel arama penceresi hemen görünür, kutu ise odağı bir sonraki
+  animasyon karesinde alır (`openPisiGlobalSearch`). Test pencereyi görür görmez Escape basıyordu; odak gelmeden
+  basılan Escape editöre gidiyor, pencere kapanmıyordu (`main`'de 04-12-2026'da, bir PR dalında 05-12-2026'da, Linux).
+  Test artık Escape'ten önce kutunun odağı almasını bekler. Doğrulama: uygulamada odak 300 ms geciktirilince eski test
+  CI'daki hatayla ("Timed out waiting for global search closed") düştü, yenisi geçti.
+- `scripts/electron-tasks-scale-e2e.mjs`: süre sınırları Windows'ta denetlenmez; süreler yine ölçülür ve yazılır,
+  okuma/yazma denetimleri iki sistemde de geçerlidir. Son 28 Windows çalıştırmasında tamamlama 129–706 ms (ortanca
+  175 ms) sürdü; 04-12-2026'da runner dakikalarca yavaşladı, tamamlama 4,4 sn sürdü ve aynı işteki sonraki betikler 5–10
+  kat yavaş çalıştı (yedekleme 11 sn yerine 50 sn, harita geçmişi 16 sn yerine 153 sn). Linux'ta sınırlar aynen durur.
+- `scripts/electron-project-merge-e2e.mjs`: birleştirmenin bitmesini bekleme süresi 30 sn'den 120 sn'ye çıktı. Bu bir
+  süre sınırı değil, bekleme; aynı yavaşlamada aşılmıştı (Windows'ta bütün betik ortanca 95 sn sürüyor).
+
 ## 07-12-2026 — CI: bağımlılık denetimi ayrı iş, yeni uyarı testleri durdurmaz
 
 CI'da (`ci.yml`) ve Mobil iş akışında (`mobile.yml`) `npm run audit`, doğrulama işinin ikinci adımıydı. Yeni bir
