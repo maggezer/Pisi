@@ -1,5 +1,26 @@
 # PISI Güncelleme Takip Dosyası
 
+## 07-12-2026 — CI: `main`'de aynı kod yeniden test edilmez; masaüstü E2E yalnız masaüstü değişikliklerinde
+
+Yalnız CI; uygulama davranışı değişmedi.
+
+- CI validate, Coverage ve Electron E2E her değişiklikte iki kez çalışıyordu: PR'da ve birleşince `main`'de. Son 15
+  birleştirmenin 15'inde `main`'deki kod PR'da test edilen kodun birebir aynısıydı (ağaçlar aynı); 20-11-2026'dan beri
+  E2E kırmızılarının yarısı (14'te 7) bu ikinci çalıştırmadaydı. Üç iş akışında da `main`'e push'ta önce bir `gate`
+  işi çalışır (`scripts/ci-verified-gate.mjs`): commit'i yapan birleşmiş PR'ı bulur, `main`'in ağacını PR başının
+  ağacıyla karşılaştırır ve aynı iş akışının PR çalıştırmasında atlanacak her işin geçtiğini denetler. Hepsi
+  sağlanırsa işler atlanır. Dal `main`'in gerisindeyken birleştirme, PR'da kırmızı ya da bitmemiş iş, doğrudan push ya
+  da herhangi bir hata işleri çalıştırır; `gate` işi düşerse de işler çalışır. Audit her zaman çalışır.
+- Electron E2E yalnız masaüstüne ulaşabilen yollarda çalışır: `*.md`, `docs/`, `server/`, `.github/` (kendi iş akışı
+  hariç) ve `mobile/` (`mobile/src/data/` hariç; proje ekleme E2E'si projeyi onunla kurar) tek başına değiştiyse
+  çalışmaz. Son 25 PR'ın 5'i böyleydi.
+- `main`'de atlanan E2E, harita performans raporunu da üretmez; rapor PR çalıştırmasında durur.
+- Test: `tests/ci-verified-gate.test.mjs` karar kuralını doğrudan sınar (her şüphede çalıştır) ve iş akışlarını YAML
+  olarak okur: `gate` yalnız `main`'e push'ta çalışır, atlanabilen işler ona bağlıdır ve `gate`'e verilen iş adları
+  gerçek iş adlarıyla (matris dahil) birebir aynıdır; Windows işinin adı bozulunca test düştü. Kapı gerçek depoda
+  #232'nin birleşmesine karşı çalıştırıldı: validate ve coverage için "atla", Windows E2E PR'da henüz bitmediği için
+  "çalıştır" dedi.
+
 ## 07-12-2026 — E2E: genel arama testindeki yarış ve Windows'ta süre eşikleri
 
 Yalnız testler; uygulama davranışı değişmedi.

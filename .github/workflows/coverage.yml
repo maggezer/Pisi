@@ -11,7 +11,36 @@ permissions:
     pull-requests: write
 
 jobs:
+    # On a push to main: skip the jobs below when main is the exact code its pull request tested
+    # and they passed there (scripts/ci-verified-gate.mjs). Any doubt or error runs them.
+    gate:
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            actions: read
+            pull-requests: read
+        outputs:
+            skip: ${{ steps.gate.outputs.skip }}
+
+        steps:
+            - name: Checkout the gate script
+              uses: actions/checkout@v5
+              with:
+                  sparse-checkout: scripts/ci-verified-gate.mjs
+                  sparse-checkout-cone-mode: false
+
+            - name: Was this code already tested on its pull request?
+              id: gate
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: node scripts/ci-verified-gate.mjs --job 'coverage'
+
     coverage:
+        needs: gate
+        # Runs when the gate is skipped (not a push to main) or fails; only an explicit skip stops it.
+        if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
         runs-on: ubuntu-latest
         timeout-minutes: 10
 

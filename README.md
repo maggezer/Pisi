@@ -97,7 +97,11 @@ npm run audit
 mimari kontrollerini; branding/i18n kontrollerini; `checkJs: true` ile çalışan
 TypeScript tip denetimini; ESLint kurallarını ve otomatik regresyon testlerini
 çalıştırır. Aynı doğrulama `main` push’larında ve pull request’lerde GitHub
-Actions üzerinde de çalışır. CI ayrıca `npm run audit` sonucunu raporlar.
+Actions üzerinde de çalışır. `main`'de, kod pull request'te test edilen kodun
+birebir aynısıysa ve işler orada geçtiyse validate, coverage ve Electron E2E
+yeniden çalışmaz (`scripts/ci-verified-gate.mjs`). Electron E2E yalnız
+masaüstüne ulaşabilen değişikliklerde çalışır (belge, sunucu ve `mobile/src/data`
+dışındaki mobil dosyalar sayılmaz). CI ayrıca `npm run audit` sonucunu raporlar.
 Güncel `main` için format, source validation, Electron E2E ve dependency audit
 GitHub Actions üzerinde zorunlu doğrulamalardır. Sabit test sayıları dokümana
 otorite olarak yazılmaz; geçerli sonuç CI çalıştırmasının kendisidir.

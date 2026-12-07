@@ -1,10 +1,33 @@
 name: Electron E2E
 
+# Runs only when a change can reach the desktop app (the paths below); the same list on push and PR.
 on:
     push:
         branches:
             - main
+        paths:
+            - '**'
+            # Not read by the desktop app or its E2E scripts.
+            - '!**/*.md'
+            - '!docs/**'
+            - '!server/**'
+            - '!.github/**'
+            - '.github/workflows/electron-e2e.yml'
+            # The mobile app, except its data layer: the project-merge E2E builds a project with it.
+            - '!mobile/**'
+            - 'mobile/src/data/**'
     pull_request:
+        paths:
+            - '**'
+            # Not read by the desktop app or its E2E scripts.
+            - '!**/*.md'
+            - '!docs/**'
+            - '!server/**'
+            - '!.github/**'
+            - '.github/workflows/electron-e2e.yml'
+            # The mobile app, except its data layer: the project-merge E2E builds a project with it.
+            - '!mobile/**'
+            - 'mobile/src/data/**'
     workflow_dispatch:
         inputs:
             macos:
@@ -16,8 +39,37 @@ permissions:
     contents: read
 
 jobs:
+    # On a push to main: skip the jobs below when main is the exact code its pull request tested
+    # and they passed there (scripts/ci-verified-gate.mjs). Any doubt or error runs them.
+    gate:
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            actions: read
+            pull-requests: read
+        outputs:
+            skip: ${{ steps.gate.outputs.skip }}
+
+        steps:
+            - name: Checkout the gate script
+              uses: actions/checkout@v5
+              with:
+                  sparse-checkout: scripts/ci-verified-gate.mjs
+                  sparse-checkout-cone-mode: false
+
+            - name: Was this code already tested on its pull request?
+              id: gate
+              env:
+                  GITHUB_TOKEN: ${{ github.token }}
+              run: node scripts/ci-verified-gate.mjs --job 'electron-smoke-e2e (ubuntu-latest)' --job 'electron-smoke-e2e (windows-latest)'
+
     electron-smoke-e2e:
         name: electron-smoke-e2e (${{ matrix.os }})
+        needs: gate
+        # Runs when the gate is skipped (not a push to main) or fails; only an explicit skip stops it.
+        if: ${{ !cancelled() && needs.gate.outputs.skip != 'true' }}
         strategy:
             fail-fast: false
             matrix:
