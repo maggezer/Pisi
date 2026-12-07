@@ -24,7 +24,7 @@ npm run check:i18n          # TR/ENG locale key parity
 npm run check:branding      # product naming/asset checks on production files
 npm run format              # prettier --write
 npm run validate            # format:check + validate:source; this is the CI gate
-npm run audit               # npm audit at moderate+ for runtime AND full tree; no exceptions (CI runs this first)
+npm run audit               # npm audit at moderate+ for runtime AND full tree; no exceptions (own `audit` job in CI and Mobile, so a new advisory does not stop validation)
 npm run test:e2e            # Electron E2E (needs real Electron; CI runs under xvfb-run -a)
 ```
 
