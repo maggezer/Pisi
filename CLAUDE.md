@@ -137,6 +137,10 @@ Ayarlar → "Başka bir Pisi projesini bu projeye ekle" [`docs/project-merge-pla
 - PB3'ten beri Ayarlar'da "Başka bir projeyi ekle" bölümü ve proje ekleme penceresi vardır: `renderer/portability/pisi-project-merge.mjs` (lazy CSS `pisi-project-merge.css`, pencere `z-index` 33000). Saf kurallar (iletiler, özet satırları, istek, Integrity bulgularının "önceden vardı / kaynaktan geldi / yeni" ayrımı, BV8) `pisi-project-merge-core.mjs`'tedir (`tests/project-merge-window-core.test.mjs`). `project.merge.apply.v1` başarılı yanıtında kaynağın kendi bulguları `sourceFindings`'tir. Birleştirmeden sonra Explorer, görev deposu, takvim, arama ve açık belgeler yenilenir, `pisi:project-merged` olayı gider. İlerleme şeridi `merge` etiketlidir. E2E `scripts/electron-project-merge-e2e.mjs` (eklenen görevin masaüstü hatırlatması dahil); pencere katmanı `electron-dialog-layering-e2e.mjs`'te.
 - PB4'ten beri senkronla birlikte sınanır: S7 matrisinin 23. senaryosu eşleşmiş masaüstünde arayüzden proje ekler (`scripts/sync-e2e/desktop.mjs` `mergeProject()`, kaynak `scripts/sync-e2e/merge-source.mjs`) ve telefonun her şeyi aldığını, her dosyanın sunucuya bir kez gittiğini, alanın ve eşleşmenin değişmediğini denetler. Cihazda kabul `docs/sync-qa.md` §7.1. Ölçüm üreteci (`scripts/generate-project-fixture.mjs`) Integrity bulgusu vermeyen proje üretir (günlük yan klasörleri dahil); proje eklemeyi sınayan bir kaynak bulgusuz olmalıdır, yoksa bulgu hedefe geçer.
 
+## Tasarım (Tezhip)
+
+Mobil ve masaüstü arayüzün "sade tezhip" görünümüne geçişi [`docs/design-plan.md`](docs/design-plan.md) belgesindeki fazlarla (TZ0, mobil TM1–TM5, masaüstü TD1–TD6) yapılır. **Tasarım işlerinde önce bu belgeyi ve `docs/design/tezhip/` görüntülerini oku.** Kararlar §1.3'te (K1–K8), değişmez kurallar §2'de (TV1–TV9), renkler ve pet kare dizisi sözleşmesi §3'tedir. Pisi sekmesinin çapraz tarih çarkı yerini alttaki gün cetveline ve sağ alt köşedeki Pisi'ye (pet) bırakır; masaüstünde Tezhip, bugünkü koyu ve açık temayı değiştirmeyen ayrı bir görünümdür. Pet görselleri şimdilik yer tutucudur (`docs/design/tezhip/pet/`).
+
 ## Architecture
 
 ### Processes and boundaries

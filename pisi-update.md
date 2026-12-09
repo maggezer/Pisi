@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Tasarım: Tezhip planı (TZ0)
+
+Yalnız belge; uygulama davranışı değişmedi.
+
+- Mobil ve masaüstü arayüzün "sade tezhip" görünümüne geçiş planı `docs/design-plan.md` olarak eklendi: onaylanan
+  kararlar (K1–K8), değişmez kurallar (TV1–TV9), açık ve "gece mürekkebi" koyu tema renkleri kontrast değerleriyle,
+  EB Garamond başlık yazısı, pet kare dizisi sözleşmesi ve fazlar (mobil TM1–TM5, masaüstü TD1–TD6).
+- Tasarım tuvalinde seçilen ekranların görüntüleri `docs/design/tezhip/` altına, yer tutucu pet kare dizisi (56×58,
+  beş animasyon) ve JSON'u `docs/design/tezhip/pet/` altına kondu.
+- `docs/mobile-plan.md` tasarım ilkeleri güncellendi: köşedeki çapraz tarih çarkı yerini alttaki gün cetveline ve sağ
+  alt köşedeki Pisi'ye bırakır; Pisi sekmesinin menü düğmesi sağ üstte, tek elle kullanım ilkesinin bilinen istisnası.
+- `CLAUDE.md`'ye "Tasarım (Tezhip)" bölümü eklendi.
+
 ## 07-12-2026 — CI: `main`'de aynı kod yeniden test edilmez; masaüstü E2E yalnız masaüstü değişikliklerinde
 
 Yalnız CI; uygulama davranışı değişmedi.
