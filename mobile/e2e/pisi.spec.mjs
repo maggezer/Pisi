@@ -85,8 +85,15 @@ test('menü her ekranı iki dokunuşla açar', async ({ page }) => {
     const menu = page.getByRole('dialog', { name: 'Menü' });
     await expect(menu.locator('[data-menu]')).toHaveText(['Görevler', 'Notlar', 'Takvim', 'Haritalar', 'Ayarlar']);
     await expect(menu.locator('[data-menu] svg')).toHaveCount(5);
-    // The picture waits until the sheet has finished rising.
-    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
+    // The picture waits until the sheet has finished rising (Pisi in the corner plays without end and is not waited for).
+    await page.evaluate(() =>
+        Promise.all(
+            document
+                .getAnimations()
+                .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
+                .map((animation) => animation.finished)
+        )
+    );
     await shot(page, '12-pisi-menu');
     await back(page);
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -365,6 +372,66 @@ test('cetvel: her gün 48 px dokunma alanı; seçili gün görünür ve ortada, 
     await scroll.evaluate((element) => (element.scrollTop = element.scrollHeight));
     const last = await page.locator('.pisi-task-add-line').boundingBox();
     expect(last.y + last.height).toBeLessThanOrEqual(corner.y);
+});
+
+test('Pisi’nin köşesi: dokununca ve görev tamamlanınca happy; Ayarlar’dan kapatılınca köşe kalkar, cetvel tam genişlik olur (TM4)', async ({ page }) => {
+    await open(page);
+    await loadSampleProject(page);
+    await page.getByRole('status').waitFor({ state: 'detached' });
+    const pet = page.getByRole('button', { name: 'Pisi', exact: true });
+    await expect(pet).toBeVisible();
+    await expect(pet).toHaveAttribute('data-pet-animation', /^(idle|blink|tail)$/);
+    await expect(pet).not.toHaveAttribute('data-pet-paused', '');
+    // The frames move: the sprite plays a stepped animation of the sheet.
+    const animation = await pet.locator('.pisi-pet-sprite').evaluate((sprite) => {
+        const style = getComputedStyle(sprite);
+        return { name: style.animationName, rendering: style.imageRendering, width: sprite.offsetWidth, height: sprite.offsetHeight };
+    });
+    expect(animation).toEqual({ name: 'pisi-pet-frames', rendering: 'pixelated', width: 112, height: 116 });
+    // The pet sits inside its corner.
+    const corner = await page.locator('.pisi-ruler-corner').boundingBox();
+    const box = await pet.boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(corner.x - 1);
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(48);
+
+    await pet.tap();
+    await expect(pet).toHaveAttribute('data-pet-animation', 'happy');
+    // Tapping leads nowhere (K8).
+    await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await shot(page, '20-pisi-pet-happy');
+    await expect(pet).not.toHaveAttribute('data-pet-animation', 'happy', { timeout: 3000 });
+
+    await page.getByRole('checkbox', { name: 'Tamamla: Market alışverişi' }).tap();
+    await expect(pet).toHaveAttribute('data-pet-animation', 'happy');
+
+    // Settings: "Show Pisi" off. The corner goes and the strip runs to the right edge.
+    await openFromMenu(page, 'settings');
+    await expect(page.locator('[data-setting="pet"] .pisi-row-value')).toHaveText('Açık');
+    await page.locator('[data-setting="pet"]').tap();
+    await page.getByRole('radio', { name: 'Kapalı' }).tap();
+    await expect(page.locator('[data-setting="pet"] .pisi-row-value')).toHaveText('Kapalı');
+    await back(page);
+    await expect(page.locator('.pisi-pet')).toHaveCount(0);
+    await expect(page.locator('.pisi-ruler-corner')).toBeHidden();
+    const strip = await page.locator('[data-ruler="track"]').boundingBox();
+    expect(Math.abs(strip.x + strip.width - page.viewportSize().width)).toBeLessThanOrEqual(1);
+    await shot(page, '21-pisi-pet-off');
+    // The choice is the device's and lasts.
+    await page.reload();
+    await expect(page.locator('[data-ruler="track"]')).toBeVisible();
+    await expect(page.locator('.pisi-pet')).toHaveCount(0);
+});
+
+test.describe('hareket azaltma açıkken Pisi', () => {
+    test.use({ reducedMotion: 'reduce' });
+
+    test('tek karede durur', async ({ page }) => {
+        await open(page);
+        const sprite = page.locator('.pisi-pet-sprite');
+        await expect(sprite).toBeVisible();
+        expect(await sprite.evaluate((element) => getComputedStyle(element).animationName)).toBe('none');
+    });
 });
 
 test('%130 yazıda taşma yok, dokunma hedefleri 48 px; İngilizcede metinler çevrilir (G2)', async ({ page }) => {

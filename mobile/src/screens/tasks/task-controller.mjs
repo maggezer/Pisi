@@ -15,6 +15,7 @@ import { getPisiTaskStateOnDay } from '../../../../shared/task-diary.mjs';
 export function createTaskController({ project = null, platform, snackbar, getT, onError = () => {} }) {
     const state = { tasks: [], loaded: !project, readOnly: false };
     const listeners = new Set();
+    const completedListeners = new Set();
     let destroyed = false;
 
     const find = (id) => state.tasks.find((task) => task.id === id) ?? null;
@@ -84,6 +85,7 @@ export function createTaskController({ project = null, platform, snackbar, getT,
         platform.haptic();
         const result = await project.tasks.complete(task.id, { day });
         if (destroyed || !result?.ok || !result.changed) return result;
+        for (const listener of completedListeners) listener(task.id);
         const t = getT();
         snackbar.show({
             message: t('pisi.taskCompleted'),
@@ -123,6 +125,12 @@ export function createTaskController({ project = null, platform, snackbar, getT,
         subscribe(listener) {
             listeners.add(listener);
             return () => listeners.delete(listener);
+        },
+
+        /** `listener(id)` runs after a task was completed here (Pisi in the corner cheers, design-plan TM4). Returns the function that stops it. */
+        onComplete(listener) {
+            completedListeners.add(listener);
+            return () => completedListeners.delete(listener);
         },
 
         reload,
@@ -196,6 +204,7 @@ export function createTaskController({ project = null, platform, snackbar, getT,
             destroyed = true;
             stopIndex?.();
             listeners.clear();
+            completedListeners.clear();
         }
     };
 }

@@ -1,4 +1,4 @@
-// App preferences (theme, language, reminders) and the phone's last day with
+// App preferences (theme, language, reminders, the pet) and the phone's last day with
 // Pisi open (the task day rollover, docs/task-plan.md §3.2.3). They are device
 // settings, not project data, so they live in the WebView's localStorage and
 // never in the project.
@@ -13,6 +13,7 @@ const REMINDERS_KEY = 'pisi.mobile.reminders';
 const REMINDER_TIME_KEY = 'pisi.mobile.reminderTime';
 const REMINDER_ASKED_KEY = 'pisi.mobile.reminderPermissionAsked';
 const TASK_ACTIVE_DAY_KEY = 'pisi.mobile.taskActiveDay';
+const PET_KEY = 'pisi.mobile.pet';
 
 export function createPreferences(storage, languages) {
     const read = (key) => {
@@ -50,6 +51,11 @@ export function createPreferences(storage, languages) {
         getRemindersEnabled: () => read(REMINDERS_KEY) !== 'off',
         setRemindersEnabled(enabled) {
             write(REMINDERS_KEY, enabled ? 'on' : 'off');
+        },
+        /** Pisi in the corner of the Pisi tab (docs/design-plan.md K8): shown unless the user turned it off. */
+        getPetEnabled: () => read(PET_KEY) !== 'off',
+        setPetEnabled(enabled) {
+            write(PET_KEY, enabled ? 'on' : 'off');
         },
         /** The time of day of a reminder set relative to the due day (due morning, the day before…). */
         getReminderTime: () => normalizePisiReminderTimeOfDay(read(REMINDER_TIME_KEY) ?? PISI_REMINDER_DEFAULT_TIME),

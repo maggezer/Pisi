@@ -24,7 +24,8 @@ import { createShell, renderHomeShell, renderShell } from '../ui/shell.mjs';
 import { createSnackbarController, renderSnackbar } from '../ui/snackbar.mjs';
 import { watchExternalChanges } from './external-changes.mjs';
 import { createLifecycle } from './lifecycle.mjs';
-import { PISI_THEME_PREFERENCES, createPreferences } from './preferences.mjs';
+import { createPreferences } from './preferences.mjs';
+import { getSettingsChoices } from './settings-choices.mjs';
 import { createReminderScheduler } from './reminders.mjs';
 import { createTaskRollover } from './task-rollover.mjs';
 import { PISI_TASK_STORE_KEY } from '../data/task-repo.mjs';
@@ -130,7 +131,8 @@ export function createApp({
         onCloseOverlay: () => closeOverlay(),
         onOpenTask: taskSheets.open,
         onMenu: (screen) => navigate(() => (screen === 'settings' ? router.push('settings') : router.selectTab(screen))),
-        onChange: () => !destroyed && render()
+        onChange: () => !destroyed && render(),
+        petEnabled: preferences.getPetEnabled()
     });
     const tasksScreen = createTasksScreen({
         tasks,
@@ -301,19 +303,29 @@ export function createApp({
         router.closeOverlay();
     }
 
+    function applyChoice(id, value) {
+        if (id === 'theme') applyTheme();
+        if (id === 'pet') pisi.setPetEnabled(value === 'on');
+        if (id !== 'language') return;
+        i18n = createI18n(value);
+        applyLanguage();
+        // The notifications already scheduled take the new language.
+        reminders.refresh();
+    }
+
     function renderSheet(state) {
         const overlay = state.overlays.at(-1);
-        if (overlay === 'theme') {
+        const choice = getSettingsChoices({ t: i18n.t, language: i18n.language, preferences, onChange: applyChoice })[overlay];
+        if (choice) {
             return renderChoiceSheet({
-                id: 'theme',
-                title: i18n.t('settings.theme'),
-                options: PISI_THEME_PREFERENCES.map((value) => ({ value, label: i18n.t(`theme.${value}`) })),
-                selected: preferences.getTheme(),
+                id: overlay,
+                title: i18n.t(`settings.${overlay}`),
+                options: choice.options,
+                selected: choice.selected,
                 closeLabel: i18n.t('action.close'),
                 onClose: closeOverlay,
                 onSelect(value) {
-                    preferences.setTheme(value);
-                    applyTheme();
+                    choice.apply(value);
                     closeOverlay();
                 }
             });
@@ -348,24 +360,6 @@ export function createApp({
                 danger: true,
                 onConfirm: () => void handleUnpair().catch(onError),
                 onCancel: closeOverlay
-            });
-        }
-        if (overlay === 'language') {
-            return renderChoiceSheet({
-                id: 'language',
-                title: i18n.t('settings.language'),
-                options: PISI_LANGUAGES.map((value) => ({ value, label: i18n.t(`language.${value}`) })),
-                selected: i18n.language,
-                closeLabel: i18n.t('action.close'),
-                onClose: closeOverlay,
-                onSelect(value) {
-                    preferences.setLanguage(value);
-                    i18n = createI18n(value);
-                    applyLanguage();
-                    // The notifications already scheduled take the new language.
-                    reminders.refresh();
-                    closeOverlay();
-                }
             });
         }
         const reminderSheet = renderRemindersSheet({
@@ -428,6 +422,8 @@ export function createApp({
             focusAfterDraw(state);
             return;
         }
+        // Leaving the Pisi tab: the pet stands still (TV5).
+        if (home) pisi.detach();
         home = null;
 
         if (subScreen === 'sync-pair' && pairScreen) {
@@ -456,6 +452,7 @@ export function createApp({
             ...context,
             themePreference: preferences.getTheme(),
             language: i18n.language,
+            petEnabled: preferences.getPetEnabled(),
             openOverlay: router.openOverlay,
             version,
             project: project ? { ...projectState, aside: sync?.getStatus().aside ?? [] } : null,
@@ -499,6 +496,7 @@ export function createApp({
 
     function handleResume() {
         applyTheme();
+        pisi.resume();
         sync?.handleResume();
         // Time has passed and the permission may have been changed in Android's settings.
         reminders.refresh();
@@ -542,7 +540,10 @@ export function createApp({
         reminders.onOpen((taskId) => void openReminder(taskId).catch(onError)),
         systemTheme.subscribe(applyTheme),
         platform.onBackButton(handleBack),
-        platform.onPause(() => lifecycle.flush()),
+        platform.onPause(() => {
+            pisi.pause();
+            return lifecycle.flush();
+        }),
         platform.onResume(handleResume),
         sync?.subscribe(handleSyncEvent),
         // Leaving the pairing screen gives the pairing up on this phone.
