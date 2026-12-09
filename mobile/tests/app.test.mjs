@@ -112,8 +112,8 @@ describe('uygulama kabuğu', () => {
     it('tema: sistemi izler, seçim saklanır ve sistem çubuklarına iletilir', () => {
         const { platform, storage, systemTheme } = start({ dark: true });
         expect(document.documentElement.dataset.theme).toBe('dark');
-        expect(platform.calls.systemBars.at(-1)).toEqual({ dark: true, color: '#171310' });
-        expect(document.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe('#171310');
+        expect(platform.calls.systemBars.at(-1)).toEqual({ dark: true, color: '#16130f' });
+        expect(document.querySelector('meta[name="theme-color"]').getAttribute('content')).toBe('#16130f');
 
         systemTheme.set(false);
         expect(document.documentElement.dataset.theme).toBe('light');

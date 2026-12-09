@@ -51,3 +51,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
+
+## EB Garamond
+
+The heading typeface in `src/assets/fonts/` (weights 500 and 600, `latin` and `latin-ext` subsets, `woff2`) is
+[EB Garamond](https://github.com/octaviopardo/EBGaramond12), copied from `@fontsource/eb-garamond` 5.3.1. Copyright 2017 The EB
+Garamond Project Authors. It is licensed under the SIL Open Font License, Version 1.1; the full text is in
+`src/assets/fonts/OFL.txt`.

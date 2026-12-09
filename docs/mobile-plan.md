@@ -310,7 +310,7 @@ Her faz: amaç → yapılacaklar → kabul kriterleri. Madde kimlikleri PR'larda
     - Boşluk ölçeği: 4/8 tabanlı.
     - Köşe yarıçapları, gölge ve hareket süreleri.
     - Yazı ölçeği: 12 / 14 / 16 / 20 / 24 / 32.
-    - **Tek yazı ailesi** kullanılır, arayüz ve editör aynı olur (G9).
+    - **Tek yazı ailesi** kullanılır, arayüz ve editör aynı olur (G9). 09-12-2026'dan beri başlıklar EB Garamond'dur; gövde ve editör tek aile kalır (`docs/design-plan.md` K4).
 3. Token çiftleri için otomatik bir kontrast testi ekle: metin için ≥ 4.5:1, arayüz öğeleri için ≥ 3:1.
 4. İkon seti ekle (bkz. §3.4).
 5. Temel bileşenleri yaz: düğme türleri, ikon düğme, çip/segment, liste satırı, kart, bottom sheet, diyalog, geri alma düğmeli snackbar, boş durum, metin alanı, onay kutusu (görünür boyutu 24 px, dokunma alanı 48 dp), FAB, üst başlık, etiketli alt menü.

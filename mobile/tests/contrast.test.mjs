@@ -59,8 +59,12 @@ describe('tasarım token çiftleri', () => {
     it('her renk tokenı iki temada da tanımlıdır ve en az bir çiftte sınanır', () => {
         expect(Object.keys(themes.dark).sort()).toEqual(Object.keys(themes.light).sort());
         const tested = new Set(PISI_TOKEN_PAIRS.flatMap((pair) => [pair.foreground, pair.background]));
-        // --pisi-line only separates rows and carries no information of its own.
-        expect(Object.keys(themes.light).filter((name) => !tested.has(name))).toEqual(['--pisi-line']);
+        // --pisi-line only separates rows and --pisi-ornament (gold) only decorates; neither carries information of its own (design-plan TV3).
+        expect(Object.keys(themes.light).filter((name) => !tested.has(name))).toEqual(['--pisi-line', '--pisi-ornament']);
+    });
+
+    it('altın süs açık zeminde metin eşiğinin altındadır; bu yüzden metin rengi olarak kullanılmaz', () => {
+        expect(contrastRatio(themes.light['--pisi-ornament'], themes.light['--pisi-bg'])).toBeLessThan(PISI_TEXT_CONTRAST);
     });
 
     it('sistem çubuğu yedek renkleri zemin tokenıyla aynıdır', () => {
@@ -73,5 +77,6 @@ describe('tasarım token çiftleri', () => {
         expect(sizeTokens('space')).toEqual([4, 8, 12, 16, 24, 32, 48]);
         expect(css).toMatch(/--pisi-touch:\s*3rem;/);
         expect(css.match(/--pisi-font:/g)).toHaveLength(1);
+        expect(css.match(/--pisi-font-display:/g)).toHaveLength(1);
     });
 });

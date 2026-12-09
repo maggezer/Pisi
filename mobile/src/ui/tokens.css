@@ -1,60 +1,116 @@
 /*
- * Design tokens for Pisi Mobil (docs/mobile-plan.md M3).
- * The warm palette comes from the earlier mobile prototype; the text tones
- * are darkened where it failed WCAG AA. tests/contrast.test.mjs checks every
- * pair listed in token-pairs.mjs for both themes, so change colours here and
- * run the tests. Colours are plain hex so that the test can read them.
+ * Design tokens for Pisi Mobil (docs/mobile-plan.md M3, docs/design-plan.md §3.2 "Tezhip").
+ * Light is paper; dark is "night ink". Lapis is the accent, cinnabar marks what
+ * is late or dangerous, and gold is ornament only: it never marks a state on its
+ * own and is never text. tests/contrast.test.mjs checks every pair listed in
+ * token-pairs.mjs for both themes, so change colours here and run the tests.
+ * Colours are plain hex so that the test can read them.
  * Sizes are in rem: Android's font scale then applies to the whole layout.
+ * The font families are defined here and nowhere else (check:structure).
  */
+
+/* EB Garamond (SIL OFL 1.1, src/assets/fonts/OFL.txt): headings only. Latin-ext carries the Turkish letters. */
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../assets/fonts/eb-garamond-latin-500-normal.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+        U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+    src: url('../assets/fonts/eb-garamond-latin-ext-500-normal.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+        U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../assets/fonts/eb-garamond-latin-600-normal.woff2') format('woff2');
+    unicode-range:
+        U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+        U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+    font-family: 'EB Garamond';
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+    src: url('../assets/fonts/eb-garamond-latin-ext-600-normal.woff2') format('woff2');
+    unicode-range:
+        U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+        U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
 
 :root {
     color-scheme: light;
 
     /* Surfaces, from the page background up to the most raised layer. */
-    --pisi-bg: #fbf7f1;
-    --pisi-surface: #ffffff;
-    --pisi-surface-2: #f2eae0;
-    --pisi-surface-3: #e9ddcf;
+    --pisi-bg: #f6f2e9;
+    --pisi-surface: #fbf8f1;
+    --pisi-surface-2: #efe7d6;
+    --pisi-surface-3: #e6dcc7;
 
     /* Text. */
-    --pisi-text: #2b211b;
-    --pisi-muted: #6b5d52;
+    --pisi-text: #1e1a16;
+    --pisi-muted: #5f574d;
 
     /* Lines: `line` only separates; `border` outlines a control and reaches 3:1. */
-    --pisi-line: #dccfc0;
-    --pisi-border: #8f7d6b;
+    --pisi-line: #e6decf;
+    --pisi-border: #8c8273;
 
-    /* Accent: `accent` is a fill, `accent-text` is for text, icons and state marks. */
-    --pisi-accent: #d9801f;
-    --pisi-on-accent: #2b1a08;
-    --pisi-accent-text: #9a5208;
-    --pisi-accent-soft: #f8e9d6;
+    /* Accent (lapis): `accent` is a fill, `accent-text` is for text, icons and state marks. */
+    --pisi-accent: #1f3d7a;
+    --pisi-on-accent: #fbf8f1;
+    --pisi-accent-text: #1f3d7a;
+    --pisi-accent-soft: #e3e8f1;
 
-    --pisi-danger: #b83a30;
+    /* The primary button and the floating button: an ink pill; `primary-edge` keeps its outline at 3:1. */
+    --pisi-primary: #1e1a16;
+    --pisi-on-primary: #f6f2e9;
+    --pisi-primary-edge: #1e1a16;
+
+    /* Cinnabar. */
+    --pisi-danger: #a8341f;
     --pisi-on-danger: #ffffff;
-    --pisi-danger-text: #ad342b;
-    --pisi-success-text: #2f7344;
+    --pisi-danger-text: #a8341f;
+    --pisi-success-text: #3d6e4a;
+
+    /* Gold: ornament only (double rule, ring, almond edge). Never text, never the only mark of a state (TV3). */
+    --pisi-ornament: #b8902f;
 
     /* Task priority marks, 1 (very low) to 5 (very high). Each reaches 3:1 on every surface. */
-    --pisi-priority-1: #8f7d6b;
-    --pisi-priority-2: #3f7d8c;
-    --pisi-priority-3: #8a7400;
-    --pisi-priority-4: #b85c00;
-    --pisi-priority-5: #b83a30;
+    --pisi-priority-1: #8c8273;
+    --pisi-priority-2: #4f6a8a;
+    --pisi-priority-3: #8a6416;
+    --pisi-priority-4: #b0571c;
+    --pisi-priority-5: #a8341f;
 
-    /* Map connections by kind, as on the desktop: hierarchy orange, stream green, co-level blue. Each reaches 3:1 on every surface. */
-    --pisi-map-hub: #b85c00;
-    --pisi-map-stream: #2f7344;
-    --pisi-map-peer: #2c6a96;
+    /* Map connections by kind (design-plan K7): hierarchy lapis, stream green, co-level gold-brown. Each reaches 3:1 on every surface. */
+    --pisi-map-hub: #1f3d7a;
+    --pisi-map-stream: #3d6e4a;
+    --pisi-map-peer: #8a6416;
 
     /* Snackbar: the opposite theme's surface. */
-    --pisi-inverse-surface: #2b211b;
-    --pisi-inverse-text: #f5ede4;
-    --pisi-inverse-accent: #f3a83b;
+    --pisi-inverse-surface: #1e1a16;
+    --pisi-inverse-text: #f6f2e9;
+    --pisi-inverse-accent: #8fa9dc;
 
-    --pisi-scrim: rgba(43, 33, 27, 0.45);
-    --pisi-shadow-1: 0 1px 3px rgba(79, 52, 30, 0.12);
-    --pisi-shadow-2: 0 8px 24px rgba(79, 52, 30, 0.18);
+    --pisi-scrim: rgba(30, 26, 22, 0.45);
+    --pisi-shadow-1: 0 1px 2px rgba(60, 44, 24, 0.08);
+    --pisi-shadow-2: 0 6px 20px rgba(60, 44, 24, 0.16);
 
     /* Spacing: 4/8 based. */
     --pisi-space-1: 0.25rem;
@@ -65,9 +121,10 @@
     --pisi-space-6: 2rem;
     --pisi-space-7: 3rem;
 
-    --pisi-radius-sm: 0.5rem;
-    --pisi-radius-md: 0.75rem;
-    --pisi-radius-lg: 1.25rem;
+    /* Small radii: the Tezhip screens have no cards, only lines (design-plan §3.1). */
+    --pisi-radius-sm: 0.25rem;
+    --pisi-radius-md: 0.375rem;
+    --pisi-radius-lg: 0.75rem;
     --pisi-radius-full: 999px;
 
     /* Type scale: 12 / 14 / 16 / 20 / 24 / 32. Helper text never goes below 14. */
@@ -80,8 +137,13 @@
     --pisi-leading-tight: 1.25;
     --pisi-leading: 1.45;
 
-    /* One family for the interface and the editor (G9): the system sans, Roboto on Android. */
+    /* One family for the interface and the editor body (G9): the system sans, Roboto on Android. */
     --pisi-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+    /* Headings and small-caps labels (design-plan K4). */
+    --pisi-font-display: 'EB Garamond', Georgia, 'Times New Roman', serif;
+
+    /* The gold double rule: two 1 px lines with 1 px between them. */
+    --pisi-rule-double: 3px;
 
     --pisi-motion-fast: 120ms;
     --pisi-motion: 200ms;
@@ -101,44 +163,51 @@
 :root[data-theme='dark'] {
     color-scheme: dark;
 
-    --pisi-bg: #171310;
-    --pisi-surface: #211b17;
-    --pisi-surface-2: #2b231d;
-    --pisi-surface-3: #372d25;
+    --pisi-bg: #16130f;
+    --pisi-surface: #1e1a15;
+    --pisi-surface-2: #2a241c;
+    --pisi-surface-3: #352d23;
 
-    --pisi-text: #f5ede4;
-    --pisi-muted: #b8a99c;
+    --pisi-text: #efe6d6;
+    --pisi-muted: #b3a795;
 
-    --pisi-line: #4a3e34;
-    --pisi-border: #8d7b6a;
+    --pisi-line: #3a322a;
+    --pisi-border: #8a7e6c;
 
-    --pisi-accent: #f3a83b;
-    --pisi-on-accent: #2b1a08;
-    --pisi-accent-text: #f3a83b;
-    --pisi-accent-soft: #3a2a14;
+    --pisi-accent: #2c4c8f;
+    --pisi-on-accent: #efe6d6;
+    --pisi-accent-text: #8fa9dc;
+    --pisi-accent-soft: #1f2a40;
 
-    --pisi-danger: #e66f61;
+    /* In the dark theme the pill is lapis: a cream pill would glare on the night background. */
+    --pisi-primary: #2c4c8f;
+    --pisi-on-primary: #efe6d6;
+    --pisi-primary-edge: #8fa9dc;
+
+    --pisi-danger: #e2826d;
     --pisi-on-danger: #2a0f0b;
-    --pisi-danger-text: #f08a7d;
-    --pisi-success-text: #80bd8d;
+    --pisi-danger-text: #e2826d;
+    --pisi-success-text: #8cc09a;
 
-    --pisi-priority-1: #8d7b6a;
-    --pisi-priority-2: #7fb8c9;
-    --pisi-priority-3: #d9c65a;
-    --pisi-priority-4: #f3a83b;
-    --pisi-priority-5: #e66f61;
+    --pisi-ornament: #c9a04a;
 
-    --pisi-map-hub: #f3a83b;
-    --pisi-map-stream: #80bd8d;
-    --pisi-map-peer: #6fb4e6;
+    --pisi-priority-1: #8a7e6c;
+    --pisi-priority-2: #93a9c4;
+    --pisi-priority-3: #d4ac5e;
+    --pisi-priority-4: #e09a5a;
+    --pisi-priority-5: #e2826d;
 
-    --pisi-inverse-surface: #f5ede4;
-    --pisi-inverse-text: #2b211b;
-    --pisi-inverse-accent: #9a5208;
+    --pisi-map-hub: #8fa9dc;
+    --pisi-map-stream: #8cc09a;
+    --pisi-map-peer: #d4ac5e;
+
+    --pisi-inverse-surface: #efe6d6;
+    --pisi-inverse-text: #1e1a16;
+    --pisi-inverse-accent: #1f3d7a;
 
     --pisi-scrim: rgba(0, 0, 0, 0.6);
-    --pisi-shadow-1: 0 1px 3px rgba(0, 0, 0, 0.4);
-    --pisi-shadow-2: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --pisi-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --pisi-shadow-2: 0 6px 20px rgba(0, 0, 0, 0.45);
 }
 
 /*

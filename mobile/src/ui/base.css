@@ -83,8 +83,9 @@ button {
     min-width: 0;
     margin: 0;
     padding: 0 var(--pisi-space-3);
-    font-size: var(--pisi-text-lg);
-    font-weight: 600;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
     overflow-wrap: anywhere;
 }
@@ -121,12 +122,20 @@ button {
 }
 
 .pisi-tabs {
+    position: relative;
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    padding: var(--pisi-space-1) var(--pisi-space-1) calc(var(--pisi-space-1) + var(--pisi-safe-bottom));
-    border-top: 1px solid var(--pisi-line);
-    background: var(--pisi-surface);
+    padding: calc(var(--pisi-space-1) + var(--pisi-rule-double)) var(--pisi-space-1) calc(var(--pisi-space-1) + var(--pisi-safe-bottom));
+    background: var(--pisi-bg);
+}
+
+/* The gold double rule along the top of the tab bar (design-plan §3.1). */
+.pisi-tabs-rule {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
 }
 
 /* The tab bar steps aside while the keyboard is open (ui/keyboard.mjs), so the field being typed in has the room. */
@@ -135,6 +144,7 @@ button {
 }
 
 .pisi-tab {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -172,12 +182,24 @@ button {
 }
 
 .pisi-tab[aria-current='page'] .pisi-tab-icon {
-    background: var(--pisi-accent-soft);
     color: var(--pisi-accent-text);
 }
 
 .pisi-tab[aria-current='page'] .pisi-tab-label {
     font-weight: 700;
+}
+
+/* The almond sits on the double rule above the active tab; aria-current says the same in words. */
+.pisi-tab-mark {
+    position: absolute;
+    top: calc(var(--pisi-space-1) * -1 - var(--pisi-rule-double) / 2);
+    left: 50%;
+    visibility: hidden;
+    transform: translate(-50%, -50%);
+}
+
+.pisi-tab[aria-current='page'] .pisi-tab-mark {
+    visibility: visible;
 }
 
 /*
@@ -199,6 +221,36 @@ button {
     right: 8.75rem;
     bottom: calc(5rem + var(--pisi-safe-bottom));
     align-items: stretch;
+}
+
+/* ===== Ornaments (ui/ornaments.mjs): gold, decoration only ===== */
+
+.pisi-rule-double {
+    display: block;
+    height: var(--pisi-rule-double);
+    border-top: var(--pisi-rule-double) double var(--pisi-ornament);
+}
+
+.pisi-badem {
+    display: block;
+    flex: none;
+    overflow: visible;
+}
+
+.pisi-badem-sm {
+    width: 0.875rem;
+    height: 0.5625rem;
+}
+
+.pisi-badem-md {
+    width: 1.125rem;
+    height: 0.75rem;
+}
+
+.pisi-badem path {
+    fill: var(--pisi-accent);
+    stroke: var(--pisi-ornament);
+    stroke-width: 1.25px;
 }
 
 /* ===== Screens ===== */

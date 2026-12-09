@@ -1,6 +1,7 @@
 // Which colour tokens are drawn on which, and the contrast each pair must
 // reach (docs/mobile-plan.md M3): text 4.5:1, interface elements 3:1.
-// A component may only combine colours that are listed here.
+// A component may only combine colours that are listed here. The gold
+// ornament (--pisi-ornament) is not a pair: it only decorates (design-plan TV3).
 
 export const PISI_TEXT_CONTRAST = 4.5;
 export const PISI_UI_CONTRAST = 3;
@@ -19,6 +20,7 @@ export const PISI_TOKEN_PAIRS = Object.freeze([
     ...on('--pisi-on-danger', ['--pisi-danger'], 'text'),
     ...on('--pisi-inverse-text', ['--pisi-inverse-surface'], 'text'),
     ...on('--pisi-inverse-accent', ['--pisi-inverse-surface'], 'text'),
+    ...on('--pisi-on-primary', ['--pisi-primary'], 'text'),
     // Control outlines, state marks and focus rings.
     ...on('--pisi-border', SURFACES, 'ui'),
     ...on('--pisi-accent-text', SURFACES, 'ui'),
@@ -26,6 +28,8 @@ export const PISI_TOKEN_PAIRS = Object.freeze([
     // The Calendar tab's dot for a day whose tasks are all done.
     ...on('--pisi-success-text', SURFACES, 'ui'),
     ...on('--pisi-inverse-surface', ['--pisi-bg', '--pisi-surface'], 'ui'),
+    // The outline of the primary button and the floating button (the ink or lapis pill).
+    ...on('--pisi-primary-edge', SURFACES, 'ui'),
     // Marks on the selected day of the date wheel, and the task priority marks.
     ...on('--pisi-on-accent', ['--pisi-accent'], 'ui'),
     ...[1, 2, 3, 4, 5].flatMap((level) => on(`--pisi-priority-${level}`, SURFACES, 'ui')),

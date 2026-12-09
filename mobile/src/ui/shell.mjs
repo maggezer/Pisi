@@ -3,17 +3,22 @@
 import { renderIconButton } from './button.mjs';
 import { h } from './dom.mjs';
 import { icon } from './icons.mjs';
+import { renderBadem, renderDoubleRule } from './ornaments.mjs';
 
 /** Top header: an optional leading control, the title and optional trailing controls. */
 export function renderHeader({ title, leading = null, trailing = null }) {
     return h('header', { class: 'pisi-header' }, leading, h('h1', { class: 'pisi-header-title' }, title), trailing);
 }
 
-/** Bottom navigation: every item has an icon and a visible label; the active one is marked with aria-current. */
+/**
+ * Bottom navigation: every item has an icon and a visible label; the active one is marked with aria-current.
+ * A gold double rule runs along its top and the active tab shows the almond (design-plan TM1); both only decorate.
+ */
 export function renderBottomNav({ label, items, active, onSelect }) {
     return h(
         'nav',
         { class: 'pisi-tabs', 'aria-label': label },
+        renderDoubleRule({ className: 'pisi-tabs-rule' }),
         items.map((item) =>
             h(
                 'button',
@@ -25,7 +30,8 @@ export function renderBottomNav({ label, items, active, onSelect }) {
                     onClick: () => onSelect(item.id)
                 },
                 h('span', { class: 'pisi-tab-icon' }, icon(item.icon)),
-                h('span', { class: 'pisi-tab-label' }, item.label)
+                h('span', { class: 'pisi-tab-label' }, item.label),
+                renderBadem({ size: 'sm', className: 'pisi-tab-mark' })
             )
         )
     );

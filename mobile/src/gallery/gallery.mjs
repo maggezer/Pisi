@@ -15,6 +15,7 @@ import { shiftMonth } from '../ui/dates.mjs';
 import { h } from '../ui/dom.mjs';
 import { renderCheckbox, renderSearchField, renderTextField } from '../ui/field.mjs';
 import { PISI_ICON_NAMES, icon } from '../ui/icons.mjs';
+import { renderBadem, renderDoubleRule } from '../ui/ornaments.mjs';
 import { renderCard, renderEmptyState, renderList, renderListRow } from '../ui/list.mjs';
 import { renderChoiceSheet, renderDialog, renderSheet } from '../ui/overlay.mjs';
 import { renderBottomNav, renderHeader } from '../ui/shell.mjs';
@@ -255,8 +256,12 @@ export function mountGallery({ root, systemTheme }) {
                     'Yazı ölçeği',
                     TYPE_SCALE.map(([step, px]) =>
                         h('p', { class: 'gallery-type', style: `font-size: var(--pisi-text-${step})` }, `${px} · Sakin ve çalışkan bir kedi`)
-                    )
+                    ),
+                    h('h3', { class: 'pisi-heading', dataset: { galleryFont: 'display' } }, 'Perşembe, 11 Aralık · Günlük'),
+                    h('p', { class: 'pisi-eyebrow' }, 'Bugün · Öğleden sonra'),
+                    h('p', { class: 'gallery-type' }, 'Gövde metni sistem yazısıdır: çğıöşü ÇĞİÖŞÜ 0123456789')
                 ),
+                section('ornaments', 'Süsler (altın yalnız süstür)', renderDoubleRule(), cluster(renderBadem({ size: 'sm' }), renderBadem({ size: 'md' }))),
                 section(
                     'space',
                     'Boşluk, köşe ve gölge',
