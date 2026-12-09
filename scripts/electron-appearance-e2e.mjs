@@ -134,11 +134,21 @@ async function launch() {
     return cdp;
 }
 
+// Closes the app the way the user does, so Chromium writes localStorage to disk
+// (a killed process on Windows loses it); SIGTERM only if it is still running
+// (macOS keeps the app alive after the last window closes).
 async function stop(cdp) {
+    if (child && child.exitCode === null && cdp) {
+        await cdp.evaluate('window.electronWindow.close(); true').catch(() => {});
+        const deadline = Date.now() + 10000;
+        while (child.exitCode === null && Date.now() < deadline) await sleep(100);
+    }
     cdp?.close();
     if (child && child.exitCode === null) {
         child.kill('SIGTERM');
-        await waitUntil('Electron exit', async () => child.exitCode !== null, 8000).catch(() => child.kill('SIGKILL'));
+        const deadline = Date.now() + 8000;
+        while (child.exitCode === null && Date.now() < deadline) await sleep(100);
+        if (child.exitCode === null) child.kill('SIGKILL');
     }
 }
 
