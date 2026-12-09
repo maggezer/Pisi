@@ -1,5 +1,16 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Mobil: Tezhip renkleri, EB Garamond başlıklar ve ortak bileşenler (TM1)
+
+- Pisi Mobil'in açık teması kâğıt, koyu teması "gece mürekkebi" paletine geçti (`docs/design-plan.md` §3.2): vurgu turuncu yerine
+  lacivert, gecikmiş ve tehlikeli işlemler zencefre kırmızısı, altın yalnız süs. Bütün renk çiftleri kontrast testinden geçer. Harita
+  bağlantıları hiyerarşide lacivert, akışta yeşil, eş düzeyde altın-kahve (K7). Açılış ekranı ve sistem çubuğu yeni zemin rengini alır.
+- Başlıklar, sheet ve diyalog başlıkları ile küçük başlık etiketleri uygulamayla gelen EB Garamond yazısıyla çizilir (OFL; Türkçe harfler
+  dahil, 178 KB); gövde ve editör sistem yazısında kalır.
+- Alt menünün üstünde ince altın çift cetvel, etkin sekmede badem; görev satırının onay kutusu yuvarlak (gecikmişte kırmızı kenarlı);
+  birincil düğme ve "Yeni not" düğmesi hap biçiminde, kartlar yerine ince çizgiler.
+- Davranış değişmedi; Pisi sekmesinin düzeni ve tarih çarkı TM2–TM3'te değişecek.
+
 ## 09-12-2026 — Tasarım: Tezhip planı (TZ0)
 
 Yalnız belge; uygulama davranışı değişmedi.

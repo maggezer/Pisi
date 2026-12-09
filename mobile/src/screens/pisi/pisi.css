@@ -30,7 +30,9 @@
 .pisi-home-title {
     min-width: 0;
     margin: 0;
-    font-size: var(--pisi-text-lg);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
 }
 
@@ -43,8 +45,9 @@
     border: 0;
     border-radius: var(--pisi-radius-sm);
     background: transparent;
-    font-size: var(--pisi-text-lg);
-    font-weight: 700;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
     text-align: start;
 }
@@ -160,8 +163,11 @@
     gap: var(--pisi-space-2);
     margin: 0 var(--pisi-space-1) var(--pisi-space-2);
     color: var(--pisi-muted);
-    font-size: var(--pisi-text-sm);
-    font-weight: 700;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-md);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     line-height: var(--pisi-leading-tight);
 }
 

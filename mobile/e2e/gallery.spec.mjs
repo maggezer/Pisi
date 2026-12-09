@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // The component gallery is served by the development server (see playwright.config.mjs).
 const GALLERY_URL = 'http://127.0.0.1:4174/?gallery';
-const SECTIONS = ['colours', 'type', 'space', 'icons', 'buttons', 'chips', 'lists', 'tasks', 'fields', 'overlays', 'month', 'chrome'];
+const SECTIONS = ['colours', 'type', 'space', 'ornaments', 'icons', 'buttons', 'chips', 'lists', 'tasks', 'fields', 'overlays', 'month', 'chrome'];
 
 async function open(page) {
     await page.goto(GALLERY_URL);
@@ -28,7 +28,7 @@ test('galeri bütün bileşenleri sistem temasında gösterir', async ({ page })
     await expect(page.locator('html')).toHaveAttribute('data-theme', test.info().project.name);
     for (const section of SECTIONS) await expect(page.locator(`[data-gallery="${section}"]`)).toBeVisible();
     await expect(page.locator('.pisi-tab')).toHaveText(['Pisi', 'Görevler', 'Notlar', 'Takvim', 'Haritalar']);
-    await expect(page.locator('.pisi-tab svg')).toHaveCount(5);
+    await expect(page.locator('.pisi-tab .pisi-tab-icon svg')).toHaveCount(5);
     await shot(page, '20-gallery', { fullPage: true });
 });
 
@@ -45,13 +45,59 @@ test('tarayıcının hesapladığı renklerle her token çifti kontrast eşiğin
     expect(pairs.filter(({ kind, ratio }) => !(ratio >= (kind === 'text' ? 4.5 : 3)))).toEqual([]);
 });
 
-test('tek yazı ailesi: başlık, gövde, düğme ve metin alanı aynı aileyi kullanır', async ({ page }) => {
+test('iki yazı ailesi: başlıklar paketteki EB Garamond, gövde ve denetimler sistem yazısı (design-plan K4)', async ({ page }) => {
     await open(page);
-    const families = await page.evaluate(() => [
-        ...new Set([...document.querySelectorAll('h1, h2, p, button, input, textarea, code, span')].map((element) => getComputedStyle(element).fontFamily))
-    ]);
-    // <code> keeps the browser's monospace; everything else shares one family.
-    expect(families.filter((family) => !family.includes('monospace'))).toHaveLength(1);
+    const display = page.locator('[data-gallery-font="display"]');
+    await expect(display).toBeVisible();
+    // The bundled face is loaded, Turkish letters included (latin-ext), and no request leaves the app.
+    expect(await page.evaluate(async () => (await document.fonts.load('500 24px "EB Garamond"', 'ğışİ')).length)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.fonts.check('500 24px "EB Garamond"', 'Perşembe ğışİ'))).toBe(true);
+    const families = await page.evaluate(() => {
+        const seen = (selector) => new Set([...document.querySelectorAll(selector)].map((element) => getComputedStyle(element).fontFamily));
+        return {
+            headings: [...seen('.gallery-title, .pisi-heading, .pisi-eyebrow, .pisi-header-title, .pisi-section-title')],
+            body: [...seen('.gallery-type, .pisi-button, .pisi-tab-label, .pisi-row-title, .pisi-task-title, input, textarea')]
+        };
+    });
+    expect(families.headings).toHaveLength(1);
+    expect(families.headings[0]).toMatch(/^"?EB Garamond"?,/);
+    expect(families.body).toHaveLength(1);
+    expect(families.body[0]).not.toMatch(/Garamond/);
+});
+
+test('görev satırının onay kutusu yuvarlak ve 22 px, dokunma alanı 48 px; gecikmişte kenarı kırmızı', async ({ page }) => {
+    await open(page);
+    const box = page.locator('.pisi-task .pisi-checkbox-box').first();
+    const size = await box.boundingBox();
+    expect([Math.round(size.width), Math.round(size.height)]).toEqual([22, 22]);
+    expect(await box.evaluate((element) => getComputedStyle(element).borderTopLeftRadius)).not.toBe('0px');
+    const touch = await page.locator('.pisi-task .pisi-checkbox').first().boundingBox();
+    expect(Math.min(touch.width, touch.height)).toBeGreaterThanOrEqual(48);
+    const colours = await page.evaluate(() => {
+        const row = document.querySelector('.pisi-task:not(.pisi-task-done)');
+        const before = getComputedStyle(row.querySelector('.pisi-checkbox-box')).borderTopColor;
+        row.classList.add('pisi-task-late');
+        const after = getComputedStyle(row.querySelector('.pisi-checkbox-box')).borderTopColor;
+        const danger = getComputedStyle(document.documentElement).getPropertyValue('--pisi-danger').trim();
+        return { before, after, danger };
+    });
+    expect(colours.after).not.toBe(colours.before);
+    expect(colours.danger).toMatch(/^#/);
+});
+
+test('alt menü: üstte altın çift cetvel, bademi yalnız etkin sekme gösterir', async ({ page }) => {
+    await open(page);
+    const nav = page.locator('[data-gallery="chrome"] .pisi-tabs');
+    await expect(nav.locator('.pisi-tabs-rule')).toHaveCount(1);
+    expect(await nav.locator('.pisi-tabs-rule').evaluate((element) => getComputedStyle(element).borderTopStyle)).toBe('double');
+    const visible = await nav
+        .locator('.pisi-tab')
+        .evaluateAll((tabs) => tabs.map((tab) => [tab.getAttribute('aria-current'), getComputedStyle(tab.querySelector('.pisi-tab-mark')).visibility]));
+    expect(visible.filter(([, visibility]) => visibility === 'visible')).toEqual([['page', 'visible']]);
+    // The almond stands half above the bar, so the picture takes a little room over it.
+    await nav.scrollIntoViewIfNeeded();
+    const box = await nav.boundingBox();
+    await shot(page, '27-gallery-tabs', { clip: { x: box.x, y: box.y - 12, width: box.width, height: box.height + 12 } });
 });
 
 test('onay kutusu 24 px görünür, 48 px dokunma alanına sahiptir; geri al eski durumu getirir', async ({ page }) => {

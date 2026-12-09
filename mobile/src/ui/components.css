@@ -37,16 +37,18 @@
     width: 100%;
 }
 
-/* The darker edge keeps the filled button distinguishable at 3:1 on light surfaces. */
+/* The primary button is an ink pill (lapis in the dark theme); its edge reaches 3:1 on every surface. */
 .pisi-button-primary {
-    border-color: var(--pisi-accent-text);
-    background: var(--pisi-accent);
-    color: var(--pisi-on-accent);
+    border-color: var(--pisi-primary-edge);
+    border-radius: var(--pisi-radius-full);
+    background: var(--pisi-primary);
+    color: var(--pisi-on-primary);
 }
 
 .pisi-button-secondary {
     border-color: var(--pisi-border);
-    background: var(--pisi-surface);
+    border-radius: var(--pisi-radius-full);
+    background: transparent;
 }
 
 .pisi-button-text {
@@ -56,6 +58,7 @@
 
 .pisi-button-danger {
     border-color: var(--pisi-danger);
+    border-radius: var(--pisi-radius-full);
     background: var(--pisi-danger);
     color: var(--pisi-on-danger);
 }
@@ -92,11 +95,15 @@
     min-width: 3.5rem;
     min-height: 3.5rem;
     padding: 0 var(--pisi-space-4);
-    border: 1px solid var(--pisi-accent-text);
-    border-radius: var(--pisi-radius-lg);
-    background: var(--pisi-accent);
-    color: var(--pisi-on-accent);
-    box-shadow: var(--pisi-shadow-2);
+    border: 1px solid var(--pisi-primary-edge);
+    border-radius: var(--pisi-radius-full);
+    background: var(--pisi-primary);
+    color: var(--pisi-on-primary);
+    /* A ring of paper, then the thin gold ring (design-plan §3.1). */
+    box-shadow:
+        0 0 0 0.1875rem var(--pisi-bg),
+        0 0 0 0.25rem var(--pisi-ornament),
+        var(--pisi-shadow-2);
     font-weight: 600;
 }
 
@@ -211,13 +218,12 @@
 
 /* ===== List rows, cards, empty state ===== */
 
+/* No cards (design-plan §3.1): a list is rows on the page, separated by thin lines. */
 .pisi-list {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--pisi-line);
-    border-radius: var(--pisi-radius-md);
-    background: var(--pisi-surface);
+    border-block: 1px solid var(--pisi-line);
     list-style: none;
 }
 
@@ -317,7 +323,6 @@
     border: 1px solid var(--pisi-line);
     border-radius: var(--pisi-radius-md);
     background: var(--pisi-surface);
-    box-shadow: var(--pisi-shadow-1);
     text-align: start;
 }
 
@@ -368,8 +373,9 @@
 
 .pisi-empty-title {
     margin: 0;
-    font-size: var(--pisi-text-lg);
-    font-weight: 600;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
 }
 
@@ -460,9 +466,28 @@ textarea.pisi-field-input {
     height: 1.5rem;
     margin: 0 var(--pisi-space-3);
     border: 0.125rem solid var(--pisi-border);
-    border-radius: 0.375rem;
+    border-radius: var(--pisi-radius-sm);
     background: var(--pisi-surface);
     transition: background-color var(--pisi-motion-fast) var(--pisi-ease);
+}
+
+/* A task's checkbox is round and 22 px; the margin still centres it in the 48 dp button (design-plan §3.1). */
+.pisi-task .pisi-checkbox-box {
+    width: 1.375rem;
+    height: 1.375rem;
+    margin: 0 calc((var(--pisi-touch) - 1.375rem) / 2);
+    border-width: 0.09375rem;
+    border-radius: var(--pisi-radius-full);
+}
+
+.pisi-task .pisi-checkbox-box .pisi-icon {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+/* Late: a cinnabar edge. The row's date says it in words too. */
+.pisi-task-late .pisi-checkbox[aria-checked='false'] .pisi-checkbox-box {
+    border-color: var(--pisi-danger);
 }
 
 .pisi-checkbox-box .pisi-icon {
@@ -488,11 +513,31 @@ textarea.pisi-field-input {
 
 /* ===== Section title and notice (Settings) ===== */
 
-.pisi-section-title {
+/* A small-caps heading label in the display face (design-plan §3.1). */
+.pisi-section-title,
+.pisi-eyebrow {
     margin: var(--pisi-space-5) var(--pisi-space-1) var(--pisi-space-2);
     color: var(--pisi-muted);
-    font-size: var(--pisi-text-sm);
-    font-weight: 700;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-md);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: var(--pisi-leading-tight);
+}
+
+.pisi-eyebrow {
+    margin: 0;
+}
+
+/* A section heading: the display face over a dark rule. */
+.pisi-heading {
+    margin: 0;
+    padding-bottom: var(--pisi-space-1);
+    border-bottom: 1px solid var(--pisi-text);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
 }
 
@@ -509,9 +554,6 @@ textarea.pisi-field-input {
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border: 1px solid var(--pisi-line);
-    border-radius: var(--pisi-radius-md);
-    background: var(--pisi-surface);
     list-style: none;
 }
 
@@ -598,8 +640,8 @@ textarea.pisi-field-input {
 
 .pisi-task-priority-mark {
     flex: none;
-    width: 0.625rem;
-    height: 0.625rem;
+    width: 0.4375rem;
+    height: 0.4375rem;
     border-radius: var(--pisi-radius-full);
     background: var(--pisi-priority-3);
 }

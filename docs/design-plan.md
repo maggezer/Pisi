@@ -148,13 +148,17 @@ vurgu, ince altın çift cetvel, tek bir badem süsü, gecikmişte zencefre kır
 | `--pisi-map-stream`  | `#3d6e4a` | `#8cc09a`      | K7                                                                |
 | `--pisi-map-peer`    | `#8a6416` | `#d4ac5e`      | K7; açıkta `surface-2` üstünde 4.4:1, metin olarak yalnız `bg`'de |
 
-Yeni token'lar: `--pisi-ornament`, `--pisi-font-display` (EB Garamond yığını), `--pisi-rule-double` (çift cetvelin kalınlığı). Köşe yarıçapları
-küçülür (kart yok); 48 dp ve 4/8 boşluk ölçeği değişmez.
+Yeni token'lar: `--pisi-ornament`, `--pisi-font-display` (EB Garamond yığını), `--pisi-rule-double` (çift cetvelin kalınlığı) ve TM1'de eklenen
+birincil düğme üçlüsü `--pisi-primary` / `--pisi-on-primary` / `--pisi-primary-edge` (açıkta mürekkep `#1e1a16` üstüne `#f6f2e9`, kenar
+`#1e1a16`; gecede lacivert `#2c4c8f` üstüne `#efe6d6`, kenar `#8fa9dc`). Öncelik işaretleri 1–5 açıkta `#8c8273`, `#4f6a8a`, `#8a6416`,
+`#b0571c`, `#a8341f`; gecede `#8a7e6c`, `#93a9c4`, `#d4ac5e`, `#e09a5a`, `#e2826d`. Köşe yarıçapları küçülür (kart yok); 48 dp ve 4/8 boşluk
+ölçeği değişmez.
 
 ### 3.3 Yazı tipleri
 
-- EB Garamond 500, 600 ve 400 italik; `latin` + `latin-ext` alt kümeleri (Türkçe), `woff2`. Mobilde `mobile/src/assets/fonts/`, masaüstünde
-  `assets/fonts/`; `@font-face` mobilde `ui/base.css`'te, masaüstünde `styles/00-foundation.css`'te. `font-display: swap`.
+- EB Garamond 500 ve 600; `latin` + `latin-ext` alt kümeleri (Türkçe), `woff2`. 400 italik onu kullanan ilk yüzeyle eklenir. Mobilde
+  `mobile/src/assets/fonts/` (TM1: dört dosya, 178 KB), masaüstünde `assets/fonts/`; `@font-face` mobilde `ui/tokens.css`'te (yazı ailesinin
+  tanımlandığı tek dosya, `check:structure`), masaüstünde `styles/00-foundation.css`'te. `font-display: swap`.
 - Lisans (OFL 1.1) metni dosyaların yanında; mobilde `THIRD-PARTY-LICENSES.md`'ye de eklenir. Toplam boyut PR'da yazılır (hedef < 250 KB).
 
 ### 3.4 Masaüstünde Tezhip
@@ -205,6 +209,13 @@ belgeye bağlantı. Kod değişmez.
 4. Galeri güncellenir; her ekranın önce/sonra görüntüsü.
 
 **Kabul:** kontrast testi geçer; galeri ve bütün sekmeler iki temada yeni dilde; davranış değişmez.
+
+**Yapıldı (09-12-2026):** renkler ve yeni token'lar `tokens.css`'te; zemin rengi kopyaları (`app/theme.mjs`, `index.html`, Android
+`colors.xml`) güncellendi. Başlıklar, sheet ve diyalog başlıkları, boş durum başlığı, Pisi sekmesinin tarih başlığı ve küçük başlık
+etiketleri (`.pisi-section-title`, `.pisi-eyebrow`, Pisi sekmesinin grup başlıkları) EB Garamond; `.pisi-heading` koyu çizgili bölüm
+başlığıdır. Süsler `ui/ornaments.mjs`; alt menünün üstünde çift cetvel, etkin sekmede badem. Görev satırının onay kutusu yuvarlak 22 px
+(gecikmişte zencefre kenar); öteki onay kutuları köşeli kalır (seçenek düğmesiyle karışmasın). Birincil düğme ve FAB hap biçiminde,
+FAB'da altın halka; liste ve görev listesi çerçevesiz. Harita bağlantı renkleri (K7) token'la birlikte bu fazda değişti.
 
 ### TM2 · Mobil: Pisi ekranının düzeni
 

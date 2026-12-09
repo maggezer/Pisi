@@ -52,8 +52,9 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--pisi-text-lg);
-    font-weight: 600;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
 }
 
@@ -113,8 +114,9 @@
 
 .pisi-dialog-title {
     margin: 0 0 var(--pisi-space-2);
-    font-size: var(--pisi-text-lg);
-    font-weight: 600;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
 }
 
@@ -200,7 +202,9 @@
 
 .pisi-date-month-title {
     margin: 0;
-    font-weight: 700;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-lg);
+    font-weight: 600;
     text-align: center;
 }
 

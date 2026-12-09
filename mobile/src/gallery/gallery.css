@@ -9,7 +9,9 @@
 
 .gallery-title {
     margin: 0;
-    font-size: var(--pisi-text-xl);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-2xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
 }
 
@@ -42,6 +44,11 @@
     overflow: hidden;
     border: 1px dashed var(--pisi-border);
     border-radius: var(--pisi-radius-md);
+}
+
+/* The active tab's almond stands half above the tab bar. */
+.gallery-frame:has(.pisi-tabs) {
+    overflow: visible;
 }
 
 .gallery-swatches,
