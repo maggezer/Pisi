@@ -1,5 +1,14 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Mobil: Pisi'nin köşesi (Tezhip TM4)
+
+- Pisi sekmesinin sağ altındaki köşede artık Pisi oturuyor: arada göz kırpar, kuyruğunu sallar; 5 dakika dokunulmazsa uyur. Ekrana ya
+  da köşeye dokunmak, görev tamamlamak ve uygulamaya dönmek onu uyandırır. Köşeye dokununca ya da bir görev tamamlanınca sevinir.
+- Pisi yalnız Pisi sekmesi ekrandayken ve uygulama öndeyken oynar; başka sekmede ya da arka planda durur. "Animasyonları kaldır"
+  açıkken tek karede durur.
+- Ayarlar → "Pisi'yi göster" (varsayılan açık). Kapalıyken köşe kalkar, gün cetveli tam genişlik olur.
+- Görseller şimdilik yer tutucudur (`docs/design/tezhip/pet/`).
+
 ## 09-12-2026 — Test: senkron matrisi gün cetvelini kullanır
 
 - İki cihazlı senkron matrisinin (`scripts/sync-e2e-matrix.mjs`) telefon tarafı, 4. ve 24. senaryolarda günü kaldırılan tarih

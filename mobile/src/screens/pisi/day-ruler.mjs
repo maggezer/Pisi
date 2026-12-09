@@ -2,8 +2,9 @@
 // of the Pisi tab. A day is picked by tapping it; scrolling only moves along
 // the strip (§1.4). On its left the month's name opens the date picker and,
 // when another day than today is selected, "Today" goes back. A gold double
-// rule runs over it into the corner on the right, Pisi's place (TM4); the
-// corner is empty for now.
+// rule runs over it into the corner on the right, Pisi's place (TM4,
+// pet-corner.mjs). Without the pet the corner goes and the strip takes the
+// full width.
 
 import { describeDay, renderDayDots } from '../../ui/month-grid.mjs';
 import { diffIsoDays, formatMonthName, getWeekdayNames, isoToDate } from '../../ui/dates.mjs';
@@ -37,10 +38,11 @@ export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
         }
     });
     const track = h('div', { class: 'pisi-ruler-track', dataset: { ruler: 'track' } });
+    const corner = h('span', { class: 'pisi-ruler-corner', 'aria-hidden': 'true' });
     const element = h(
         'aside',
         { class: 'pisi-ruler', 'aria-label': label },
-        h('span', { class: 'pisi-ruler-corner', 'aria-hidden': 'true' }),
+        corner,
         h('div', { class: 'pisi-ruler-head' }, month, today),
         renderDoubleRule({ className: 'pisi-ruler-rule' }),
         track
@@ -133,6 +135,12 @@ export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
             if (hadFocus) itemOf(selected)?.focus();
         },
         /** Puts the selected day back in the middle, e.g. after the screen is attached again. */
+        /** Puts the pet in the corner, or with null takes the corner away (the user turned Pisi off). */
+        setPet(pet) {
+            element.querySelector('.pisi-pet')?.remove();
+            if (pet) corner.after(pet);
+            element.dataset.corner = pet ? 'pet' : 'off';
+        },
         recentre() {
             if (shown) centre(shown.selected);
         },

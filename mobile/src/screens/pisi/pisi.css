@@ -547,10 +547,90 @@
     content: '';
 }
 
-/* Landscape: the screen is short, the corner smaller. */
+/* A faint arched niche behind Pisi, the corner picture's fixed ground (design-plan §3.5). */
+.pisi-ruler-corner::after {
+    position: absolute;
+    right: 18%;
+    bottom: 0;
+    width: 54%;
+    height: 72%;
+    border-radius: 999rem 999rem 0 0;
+    background: var(--pisi-bg);
+    content: '';
+}
+
+/* Without Pisi (Settings) the corner goes and the strip runs to the edge. */
+.pisi-ruler[data-corner='off'] {
+    --pisi-corner: 0rem;
+}
+
+.pisi-ruler[data-corner='off'] .pisi-ruler-corner {
+    display: none;
+}
+
+/*
+ * ===== Pisi (pet-corner.mjs, design-plan TM4) =====
+ * The button fills the corner; the sprite sheet's frames are stepped through
+ * by one animation. pet-corner.mjs sets the sheet, the frame size and, for
+ * the animation playing, its row, frame count and frame length.
+ */
+
+.pisi-pet {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    width: var(--pisi-corner);
+    height: var(--pisi-corner);
+    padding: 0 var(--pisi-space-2) var(--pisi-safe-bottom) 0;
+    border: 0;
+    border-top-left-radius: 100%;
+    background: transparent;
+}
+
+.pisi-pet:focus-visible {
+    outline-offset: -0.25rem;
+}
+
+/* Whole-number scale only, so the pixels stay square and sharp. */
+.pisi-pet-sprite {
+    --pisi-pet-scale: 2;
+
+    display: block;
+    flex: none;
+    width: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-scale));
+    height: calc(var(--pisi-pet-frame-h) * var(--pisi-pet-scale));
+    background-image: var(--pisi-pet-sheet);
+    background-repeat: no-repeat;
+    background-position: 0 calc(var(--pisi-pet-frame-h) * var(--pisi-pet-row) * var(--pisi-pet-scale) * -1);
+    background-size: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-columns) * var(--pisi-pet-scale))
+        calc(var(--pisi-pet-frame-h) * var(--pisi-pet-rows) * var(--pisi-pet-scale));
+    image-rendering: pixelated;
+    animation: pisi-pet-frames calc(var(--pisi-pet-frames) * var(--pisi-pet-frame-ms) * 1ms) steps(var(--pisi-pet-frames)) infinite;
+}
+
+/* Off screen or in the background: the frames stand still (TV5). */
+.pisi-pet[data-pet-paused] .pisi-pet-sprite {
+    animation-play-state: paused;
+}
+
+@keyframes pisi-pet-frames {
+    to {
+        background-position-x: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-frames) * var(--pisi-pet-scale) * -1);
+    }
+}
+
+/* Landscape: the screen is short, the corner and Pisi smaller. */
 @media (max-height: 30rem) {
     .pisi-ruler {
         --pisi-corner: 6rem;
+    }
+
+    .pisi-pet-sprite {
+        --pisi-pet-scale: 1;
     }
 }
 
@@ -561,6 +641,11 @@
 
     .pisi-task-group-toggle .pisi-icon {
         transition: none;
+    }
+
+    /* Pisi stands on one frame of what it would play. */
+    .pisi-pet-sprite {
+        animation: none;
     }
 }
 

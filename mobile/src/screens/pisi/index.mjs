@@ -23,6 +23,7 @@ import { formatDayTitle, formatShortDay, shiftIsoDate, shiftMonth } from '../../
 import { h } from '../../ui/dom.mjs';
 import { icon } from '../../ui/icons.mjs';
 import { createDayRuler } from './day-ruler.mjs';
+import { createPetCorner } from './pet-corner.mjs';
 import { getDayMarks, groupDayTasks, mergeDiaryText, parseTaskDraft } from './day-model.mjs';
 import { createDiaryAutosave } from './diary-autosave.mjs';
 import { createDiarySection } from './diary-section.mjs';
@@ -58,7 +59,8 @@ export function createPisiScreen({
     onCloseOverlay,
     onOpenTask,
     onMenu,
-    onChange = () => {}
+    onChange = () => {},
+    petEnabled = true
 }) {
     const element = h('section', { class: 'pisi-home', dataset: { screen: 'pisi' } });
     const state = {
@@ -73,6 +75,11 @@ export function createPisiScreen({
     let loadToken = 0;
     let destroyed = false;
     let swipe = null;
+    // Pisi in the corner (TM4) plays while the tab is on screen and the app is in front.
+    let pet = null;
+    let petWanted = petEnabled;
+    let onScreen = false;
+    let appActive = true;
     // The tasks changed while the tab was off screen; they are drawn when it comes back.
     let tasksDirty = false;
     // The lease on the selected day's file, and each day's text as it is on disk (what a save starts from).
@@ -115,6 +122,18 @@ export function createPisiScreen({
         legendTasks: context.t('date.legendTasks'),
         legendDiary: context.t('date.legendDiary')
     });
+
+    function syncPet() {
+        pet?.setActive(onScreen && appActive);
+    }
+
+    /** Puts Pisi in the ruler's corner, or takes it away; a new one is made when the language changes (its name). */
+    function placePet() {
+        pet?.destroy();
+        pet = petWanted ? createPetCorner({ label: context.t('pisi.pet'), now: () => Number(now()), setTimer, clearTimer }) : null;
+        parts.ruler.setPet(pet?.element ?? null);
+        syncPet();
+    }
 
     function openDatePicker() {
         state.pickerMonth = null;
@@ -249,6 +268,7 @@ export function createPisiScreen({
         );
         const title = h('h1', { class: 'pisi-visually-hidden', dataset: { home: 'title' } }, time);
         parts = { time, diary, addRow, groups, openCount, scroll, ruler };
+        placePet();
         // The menu button floats at the top right, beside the diary's label (design-plan K3): it is the one control of the screen that is not in its
         // lower half. The day's controls are on the ruler (K2).
         element.replaceChildren(h('header', { class: 'pisi-home-header' }, title, launcher), scroll, ruler.element);
@@ -366,6 +386,9 @@ export function createPisiScreen({
             showDiary({ ...state.day, text: autosave.getPending(state.day.date) ?? state.day.text });
         }
     });
+    // Any touch on the screen is an interaction: a sleeping pet wakes. A completed task makes it happy.
+    element.addEventListener('pointerdown', () => pet?.interact(), { capture: true, passive: true });
+    const stopCompleted = tasks.onComplete(() => pet?.cheer());
     const stopTasks = tasks.subscribe(() => {
         if (destroyed) return;
         // A task joining a day creates that day's diary (docs/task-plan.md §3.2.2): the ruler marks it.
@@ -426,6 +449,34 @@ export function createPisiScreen({
         attach() {
             parts?.ruler.recentre();
             parts?.diary.fit();
+            onScreen = true;
+            syncPet();
+        },
+
+        /** Another tab or screen took the place of this one: the pet stands still. */
+        detach() {
+            onScreen = false;
+            syncPet();
+        },
+
+        /** The app went to the background (TV5). */
+        pause() {
+            appActive = false;
+            syncPet();
+        },
+
+        /** The app is in front again; coming back counts as an interaction. */
+        resume() {
+            appActive = true;
+            syncPet();
+            pet?.interact();
+        },
+
+        /** Settings turned Pisi on or off; without it the ruler takes the full width. */
+        setPetEnabled(enabled) {
+            if (enabled === petWanted) return;
+            petWanted = enabled;
+            if (parts) placePet();
         },
 
         /** Writes diary text that is still waiting. */
@@ -471,7 +522,9 @@ export function createPisiScreen({
         destroy() {
             destroyed = true;
             stopTasks();
+            stopCompleted();
             stopDeferred?.();
+            pet?.destroy();
             autosave.cancel();
             lease?.release();
             parts?.ruler.destroy();

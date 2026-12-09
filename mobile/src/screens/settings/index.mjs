@@ -1,4 +1,5 @@
-// Settings (docs/mobile-plan.md M10): theme and language, what is in the
+// Settings (docs/mobile-plan.md M10): theme, language and Pisi in the corner
+// (docs/design-plan.md TM4), what is in the
 // project and whether every file could be read, sync with the desktop
 // (docs/sync-plan.md S5, sync-section.mjs), task reminders
 // (reminders-section.mjs), the app version and, in debug builds, the
@@ -82,6 +83,7 @@ export function renderSettingsScreen({
     t,
     themePreference,
     language,
+    petEnabled = true,
     openOverlay,
     version = null,
     project = null,
@@ -94,7 +96,14 @@ export function renderSettingsScreen({
 }) {
     const row = (id, value) => renderListRow({ title: t(`settings.${id}`), value, chevron: true, dataset: { setting: id }, onClick: () => openOverlay(id) });
     const sections = [
-        renderList({ label: t('screen.settings'), rows: [row('theme', t(`theme.${themePreference}`)), row('language', t(`language.${language}`))] })
+        renderList({
+            label: t('screen.settings'),
+            rows: [
+                row('theme', t(`theme.${themePreference}`)),
+                row('language', t(`language.${language}`)),
+                row('pet', t(petEnabled ? 'settings.on' : 'settings.off'))
+            ]
+        })
     ];
     if (project) sections.push(...renderProjectSection({ t, project }));
     if (sync) sections.push(...renderSyncSection({ t, locale, ...sync }));

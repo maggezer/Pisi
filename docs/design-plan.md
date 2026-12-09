@@ -265,6 +265,13 @@ etiketiyle aynı satırda yüzer; içerik kayarken altından geçer. Köşe bu f
 
 **Kabul:** model testleri; vitest'te köşe bileşeni (hareket azaltma, kapalı tercih); E2E görev tamamlayınca `happy` sınıfını görür; sweep geçer.
 
+**Yapıldı (09-12-2026):** Pisi köşede bir düğmedir (`pet-corner.mjs`, ad "Pisi"); kare dizisi 2 kat (yatay ekranda 1 kat) büyütülür ve
+piksel keskin çizilir, durum `data-pet-animation`'dadır. Model sevinci bir bayrakla bekletir (iki tamamlama aynı anda gelse de bir kez
+sevinir; saat dursa da kaybolmaz). Pisi yalnız sekme ekrandayken ve uygulama öndeyken oynar; durduğu sürece zamanlayıcı kurulmaz,
+arada gelen sevinç sekmeye dönünce oynar. Uyandıran: köşeye ya da ekrana dokunmak, görev tamamlamak ve uygulamanın öne gelmesi.
+Hareket azaltmada ilk kare durur. "Pisi'yi göster" Ayarlar'da temanın ve dilin altındadır; kapalıyken köşe kalkar ve cetvel tam
+genişlik olur. Sonsuz döngülü animasyon olduğu için E2E'nin "animasyonlar bitsin" beklemesi yalnız sonlu animasyonları bekler.
+
 ### TM5 · Mobil: öteki ekranlar
 
 Notlar (liste ve not ekranı başlıkları), Takvim, Görevler, Haritalar (K7 renkleri), Ayarlar ve sheet'ler §3.1 diline geçer. Davranış değişmez.
