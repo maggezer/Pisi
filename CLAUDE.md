@@ -141,6 +141,8 @@ Ayarlar → "Başka bir Pisi projesini bu projeye ekle" [`docs/project-merge-pla
 
 Mobil ve masaüstü arayüzün "sade tezhip" görünümüne geçişi [`docs/design-plan.md`](docs/design-plan.md) belgesindeki fazlarla (TZ0, mobil TM1–TM5, masaüstü TD1–TD6) yapılır. **Tasarım işlerinde önce bu belgeyi ve `docs/design/tezhip/` görüntülerini oku.** Kararlar §1.3'te (K1–K8), değişmez kurallar §2'de (TV1–TV9), renkler ve pet kare dizisi sözleşmesi §3'tedir. Pisi sekmesinin çapraz tarih çarkı yerini alttaki gün cetveline ve sağ alt köşedeki Pisi'ye (pet) bırakır; masaüstünde Tezhip, bugünkü koyu ve açık temayı değiştirmeyen ayrı bir görünümdür. Pet görselleri şimdilik yer tutucudur (`docs/design/tezhip/pet/`).
 
+- Masaüstü (TD1'den beri): görünüm = tema (`data-pisi-theme`, `pisi.theme.v1`) + süs (`data-pisi-skin='tezhip'`, `pisi.skin.v1`); dört seçenek ve kuralı `renderer/shell/pisi-skin-core.mjs`, tercih `pisi-customizations.mjs` (`setPisiAppearancePreference`). Tezhip yalnız değişkenleri ezer (`styles/90-themes.css`, `:root[data-pisi-skin='tezhip'][data-pisi-theme=…]`); bir yüzeyin Tezhip kuralı sahibi olan bundle'a `html[data-pisi-skin='tezhip'] …` ile yazılır. Temaya göre dallanan JS `isPisiLightTheme()` kullanır (`dataset.pisiTheme` okunmaz). Başlık yazısı `var(--pisi-font-display)` (EB Garamond 500/600, `assets/fonts/`). E2E `scripts/electron-appearance-e2e.mjs`.
+
 ## Architecture
 
 ### Processes and boundaries

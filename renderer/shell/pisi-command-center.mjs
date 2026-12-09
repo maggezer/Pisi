@@ -1,5 +1,6 @@
 import { registerModule } from '../core/module-registry.mjs';
-import { getPisiThemePreference, renderPisiCustomizationPreferences, setPisiThemePreference } from './pisi-customizations.mjs';
+import { getPisiAppearancePreference, renderPisiCustomizationPreferences, setPisiAppearancePreference } from './pisi-customizations.mjs';
+import { PISI_APPEARANCES } from './pisi-skin-core.mjs';
 
 const pisiCommandCenterState = {
     pages: new Map(),
@@ -21,7 +22,11 @@ const PISI_APPLICATION_PAGE_LABELS = {
         dark: 'Koyu',
         darkDescription: 'Mevcut koyu Pisi paleti.',
         light: 'Açık',
-        lightDescription: 'Açık yüzeyler ve koyu metinlerle aydınlık Pisi paleti.'
+        lightDescription: 'Açık yüzeyler ve koyu metinlerle aydınlık Pisi paleti.',
+        tezhip: 'Tezhip',
+        tezhipDescription: 'Kâğıt zemin, lacivert ve altın süs. Geliştiriliyor: bazı yüzeyler henüz açık temada.',
+        'tezhip-night': 'Tezhip gece',
+        'tezhip-nightDescription': 'Gece kâğıdı, açık lacivert ve altın süs. Geliştiriliyor: bazı yüzeyler henüz koyu temada.'
     },
     eng: {
         settings: 'Settings',
@@ -33,7 +38,11 @@ const PISI_APPLICATION_PAGE_LABELS = {
         dark: 'Dark',
         darkDescription: 'The current dark Pisi palette.',
         light: 'Light',
-        lightDescription: 'A bright Pisi palette with light surfaces and dark text.'
+        lightDescription: 'A bright Pisi palette with light surfaces and dark text.',
+        tezhip: 'Tezhip',
+        tezhipDescription: 'Paper ground with lapis and gold ornament. In progress: some surfaces still use the light theme.',
+        'tezhip-night': 'Tezhip night',
+        'tezhip-nightDescription': 'Night paper with light lapis and gold ornament. In progress: some surfaces still use the dark theme.'
     }
 };
 
@@ -195,6 +204,7 @@ function installPisiCommandCenterButton() {
     actions.prepend(button);
 }
 
+/** One appearance card in Preferences; `data-theme` is the appearance id (dark, light, tezhip, tezhip-night). */
 function makePisiThemeOption(theme, label, description, activeTheme, onSelect) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -269,15 +279,15 @@ function renderPisiPreferencesPage(container) {
         });
     };
 
-    const selectTheme = (theme) => {
-        const activeTheme = setPisiThemePreference(theme);
-        syncThemeOptions(activeTheme);
+    const selectTheme = (appearance) => {
+        syncThemeOptions(setPisiAppearancePreference(appearance));
     };
 
-    const activeTheme = getPisiThemePreference();
+    const activeAppearance = getPisiAppearancePreference();
     options.append(
-        makePisiThemeOption('dark', getPisiApplicationText('dark'), getPisiApplicationText('darkDescription'), activeTheme, selectTheme),
-        makePisiThemeOption('light', getPisiApplicationText('light'), getPisiApplicationText('lightDescription'), activeTheme, selectTheme)
+        ...PISI_APPEARANCES.map(({ id }) =>
+            makePisiThemeOption(id, getPisiApplicationText(id), getPisiApplicationText(`${id}Description`), activeAppearance, selectTheme)
+        )
     );
 
     page.append(heading, appearanceHeading, options);

@@ -6,9 +6,12 @@ import {
     normalizePisiExplicitThemeColorKeys,
     resolvePisiThemeColor
 } from './pisi-theme-colors-core.mjs';
+import { getPisiAppearance, normalizePisiSkin, resolvePisiAppearance } from './pisi-skin-core.mjs';
 
 const PISI_CUSTOMIZATION_STORAGE_KEY = 'pisi.customization.v1';
 const PISI_THEME_STORAGE_KEY = 'pisi.theme.v1';
+// The Tezhip skin over the theme (docs/design-plan.md §1.4): a device preference, never the project's (TV1).
+const PISI_SKIN_STORAGE_KEY = 'pisi.skin.v1';
 const PISI_THEME_VALUES = new Set(['dark', 'light']);
 const PISI_EXPLICIT_THEME_COLOR_KEYS = '_explicitThemeColorKeys';
 const PISI_LEGACY_MAP_NODE_DEFAULT_FONT = '"Segoe UI Variable Text", "Segoe UI", Arial, sans-serif';
@@ -100,6 +103,47 @@ function applyPisiTheme(theme) {
     return normalized;
 }
 
+function getPisiSkinPreference() {
+    try {
+        return normalizePisiSkin(localStorage.getItem(PISI_SKIN_STORAGE_KEY));
+    } catch {
+        return '';
+    }
+}
+
+/** Sets `data-pisi-skin` on the document root, or removes it for none. */
+function applyPisiSkin(skin) {
+    const normalized = normalizePisiSkin(skin);
+    const root = document.documentElement;
+    if (normalized) root.dataset.pisiSkin = normalized;
+    else delete root.dataset.pisiSkin;
+    return normalized;
+}
+
+/** True under the light theme, Tezhip included: code that picks light or dark assets asks this. */
+function isPisiLightTheme() {
+    return getPisiAppliedTheme() === 'light';
+}
+
+/** The appearance id shown in Preferences (dark, light, tezhip, tezhip-night). */
+function getPisiAppearancePreference() {
+    return getPisiAppearance(getPisiThemePreference(), getPisiSkinPreference()).id;
+}
+
+/** Stores and applies an appearance: its skin, then its theme (which tells the rest of the app). */
+function setPisiAppearancePreference(id) {
+    const appearance = resolvePisiAppearance(id);
+    applyPisiSkin(appearance.skin);
+    try {
+        if (appearance.skin) localStorage.setItem(PISI_SKIN_STORAGE_KEY, appearance.skin);
+        else localStorage.removeItem(PISI_SKIN_STORAGE_KEY);
+    } catch (error) {
+        console.warn('[PISI] Görünüm tercihi kaydedilemedi:', error);
+    }
+    setPisiThemePreference(appearance.theme);
+    return appearance.id;
+}
+
 function getPisiAppliedTheme() {
     return normalizePisiTheme(document.documentElement?.dataset?.pisiTheme || getPisiThemePreference());
 }
@@ -116,7 +160,7 @@ function setPisiThemePreference(theme) {
     syncPisiCustomizationInputs(settings);
     document.dispatchEvent(
         new CustomEvent('pisi:theme-changed', {
-            detail: { theme: normalized }
+            detail: { theme: normalized, skin: normalizePisiSkin(document.documentElement.dataset.pisiSkin) }
         })
     );
     return normalized;
@@ -695,6 +739,7 @@ function setupPisiCustomizations() {
     syncPisiMapCustomizationTab();
 }
 
+applyPisiSkin(getPisiSkinPreference());
 applyPisiTheme(getPisiThemePreference());
 applyPisiCustomizationSettings(loadPisiCustomizationSettings());
 
@@ -801,8 +846,23 @@ Object.defineProperties(moduleApi, {
         get() {
             return setupPisiCustomizations;
         }
+    },
+    isPisiLightTheme: {
+        enumerable: true,
+        get() {
+            return isPisiLightTheme;
+        }
     }
 });
 registerModule('shell.customizations', moduleApi);
 
-export { applyPisiTheme, getPisiThemePreference, normalizePisiTheme, renderPisiCustomizationPreferences, setPisiThemePreference };
+export {
+    applyPisiTheme,
+    getPisiAppearancePreference,
+    getPisiThemePreference,
+    isPisiLightTheme,
+    normalizePisiTheme,
+    renderPisiCustomizationPreferences,
+    setPisiAppearancePreference,
+    setPisiThemePreference
+};
