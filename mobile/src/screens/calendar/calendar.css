@@ -14,15 +14,44 @@
 .pisi-calendar-month {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--pisi-space-2);
 }
 
+/* "Kasım 2026": the month in large Garamond, the year in italics (design-plan TM5). */
 .pisi-calendar-month-title {
+    flex: 1;
+    min-width: 0;
     margin: 0;
-    font-size: var(--pisi-text-lg);
-    font-weight: 700;
-    text-align: center;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-2xl);
+    font-weight: 500;
+    line-height: var(--pisi-leading-tight);
+    overflow-wrap: anywhere;
+}
+
+.pisi-calendar-year {
+    color: var(--pisi-muted);
+    font-size: var(--pisi-text-xl);
+    font-style: italic;
+    font-weight: 400;
+}
+
+/* The arrows are round, with a thin edge. */
+.pisi-calendar-month .pisi-icon-button {
+    border: 1px solid var(--pisi-border);
+    border-radius: var(--pisi-radius-full);
+}
+
+/* Under the month: a gold double rule on both sides of the almond. Only ornament. */
+.pisi-calendar-ornament {
+    display: flex;
+    align-items: center;
+    gap: var(--pisi-space-1);
+    margin-block: var(--pisi-space-1) var(--pisi-space-2);
+}
+
+.pisi-calendar-ornament .pisi-rule-double {
+    flex: 1;
 }
 
 .pisi-calendar-grid .pisi-date-grid {
@@ -32,7 +61,7 @@
 
 .pisi-calendar-grid .pisi-date-weekday {
     padding-block: var(--pisi-space-2);
-    font-weight: 600;
+    font-size: var(--pisi-text-md);
 }
 
 .pisi-calendar-grid .pisi-date-cell {
@@ -54,9 +83,11 @@
     height: 0.5rem;
 }
 
+/* The legend sits under the heading's dark rule, as the end of the month. */
 .pisi-calendar-legend .pisi-date-legend {
-    justify-content: center;
     margin-top: var(--pisi-space-2);
+    padding-top: var(--pisi-space-3);
+    border-top: 1px solid var(--pisi-text);
 }
 
 .pisi-calendar-legend .pisi-day-dot {
@@ -74,4 +105,10 @@
 .pisi-calendar-actions {
     display: flex;
     justify-content: center;
+}
+
+@media (max-height: 30rem) {
+    .pisi-calendar-month-title {
+        font-size: var(--pisi-text-xl);
+    }
 }

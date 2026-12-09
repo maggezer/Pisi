@@ -1,0 +1,201 @@
+/*
+ * Controls that pick or take text: chips, the segmented control, text fields
+ * and the search field (design-plan §3.1, Tezhip TM5). No boxes: a choice is a
+ * small-caps word, the selected one lapis with a gold double rule under it; a
+ * field is a line to write on. Every control keeps the 48 dp touch area.
+ */
+
+/* ===== Chips and segments ===== */
+
+.pisi-chip-row {
+    display: flex;
+    gap: var(--pisi-space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+/* An edge that hides more chips fades out, so the row reads as scrollable (G14). ui/chip.mjs sets data-fade. */
+.pisi-chip-row[data-fade='end'] {
+    mask-image: linear-gradient(to right, black calc(100% - 3rem), transparent);
+}
+
+.pisi-chip-row[data-fade='start'] {
+    mask-image: linear-gradient(to left, black calc(100% - 3rem), transparent);
+}
+
+.pisi-chip-row[data-fade='both'] {
+    mask-image: linear-gradient(to right, transparent, black 3rem, black calc(100% - 3rem), transparent);
+}
+
+/* A chip and a segment are the same small-caps word; the selected one is lapis, bold and underlined in gold. */
+.pisi-chip,
+.pisi-segment {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pisi-space-2);
+    min-width: var(--pisi-touch);
+    min-height: var(--pisi-touch);
+    padding: 0 var(--pisi-space-2);
+    border: 0;
+    background: transparent;
+    color: var(--pisi-muted);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-md);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    overflow-wrap: anywhere;
+}
+
+/* The gold double rule under the selected word: an ornament; the colour and weight carry the state (TV3). */
+.pisi-chip::after,
+.pisi-segment::after {
+    content: '';
+    position: absolute;
+    right: var(--pisi-space-2);
+    bottom: 0.375rem;
+    left: var(--pisi-space-2);
+    height: var(--pisi-rule-double);
+    border-block: 1px solid var(--pisi-ornament);
+    opacity: 0;
+}
+
+.pisi-chip[aria-pressed='true'],
+.pisi-segment[aria-checked='true'] {
+    color: var(--pisi-accent-text);
+    font-weight: 700;
+}
+
+.pisi-chip[aria-pressed='true']::after,
+.pisi-segment[aria-checked='true']::after {
+    opacity: 1;
+}
+
+.pisi-chip-count,
+.pisi-segment-count {
+    font-variant-numeric: tabular-nums;
+}
+
+.pisi-segmented {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--pisi-space-3);
+    margin-inline-start: calc(-1 * var(--pisi-space-2));
+}
+
+.pisi-segment:focus-visible {
+    outline-offset: -0.1875rem;
+}
+
+/* ===== Text field ===== */
+
+.pisi-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pisi-space-1);
+}
+
+.pisi-field-label {
+    color: var(--pisi-muted);
+    font-size: var(--pisi-text-sm);
+    font-weight: 600;
+}
+
+/* A line to write on: no box, the control's edge under the text; lapis while typing. */
+.pisi-field-input {
+    width: 100%;
+    min-height: var(--pisi-touch);
+    padding: var(--pisi-space-2) 0;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-border);
+    border-radius: 0;
+    background: transparent;
+    line-height: var(--pisi-leading);
+}
+
+textarea.pisi-field-input {
+    display: block;
+    resize: none;
+}
+
+.pisi-field-input::placeholder {
+    color: var(--pisi-muted);
+    opacity: 1;
+}
+
+.pisi-field-input:focus-visible {
+    border-bottom: 0.125rem solid var(--pisi-accent-text);
+    outline: 0;
+}
+
+.pisi-field-invalid .pisi-field-input {
+    border-bottom: 0.125rem solid var(--pisi-danger);
+}
+
+.pisi-field-hint,
+.pisi-field-error {
+    margin: 0;
+    color: var(--pisi-muted);
+    font-size: var(--pisi-text-sm);
+}
+
+.pisi-field-error {
+    color: var(--pisi-danger-text);
+}
+
+/* ===== Search field ===== */
+
+/* No box: a magnifier, the text and a dark rule under them (the heading's rule, design-plan §3.1). */
+.pisi-search {
+    display: flex;
+    align-items: center;
+    gap: var(--pisi-space-3);
+    min-height: var(--pisi-touch);
+    border-bottom: 1px solid var(--pisi-text);
+}
+
+.pisi-search:focus-within {
+    box-shadow: inset 0 -0.125rem 0 var(--pisi-accent-text);
+    border-bottom-color: var(--pisi-accent-text);
+}
+
+.pisi-search > .pisi-icon {
+    color: var(--pisi-muted);
+}
+
+.pisi-search-input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--pisi-touch);
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: var(--pisi-text-md);
+    appearance: none;
+}
+
+.pisi-search-input::placeholder {
+    color: var(--pisi-muted);
+    opacity: 1;
+}
+
+.pisi-search-input::-webkit-search-cancel-button {
+    appearance: none;
+}
+
+.pisi-search-clear {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--pisi-touch);
+    height: var(--pisi-touch);
+    border: 0;
+    border-radius: var(--pisi-radius-full);
+    background: transparent;
+    color: var(--pisi-muted);
+}

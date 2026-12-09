@@ -105,6 +105,7 @@ Cihaz: bildirilmedi · Android sürümü: bildirilmedi · APK sürüm kodu (Ayar
 - [x] DriveSync, Google Drive ya da "Two-way" geçen bir metin yoktur (G13). ("Cihazlar arası aktarım: Yakında" satırı S5'te kalktı; yerine **Senkron** bölümü geldi.)
 - [x] Geliştirici bölümü test APK'sında görünür ("Örnek proje yükle", "Örnek harita yükle"); ikinci kez dokunmak kopya oluşturmaz.
 - [x] Uygulama tamamen kapatılıp açıldığında ve güncelleme APK'sı üzerine kurulduğunda sayılar ve veriler aynıdır.
+- [ ] **Tezhip (TM5):** sheet'lerin (tema, dil, görev detayı) ve diyalogların üst kenarında altın çift çizgi vardır, köşeleri küçüktür. Eşleştirme ekranındaki alanlar kutusuz, alt çizgilidir; "Bağlan" hap düğmedir.
 
 ### Senkron ve eşleştirme (S5)
 
@@ -180,6 +181,7 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 - [x] Durumu "Tamamlandı" yapınca tekrar eden görevin ("Sabah yürüyüşü") yarınki tekrarı oluşur.
 - [x] Uygulamayı tamamen kapatıp açın: yapılan bütün değişiklikler durur.
 - [x] Koyu temada ve Android yazı boyutu %130'da düzen bozulmaz.
+- [ ] **Tezhip (TM5):** "Görevler" büyük Garamond başlıktır; "Görev ekle" kutusuz, altı koyu çizgili, başta lacivert artı. Görünüm seçimi kutusuz küçük büyük harfli yazılardır ("BUGÜN 3 · YAKLAŞAN 1 …"), seçili olan lacivert ve altı altın çift çizgili. Görev detayında başlık Garamond; saat ve hatırlatma alanları kutusuz, alt çizgilidir.
 
 ### Notlar (M7)
 
@@ -191,6 +193,7 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 - [x] Örnek projedeki "Toplantı Notları"nın her paragrafı ayrı bir düzenlenebilir alandır.
 
 - [x] Not metni arayüzle aynı yazı ailesindedir (G9). Koyu temada ve %130 yazıda düzen bozulmaz.
+- [ ] **Tezhip (TM5):** "Notlar" büyük Garamond başlıktır; arama alanı kutusuz, altı koyu çizgilidir. Filtre küçük büyük harfli yazılardır ("TÜMÜ 6 · NOTLAR 3 · GÜNLÜKLER 3"), seçili olan lacivert ve altı altın çift çizgili; sayılar aramayla değişir. Satırlar kartsızdır, aralarında ince çizgi vardır; not başlığı Garamond, gün "14 KASIM" biçiminde. Günlük satırının başlığı italik gün adıdır ("Perşembe, 12 Kasım"), altında lacivert "GÜNLÜK · 14 KASIM".
 
 Masaüstü blokları (Sheet, Paint, görsel, dosya: "Masaüstünde düzenlenir" kartı), görev blokları ve wiki-link'ler örnek projede yoktur; aktarım gelene kadar masaüstü fixture'ıyla otomatik testlerde denenir (`mobile/e2e/notes.spec.mjs`, `tests/mobile-desktop-compat.test.mjs`).
 
@@ -206,6 +209,7 @@ Masaüstü blokları (Sheet, Paint, görsel, dosya: "Masaüstünde düzenlenir" 
 - [x] Oklarla ve ızgarayı sağa/sola kaydırarak ay değişir (kısa titreşim). "Bu aya dön" bugünün ayına getirir. Başka sekmeye gidip dönünce takvim kalınan ayda durur.
 - [x] TalkBack bir güne gelince tarihi ve "görev var", "görevlerin hepsi tamamlandı", "günlük var" bilgilerini okur.
 - [x] Koyu temada ve Android yazı boyutu %130'da düzen bozulmaz, gün hücreleri parmakla rahat seçilir.
+- [ ] **Tezhip (TM5):** ay başlığı büyük Garamond, yıl italik ("Kasım 2026"); oklar ince halkalı yuvarlak düğmelerdir; altında altın çift cetvel ve ortada badem. Gün adları küçük büyük harf. Bugün lacivert dolu ve altın halkalı, Pisi sekmesinde seçili gün lacivert kenarlıdır (tarih seçicide de aynı). Açıklama satırı koyu bir çizginin altındadır.
 
 ### Haritalar (M9)
 
@@ -219,6 +223,7 @@ Masaüstü blokları (Sheet, Paint, görsel, dosya: "Masaüstünde düzenlenir" 
 - [x] Telefonu yatay çevirin: kaydırılmamış harita yeni ekrana yeniden sığar.
 - [x] TalkBack not kartlarını başlıklarıyla okur; altında daraltılmış not olan kart "…, altında 1 gizli not" diye okunur.
 - [x] Koyu temada ve Android yazı boyutu %130'da düzen bozulmaz.
+- [ ] **Tezhip (TM5):** liste satırında haritanın adı Garamond, not sayısı küçük büyük harf ("2 NOT"). Harita notları gölgesiz, ince kenarlı, başlıkları Garamond; +, − ve "Ekrana sığdır" ince halkalı yuvarlak düğmelerdir.
 
 ### Hatırlatma bildirimleri
 

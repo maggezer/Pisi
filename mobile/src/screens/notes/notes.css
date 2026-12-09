@@ -23,9 +23,9 @@
     background: var(--pisi-bg);
 }
 
-/* Room under the last card for the "new note" button. */
+/* Room under the last row for the "new note" button. */
 .pisi-notes .pisi-virtual {
-    --pisi-virtual-row: 7.5rem;
+    --pisi-virtual-row: 8rem;
     margin-bottom: 5rem;
 }
 
@@ -35,17 +35,18 @@
     flex-direction: column;
 }
 
-/* A plain card: title, two lines of text, the day it changed. No decoration, no pin (G8). */
+/* No card (design-plan §3.1, TM5): a Garamond title, two lines of text, the day in small capitals; a thin line under each row. */
 .pisi-note-card {
     display: flex;
     flex-direction: column;
     gap: var(--pisi-space-1);
     width: 100%;
-    height: calc(100% - var(--pisi-space-2));
-    padding: var(--pisi-space-3) var(--pisi-space-4);
-    border: 1px solid var(--pisi-line);
-    border-radius: var(--pisi-radius-md);
-    background: var(--pisi-surface);
+    height: 100%;
+    padding: var(--pisi-space-3) 0;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-line);
+    border-radius: 0;
+    background: transparent;
     text-align: start;
 }
 
@@ -59,15 +60,22 @@
 
 .pisi-note-card-title {
     overflow: hidden;
-    font-weight: 600;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-lg);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* A diary day is named by its day, in italics: "Cuma, 12 Kasım". */
+.pisi-note-card[data-kind='diary'] .pisi-note-card-title {
+    font-style: italic;
+    font-weight: 400;
+}
+
 .pisi-note-card-preview {
     display: -webkit-box;
-    flex: 1;
     overflow: hidden;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -84,17 +92,26 @@
 
 .pisi-note-card-meta {
     display: flex;
+    margin-top: auto;
     gap: var(--pisi-space-2);
     overflow: hidden;
     color: var(--pisi-muted);
-    font-size: var(--pisi-text-sm);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-md);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     line-height: var(--pisi-leading-tight);
     white-space: nowrap;
 }
 
 .pisi-note-card-kind {
     color: var(--pisi-accent-text);
-    font-weight: 600;
+}
+
+.pisi-note-card-kind::after {
+    content: ' ·';
+    color: var(--pisi-muted);
 }
 
 /* ===== Note screen: the text scrolls, the formatting bar stays at the bottom, above the keyboard ===== */

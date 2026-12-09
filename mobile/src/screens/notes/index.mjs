@@ -2,17 +2,18 @@
 // notes, diary days) and the list, most recently changed first. Like the
 // Tasks tab it is built once and updated in place, so the search being typed
 // survives the redraws around it. The list draws only the rows on screen.
-// A card is plain: title, a line of text, the day it changed (G7, G8).
+// A row is plain: title, a line of text, the day it changed (G7, G8); a diary
+// day is titled by its day ("Cuma, 12 Kasım", Tezhip TM5).
 
 import { renderButton, renderFab } from '../../ui/button.mjs';
 import { renderSegmented } from '../../ui/chip.mjs';
-import { formatShortDay } from '../../ui/dates.mjs';
+import { formatDayTitle, formatMonthName } from '../../ui/dates.mjs';
 import { h } from '../../ui/dom.mjs';
 import { renderSearchField, renderTextField } from '../../ui/field.mjs';
 import { renderEmptyState } from '../../ui/list.mjs';
 import { renderSheet } from '../../ui/overlay.mjs';
 import { createVirtualList } from '../../ui/virtual-list.mjs';
-import { PISI_DEFAULT_NOTE_FILTER, PISI_NOTE_FILTERS, getNoteDay, getNotePreview, listNotes } from './list-model.mjs';
+import { PISI_DEFAULT_NOTE_FILTER, PISI_NOTE_FILTERS, countNotes, getDiaryDay, getNoteDay, getNotePreview, listNotes } from './list-model.mjs';
 
 export const PISI_OVERLAY_NEW_NOTE = 'notes-new';
 
@@ -33,6 +34,7 @@ export function createNotesScreen({ project = null, snackbar, onOpenNote, onOpen
     function renderCard(note) {
         const { t, locale, today } = context;
         const day = getNoteDay(note);
+        const diaryDay = note.kind === 'diary' ? getDiaryDay(note) : null;
         const preview = getNotePreview(note);
         return h(
             'button',
@@ -42,13 +44,13 @@ export function createNotesScreen({ project = null, snackbar, onOpenNote, onOpen
                 dataset: { note: note.key, kind: note.kind },
                 onClick: () => onOpenNote({ path: note.key, title: note.title })
             },
-            h('span', { class: 'pisi-note-card-title' }, note.title || t('notes.untitled')),
+            h('span', { class: 'pisi-note-card-title' }, diaryDay ? formatDayTitle(diaryDay, locale, today) : note.title || t('notes.untitled')),
             h('span', { class: `pisi-note-card-preview${preview ? '' : ' pisi-note-card-empty'}` }, preview || t('notes.emptyNote')),
             h(
                 'span',
                 { class: 'pisi-note-card-meta' },
                 note.kind === 'diary' ? h('span', { class: 'pisi-note-card-kind' }, t('notes.kind.diary')) : null,
-                day ? h('span', {}, formatShortDay(day, locale, today)) : null
+                day ? h('span', {}, `${Number(day.slice(8, 10))} ${formatMonthName(day, locale, today)}`) : null
             )
         );
     }
@@ -75,12 +77,12 @@ export function createNotesScreen({ project = null, snackbar, onOpenNote, onOpen
         element.replaceChildren(h('div', { class: 'pisi-notes-top' }, search, filterHost), list.element, empty);
     }
 
-    function drawFilter() {
+    function drawFilter(counts) {
         const { t } = context;
         parts.filterHost.replaceChildren(
             renderSegmented({
                 label: t('notes.filter'),
-                options: PISI_NOTE_FILTERS.map((value) => ({ value, label: t(`notes.filter.${value}`) })),
+                options: PISI_NOTE_FILTERS.map((value) => ({ value, label: t(`notes.filter.${value}`), count: counts[value] })),
                 selected: state.filter,
                 onSelect(value) {
                     state.filter = value;
@@ -95,8 +97,9 @@ export function createNotesScreen({ project = null, snackbar, onOpenNote, onOpen
     function draw() {
         const { t } = context;
         dirty = false;
-        drawFilter();
-        const notes = project ? listNotes({ notes: project.notes.list(), filter: state.filter, query: state.query, search: project.search.query }) : [];
+        const found = project ? listNotes({ notes: project.notes.list(), query: state.query, search: project.search.query }) : [];
+        drawFilter(countNotes(found));
+        const notes = listNotes({ notes: found, filter: state.filter });
         parts.list.setItems(notes);
         parts.list.element.hidden = !notes.length;
         parts.empty.hidden = Boolean(notes.length);

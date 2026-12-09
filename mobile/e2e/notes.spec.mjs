@@ -58,11 +58,11 @@ async function seedDesktopNote(page) {
     return note;
 }
 
-test('Notlar: liste, Türkçe arama ve filtre; kart sade ve bloklar arası boşluklu (G7, G8)', async ({ page }) => {
+test('Notlar: liste, Türkçe arama ve filtre; satır sade ve bloklar arası boşluklu, günlük gününün adıyla (G7, G8, TM5)', async ({ page }) => {
     await openNotes(page);
     await expect(page.locator('.pisi-header-title')).toHaveText('Notlar');
     // The diaries of the days the sample tasks live in are listed too (docs/task-plan.md §3.2.2).
-    await expect(cards(page)).toHaveText(['Işık ve ısı', 'Pisi Mobil', 'Toplantı Notları', '12-11-2026', '14-11-2026', '17-11-2026']);
+    await expect(cards(page)).toHaveText(['Işık ve ısı', 'Pisi Mobil', 'Toplantı Notları', 'Perşembe, 12 Kasım', 'Cumartesi, 14 Kasım', 'Salı, 17 Kasım']);
     await expect(page.locator('[data-note="Toplantı Notları.node"] .pisi-note-card-preview')).toHaveText(
         'Gündem Mobil veri katmanı, masaüstü uyumluluğu ve örnek proje. Kararlar Her yazma tek kuyruktan geçer.'
     );
@@ -79,7 +79,7 @@ test('Notlar: liste, Türkçe arama ve filtre; kart sade ve bloklar arası boşl
     await shot(page, '31-notes-search');
     await page.locator('[data-action="clear-search"]').tap();
     await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
-    await expect(cards(page)).toHaveText(['12-11-2026', '14-11-2026', '17-11-2026']);
+    await expect(cards(page)).toHaveText(['Perşembe, 12 Kasım', 'Cumartesi, 14 Kasım', 'Salı, 17 Kasım']);
     await page.locator('.pisi-notes-filter [data-value="notes"]').tap();
     await expect(cards(page)).toHaveCount(3);
 

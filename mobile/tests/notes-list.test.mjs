@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app/app.mjs';
-import { getNoteDay, getNotePreview, listNotes } from '../src/screens/notes/list-model.mjs';
+import { countNotes, getDiaryDay, getNoteDay, getNotePreview, listNotes } from '../src/screens/notes/list-model.mjs';
 import { createVirtualList } from '../src/ui/virtual-list.mjs';
 import { NOW, TODAY, createMemoryProject, noteFile, paragraph } from './data-helpers.mjs';
 import { createFakePlatform, createFakeStorage, createFakeSystemTheme } from './helpers.mjs';
@@ -61,14 +61,14 @@ afterEach(() => {
 });
 
 describe('Notlar sekmesi', () => {
-    it('notları son değişikliğe göre sıralar; kart sade: başlık, aralıklı önizleme, gün (G7, G8)', async () => {
+    it('notları son değişikliğe göre sıralar; satır sade: başlık, aralıklı önizleme, gün; günlük gününün adıyla (G7, G8, TM5)', async () => {
         await start();
         expect($('.pisi-header-title').textContent).toBe('Notlar');
-        expect(titles()).toEqual(['14-11-2026', 'İstanbul gezisi', 'Işık', 'Boş', 'Plan']);
+        expect(titles()).toEqual(['Cumartesi, 14 Kasım', 'İstanbul gezisi', 'Işık', 'Boş', 'Plan']);
         const card = $('[data-note="Işık.node"]');
         expect(card.querySelector('.pisi-note-card-preview').textContent).toBe('Gündem Mobil veri katmanı');
-        expect(card.querySelector('.pisi-note-card-meta').textContent).toBe('10 Kas');
-        expect($('[data-note="Plan.node"] .pisi-note-card-meta').textContent).toBe('30 Ara 2025');
+        expect(card.querySelector('.pisi-note-card-meta').textContent).toBe('10 Kasım');
+        expect($('[data-note="Plan.node"] .pisi-note-card-meta').textContent).toBe('30 Aralık 2025');
         expect($('[data-note="Boş.node"] .pisi-note-card-preview').textContent).toBe('Boş not');
         expect($(`[data-note="diary/${TODAY}.node"] .pisi-note-card-kind`).textContent).toBe('Günlük');
         // Sabitleme ve süs yok: kartta yalnız üç satır var.
@@ -76,11 +76,11 @@ describe('Notlar sekmesi', () => {
         expect(root.innerHTML).not.toMatch(/pin|sabit/i);
     });
 
-    it('filtre: Tümü, Notlar, Günlükler', async () => {
+    it('filtre: Tümü, Notlar, Günlükler; her birinde kaç not olduğu yazar (TM5)', async () => {
         await start();
-        expect(all('.pisi-notes-filter [role="radio"]').map((option) => option.textContent)).toEqual(['Tümü', 'Notlar', 'Günlükler']);
+        expect(all('.pisi-notes-filter [role="radio"]').map((option) => option.textContent)).toEqual(['Tümü 5', 'Notlar 4', 'Günlükler 1']);
         $('.pisi-notes-filter [data-value="diary"]').click();
-        expect(titles()).toEqual(['14-11-2026']);
+        expect(titles()).toEqual(['Cumartesi, 14 Kasım']);
         expect($('.pisi-notes-filter [data-value="diary"]').getAttribute('aria-checked')).toBe('true');
         $('.pisi-notes-filter [data-value="notes"]').click();
         expect(titles()).toEqual(['İstanbul gezisi', 'Işık', 'Boş', 'Plan']);
@@ -98,6 +98,8 @@ describe('Notlar sekmesi', () => {
         search('xyzzy');
         expect($('[data-notes="empty"] .pisi-empty-title').textContent).toBe('Aramayla eşleşen not yok.');
         search('yürüdüm');
+        // Sayılar aramanın bulduklarını sayar.
+        expect(all('.pisi-notes-filter .pisi-segment-count').map((count) => count.textContent)).toEqual(['1', '0', '1']);
         $('.pisi-notes-filter [data-value="notes"]').click();
         expect(titles()).toEqual([]);
         $('[data-action="clear-search"]').click();
@@ -194,6 +196,14 @@ describe('not listesi kuralları', () => {
         expect(listNotes({ notes, filter: 'diary', query: '  ', search })).toEqual([notes[1]]);
         expect(listNotes({ notes, filter: 'notes', query: 'b', search })).toEqual([]);
         expect(found).toEqual(['b']);
+    });
+
+    it('sayılar filtre başına; günlüğün günü anahtarından gelir (TM5)', () => {
+        expect(countNotes(notes)).toEqual({ all: 2, notes: 1, diary: 1 });
+        expect(countNotes([])).toEqual({ all: 0, notes: 0, diary: 0 });
+        expect(getDiaryDay({ key: 'diary/2026-11-12.node' })).toBe('2026-11-12');
+        expect(getDiaryDay({ key: 'diary/eski.node' })).toBeNull();
+        expect(getDiaryDay({ key: 'Notlar/2026-11-12.node' })).toBeNull();
     });
 
     it('önizleme tek satırdır ve bloklar bitişmez; gün yerel takvim günüdür', () => {

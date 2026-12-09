@@ -103,6 +103,27 @@ button {
     overflow-wrap: anywhere;
 }
 
+/* A tab's own screen: the title is the page's large Garamond heading. */
+.pisi-header-large {
+    min-height: 4.5rem;
+    padding-top: var(--pisi-space-3);
+}
+
+.pisi-header-large .pisi-header-title {
+    font-size: var(--pisi-text-2xl);
+}
+
+@media (max-height: 30rem) {
+    .pisi-header-large {
+        min-height: 3.5rem;
+        padding-top: var(--pisi-space-1);
+    }
+
+    .pisi-header-large .pisi-header-title {
+        font-size: var(--pisi-text-xl);
+    }
+}
+
 .pisi-body {
     position: relative;
     display: flex;

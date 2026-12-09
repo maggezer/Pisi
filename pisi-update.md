@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Mobil: öteki ekranlar Tezhip görünümünde (TM5)
+
+- Notlar, Görevler, Takvim ve Haritalar sekmelerinin başlığı büyük EB Garamond. Arama ve "Görev ekle" kutusuz, altı koyu çizgili;
+  filtreler ve görünüm seçimi küçük büyük harfli yazılar, seçili olan lacivert ve altı altın çift çizgili.
+- Notlar: filtrede her seçeneğin sayısı yazar ("Tümü 6"). Satırlar kartsız; günlük satırı italik gün adıyla ("Perşembe, 12 Kasım"),
+  gün "14 Kasım" biçiminde.
+- Takvim: büyük ay başlığı ve italik yıl, yuvarlak oklar, altın çift cetvel ve badem. Bugün lacivert dolu ve altın halkalı, seçili gün
+  lacivert kenarlı (tarih seçicide de).
+- Görev detayı, sheet'ler, diyaloglar, eşleştirme ekranı ve harita da aynı dile geçti. Davranış değişmedi.
+
 ## 09-12-2026 — Mobil: Pisi'nin köşesi (Tezhip TM4)
 
 - Pisi sekmesinin sağ altındaki köşede artık Pisi oturuyor: arada göz kırpar, kuyruğunu sallar; 5 dakika dokunulmazsa uyur. Ekrana ya

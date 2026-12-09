@@ -332,9 +332,9 @@ export function mountGallery({ root, systemTheme }) {
                     renderSegmented({
                         label: 'Görünüm',
                         options: [
-                            { value: 'today', label: 'Gün' },
-                            { value: 'week', label: 'Hafta' },
-                            { value: 'month', label: 'Ay' }
+                            { value: 'today', label: 'Gün', count: 4 },
+                            { value: 'week', label: 'Hafta', count: 12 },
+                            { value: 'month', label: 'Ay', count: 31 }
                         ],
                         selected: 'week',
                         onSelect: () => {}
@@ -479,7 +479,7 @@ export function mountGallery({ root, systemTheme }) {
                 section(
                     'chrome',
                     'Üst başlık ve alt menü',
-                    frame(renderHeader({ title: 'Pisi', trailing: renderIconButton({ icon: 'settings', label: 'Ayarları aç' }) })),
+                    frame(renderHeader({ title: 'Notlar', large: true, trailing: renderIconButton({ icon: 'settings', label: 'Ayarları aç' }) })),
                     frame(renderHeader({ title: 'Ayarlar', leading: renderIconButton({ icon: 'back', label: 'Geri' }) })),
                     frame(renderBottomNav({ label: 'Ana menü', items: TABS, active: state.tab, onSelect: (tab) => update({ tab }) }))
                 ),

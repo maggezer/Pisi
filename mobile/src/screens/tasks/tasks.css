@@ -42,8 +42,9 @@
 
 .pisi-task-detail-title {
     margin: var(--pisi-space-2) 0 var(--pisi-space-4);
-    font-size: var(--pisi-text-lg);
-    font-weight: 600;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-xl);
+    font-weight: 500;
     line-height: var(--pisi-leading-tight);
     overflow-wrap: anywhere;
 }
@@ -52,12 +53,18 @@
     display: block;
     width: 100%;
     min-height: var(--pisi-touch);
-    padding: var(--pisi-space-2) var(--pisi-space-3);
-    border: 1px solid var(--pisi-border);
-    border-radius: var(--pisi-radius-md);
-    background: var(--pisi-surface);
+    padding: var(--pisi-space-2) 0;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-border);
+    border-radius: 0;
+    background: transparent;
     color: var(--pisi-text);
     resize: none;
+}
+
+.pisi-task-detail-input:focus-visible {
+    border-bottom: 0.125rem solid var(--pisi-accent-text);
+    outline: 0;
 }
 
 .pisi-task-detail-note {
