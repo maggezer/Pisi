@@ -126,6 +126,7 @@ import './map/pisi-map-editing.mjs';
 import './map/pisi-map-clipboard.mjs';
 import './map/pisi-map-keyboard.mjs';
 import './map/pisi-map-touch.mjs';
+import './map/pisi-map-key.mjs';
 import './shell/pisi-tutorial.mjs';
 import './shell/pisi-interaction-regressions.mjs';
 import './runtime.mjs';

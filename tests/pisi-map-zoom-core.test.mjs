@@ -28,3 +28,14 @@ test('geçersiz kamera zoom değeri güvenli biçimde 1 kabul edilir', () => {
         ...PISI_MAP_CONNECTION_BASE_METRICS
     });
 });
+
+test('TD4: harita yakınlaştırması kameranın scale değerinden tam yüzde olarak okunur', async () => {
+    const { getPisiMapZoomPercent } = await import('../renderer/map/pisi-map-zoom-core.mjs');
+    assert.equal(getPisiMapZoomPercent('translate(10px, 40px) scale(1)'), 100);
+    assert.equal(getPisiMapZoomPercent('translate(-3px, 0px) scale(0.375)'), 38);
+    assert.equal(getPisiMapZoomPercent('translate(0px, 0px) scale(2.5)'), 250);
+    assert.equal(getPisiMapZoomPercent(''), 100);
+    assert.equal(getPisiMapZoomPercent('translate(0px, 0px)'), 100);
+    assert.equal(getPisiMapZoomPercent('scale(0)'), 100);
+    assert.equal(getPisiMapZoomPercent(undefined), 100);
+});

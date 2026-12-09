@@ -206,3 +206,16 @@ body.pisi-light-theme .pisi-map-task-dependency-label {
     fill: #a85050;
     stroke: #ffffff;
 }
+
+/* Tezhip (TD4): work state dots in the skin's colours. */
+:root[data-pisi-skin='tezhip'] body .map-node-box.pisi-map-work-blocked,
+:root[data-pisi-skin='tezhip'] body .map-node-box.pisi-map-work-overdue:not(.pisi-map-work-blocked),
+:root[data-pisi-skin='tezhip'] body .pisi-map-status-dot.blocked,
+:root[data-pisi-skin='tezhip'] body .pisi-map-status-dot.overdue {
+    --pisi-map-status-color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-box.pisi-map-work-next,
+:root[data-pisi-skin='tezhip'] body .pisi-map-status-dot.next {
+    --pisi-map-status-color: var(--pisi-theme-map-stream);
+}

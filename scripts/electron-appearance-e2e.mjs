@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { keepPagePromise } from './e2e-cdp.mjs';
+import { createAppearanceMapChecks } from './e2e-appearance-map.mjs';
 
 // A background or occluded test window must still run timers, animation frames and
 // layout at full speed (Windows CI runners keep the window behind other desktops).
@@ -506,10 +507,12 @@ async function openNote(cdp) {
 const toolbarIconSources = (cdp) => cdp.evaluate("Array.from(document.querySelectorAll('[data-pisi-toolbar-icon]')).map((icon) => icon.getAttribute('src'))");
 
 let cdp = null;
+const map = createAppearanceMapChecks({ cdp: () => cdp, projectPath, assert, waitUntil, sleep });
 try {
     cdp = await launch();
     await cdp.request('Page.enable');
     await openNote(cdp);
+    await map.create();
 
     // 1. A fresh device: dark, no skin; Preferences lists the four appearances in order.
     const fresh = await cdp.evaluate(STATE);
@@ -529,6 +532,7 @@ try {
     await cdp.evaluate('window.closePisiCommandCenter()');
     await assertNoTezhipFrame(cdp, 'Koyu');
     await assertNoTezhipEditor(cdp, 'Koyu', 'rgb(245, 176, 65)');
+    await map.assertNoTezhipMap('Koyu');
     if (screenshotDir) await screenshot(cdp, 'app-dark');
 
     // 2. Açık: the light theme as before, no skin.
@@ -538,6 +542,7 @@ try {
     assert(light.bg === '#e7e9ec' && light.accent === '#f39c12', 'the light theme keeps its palette (TV7)', light);
     await assertNoTezhipFrame(cdp, 'Açık');
     await assertNoTezhipEditor(cdp, 'Açık', 'rgb(168, 90, 0)');
+    await map.assertNoTezhipMap('Açık');
     if (screenshotDir) await screenshot(cdp, 'app-light');
 
     // 3. Tezhip: light theme + skin, the §3.2 paper values, readable pairs, the light icon set.
@@ -576,6 +581,7 @@ try {
     await assertTezhipEditor(cdp, 'Tezhip');
     await assertTezhipEditorScroll(cdp);
     await renameNoteOnTab(cdp, 'Toplantı Notları');
+    await map.assertTezhipMap('Tezhip');
     if (screenshotDir) await screenshot(cdp, 'app-tezhip');
 
     // 4. The choice survives a restart.
@@ -598,6 +604,7 @@ try {
     await assertReadable(cdp, night, 'Tezhip gece');
     await assertTezhipFrame(cdp, 'Tezhip gece');
     await assertTezhipEditor(cdp, 'Tezhip gece');
+    await map.assertTezhipMap('Tezhip gece');
     const darkIcons = await toolbarIconSources(cdp);
     assert(darkIcons.length > 0 && darkIcons.every((src) => !src.includes('/light/')), 'Tezhip gece uses the dark toolbar icons', darkIcons);
     if (screenshotDir) await screenshot(cdp, 'app-tezhip-night');
@@ -609,9 +616,10 @@ try {
     assert(back.bodyBackground === darkBackground && back.bg === fresh.bg && back.accent === fresh.accent, 'the dark theme is unchanged', { back, fresh });
     await assertNoTezhipFrame(cdp, 'Koyu again');
     await assertNoTezhipEditor(cdp, 'Koyu again', 'rgb(245, 176, 65)');
+    await map.assertNoTezhipMap('Koyu again');
 
     console.log(
-        '[E2E] Appearance passed: four cards, Tezhip applies the light theme with the skin and its variables (readable, EB Garamond, light icons), survives a restart, Tezhip gece is dark with the skin, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), Koyu and Açık are unchanged.'
+        '[E2E] Appearance passed: four cards, Tezhip applies the light theme with the skin and its variables (readable, EB Garamond, light icons), survives a restart, Tezhip gece is dark with the skin, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), the Tezhip map (paper, cards, hub ring, almond, solid/dashed/dotted lines, key, zoom level, export), Koyu and Açık are unchanged.'
     );
 } finally {
     await stop(cdp);

@@ -254,14 +254,27 @@ function resolvePisiCustomizationValue(key, settings = loadPisiCustomizationSett
     return value;
 }
 
+/** The colour a control shows: under Tezhip a default the skin draws itself is read from the page (TD4). */
+function getPisiCustomizationShownColor(key, settings = loadPisiCustomizationSettings()) {
+    const value = resolvePisiCustomizationValue(key, settings);
+    const root = document.documentElement;
+    const cssVariable = PISI_CUSTOMIZATION_CSS_VARIABLES[key];
+    const skin = normalizePisiSkin(root.dataset.pisiSkin);
+    const explicitKeys = settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS];
+    if (!cssVariable || !isPisiTezhipThemeColor(key, settings?.[key], { skin, explicitKeys, defaultValue: PISI_DEFAULT_CUSTOMIZATION[key] })) return value;
+    const shown = getComputedStyle(root).getPropertyValue(cssVariable).trim();
+    return isValidPisiHexColor(shown) ? shown : value;
+}
+
 function applyPisiCustomizationSettings(settings) {
     const root = document.documentElement;
 
     const skin = normalizePisiSkin(root.dataset.pisiSkin);
 
     for (const [key, cssVariable] of Object.entries(PISI_CUSTOMIZATION_CSS_VARIABLES)) {
-        // Under Tezhip a default color is left to the skin's own variable (TD3: note headings in the text color).
-        if (isPisiTezhipThemeColor(key, settings?.[key], { skin, explicitKeys: settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS] })) {
+        // Under Tezhip a default color is left to the skin's own variable (TD3 note headings, TD4 map colors).
+        const explicitKeys = settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS];
+        if (isPisiTezhipThemeColor(key, settings?.[key], { skin, explicitKeys, defaultValue: PISI_DEFAULT_CUSTOMIZATION[key] })) {
             root.style.removeProperty(cssVariable);
             continue;
         }
@@ -277,7 +290,7 @@ function applyPisiCustomizationSettings(settings) {
 function syncPisiCustomizationInputs(settings, root = document) {
     root.querySelectorAll('[data-pisi-custom-color]').forEach((input) => {
         const key = input.dataset.pisiCustomColor;
-        const value = resolvePisiCustomizationValue(key, settings);
+        const value = getPisiCustomizationShownColor(key, settings);
         if (isValidPisiHexColor(value)) input.value = value;
     });
 
@@ -498,7 +511,7 @@ function getPisiMapEdgeCustomizationColor(edge) {
 
 function getPisiMapEdgeDefaultColor(edge) {
     const key = edge?.type === 'co-level' ? 'mapCoLevelColor' : edge?.type === 'stream' ? 'mapStreamColor' : 'mapDownHubColor';
-    return resolvePisiCustomizationValue(key);
+    return getPisiCustomizationShownColor(key);
 }
 
 function getPisiMapCustomizationContext() {
@@ -612,8 +625,10 @@ function makePisiSelectionHeader(labelText, titleText) {
 
 function renderPisiNodeCustomization(panel, context) {
     const { node, box } = context;
-    const cardColor = isValidPisiHexColor(node.customization?.cardColor) ? node.customization.cardColor : resolvePisiCustomizationValue('mapNodeBoxColor');
-    const titleColor = isValidPisiHexColor(node.customization?.titleColor) ? node.customization.titleColor : resolvePisiCustomizationValue('mapNodeTitleColor');
+    const cardColor = isValidPisiHexColor(node.customization?.cardColor) ? node.customization.cardColor : getPisiCustomizationShownColor('mapNodeBoxColor');
+    const titleColor = isValidPisiHexColor(node.customization?.titleColor)
+        ? node.customization.titleColor
+        : getPisiCustomizationShownColor('mapNodeTitleColor');
 
     const card = makePisiSelectionColorRow('pisi-selected-node-card-color', 'Node box', cardColor);
     const title = makePisiSelectionColorRow('pisi-selected-node-title-color', 'Node box title', titleColor);
@@ -805,6 +820,12 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return applyPisiCustomizationSettings;
+        }
+    },
+    getPisiCustomizationShownColor: {
+        enumerable: true,
+        get() {
+            return getPisiCustomizationShownColor;
         }
     },
     syncPisiCustomizationInputs: {

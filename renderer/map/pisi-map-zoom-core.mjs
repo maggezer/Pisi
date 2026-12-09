@@ -27,4 +27,11 @@ function getPisiMapConnectionMetrics(zoomValue) {
     return metrics;
 }
 
-export { getPisiMapConnectionMetrics, normalizePisiMapRenderZoom, PISI_MAP_CONNECTION_BASE_METRICS };
+/** The zoom of a map board's `translate(…) scale(z)` transform in whole percent; 100 when there is none (TD4). */
+function getPisiMapZoomPercent(transform) {
+    const match = /scale\(\s*([0-9.]+)/.exec(String(transform || ''));
+    const zoom = match ? Number(match[1]) : 1;
+    return Math.round((Number.isFinite(zoom) && zoom > 0 ? zoom : 1) * 100);
+}
+
+export { getPisiMapConnectionMetrics, getPisiMapZoomPercent, normalizePisiMapRenderZoom, PISI_MAP_CONNECTION_BASE_METRICS };

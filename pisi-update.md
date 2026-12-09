@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Masaüstü: Tezhip harita (TD4)
+
+- Tezhip ve Tezhip gece görünümünde harita kâğıt zeminde: düğümler ince kenarlı sade kartlar, başlıkları Garamond. Alt düğümleri olan
+  merkez düğüm lacivert kenarlı ve altın halkalı, seçili düğümün üstünde lacivert badem.
+- Bağlantılar lacivert (hiyerarşi, düz), yeşil (akış, kesik) ve altın (eş düzey, noktalı). Sol altta bağlantı türlerinin açıklaması,
+  sağ altta tek kutuda yakınlaştırma yüzdesi, yakınlaştırma ve geri al/yinele düğmeleri.
+- PNG/PDF dışa aktarma Tezhip'te de kâğıt zeminli ve kesik/noktalı çizgili. Ayarlar'dan harita rengi seçtiysen Tezhip'te de o renk kullanılır.
+- Düzeltme: haritanın PNG/PDF çıktısında ızgara noktaları hiç çizilmiyordu; artık bütün görünümlerde çizilir.
+- Koyu ve Açık görünüm değişmedi.
+
 ## 09-12-2026 — Masaüstü: Tezhip editör (TD3)
 
 - Tezhip ve Tezhip gece görünümünde notun üstünde başlığı Garamond yazıyla, altında altın çift cetvel ve lacivert bademle görünür; üstünde

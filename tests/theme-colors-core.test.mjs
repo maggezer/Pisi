@@ -57,7 +57,20 @@ test('Tezhip başlık rengini kendisi çizer, kullanıcının seçtiği renk ora
     assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', undefined, { skin: 'tezhip' }), true);
     assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#3366cc', { skin: 'tezhip' }), false);
     assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#f5b041', { skin: 'tezhip', explicitKeys: ['nodeHeaderColor'] }), false);
-    // Without the skin every key keeps the theme rule; Tezhip leaves the map card color to TD4.
+    // Without the skin every key keeps the theme rule.
     assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#f5b041', { skin: '' }), false);
-    assert.equal(isPisiTezhipThemeColor('mapNodeBoxColor', '#ffffff', { skin: 'tezhip' }), false);
+    assert.equal(isPisiTezhipThemeColor('mapFontSize', '#ffffff', { skin: 'tezhip' }), false);
+});
+
+test('Tezhip harita kartını ve K7 bağlantı renklerini kendisi çizer; seçilen renk kalır (TD4)', () => {
+    // The map card follows the theme: both theme defaults are Tezhip's.
+    assert.equal(isPisiTezhipThemeColor('mapNodeBoxColor', '#252526', { skin: 'tezhip' }), true);
+    assert.equal(isPisiTezhipThemeColor('mapNodeBoxColor', '#ffffff', { skin: 'tezhip' }), true);
+    assert.equal(isPisiTezhipThemeColor('mapNodeBoxColor', '#dec0de', { skin: 'tezhip' }), false);
+    // The relationship colors and the card title are the user's choice when they differ from the built-in default.
+    assert.equal(isPisiTezhipThemeColor('mapDownHubColor', '#F39C12', { skin: 'tezhip', defaultValue: '#f39c12' }), true);
+    assert.equal(isPisiTezhipThemeColor('mapStreamColor', '#2ecc71', { skin: 'tezhip', defaultValue: '#2ecc71' }), true);
+    assert.equal(isPisiTezhipThemeColor('mapCoLevelColor', '#ff00aa', { skin: 'tezhip', defaultValue: '#34ace0' }), false);
+    assert.equal(isPisiTezhipThemeColor('mapNodeTitleColor', '', { skin: 'tezhip', defaultValue: '#f39c12' }), true);
+    assert.equal(isPisiTezhipThemeColor('mapDownHubColor', '#f39c12', { skin: '', defaultValue: '#f39c12' }), false);
 });
