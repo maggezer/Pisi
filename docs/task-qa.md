@@ -221,8 +221,8 @@ Telefonda Pisi'yi son uygulamalardan kapatıp yeniden açın.
 - [ ] **Açılış (S20):** ek bir dokunuş olmadan Pisi sekmesinde bugünün günlüğü, günün görevleri ve (varsa) "Gecikmiş" grubu görünür. Masaüstünde bugünün günlüğünde gördüğünüz görevlerle aynı görevlerdir.
 - [ ] Pisi sekmesinde bugün tamamlanan görevler (ör. "QA Spor", "QA Geciken") ☑ görünür.
 - [ ] Pisi sekmesinde **Görev ekle** ile "Telefon günlük görevi": görev günün listesinde hemen görünür.
-- [ ] Bugün seçiliyken "Telefon yarın görevi yarın" ekleyin: "Görev eklendi; günü <yarın>." görünür. Görev bugünün listesinde tarih çipiyle durur (yeri bugünün günlüğüdür); tarih çarkında yarını seçince orada da görünür.
-- [ ] Tarih çarkında iki gün sonrasını seçip "Telefon çark görevi" ekleyin: o günün listesinde görünür.
+- [ ] Bugün seçiliyken "Telefon yarın görevi yarın" ekleyin: "Görev eklendi; günü <yarın>." görünür. Görev bugünün listesinde tarih çipiyle durur (yeri bugünün günlüğüdür); gün cetvelinde yarını seçince orada da görünür.
+- [ ] Gün cetvelinde iki gün sonrasını seçip "Telefon çark görevi" ekleyin: o günün listesinde görünür.
 - [ ] Görevler sekmesinden "Telefon görevler sekmesi" ekleyin: görev bugünün günlüğünde durur (görev ayrıntısında **Yer**: "Günlük · <bugün>").
 - [ ] Notlar sekmesinde Not A'yı açın: görev blokları masaüstündeki başlık ve durumla görünür. Bir görevin onay kutusuna dokunup tamamlayın.
 - [ ] Not A'daki bir göreve dokunun: ayrıntıda başlık, durum, öncelik, tarih, saat, tekrar ve hatırlatma **düzenlenebilir** ("Masaüstünde nottan düzenlenir" yazmaz). Önceliği değiştirin.

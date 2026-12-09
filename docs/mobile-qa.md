@@ -130,7 +130,7 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 - [x] **Geri tuşu** (hareketle geri dahil): açık pencere (sheet) varsa yalnız o kapanır; iç içe pencerede (görev detayı → öncelik) önce üstteki kapanır.
 - [x] Alt ekranda (not, harita, Ayarlar) geri bir üst ekrana döner: haritadan açılan not → harita → harita listesi → Pisi.
 - [x] Pisi dışındaki bir sekmede geri Pisi sekmesine götürür; Pisi sekmesinde geri uygulamayı arka plana alır, kapatmaz (yeniden açınca splash görünmez).
-- [x] **Klavye:** Pisi sekmesinde "Görev ekle" alanına dokunun: alan klavyenin üstünde görünür; tarih çarkı klavye açıkken gizlenir, klavye kapanınca geri gelir; sağ üstteki menü düğmesi görünür kalır.
+- [x] **Klavye:** Pisi sekmesinde "Görev ekle" alanına dokunun: alan klavyenin üstünde görünür; alttaki gün cetveli klavye açıkken gizlenir, klavye kapanınca geri gelir; sağ üstteki menü düğmesi görünür kalır.
 - [x] Günlük alanına uzun bir metin yazın: yazılan satır klavyenin altında kalmaz.
 - [x] Uzun bir notun sonuna yazın: imleç biçim çubuğunun ve klavyenin üstünde kalır; biçim çubuğu klavyenin hemen üstündedir.
 - [ ] **Türkçe klavye (Gboard):** günlük alanına, "Görev ekle" alanına ve bir notun paragrafına `ğüşıöçİĞÜŞÖÇ` yazın: bütün harfler girer. Aynı alanlarda bir kelimeyi kaydırarak yazın: kelime girer, öneri şeridi çalışır. Bir harfe uzun basıp açılan menüden aksanlı harfi seçin: harf girer.
@@ -146,9 +146,9 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 
 Önce Ayarlar → Geliştirici → "Örnek proje yükle" ile örnek veriyi yükleyin.
 
-- [x] Başlıkta seçili gün "Cumartesi, 14 Kasım" biçiminde yazar; bugünse yanında "Bugün" etiketi vardır.
-- [x] **Tarih çarkı** (sağ alt köşe): parmakla kaydırınca günler akar ve hafif titreşim hissedilir; ortada duran gün seçilir. Bir güne dokunmak da onu seçer.
-- [x] Çarkta bugün çerçeveli, seçili gün dolu görünür; görevi olan günlerde dolu, günlüğü olan günlerde halka nokta vardır. Ay etiketi Türkçede "Kas", İngilizcede "Nov" yazar.
+- [ ] **Gün cetveli** (ekranın altı, Tezhip TM3): parmakla kaydırınca günler akar ama seçili gün değişmez; bir güne dokunmak onu seçer ve gün cetvelin ortasına kayar. TalkBack seçili günün tam adını ("Cumartesi, 14 Kasım") ekranın başlığı olarak okur.
+- [ ] Cetvelde bugün lacivert dolu ve altın halkalı, seçili gün lacivert kenarlı görünür; görevi olan günlerde dolu, günlüğü olan günlerde halka nokta vardır; açık görevi kalmış geçmiş günün ("Kira ödemesi", 12 Kasım) altında kırmızı çizgi vardır.
+- [ ] Cetvelin solundaki ay adı Türkçede "Kasım", İngilizcede "November" yazar ve dokununca tarih seçici açılır. Başka bir gün seçiliyken yanında "Bugün" düğmesi görünür ve bugüne döndürür. Sağ alttaki çeyrek daire (Pisi'nin köşesi) şimdilik boştur; telefon yatayken ve yazı %130'dayken cetvelin düğmeleri köşeye binmez.
 - [x] İçerik alanında sağa/sola kaydırmak günü değiştirir; yukarı/aşağı kaydırmak yalnız sayfayı kaydırır. Günlük alanına yazarken kaydırma günü değiştirmez.
 - [x] Başlığa dokununca tarih seçici açılır; başka bir gün seçilince kapanır. Başka gündeyken "Bugüne dön" görünür ve bugüne getirir.
 - [x] **Günlük:** boşken "Bugün neler oldu?" ipucu görünür. Yazıp bir saniye bekleyin, uygulamayı tamamen kapatıp açın: metin durur. Yazar yazmaz ana ekrana çıkıp uygulamayı kapatın: metin yine durur.

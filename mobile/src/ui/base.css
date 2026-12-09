@@ -229,10 +229,9 @@ button {
     display: contents;
 }
 
-/* The snackbar stays clear of the menu button and the date wheel. */
+/* The snackbar sits over the day ruler and the corner at its end (screens/pisi/pisi.css). */
 .pisi-shell-home .pisi-floating {
-    right: 8.75rem;
-    bottom: calc(5rem + var(--pisi-safe-bottom));
+    bottom: calc(9.5rem + var(--pisi-safe-bottom));
     align-items: stretch;
 }
 
@@ -273,15 +272,6 @@ button {
     flex-direction: column;
     gap: var(--pisi-space-4);
     min-height: 100%;
-}
-
-.pisi-day-today {
-    padding: var(--pisi-space-1) var(--pisi-space-3);
-    border-radius: var(--pisi-radius-full);
-    background: var(--pisi-accent-soft);
-    color: var(--pisi-accent-text);
-    font-size: var(--pisi-text-sm);
-    font-weight: 600;
 }
 
 @media (prefers-reduced-motion: reduce) {

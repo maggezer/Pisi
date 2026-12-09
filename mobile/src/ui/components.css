@@ -667,7 +667,7 @@ textarea.pisi-field-input {
     text-decoration: line-through;
 }
 
-/* ===== Day dots (date wheel, date picker and Calendar tab) ===== */
+/* ===== Day dots (day ruler, date picker and Calendar tab) ===== */
 
 .pisi-day-dots {
     display: flex;

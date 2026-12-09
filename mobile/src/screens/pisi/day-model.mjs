@@ -11,7 +11,7 @@ import { PISI_TASK_REPEATS, normalizePisiTaskDay } from '../../../../shared/task
 import { getPisiTaskCalendarSummary, getPisiTaskStateOnDay, listPisiDiaryTaskIds } from '../../../../shared/task-diary.mjs';
 import { isoToDate, shiftIsoDate } from '../../ui/dates.mjs';
 
-export const PISI_WHEEL_RADIUS = 45;
+export const PISI_RULER_RADIUS = 45;
 const MONTH_NAMES = Object.keys(PISI_TURKISH_MONTHS);
 
 /** `HH:mm` of a task that is due at a time of day, else null. */
@@ -60,16 +60,21 @@ export function groupDayTasks(tasks, { selectedDate }) {
     return groups;
 }
 
-/** Days that get a dot on the date wheel and in the date picker: open tasks on that day (the calendar's rule), and a diary file. */
+/** Days that get a dot on the day ruler and in the date picker: open tasks on that day (the calendar's rule), and a diary file. */
 export function getDayMarks(tasks, diaryDates) {
     const taskDays = new Set();
     for (const [day, entry] of getPisiTaskCalendarSummary(tasks)) if (entry.open > 0) taskDays.add(day);
     return { tasks: taskDays, diary: new Set(diaryDates) };
 }
 
-/** The days on the wheel: `radius` days on each side of `anchor`, oldest first. */
-export function getWheelDays(anchor, radius = PISI_WHEEL_RADIUS) {
+/** The days on the day ruler: `radius` days on each side of `anchor`, oldest first. */
+export function getRulerDays(anchor, radius = PISI_RULER_RADIUS) {
     return Array.from({ length: radius * 2 + 1 }, (_, index) => shiftIsoDate(anchor, index - radius));
+}
+
+/** A late day: before `today` and still holding an open task (the calendar's dot, `getDayMarks`). */
+export function isLateDay(isoDate, { today, marks }) {
+    return isoDate < today && Boolean(marks?.tasks?.has(isoDate));
 }
 
 /**

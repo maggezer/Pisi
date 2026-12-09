@@ -1,7 +1,7 @@
 /*
- * The Pisi tab (docs/mobile-plan.md M5, docs/design-plan.md TM2): a top row
- * with the date button and the menu button, the diary, the tasks under their
- * ruled heading and the diagonal date wheel in the bottom right corner. Colours and sizes come from
+ * The Pisi tab (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3): the
+ * menu button at the top right, the diary, the tasks under their ruled
+ * heading and the day ruler along the bottom with Pisi's corner at its end. Colours and sizes come from
  * ui/tokens.css; the task row, the day dots and the date picker are shared
  * components (ui/components.css, ui/overlays.css).
  */
@@ -16,51 +16,15 @@
     overflow: hidden;
 }
 
-/* ===== Top row: the selected day and the menu ===== */
+/* ===== The menu button, floating at the top right beside the diary's label ===== */
 
 .pisi-home-header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--pisi-space-2);
-    min-height: 4.5rem;
-    padding: var(--pisi-space-2) var(--pisi-space-3) var(--pisi-space-1) var(--pisi-space-4);
-}
-
-/* The day's controls wrap among themselves; the menu button keeps the top right corner at any font size. */
-.pisi-home-day {
-    display: flex;
-    flex: 1;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 var(--pisi-space-2);
-    min-width: 0;
-    padding-top: var(--pisi-space-1);
-}
-
-/* The day as a small-caps label; it opens the date picker (TM3 moves it to the day ruler). */
-.pisi-home-date {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--pisi-space-1);
-    min-width: 0;
-    min-height: var(--pisi-touch);
-    padding: 0 var(--pisi-space-1) 0 0;
-    border: 0;
-    border-radius: var(--pisi-radius-sm);
-    background: transparent;
-    color: var(--pisi-muted);
-    font-family: var(--pisi-font-display);
-    font-size: var(--pisi-text-md);
-    font-variant: small-caps;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    line-height: var(--pisi-leading-tight);
-    text-align: start;
-}
-
-.pisi-home-date .pisi-icon {
-    width: 1rem;
-    height: 1rem;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    padding: var(--pisi-space-3) var(--pisi-space-4) 0 0;
+    pointer-events: none;
 }
 
 /* The menu button at the top right (design-plan K3): an ink circle with the cat, a ring of paper and a thin gold ring. */
@@ -71,7 +35,6 @@
     justify-content: center;
     width: 3.25rem;
     height: 3.25rem;
-    margin: var(--pisi-space-1) var(--pisi-space-1) 0 0;
     padding: 0;
     border: 1px solid var(--pisi-primary-edge);
     border-radius: var(--pisi-radius-full);
@@ -80,6 +43,7 @@
         0 0 0 0.1875rem var(--pisi-bg),
         0 0 0 0.25rem var(--pisi-ornament);
     color: var(--pisi-on-primary);
+    pointer-events: auto;
 }
 
 .pisi-launcher:active {
@@ -88,13 +52,13 @@
 
 /* ===== Content ===== */
 
-/* The bottom padding lets the last row scroll clear of the wheel. */
+/* The bottom padding lets the last row scroll clear of the corner, which rises above the ruler (TV6). */
 .pisi-home-scroll {
     flex: 1;
     min-height: 0;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: var(--pisi-space-2) var(--pisi-space-4) calc(15rem + var(--pisi-safe-bottom));
+    padding: var(--pisi-space-3) var(--pisi-space-4) var(--pisi-space-7);
 }
 
 .pisi-home-scroll[data-enter] > * {
@@ -121,8 +85,12 @@
     line-height: var(--pisi-leading-tight);
 }
 
+/* The diary's label shares its line with the menu button (as tall as it, and clear of it). */
 .pisi-home-heading-diary {
-    margin: 0 0 var(--pisi-space-1);
+    display: flex;
+    align-items: center;
+    min-height: 3.25rem;
+    margin: 0 4.5rem var(--pisi-space-1) 0;
     color: var(--pisi-muted);
     font-family: var(--pisi-font-display);
     font-size: var(--pisi-text-md);
@@ -364,8 +332,8 @@
     border: 1px solid var(--pisi-accent-text);
 }
 
-/* While the keyboard is open the wheel would ride on it and cover the field being typed in (ui/keyboard.mjs). The menu button is at the top and stays. */
-[data-keyboard='open'] .pisi-wheel {
+/* While the keyboard is open the ruler would ride on it and cover the field being typed in (ui/keyboard.mjs). The menu button is at the top and stays. */
+[data-keyboard='open'] .pisi-ruler {
     display: none;
 }
 
@@ -407,133 +375,183 @@
 }
 
 /*
- * ===== Date wheel =====
- * A corner triangle 14rem high; its long side leans 60 degrees. The strip of
- * days is a horizontal scroller as long as that side, turned around its right
- * end, which sits on the top right corner of the triangle. Each day is turned
- * back so that its number stands upright.
+ * ===== Day ruler (day-ruler.mjs, design-plan TM3) =====
+ * The month's name and "Today" over a gold double rule, then the strip of
+ * days. The rule runs on under the corner on the right, a quarter circle
+ * that is Pisi's place (TM4); the strip and the controls stop at it.
  */
 
-.pisi-wheel {
+.pisi-ruler {
+    --pisi-corner: 8.5rem;
+
+    position: relative;
+    flex: none;
+    padding-bottom: var(--pisi-safe-bottom);
+    background: var(--pisi-bg);
+}
+
+.pisi-ruler-corner {
     position: absolute;
     right: 0;
     bottom: 0;
     z-index: 1;
-    width: 8.1rem;
-    height: 14rem;
-    pointer-events: none;
-}
-
-.pisi-wheel-corner {
-    position: absolute;
-    inset: 0;
+    width: var(--pisi-corner);
+    height: var(--pisi-corner);
+    border-top: var(--pisi-rule-double) double var(--pisi-ornament);
+    border-left: var(--pisi-rule-double) double var(--pisi-ornament);
+    border-top-left-radius: 100%;
     background: var(--pisi-surface-2);
-    clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
 
-.pisi-wheel-track {
-    position: absolute;
-    top: -1.5rem;
-    right: 0;
+.pisi-ruler-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    width: 16.2rem;
-    height: 3rem;
-    padding: 0 6.6rem;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior: contain;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
-    touch-action: pan-x;
-    pointer-events: auto;
-    /* The accent line the days sit on. */
-    background: linear-gradient(transparent calc(50% - 1px), var(--pisi-accent-text) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
-    transform: rotate(-60deg);
-    transform-origin: right center;
+    gap: 0 var(--pisi-space-2);
+    padding: 0 calc(var(--pisi-corner) + var(--pisi-space-1)) 0 var(--pisi-space-4);
 }
 
-.pisi-wheel-track::-webkit-scrollbar {
+/* The month as a small-caps label; it opens the date picker. */
+.pisi-ruler-month {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pisi-space-1);
+    min-width: 0;
+    min-height: var(--pisi-touch);
+    padding: 0 var(--pisi-space-1) 0 0;
+    border: 0;
+    border-radius: var(--pisi-radius-sm);
+    background: transparent;
+    color: var(--pisi-muted);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-md);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: var(--pisi-leading-tight);
+    text-align: start;
+}
+
+.pisi-ruler-month .pisi-icon {
+    width: 1rem;
+    height: 1rem;
+}
+
+/* "Today": a small lapis pill, shown while another day is selected. Its touch area is the full 48 dp. */
+.pisi-ruler-today {
+    position: relative;
+    min-height: var(--pisi-touch);
+    padding: 0 var(--pisi-space-3);
+    border: 0;
+    background: transparent;
+    color: var(--pisi-accent-text);
+    font-size: var(--pisi-text-sm);
+    font-weight: 600;
+}
+
+.pisi-ruler-today::before {
+    position: absolute;
+    inset: 0.625rem 0;
+    border: 1px solid var(--pisi-accent-text);
+    border-radius: var(--pisi-radius-full);
+    content: '';
+}
+
+.pisi-ruler-today[hidden] {
     display: none;
 }
 
-.pisi-wheel-day {
-    display: grid;
+.pisi-ruler-track {
+    position: relative;
+    display: flex;
+    margin-right: var(--pisi-corner);
+    padding: var(--pisi-space-2) 0 var(--pisi-space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* The days fade out at both ends of the strip instead of being cut off. Only the mask's opacity counts, not its colour. */
+    mask-image: linear-gradient(to right, transparent, var(--pisi-text) 1.5rem, var(--pisi-text) calc(100% - 1.5rem), transparent);
+}
+
+.pisi-ruler-track::-webkit-scrollbar {
+    display: none;
+}
+
+.pisi-ruler-day {
+    position: relative;
+    display: flex;
     flex: none;
-    place-items: center;
-    width: 3rem;
-    height: 3rem;
-    padding: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: var(--pisi-touch);
+    padding: 0 var(--pisi-space-1) 0.5rem;
     border: 0;
-    border-radius: var(--pisi-radius-full);
+    border-radius: var(--pisi-radius-md);
     background: transparent;
     color: var(--pisi-muted);
     scroll-snap-align: center;
 }
 
-.pisi-wheel-face {
-    position: relative;
+.pisi-ruler-weekday {
+    font-size: var(--pisi-text-xs);
+    line-height: var(--pisi-leading-tight);
+}
+
+.pisi-ruler-face {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.5rem;
+    height: 2.5rem;
     border: 0.125rem solid transparent;
-    border-radius: var(--pisi-radius-md);
-    background: var(--pisi-surface);
-    box-shadow: var(--pisi-shadow-1);
-    font-size: var(--pisi-text-sm);
+    border-radius: var(--pisi-radius-full);
+    color: var(--pisi-text);
+    font-size: var(--pisi-text-lg);
     font-variant-numeric: tabular-nums;
+}
+
+/* Today: lapis filled, ringed in paper and gold. The selected day: a lapis edge. Today when selected has both. */
+.pisi-ruler-day[aria-current='date'] .pisi-ruler-weekday {
+    color: var(--pisi-accent-text);
     font-weight: 700;
-    transform: rotate(60deg);
-    transition:
-        background-color var(--pisi-motion-fast) var(--pisi-ease),
-        transform var(--pisi-motion-fast) var(--pisi-ease);
 }
 
-.pisi-wheel-face .pisi-day-dots {
-    position: absolute;
-    bottom: 0.0625rem;
-}
-
-.pisi-wheel-face .pisi-day-dot {
-    width: 0.25rem;
-    height: 0.25rem;
-}
-
-/* Today: a ring. The selected day: filled and larger. Today when selected has both. */
-.pisi-wheel-day[aria-current='date'] .pisi-wheel-face {
-    border-color: var(--pisi-accent-text);
-    color: var(--pisi-text);
-}
-
-.pisi-wheel-day-centred .pisi-wheel-face {
-    color: var(--pisi-text);
-    transform: rotate(60deg) scale(1.1);
-}
-
-.pisi-wheel-day[aria-pressed='true'] .pisi-wheel-face {
+.pisi-ruler-day[aria-current='date'] .pisi-ruler-face {
     background: var(--pisi-accent);
-    box-shadow: var(--pisi-shadow-2);
+    box-shadow:
+        0 0 0 0.125rem var(--pisi-bg),
+        0 0 0 0.1875rem var(--pisi-ornament);
     color: var(--pisi-on-accent);
-    transform: rotate(60deg) scale(1.2);
 }
 
-.pisi-wheel-day[aria-pressed='true'] .pisi-day-dot-tasks {
-    background: var(--pisi-on-accent);
+.pisi-ruler-day[aria-pressed='true'] .pisi-ruler-face {
+    border-color: var(--pisi-accent-text);
+    font-weight: 700;
 }
 
-.pisi-wheel-day[aria-pressed='true'] .pisi-day-dot-diary {
+.pisi-ruler-day[aria-current='date'][aria-pressed='true'] .pisi-ruler-face {
     border-color: var(--pisi-on-accent);
 }
 
-.pisi-wheel-month {
+/* A late day: an open task on a day gone by. A red line under the day; its name says it too. */
+.pisi-ruler-day-late::after {
     position: absolute;
-    right: var(--pisi-space-3);
-    bottom: calc(var(--pisi-space-3) + var(--pisi-safe-bottom));
-    color: var(--pisi-accent-text);
-    font-size: var(--pisi-text-xl);
-    font-weight: 800;
-    line-height: 1;
+    right: 0.5rem;
+    bottom: 0.125rem;
+    left: 0.5rem;
+    height: 0.125rem;
+    border-radius: var(--pisi-radius-full);
+    background: var(--pisi-danger-text);
+    content: '';
+}
+
+/* Landscape: the screen is short, the corner smaller. */
+@media (max-height: 30rem) {
+    .pisi-ruler {
+        --pisi-corner: 6rem;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -541,7 +559,6 @@
         animation: none;
     }
 
-    .pisi-wheel-face,
     .pisi-task-group-toggle .pisi-icon {
         transition: none;
     }

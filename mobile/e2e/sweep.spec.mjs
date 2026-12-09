@@ -119,7 +119,7 @@ test('geri tuşu: sheet, alt ekran ve sekme sırasıyla kapanır; Pisi sekmesind
     expect(await where()).toBe('pisi');
 });
 
-test('klavye: yazılan alan klavyenin altında kalmaz; tarih çarkı ve alt menü klavye açıkken çekilir, üstteki menü düğmesi kalır', async ({ page }) => {
+test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü klavye açıkken çekilir, üstteki menü düğmesi kalır', async ({ page }) => {
     await openSampleProject(page);
     // The keyboard is stood in for by a shorter window, as Android makes it with Keyboard.resize: native.
     const keyboard = { width: PORTRAIT.width, height: 470 };
@@ -133,8 +133,8 @@ test('klavye: yazılan alan klavyenin altında kalmaz; tarih çarkı ve alt men�
     await page.setViewportSize(keyboard);
     await expect.poll(keyboardOpen).toBe('open');
     await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(keyboard.height);
-    // The wheel steps aside; the menu button is at the top (design-plan K3) and stays.
-    await expect(page.locator('.pisi-wheel')).toBeHidden();
+    // The ruler and the corner step aside (TV6); the menu button is at the top (design-plan K3) and stays.
+    await expect(page.locator('.pisi-ruler')).toBeHidden();
     await expect(page.locator('[data-action="launcher"]')).toBeVisible();
     await page.keyboard.type('klavyenin üstünde');
     await expect(add).toHaveValue('klavyenin üstünde');
@@ -142,6 +142,7 @@ test('klavye: yazılan alan klavyenin altında kalmaz; tarih çarkı ve alt men�
     await page.setViewportSize(PORTRAIT);
     await expect.poll(keyboardOpen).toBeNull();
     await expect(page.locator('[data-action="launcher"]')).toBeVisible();
+    await expect(page.locator('.pisi-ruler')).toBeVisible();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Delete');
 
@@ -241,4 +242,50 @@ test.describe('hareket azaltma açıkken', () => {
         await page.locator('[data-action="launcher"]').tap();
         expect(await movingElements(page)).toEqual([]);
     });
+});
+
+test('gün cetveli: dik ve yatay ekranda, %130 yazıda kontroller köşeye ve birbirine binmez (TV6)', async ({ page }) => {
+    await openSampleProject(page);
+    const layout = () =>
+        page.evaluate(() => {
+            const box = (element) => element.getBoundingClientRect();
+            const corner = box(document.querySelector('.pisi-ruler-corner'));
+            const controls = [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden]), .pisi-ruler-track')].map(box);
+            const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+            const scroll = box(document.querySelector('[data-home="scroll"]'));
+            return {
+                // Nothing on the ruler reaches into the corner's square.
+                intoCorner: controls.filter((control) => control.right > corner.left + 1 && control.bottom > corner.top + 1).length,
+                crossing: controls.some((a, index) => controls.slice(index + 1).some((b) => overlaps(a, b))),
+                room: scroll.height
+            };
+        });
+    await page.locator('[data-ruler="track"] [data-date="2026-11-12"]').tap();
+    for (const [name, viewport, fontSize] of [
+        ['dik', PORTRAIT, ''],
+        ['dik %130', PORTRAIT, '130%'],
+        ['yatay', LANDSCAPE, ''],
+        ['yatay %130', LANDSCAPE, '130%']
+    ]) {
+        await page.setViewportSize(viewport);
+        await page.evaluate((size) => (document.documentElement.style.fontSize = size), fontSize);
+        const result = await layout();
+        expect(result.intoCorner, name).toBe(0);
+        expect(result.crossing, name).toBe(false);
+        expect(result.room, name).toBeGreaterThanOrEqual(120);
+        // The selected day stays in view after the strip changes width.
+        await expect
+            .poll(
+                () =>
+                    page.locator('[data-ruler="track"]').evaluate((track) => {
+                        const item = track.querySelector('[aria-pressed="true"]').getBoundingClientRect();
+                        const strip = track.getBoundingClientRect();
+                        return item.left >= strip.left && item.right <= strip.right;
+                    }),
+                { message: name }
+            )
+            .toBe(true);
+        expect(await overflowsSideways(page), name).toBe(false);
+    }
+    await shot(page, '94-landscape-ruler-font-130');
 });

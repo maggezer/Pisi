@@ -1,11 +1,11 @@
 // The Pisi tab, the start screen: the selected day's diary and tasks, the
-// date wheel in the corner and the menu button in the top right
-// (docs/mobile-plan.md M5, docs/design-plan.md TM2). The
+// day ruler along the bottom and the menu button in the top right
+// (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3). The
 // tasks are the day's diary section, shown as soon as the app opens without
 // another tap (docs/task-plan.md §1.3, G8); a late task stays on its own day.
 //
 // Unlike the other screens it is built once and then updated in place: the
-// diary is typed into directly and the wheel is scrolled, and neither would
+// diary is typed into directly and the ruler is scrolled, and neither would
 // survive being drawn again from scratch. Tasks come from the shared task
 // controller, which reads `.pisi/tasks.json` directly, and the diary from the
 // day's own file, so the screen fills before the project index has been built.
@@ -18,12 +18,11 @@
 import { getPisiDiaryDateFromFileName, getPisiDiaryNodeKey, PISI_DIARY_FOLDER } from '../../../../shared/diary-rules.mjs';
 import { baseName, parentKey } from '../../data/drivers/keys.mjs';
 import { PisiReadOnlyError } from '../../data/json-file.mjs';
-import { renderButton } from '../../ui/button.mjs';
 import { renderDatePicker } from '../../ui/date-picker.mjs';
 import { formatDayTitle, formatShortDay, shiftIsoDate, shiftMonth } from '../../ui/dates.mjs';
 import { h } from '../../ui/dom.mjs';
 import { icon } from '../../ui/icons.mjs';
-import { createDateWheel } from './date-wheel.mjs';
+import { createDayRuler } from './day-ruler.mjs';
 import { getDayMarks, groupDayTasks, mergeDiaryText, parseTaskDraft } from './day-model.mjs';
 import { createDiaryAutosave } from './diary-autosave.mjs';
 import { createDiarySection } from './diary-section.mjs';
@@ -89,7 +88,7 @@ export function createPisiScreen({
             if (typeof result?.text === 'string') onDisk.set(job.date, result.text);
             if (result?.created && !state.diaryDates.includes(job.date)) {
                 state.diaryDates = [...state.diaryDates, job.date];
-                if (!destroyed) drawWheel();
+                if (!destroyed) drawRuler();
             }
         },
         onError(error, job) {
@@ -117,6 +116,11 @@ export function createPisiScreen({
         legendDiary: context.t('date.legendDiary')
     });
 
+    function openDatePicker() {
+        state.pickerMonth = null;
+        onOpenOverlay(PISI_OVERLAY_DATE);
+    }
+
     function selectDate(isoDate, direction = null) {
         if (isoDate === context.selectedDate) return;
         parts.scroll.dataset.enter = direction ?? (isoDate > context.selectedDate ? 'next' : 'previous');
@@ -125,16 +129,11 @@ export function createPisiScreen({
 
     // ----- drawing -----
 
+    // The screen's heading names the selected day for screen readers only (design-plan K2); the ruler shows it.
     function drawHeader() {
-        const { t, locale, selectedDate, today } = context;
-        const title = formatDayTitle(selectedDate, locale, today);
-        // The screen's heading names the day for screen readers; the date button shows it as a small label (K2).
-        parts.time.textContent = title;
+        const { locale, selectedDate, today } = context;
+        parts.time.textContent = formatDayTitle(selectedDate, locale, today);
         parts.time.setAttribute('datetime', selectedDate);
-        parts.dateLabel.textContent = title;
-        parts.dateButton.setAttribute('aria-label', t('pisi.pickDateLabel', { date: title }));
-        parts.todayBadge.hidden = selectedDate !== today;
-        parts.goToday.hidden = selectedDate === today;
     }
 
     // A task row names the note the task lives in; a task of a diary needs no name there.
@@ -172,9 +171,14 @@ export function createPisiScreen({
         parts.addRow.setReadOnly(tasks.isReadOnly() || !tasks.isLoaded());
     }
 
-    function drawWheel() {
-        const { locale, selectedDate, today } = context;
-        parts.wheel.show({ selected: selectedDate, today, locale, marks: marks(), labels: dayLabels() });
+    function drawRuler() {
+        const { t, locale, selectedDate, today } = context;
+        const labels = {
+            ...dayLabels(),
+            late: t('date.hasLateTasks'),
+            pickDate: t('pisi.pickDateLabel', { date: formatDayTitle(selectedDate, locale, today) })
+        };
+        parts.ruler.show({ selected: selectedDate, today, locale, marks: marks(), labels });
     }
 
     function describeDraft(text) {
@@ -191,35 +195,8 @@ export function createPisiScreen({
 
     function build() {
         const { t } = context;
-        parts?.wheel.destroy();
+        parts?.ruler.destroy();
         const time = h('time');
-        const dateLabel = h('span', { class: 'pisi-home-date-text' });
-        const dateButton = h(
-            'button',
-            {
-                type: 'button',
-                class: 'pisi-home-date',
-                'aria-haspopup': 'dialog',
-                dataset: { action: 'pick-date' },
-                onClick() {
-                    state.pickerMonth = null;
-                    onOpenOverlay(PISI_OVERLAY_DATE);
-                }
-            },
-            dateLabel,
-            icon('chevron-down')
-        );
-        const todayBadge = h('span', { class: 'pisi-day-today' }, t('pisi.today'));
-        const goToday = renderButton({
-            label: t('pisi.goToday'),
-            variant: 'text',
-            icon: 'undo',
-            dataset: { action: 'go-today' },
-            onClick: () => {
-                selectDate(context.today);
-                dateButton.focus();
-            }
-        });
         const diary = createDiarySection({
             t,
             onInput(text) {
@@ -252,12 +229,11 @@ export function createPisiScreen({
         scroll.addEventListener('touchend', onTouchEnd, { passive: true });
         scroll.addEventListener('touchcancel', () => (swipe = null), { passive: true });
 
-        const wheel = createDateWheel({
-            label: t('pisi.wheel'),
-            setTimer,
-            clearTimer,
-            onTick: () => platform.haptic(),
-            onSelect: (day) => selectDate(day)
+        const ruler = createDayRuler({
+            label: t('pisi.ruler'),
+            onSelect: (day) => selectDate(day),
+            onPickDate: openDatePicker,
+            onToday: () => selectDate(context.today)
         });
         const launcher = h(
             'button',
@@ -272,13 +248,10 @@ export function createPisiScreen({
             icon('pisi')
         );
         const title = h('h1', { class: 'pisi-visually-hidden', dataset: { home: 'title' } }, time);
-        parts = { dateLabel, time, dateButton, todayBadge, goToday, diary, addRow, groups, openCount, scroll, wheel };
-        // The menu button sits at the top right (design-plan K3): it is the one control of the screen that is not in its lower half.
-        element.replaceChildren(
-            h('header', { class: 'pisi-home-header' }, title, h('div', { class: 'pisi-home-day' }, dateButton, todayBadge, goToday), launcher),
-            scroll,
-            wheel.element
-        );
+        parts = { time, diary, addRow, groups, openCount, scroll, ruler };
+        // The menu button floats at the top right, beside the diary's label (design-plan K3): it is the one control of the screen that is not in its
+        // lower half. The day's controls are on the ruler (K2).
+        element.replaceChildren(h('header', { class: 'pisi-home-header' }, title, launcher), scroll, ruler.element);
     }
 
     // ----- swipe -----
@@ -374,7 +347,7 @@ export function createPisiScreen({
         } catch (error) {
             onError(error);
         }
-        if (!destroyed) drawWheel();
+        if (!destroyed) drawRuler();
     }
 
     async function addTask(text) {
@@ -395,14 +368,14 @@ export function createPisiScreen({
     });
     const stopTasks = tasks.subscribe(() => {
         if (destroyed) return;
-        // A task joining a day creates that day's diary (docs/task-plan.md §3.2.2): the wheel marks it.
+        // A task joining a day creates that day's diary (docs/task-plan.md §3.2.2): the ruler marks it.
         if (state.opened) void reloadDiaryDates();
         if (!context || !element.isConnected) {
             tasksDirty = true;
             return;
         }
         drawTasks();
-        drawWheel();
+        drawRuler();
     });
 
     return {
@@ -421,7 +394,7 @@ export function createPisiScreen({
             tasksDirty = false;
             drawHeader();
             drawTasks();
-            drawWheel();
+            drawRuler();
         },
 
         /** After the project has been opened: reads the diary days and the selected day. The task controller reads the tasks. */
@@ -449,9 +422,9 @@ export function createPisiScreen({
             await Promise.all([reloadDiaryDates(), shown ? readDay(date) : null]);
         },
 
-        /** The screen is in the document again (the tab was opened): the wheel and the diary height need its layout. */
+        /** The screen is in the document again (the tab was opened): the ruler and the diary height need its layout. */
         attach() {
-            parts?.wheel.recentre();
+            parts?.ruler.recentre();
             parts?.diary.fit();
         },
 
@@ -501,7 +474,7 @@ export function createPisiScreen({
             stopDeferred?.();
             autosave.cancel();
             lease?.release();
-            parts?.wheel.destroy();
+            parts?.ruler.destroy();
         }
     };
 }
