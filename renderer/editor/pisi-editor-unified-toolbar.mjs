@@ -22,7 +22,12 @@ function normalizePisiToolbarIconTheme(theme) {
         : 'dark';
 }
 
-function getPisiToolbarIconPath(name, theme = document.documentElement.dataset.pisiTheme) {
+// Tezhip uses the light icon set under the light theme (docs/design-plan.md §3.4), so the default asks the shell.
+function getPisiActiveToolbarIconTheme() {
+    return isPisiLightTheme() ? 'light' : 'dark';
+}
+
+function getPisiToolbarIconPath(name, theme = getPisiActiveToolbarIconTheme()) {
     const normalized = normalizePisiToolbarIconTheme(theme);
     const root = normalized === 'light' ? PISI_TOOLBAR_LIGHT_ICON_ROOT : PISI_TOOLBAR_ICON_ROOT;
     return `${root}/${name}.svg`;
@@ -37,7 +42,7 @@ function pisiToolbarTranslate(value) {
     return window.pisiT?.(value) ?? String(value ?? '');
 }
 
-function syncPisiToolbarIconTheme(root = document, theme = document.documentElement.dataset.pisiTheme) {
+function syncPisiToolbarIconTheme(root = document, theme = getPisiActiveToolbarIconTheme()) {
     const normalized = normalizePisiToolbarIconTheme(theme);
 
     root.querySelectorAll('[data-pisi-toolbar-icon]').forEach((icon) => {

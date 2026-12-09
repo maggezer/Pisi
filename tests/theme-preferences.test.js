@@ -12,13 +12,16 @@ const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 let themeColorsCore = null;
+let skinCore = null;
 test.before(async () => {
     themeColorsCore = await import(pathToFileURL(path.join(root, 'renderer/shell/pisi-theme-colors-core.mjs')).href);
+    skinCore = await import(pathToFileURL(path.join(root, 'renderer/shell/pisi-skin-core.mjs')).href);
 });
 
 function loadCustomizationRuntime(initialStorage = {}) {
     const storage = new Map(Object.entries(initialStorage));
     const cssVariables = new Map();
+    const events = [];
     const documentElement = {
         dataset: {},
         style: {
@@ -40,7 +43,9 @@ function loadCustomizationRuntime(initialStorage = {}) {
         getElementById() {
             return null;
         },
-        dispatchEvent() {}
+        dispatchEvent(event) {
+            events.push(event);
+        }
     };
     const context = {
         console,
@@ -52,11 +57,20 @@ function loadCustomizationRuntime(initialStorage = {}) {
             },
             setItem(key, value) {
                 storage.set(key, String(value));
+            },
+            removeItem(key) {
+                storage.delete(key);
             }
         },
-        CustomEvent: class CustomEvent {},
+        CustomEvent: class CustomEvent {
+            constructor(type, init = {}) {
+                this.type = type;
+                this.detail = init.detail;
+            }
+        },
         registerModule() {},
-        ...themeColorsCore
+        ...themeColorsCore,
+        ...skinCore
     };
     const source =
         read('renderer/shell/pisi-customizations.mjs')
@@ -66,13 +80,17 @@ function loadCustomizationRuntime(initialStorage = {}) {
 globalThis.__pisiThemeTest = {
     applyPisiMapNodeCustomization,
     resolvePisiCustomizationValue,
-    setPisiThemePreference
+    setPisiThemePreference,
+    getPisiAppearancePreference,
+    setPisiAppearancePreference,
+    isPisiLightTheme
 };`;
     vm.runInNewContext(source, context);
     return {
         api: context.__pisiThemeTest,
         cssVariables,
         documentElement,
+        events,
         storage
     };
 }
@@ -89,16 +107,39 @@ test('tema tercihi proje bağımsız saklanır ve document köküne uygulanır',
     assert.match(customizations, /applyPisiTheme\(getPisiThemePreference\(\)\)/);
 });
 
-test('Workspace Center Tercihler sayfası koyu ve açık tema seçicilerini sunar', () => {
-    const commandCenter = read('renderer/shell/pisi-command-center.mjs');
+test('Tezhip görünümü teması ve süsü birlikte saklar, açılışta ikisini de uygular', () => {
+    const runtime = loadCustomizationRuntime();
+    assert.equal(runtime.api.getPisiAppearancePreference(), 'dark');
+    assert.equal(runtime.documentElement.dataset.pisiSkin, undefined);
 
-    assert.match(commandCenter, /id: 'preferences'/);
-    assert.match(commandCenter, /renderPisiPreferencesPage/);
-    assert.match(commandCenter, /makePisiThemeOption\(/);
-    assert.match(commandCenter, /'dark'/);
-    assert.match(commandCenter, /'light'/);
-    assert.match(commandCenter, /setPisiThemePreference\(theme\)/);
-    assert.match(commandCenter, /pisi-theme-option/);
+    assert.equal(runtime.api.setPisiAppearancePreference('tezhip'), 'tezhip');
+    assert.equal(runtime.documentElement.dataset.pisiTheme, 'light');
+    assert.equal(runtime.documentElement.dataset.pisiSkin, 'tezhip');
+    assert.equal(runtime.storage.get('pisi.theme.v1'), 'light');
+    assert.equal(runtime.storage.get('pisi.skin.v1'), 'tezhip');
+    assert.equal(runtime.api.isPisiLightTheme(), true);
+    const changed = runtime.events.filter((event) => event.type === 'pisi:theme-changed').at(-1);
+    assert.deepEqual({ ...changed.detail }, { theme: 'light', skin: 'tezhip' });
+
+    const reopened = loadCustomizationRuntime(Object.fromEntries(runtime.storage));
+    assert.equal(reopened.documentElement.dataset.pisiSkin, 'tezhip');
+    assert.equal(reopened.documentElement.dataset.pisiTheme, 'light');
+    assert.equal(reopened.api.getPisiAppearancePreference(), 'tezhip');
+
+    assert.equal(reopened.api.setPisiAppearancePreference('tezhip-night'), 'tezhip-night');
+    assert.equal(reopened.documentElement.dataset.pisiTheme, 'dark');
+    assert.equal(reopened.api.isPisiLightTheme(), false);
+
+    assert.equal(reopened.api.setPisiAppearancePreference('light'), 'light');
+    assert.equal(reopened.documentElement.dataset.pisiSkin, undefined);
+    assert.equal(reopened.storage.has('pisi.skin.v1'), false);
+    assert.equal(reopened.api.getPisiAppearancePreference(), 'light');
+});
+
+test('bilinmeyen süs saklıysa görünüm yalnız temadır', () => {
+    const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': 'light', 'pisi.skin.v1': 'gotik' });
+    assert.equal(runtime.documentElement.dataset.pisiSkin, undefined);
+    assert.equal(runtime.api.getPisiAppearancePreference(), 'light');
 });
 
 test('light palette son CSS katmanında ana Pisi yüzeylerini kapsar', () => {

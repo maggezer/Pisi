@@ -30,6 +30,74 @@ html[data-pisi-theme='light'] {
     --button-bg: #eef1f4;
 }
 
+/* Tezhip (docs/design-plan.md §1.4, §3.2): a skin over the light or dark theme that overrides variables only.
+   `:root` keeps it above the light-theme tuning below. Dark and light without the skin are unchanged (TV7). */
+:root[data-pisi-skin='tezhip'] {
+    --pisi-font-display: 'EB Garamond', Georgia, 'Times New Roman', serif;
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='light'] {
+    --pisi-theme-accent: #1f3d7a;
+    --pisi-theme-accent-fill: #1f3d7a;
+    --pisi-theme-danger-text: #a8341f;
+    --pisi-theme-ornament: #b8902f;
+    --pisi-theme-bg: #f6f2e9;
+    --pisi-theme-surface: #fbf8f1;
+    --pisi-theme-surface-alt: #efe7d6;
+    --pisi-theme-surface-strong: #e6dcc7;
+    --pisi-theme-border: #e6decf;
+    --pisi-theme-border-strong: #8c8273;
+    --pisi-theme-text: #1e1a16;
+    --pisi-theme-muted: #5f574d;
+    --pisi-theme-faint: #8c8273;
+    --pisi-theme-hover: #efe7d6;
+    --pisi-theme-selected: #e6dcc7;
+    --pisi-theme-grid: #e6decf;
+    --pisi-theme-overlay: rgb(30 26 22 / 30%);
+    --pisi-theme-shadow: rgb(30 26 22 / 12%);
+    --pisi-theme-map-hub: #1f3d7a;
+    --pisi-theme-map-stream: #3d6e4a;
+    --pisi-theme-map-peer: #8a6416;
+    --panel-bg: #fbf8f1;
+    --text-color: #1e1a16;
+    --border-color: #e6decf;
+    --muted-text-color: #5f574d;
+    --text-muted: #5f574d;
+    --accent-color: #1f3d7a;
+    --button-bg: #efe7d6;
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] {
+    --pisi-theme-accent: #8fa9dc;
+    --pisi-theme-accent-fill: #2c4c8f;
+    --pisi-theme-danger-text: #e2826d;
+    --pisi-theme-ornament: #c9a04a;
+    --pisi-theme-bg: #16130f;
+    --pisi-theme-surface: #1e1a15;
+    --pisi-theme-surface-alt: #2a241c;
+    --pisi-theme-surface-strong: #352d23;
+    --pisi-theme-border: #3a322a;
+    --pisi-theme-border-strong: #8a7e6c;
+    --pisi-theme-text: #efe6d6;
+    --pisi-theme-muted: #b3a795;
+    --pisi-theme-faint: #8a7e6c;
+    --pisi-theme-hover: #2a241c;
+    --pisi-theme-selected: #352d23;
+    --pisi-theme-grid: #3a322a;
+    --pisi-theme-overlay: rgb(0 0 0 / 50%);
+    --pisi-theme-shadow: rgb(0 0 0 / 40%);
+    --pisi-theme-map-hub: #8fa9dc;
+    --pisi-theme-map-stream: #8cc09a;
+    --pisi-theme-map-peer: #d4ac5e;
+    --panel-bg: #1e1a15;
+    --text-color: #efe6d6;
+    --border-color: #3a322a;
+    --muted-text-color: #b3a795;
+    --text-muted: #b3a795;
+    --accent-color: #8fa9dc;
+    --button-bg: #2a241c;
+}
+
 .pisi-preferences-page {
     display: grid;
     gap: 18px;
@@ -190,6 +258,43 @@ html[data-pisi-theme='light'] {
 
 .pisi-theme-preview.light > span:nth-child(3) {
     background: #f39c12;
+}
+
+/* Tezhip previews: paper, a lapis block and a gold double rule under the title bar. */
+.pisi-theme-preview.tezhip {
+    background: #f6f2e9;
+}
+
+.pisi-theme-preview.tezhip > span:first-child {
+    background: #fbf8f1;
+    border-bottom: 3px double #b8902f;
+}
+
+.pisi-theme-preview.tezhip > span:nth-child(2) {
+    background: #efe7d6;
+    border-right: 1px solid #e6decf;
+}
+
+.pisi-theme-preview.tezhip > span:nth-child(3) {
+    background: #1f3d7a;
+}
+
+.pisi-theme-preview.tezhip-night {
+    background: #16130f;
+}
+
+.pisi-theme-preview.tezhip-night > span:first-child {
+    background: #1e1a15;
+    border-bottom: 3px double #c9a04a;
+}
+
+.pisi-theme-preview.tezhip-night > span:nth-child(2) {
+    background: #2a241c;
+    border-right: 1px solid #3a322a;
+}
+
+.pisi-theme-preview.tezhip-night > span:nth-child(3) {
+    background: #2c4c8f;
 }
 
 html[data-pisi-theme='light'] body,

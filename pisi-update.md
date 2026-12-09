@@ -1,5 +1,12 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Masaüstü: Tezhip görünümü seçilebilir (TD1)
+
+- Ayarlar → Tercihler → Görünüm'de dört seçenek var: Koyu, Açık, Tezhip ve Tezhip gece. Tezhip kâğıt zemin, lacivert ve altın süsle
+  açık temanın üzerine gelir; Tezhip gece koyu temanın üzerine. İkisi de "geliştiriliyor": bazı yüzeyler henüz açık ya da koyu temada.
+- Seçim bu cihazda saklanır ve uygulama yeniden açılınca geri gelir; projeye bir şey yazılmaz. Koyu ve Açık görünüm değişmedi.
+- Başlıklar için EB Garamond yazı tipi masaüstüne de eklendi (lisansı `assets/fonts/eb-garamond-OFL.txt`).
+
 ## 09-12-2026 — Mobil: öteki ekranlar Tezhip görünümünde (TM5)
 
 - Notlar, Görevler, Takvim ve Haritalar sekmelerinin başlığı büyük EB Garamond. Arama ve "Görev ekle" kutusuz, altı koyu çizgili;

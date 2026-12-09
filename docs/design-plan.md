@@ -300,6 +300,20 @@ düğmeleri yuvarlak. Harita bağlantı renkleri TM1'den beri §3.2 değerleridi
 
 **Kabul:** Tezhip seçilince değişkenler uygulanır ve tercih saklanır (E2E); koyu/açık temada görüntü değişmez (TV7).
 
+**Yapıldı (09-12-2026):** saf kural `renderer/shell/pisi-skin-core.mjs` (`PISI_APPEARANCES`: dark, light, tezhip = açık + tezhip,
+tezhip-night = koyu + tezhip). Süs cihaz tercihidir (`localStorage` `pisi.skin.v1`, tema `pisi.theme.v1` olarak kalır); açılışta temadan
+önce uygulanır, `setPisiAppearancePreference` ikisini birlikte yazar ve `pisi:theme-changed` olayı `{ theme, skin }` taşır. Ayarlar →
+Tercihler → Görünüm dört kart (önizlemede kâğıt, lacivert ve altın çift çizgi); Tezhip kartları "Geliştiriliyor" der (kullanıcı kararı:
+seçenekler şimdiden görünür, yüzeyler TD2–TD6'da gelir). Değişkenler `styles/90-themes.css`'te `:root[data-pisi-skin='tezhip'][data-pisi-theme=…]`
+bloklarındadır (açık temanın ince ayarından üstün); yeni adlar `--pisi-theme-accent-fill`, `--pisi-theme-danger-text`,
+`--pisi-theme-ornament`, `--pisi-theme-map-hub/stream/peer`, `--pisi-font-display`. Açık temanın kuralları değişkenlerden okuduğu için
+Tezhip bugünden kâğıt zeminde görünür; koyu temanın kuralları çoğunlukla sabit renkli olduğundan Tezhip gece şimdilik koyuya yakındır.
+`isPisiLightTheme()` (shell.customizations) araç çubuğu ikonlarını ve harita SVG dışa aktarımını seçer. EB Garamond 500/600 latin ve
+latin-ext (4 dosya, 178 KB) `assets/fonts/`'ta, `@font-face` `styles/00-foundation.css`'te. Testler `tests/skin-core.test.mjs`,
+`tests/theme-preferences.test.js` (görünüm tercihi), E2E `scripts/electron-appearance-e2e.mjs` (dört kart, değişkenler, kontrast, yazı tipi,
+ikon seti, yeniden açılış; `PISI_APPEARANCE_SCREENSHOTS` ile görüntü). TV7: koyu ve açık temanın `main` ile bu dal arasındaki ekran görüntüsü
+açıkta birebir aynı, koyuda yalnız `main`–`main` arasında da çıkan 1/255'lik çizim gürültüsü.
+
 ### TD2 · Masaüstü: pencere çerçevesi
 
 Başlık çubuğu (solda logolu Pisi menüsü, ortada arama, sağda pencere düğmeleri; macOS istisnası §3.4), sekmeler (seçilide altın çift alt çizgi),

@@ -200,7 +200,7 @@ function buildPisiMapExportSvg() {
 
     const bounds = getPisiMapExportBounds(nodes);
     const nodeById = new Map(nodes.map((node) => [node.id, node]));
-    const isLight = document.documentElement.dataset.pisiTheme === 'light';
+    const isLight = isPisiLightTheme();
     const background = isLight ? '#e7e9ec' : '#1e1e1e';
     const grid = isLight ? '#cfd4da' : '#333333';
     const cardBorder = isLight ? '#b9c0c8' : '#444444';
