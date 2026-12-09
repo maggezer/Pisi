@@ -50,6 +50,7 @@ import './map/pisi-map-workspace.mjs';
 import './map/pisi-map-creation.mjs';
 import './editor/pisi-editor-ink.mjs';
 import './editor/pisi-node-editor.mjs';
+import './editor/pisi-note-heading.mjs';
 import './tags/pisi-editor-blocks.mjs';
 import './tags/pisi-tag-index.mjs';
 import './tags/pisi-tag-panels.mjs';

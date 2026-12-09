@@ -2,6 +2,7 @@ import { registerModule } from '../core/module-registry.mjs';
 import {
     PISI_THEME_DEFAULT_COLORS,
     inferPisiExplicitThemeColorKeys,
+    isPisiTezhipThemeColor,
     isPisiThemeColorKey,
     normalizePisiExplicitThemeColorKeys,
     resolvePisiThemeColor
@@ -256,7 +257,14 @@ function resolvePisiCustomizationValue(key, settings = loadPisiCustomizationSett
 function applyPisiCustomizationSettings(settings) {
     const root = document.documentElement;
 
+    const skin = normalizePisiSkin(root.dataset.pisiSkin);
+
     for (const [key, cssVariable] of Object.entries(PISI_CUSTOMIZATION_CSS_VARIABLES)) {
+        // Under Tezhip a default color is left to the skin's own variable (TD3: note headings in the text color).
+        if (isPisiTezhipThemeColor(key, settings?.[key], { skin, explicitKeys: settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS] })) {
+            root.style.removeProperty(cssVariable);
+            continue;
+        }
         const value = resolvePisiCustomizationValue(key, settings);
         if (typeof value === 'number') {
             root.style.setProperty(cssVariable, `${value}px`);

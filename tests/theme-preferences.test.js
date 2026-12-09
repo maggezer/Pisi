@@ -28,6 +28,9 @@ function loadCustomizationRuntime(initialStorage = {}) {
             colorScheme: '',
             setProperty(name, value) {
                 cssVariables.set(name, value);
+            },
+            removeProperty(name) {
+                cssVariables.delete(name);
             }
         }
     };
@@ -118,6 +121,8 @@ test('Tezhip görünümü teması ve süsü birlikte saklar, açılışta ikisin
     assert.equal(runtime.storage.get('pisi.theme.v1'), 'light');
     assert.equal(runtime.storage.get('pisi.skin.v1'), 'tezhip');
     assert.equal(runtime.api.isPisiLightTheme(), true);
+    // Tezhip draws the note headings in its own text color (TD3): the theme's orange is not set on the root.
+    assert.equal(runtime.cssVariables.has('--pisi-node-header-color'), false);
     const changed = runtime.events.filter((event) => event.type === 'pisi:theme-changed').at(-1);
     assert.deepEqual({ ...changed.detail }, { theme: 'light', skin: 'tezhip' });
 
@@ -132,6 +137,7 @@ test('Tezhip görünümü teması ve süsü birlikte saklar, açılışta ikisin
 
     assert.equal(reopened.api.setPisiAppearancePreference('light'), 'light');
     assert.equal(reopened.documentElement.dataset.pisiSkin, undefined);
+    assert.equal(reopened.cssVariables.get('--pisi-node-header-color'), '#a85a00');
     assert.equal(reopened.storage.has('pisi.skin.v1'), false);
     assert.equal(reopened.api.getPisiAppearancePreference(), 'light');
 });
@@ -271,4 +277,14 @@ test('açıkça seçilen global ve node özel renkleri tema varsayılanını eze
         customization: { cardColor: '#dec0de' }
     });
     assert.equal(nodeVariables.get('--pisi-map-node-box-color'), '#dec0de');
+});
+
+test('Tezhip altında kullanıcının seçtiği başlık rengi kalır (TD3)', () => {
+    const runtime = loadCustomizationRuntime({
+        'pisi.customization.v1': JSON.stringify({ nodeHeaderColor: '#3366cc' })
+    });
+    runtime.api.setPisiAppearancePreference('tezhip');
+    assert.equal(runtime.cssVariables.get('--pisi-node-header-color'), '#3366cc');
+    runtime.api.setPisiAppearancePreference('tezhip-night');
+    assert.equal(runtime.cssVariables.get('--pisi-node-header-color'), '#3366cc');
 });

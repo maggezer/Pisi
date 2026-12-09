@@ -60,6 +60,24 @@ export function resolvePisiThemeColor(key, value, { theme, explicitKeys = [] } =
     return getPisiThemeDefaultColor(key, theme);
 }
 
+// Keys whose default the Tezhip skin draws itself (styles/90-themes.css): note headings take the text color.
+export const PISI_TEZHIP_THEME_COLOR_KEYS = Object.freeze(['nodeHeaderColor']);
+
+/**
+ * True when the Tezhip skin draws the key's color instead of the theme default:
+ * the skin is on, the key is one of its keys and the user has not chosen a
+ * color of their own (their choice is kept under Tezhip too).
+ *
+ * @param {string} key
+ * @param {string} value
+ * @param {{ skin?: string, explicitKeys?: unknown }} [options]
+ */
+export function isPisiTezhipThemeColor(key, value, { skin, explicitKeys = [] } = {}) {
+    if (skin !== 'tezhip' || !PISI_TEZHIP_THEME_COLOR_KEYS.includes(key)) return false;
+    if (normalizePisiExplicitThemeColorKeys(explicitKeys).includes(key) && value) return false;
+    return !value || isPisiThemeDefaultColor(key, value);
+}
+
 /**
  * The explicit keys of stored settings: the listed ones, plus every stored
  * color that is not a default (settings saved before a key was listed).

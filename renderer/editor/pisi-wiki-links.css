@@ -88,3 +88,29 @@
     background: #ffffff;
     color: #30343a;
 }
+
+/* Tezhip (docs/design-plan.md TD3): a link is lapis text with a gold underline, no box; a broken one stays red. */
+:root[data-pisi-skin='tezhip'] body .pisi-rich-editor a.pisi-wiki-link {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--pisi-theme-accent);
+    text-decoration: underline;
+    text-decoration-color: var(--pisi-theme-ornament);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rich-editor a.pisi-wiki-link::before {
+    content: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rich-editor a.pisi-wiki-link[data-pisi-link-state='broken'] {
+    color: var(--pisi-theme-danger-text);
+    text-decoration: line-through;
+    text-decoration-color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rich-editor a.pisi-wiki-link[data-pisi-link-state='broken']::before {
+    content: '⚠ ';
+}

@@ -5,6 +5,7 @@ import {
     PISI_THEME_DEFAULT_COLORS,
     getPisiThemeDefaultColor,
     inferPisiExplicitThemeColorKeys,
+    isPisiTezhipThemeColor,
     isPisiThemeDefaultColor,
     normalizePisiExplicitThemeColorKeys,
     resolvePisiThemeColor
@@ -47,4 +48,16 @@ test('tema rengi olmayan anahtar ve bilinmeyen açık anahtar dokunulmadan geçe
     assert.equal(resolvePisiThemeColor('mapStreamColor', '#2ecc71', { theme: 'light' }), '#2ecc71');
     assert.deepEqual(normalizePisiExplicitThemeColorKeys(['nodeHeaderColor', 'mapStreamColor', 'nodeHeaderColor', 7]), ['nodeHeaderColor']);
     assert.deepEqual(normalizePisiExplicitThemeColorKeys(null), []);
+});
+
+test('Tezhip başlık rengini kendisi çizer, kullanıcının seçtiği renk orada da kalır (TD3)', () => {
+    assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#f5b041', { skin: 'tezhip' }), true);
+    assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#a85a00', { skin: 'tezhip' }), true);
+    assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#f39c12', { skin: 'tezhip' }), true);
+    assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', undefined, { skin: 'tezhip' }), true);
+    assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#3366cc', { skin: 'tezhip' }), false);
+    assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#f5b041', { skin: 'tezhip', explicitKeys: ['nodeHeaderColor'] }), false);
+    // Without the skin every key keeps the theme rule; Tezhip leaves the map card color to TD4.
+    assert.equal(isPisiTezhipThemeColor('nodeHeaderColor', '#f5b041', { skin: '' }), false);
+    assert.equal(isPisiTezhipThemeColor('mapNodeBoxColor', '#ffffff', { skin: 'tezhip' }), false);
 });

@@ -25,6 +25,12 @@ const PISI_E2E_CHROMIUM_FLAGS = [
 // selected Explorer row is lapis with an almond; the right panel's selected tab
 // is lapis; the task panel has a Garamond title with its open-task count; the
 // calendar's today is lapis with a gold ring. Under Koyu and Açık none of it shows.
+// The editor (TD3): under Tezhip the note heading (small caps label, the title in
+// EB Garamond, a gold double rule with an almond) follows a rename and scrolls
+// away with the text while the toolbar stays; headings are EB Garamond in the
+// text color; links are lapis with a gold underline; the task checkbox is round;
+// the toolbar has no boxes. Under Koyu and Açık the heading is not drawn and
+// headings keep the theme's orange.
 // Set PISI_APPEARANCE_SCREENSHOTS=<dir> to save one screenshot per appearance.
 
 const require = createRequire(import.meta.url);
@@ -274,6 +280,143 @@ async function assertTezhipFrame(cdp, label) {
     return frame;
 }
 
+// The editor as drawn (TD3). A sample of headings, links and task checkboxes is put in the open
+// note's editor for the reading and taken out again (nothing is saved).
+const EDITOR_SAMPLE = `<h1 class="pisi-editor-block" data-pisi-block-type="heading1" data-pisi-e2e-sample>Gündem</h1>
+<div class="pisi-editor-block" data-pisi-e2e-sample>Bkz. <a class="pisi-wiki-link" data-pisi-node-id="node_e2e" data-pisi-node-title="Plan" contenteditable="false">Plan</a> ve <a href="https://example.com/">rapor</a></div>
+<div class="pisi-editor-block" data-pisi-e2e-sample><span class="pisi-task-check" role="checkbox" aria-checked="false">☐</span> <span class="pisi-task-check" role="checkbox" aria-checked="true">☑</span></div>`;
+
+const EDITOR = `(() => {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const rgb = (value) => {
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = '#000';
+        canvas.fillStyle = value;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+        return 'rgb(' + r + ', ' + g + ', ' + b + ')';
+    };
+    const variable = (name) => rgb(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+    const content = document.getElementById('center-node-editor-content');
+    if (!content.querySelector('[data-pisi-e2e-sample]')) content.insertAdjacentHTML('beforeend', ${JSON.stringify(EDITOR_SAMPLE)});
+    const style = (selector, pseudo) => {
+        const element = document.querySelector(selector);
+        return element ? getComputedStyle(element, pseudo) : null;
+    };
+    const heading = document.getElementById('center-node-editor-heading');
+    const rule = style('.pisi-note-heading-rule');
+    const h1 = style('#center-node-editor-content h1[data-pisi-e2e-sample]');
+    const wiki = style('#center-node-editor-content a.pisi-wiki-link[data-pisi-node-id="node_e2e"]');
+    const web = style('#center-node-editor-content a[href="https://example.com/"]');
+    const checks = Array.from(content.querySelectorAll('[data-pisi-e2e-sample] .pisi-task-check')).map((box) => getComputedStyle(box));
+    const button = style('.pisi-editor-toolbar .pisi-ribbon-btn:not(.active)');
+    return {
+        vars: {
+            text: variable('--pisi-theme-text'),
+            accent: variable('--pisi-theme-accent'),
+            fill: variable('--pisi-theme-accent-fill'),
+            ornament: variable('--pisi-theme-ornament')
+        },
+        headingDisplay: heading ? getComputedStyle(heading).display : '',
+        label: heading?.querySelector('.pisi-note-heading-label')?.textContent || '',
+        title: heading?.querySelector('.pisi-note-heading-title')?.textContent || '',
+        titleFont: style('.pisi-note-heading-title')?.fontFamily || '',
+        tabTitle: document.querySelector('.center-tab.active .center-tab-title')?.textContent || '',
+        rule: rule ? rule.backgroundImage : '',
+        h1Font: h1?.fontFamily || '',
+        h1Color: h1?.color || '',
+        wiki: wiki ? [wiki.color, wiki.textDecorationLine, wiki.textDecorationColor, wiki.backgroundColor].join(' | ') : '',
+        web: web ? [web.color, web.textDecorationLine, web.textDecorationColor].join(' | ') : '',
+        checks: checks.map((box) => [box.borderTopLeftRadius, box.width, box.backgroundColor].join(' ')),
+        buttonBox: button ? button.borderTopColor + ' ' + button.backgroundImage : '',
+        editorOverflow: style('#center-node-editor')?.overflowY || ''
+    };
+})()`;
+
+const removeEditorSample = (cdp) =>
+    cdp.evaluate("document.querySelectorAll('#center-node-editor-content [data-pisi-e2e-sample]').forEach((block) => block.remove()); true");
+
+// Under Koyu and Açık the editor is as before: no note heading, headings in the theme's orange (TV7).
+async function assertNoTezhipEditor(cdp, label, headerColor) {
+    const editor = await cdp.evaluate(EDITOR);
+    await removeEditorSample(cdp);
+    assert(editor.headingDisplay === 'none', `${label}: no note heading`, editor);
+    assert(!editor.h1Font.includes('EB Garamond') && editor.h1Color === headerColor, `${label}: headings keep their font and orange`, editor);
+    assert(
+        editor.checks.every((box) => !box.startsWith('50%')),
+        `${label}: the task checkbox keeps its glyph`,
+        editor
+    );
+    assert(editor.editorOverflow !== 'auto', `${label}: the text scrolls inside the editor as before`, editor);
+}
+
+async function assertTezhipEditor(cdp, label) {
+    const editor = await waitUntil(`${label} editor`, async () => {
+        const value = await cdp.evaluate(EDITOR);
+        return value.headingDisplay === 'block' && value.wiki.startsWith(value.vars.accent) ? value : null;
+    });
+    await removeEditorSample(cdp);
+    const { vars } = editor;
+    assert(
+        editor.label === 'Not' && editor.title === editor.tabTitle && editor.titleFont.includes('EB Garamond'),
+        `${label}: the note heading shows the title`,
+        editor
+    );
+    assert(editor.rule.includes(vars.ornament) && editor.rule.includes(vars.fill), `${label}: a gold double rule with a lapis almond`, editor);
+    assert(editor.h1Font.includes('EB Garamond') && editor.h1Color === vars.text, `${label}: headings in EB Garamond and the text color`, editor);
+    assert(editor.wiki === `${vars.accent} | underline | ${vars.ornament} | rgba(0, 0, 0, 0)`, `${label}: a note link is lapis with a gold underline`, editor);
+    assert(editor.web === `${vars.accent} | underline | ${vars.ornament}`, `${label}: a web link is lapis with a gold underline`, editor);
+    assert(
+        editor.checks.length === 2 && editor.checks[0] === '50% 18px rgba(0, 0, 0, 0)' && editor.checks[1] === `50% 18px ${vars.fill}`,
+        `${label}: the task checkbox is round, checked is lapis`,
+        editor
+    );
+    assert(editor.buttonBox === 'rgba(0, 0, 0, 0) none', `${label}: toolbar buttons have no box`, editor);
+    const ratio = await contrast(cdp, vars.accent, await cdp.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--pisi-theme-bg').trim()"));
+    assert(ratio >= 4.5, `${label}: links read on the paper (${ratio}:1)`, editor);
+    return editor;
+}
+
+// Under Tezhip the editor scrolls as a whole: the heading leaves with the text, the toolbar stays on top.
+async function assertTezhipEditorScroll(cdp) {
+    const result = await cdp.evaluate(`(async () => {
+        const wrapper = document.getElementById('center-node-editor');
+        const content = document.getElementById('center-node-editor-content');
+        const toolbar = wrapper.querySelector('.pisi-editor-toolbar');
+        const heading = document.getElementById('center-node-editor-heading');
+        for (let index = 0; index < 80; index += 1) content.insertAdjacentHTML('beforeend', '<div class="pisi-editor-block" data-pisi-e2e-sample>Satır ' + index + '</div>');
+        const before = { heading: heading.getBoundingClientRect().top, toolbar: toolbar.getBoundingClientRect().top };
+        wrapper.scrollTop = 300;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        const after = { heading: heading.getBoundingClientRect().top, toolbar: toolbar.getBoundingClientRect().top, scrollTop: wrapper.scrollTop, inner: content.scrollTop };
+        wrapper.scrollTop = 0;
+        return { before, after };
+    })()`);
+    await removeEditorSample(cdp);
+    assert(
+        result.after.scrollTop === 300 && result.after.inner === 0 && Math.round(result.before.heading - result.after.heading) === 300,
+        'Tezhip: the heading scrolls away with the text',
+        result
+    );
+    assert(result.after.toolbar === result.before.toolbar, 'Tezhip: the toolbar stays on top', result);
+}
+
+// Renaming the note on its tab renames the heading too.
+async function renameNoteOnTab(cdp, title) {
+    await cdp.evaluate(
+        `document.querySelector('.center-tab.active .center-tab-title').dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))`
+    );
+    await waitUntil('the tab rename field', () => cdp.evaluate("Boolean(document.querySelector('.center-tab.active input'))"));
+    await cdp.evaluate(`(() => {
+        const input = document.querySelector('.center-tab.active input');
+        input.value = ${JSON.stringify(title)};
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    })()`);
+    await waitUntil('the renamed heading', () =>
+        cdp.evaluate(`document.querySelector('#center-node-editor-heading .pisi-note-heading-title')?.textContent === ${JSON.stringify(title)}`)
+    );
+}
+
 // Clicking today in the right panel's calendar opens (and creates) the day's diary in a tab.
 async function openTodayDiary(cdp) {
     await cdp.evaluate("document.querySelector('.pisi-calendar-day.today')?.click()");
@@ -385,6 +528,7 @@ try {
     if (screenshotDir) await screenshot(cdp, 'preferences-dark');
     await cdp.evaluate('window.closePisiCommandCenter()');
     await assertNoTezhipFrame(cdp, 'Koyu');
+    await assertNoTezhipEditor(cdp, 'Koyu', 'rgb(245, 176, 65)');
     if (screenshotDir) await screenshot(cdp, 'app-dark');
 
     // 2. Açık: the light theme as before, no skin.
@@ -393,6 +537,7 @@ try {
     assert(light.theme === 'light' && light.skin === '' && light.lightHelper, 'Açık is the light theme without a skin', light);
     assert(light.bg === '#e7e9ec' && light.accent === '#f39c12', 'the light theme keeps its palette (TV7)', light);
     await assertNoTezhipFrame(cdp, 'Açık');
+    await assertNoTezhipEditor(cdp, 'Açık', 'rgb(168, 90, 0)');
     if (screenshotDir) await screenshot(cdp, 'app-light');
 
     // 3. Tezhip: light theme + skin, the §3.2 paper values, readable pairs, the light icon set.
@@ -428,6 +573,9 @@ try {
         )
     );
     await cdp.evaluate('window.closePisiGlobalSearch()');
+    await assertTezhipEditor(cdp, 'Tezhip');
+    await assertTezhipEditorScroll(cdp);
+    await renameNoteOnTab(cdp, 'Toplantı Notları');
     if (screenshotDir) await screenshot(cdp, 'app-tezhip');
 
     // 4. The choice survives a restart.
@@ -449,6 +597,7 @@ try {
     assert(night.bg === '#16130f' && night.text === '#efe6d6' && night.accent === '#8fa9dc' && night.ornament === '#c9a04a', 'night values', night);
     await assertReadable(cdp, night, 'Tezhip gece');
     await assertTezhipFrame(cdp, 'Tezhip gece');
+    await assertTezhipEditor(cdp, 'Tezhip gece');
     const darkIcons = await toolbarIconSources(cdp);
     assert(darkIcons.length > 0 && darkIcons.every((src) => !src.includes('/light/')), 'Tezhip gece uses the dark toolbar icons', darkIcons);
     if (screenshotDir) await screenshot(cdp, 'app-tezhip-night');
@@ -459,9 +608,10 @@ try {
     assert(back.theme === 'dark' && back.skin === '' && back.storedSkin === null, 'Koyu removes the skin', back);
     assert(back.bodyBackground === darkBackground && back.bg === fresh.bg && back.accent === fresh.accent, 'the dark theme is unchanged', { back, fresh });
     await assertNoTezhipFrame(cdp, 'Koyu again');
+    await assertNoTezhipEditor(cdp, 'Koyu again', 'rgb(245, 176, 65)');
 
     console.log(
-        '[E2E] Appearance passed: four cards, Tezhip applies the light theme with the skin and its variables (readable, EB Garamond, light icons), survives a restart, Tezhip gece is dark with the skin, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), Koyu and Açık are unchanged.'
+        '[E2E] Appearance passed: four cards, Tezhip applies the light theme with the skin and its variables (readable, EB Garamond, light icons), survives a restart, Tezhip gece is dark with the skin, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), Koyu and Açık are unchanged.'
     );
 } finally {
     await stop(cdp);
