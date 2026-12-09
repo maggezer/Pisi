@@ -512,6 +512,7 @@
             "normalizePisiSizeValue",
             "resolvePisiCustomizationValue",
             "applyPisiCustomizationSettings",
+            "getPisiCustomizationShownColor",
             "syncPisiCustomizationInputs",
             "renderPisiCustomizationPreferences",
             "applyPisiMapNodeCustomization",
@@ -1237,6 +1238,11 @@
         "module": "map.touch",
         "path": "renderer/map/pisi-map-touch.mjs",
         "bindings": ["pisiMapTouchState", "initializePisiMapTouch"]
+    },
+    {
+        "module": "map.key",
+        "path": "renderer/map/pisi-map-key.mjs",
+        "bindings": ["syncPisiMapZoomLevel"]
     },
     {
         "module": "map.export",

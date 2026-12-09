@@ -354,6 +354,19 @@ bloğunda gecikmiş tarih işareti yoktur (yeni davranış olacağı için eklen
 Düğüm (kâğıt yüzey, ince kenar), merkez düğüm (lacivert kenar + altın halka), seçili düğümde badem, K7 bağlantı renkleri, ızgara noktaları, açıklama ve
 yakınlaştırma kutuları. Dışa aktarma görüntüsü de Tezhip'e uyar.
 
+**Yapıldı (09-12-2026, tek PR; kullanıcı kararları: düğümde önizleme kalır, bağlantılar Tezhip'te düz/kesik/noktalı):** kurallar
+`:root[data-pisi-skin='tezhip'] body …` altındadır (`styles/10-shell-map-panels.css`, durum noktaları `renderer/map/pisi-map-operational.css`);
+koyu ve açık temanın ekran görüntüsü `main` ile aynıdır (TV7; yalnız ok uçlarında çalıştırmadan çalıştırmaya değişen 1 düzeylik kenar
+yumuşatması). Tuval kâğıt zeminde, ızgara noktaları `--pisi-theme-grid`. Düğüm kâğıt yüzeyde, ince koyu kenarlı, 3 px köşeli, gölgesiz ve sol
+şeritsiz; başlık EB Garamond ve metin renginde, bantsız; önizleme soluk metin. Merkez düğüm (hiyerarşi çocuğu olan) lacivert kenarlı ve altın
+halkalı; seçili düğümün kenarı lacivert, üstünde badem. Görev sayısı rozeti lacivert. Bağlantılar K7 renklerinde: hiyerarşi düz, akış kesik,
+eş düzey noktalı. Sağ altta tek kutuda "− yüzde + ↶ ↷", sol altta bağlantı türlerinin açıklaması (`renderer/map/pisi-map-key.mjs`; yalnız
+Tezhip'te görünür; yüzde `pisi-map-zoom-core.mjs` `getPisiMapZoomPercent`). Düğüm ve bağlantı renk varsayılanlarını Tezhip kendisi verir,
+kullanıcının seçtiği renk kalır (`PISI_TEZHIP_THEME_COLOR_KEYS`); Ayarlar'daki renk kutuları Tezhip'in rengini gösterir
+(`getPisiCustomizationShownColor`). PNG/PDF dışa aktarma Tezhip'te kâğıt zemin, ince köşeli gölgesiz kartlar ve kesik/noktalı çizgilerle
+çizilir (`pisi-map-export.mjs`); bu arada dışa aktarmada hiç çizilmeyen ızgara noktaları düzeltildi (bütün görünümlerde). E2E
+`scripts/electron-appearance-e2e.mjs` (harita denetimleri `scripts/e2e-appearance-map.mjs`).
+
 ### TD5 · Masaüstü: alt gün cetveli
 
 **Oku:** `renderer/calendar/*`, `shared/task-diary.mjs`.

@@ -192,6 +192,40 @@ function getPisiMapExportEdgeColor(edge, livePath, isLight) {
     return getPisiMapExportColor(livePath ? getComputedStyle(livePath).stroke : '', isLight && edge.type === 'down-hub' ? '#c97900' : fallback);
 }
 
+/** The export's paper, grid and card lines: the theme's, or under Tezhip the skin's own (TD4). */
+function getPisiMapExportPalette() {
+    const isLight = isPisiLightTheme();
+    const palette = {
+        isLight,
+        background: isLight ? '#e7e9ec' : '#1e1e1e',
+        grid: isLight ? '#cfd4da' : '#333333',
+        cardBorder: isLight ? '#b9c0c8' : '#444444',
+        titleDivider: isLight ? '#cbd0d6' : '#333333',
+        cardRadius: 10,
+        cardShadow: true
+    };
+    if (document.documentElement.dataset.pisiSkin !== 'tezhip') return palette;
+    const root = getComputedStyle(document.documentElement);
+    const read = (name, fallback) => getPisiMapExportColor(root.getPropertyValue(name), fallback);
+    return {
+        ...palette,
+        background: read('--pisi-theme-bg', palette.background),
+        grid: read('--pisi-theme-grid', palette.grid),
+        cardBorder: read('--pisi-theme-border-strong', palette.cardBorder),
+        titleDivider: '',
+        cardRadius: 3,
+        cardShadow: false
+    };
+}
+
+/** The live line's dash and cap, so a dashed or dotted relationship stays one in the export. */
+function getPisiMapExportEdgeStrokeAttributes(livePath) {
+    const style = livePath ? getComputedStyle(livePath) : null;
+    const dash = String(style?.strokeDasharray || '').trim();
+    const cap = style?.strokeLinecap === 'butt' || style?.strokeLinecap === 'square' ? style.strokeLinecap : 'round';
+    return `stroke-linecap="${cap}"` + (dash && dash !== 'none' ? ` stroke-dasharray="${escapePisiMapExportXml(dash.replace(/px/g, ''))}"` : '');
+}
+
 function buildPisiMapExportSvg() {
     const nodes = collectPisiMapExportNodes();
     if (!nodes.length) {
@@ -200,11 +234,7 @@ function buildPisiMapExportSvg() {
 
     const bounds = getPisiMapExportBounds(nodes);
     const nodeById = new Map(nodes.map((node) => [node.id, node]));
-    const isLight = isPisiLightTheme();
-    const background = isLight ? '#e7e9ec' : '#1e1e1e';
-    const grid = isLight ? '#cfd4da' : '#333333';
-    const cardBorder = isLight ? '#b9c0c8' : '#444444';
-    const titleDivider = isLight ? '#cbd0d6' : '#333333';
+    const { isLight, background, grid, cardBorder, titleDivider, cardRadius, cardShadow } = getPisiMapExportPalette();
     const edges = typeof activeMapEdges !== 'undefined' && Array.isArray(activeMapEdges) ? activeMapEdges : [];
     const markerDefs = [];
     const edgeMarkup = [];
@@ -230,7 +260,7 @@ function buildPisiMapExportSvg() {
                 `<path d="M 0 0 L 10 5 L 0 10 z" fill="${escapePisiMapExportXml(color)}"/></marker>`
         );
         edgeMarkup.push(
-            `<path d="${pathData}" fill="none" stroke="${escapePisiMapExportXml(color)}" stroke-width="2.7" stroke-linecap="round" ` +
+            `<path d="${pathData}" fill="none" stroke="${escapePisiMapExportXml(color)}" stroke-width="2.7" ${getPisiMapExportEdgeStrokeAttributes(livePath)} ` +
                 `stroke-linejoin="round" marker-end="url(#${markerId})"` +
                 (type === 'co-level' ? ` marker-start="url(#${markerId})"` : '') +
                 '/>'
@@ -253,12 +283,12 @@ function buildPisiMapExportSvg() {
                 .join('');
 
             return (
-                `<g filter="url(#pisi-export-card-shadow)">` +
+                (cardShadow ? `<g filter="url(#pisi-export-card-shadow)">` : '<g>') +
                 `<rect x="${node.x}" y="${node.y}" width="${node.width}" ` +
-                `height="${node.height}" rx="10" fill="${escapePisiMapExportXml(node.boxColor)}" stroke="${cardBorder}"/>` +
-                `<line x1="${node.x}" y1="${node.y + 30}" ` +
-                `x2="${node.x + node.width}" y2="${node.y + 30}" ` +
-                `stroke="${titleDivider}"/>` +
+                `height="${node.height}" rx="${cardRadius}" fill="${escapePisiMapExportXml(node.boxColor)}" stroke="${escapePisiMapExportXml(cardBorder)}"/>` +
+                (titleDivider
+                    ? `<line x1="${node.x}" y1="${node.y + 30}" ` + `x2="${node.x + node.width}" y2="${node.y + 30}" ` + `stroke="${titleDivider}"/>`
+                    : '') +
                 `<text x="${node.x + node.width / 2}" y="${node.y + 20}" ` +
                 `fill="${escapePisiMapExportXml(node.titleColor)}" ` +
                 `font-family="${escapePisiMapExportXml(node.titleFontFamily)}" ` +
@@ -292,7 +322,7 @@ function buildPisiMapExportSvg() {
         '<defs>' +
         `<pattern id="pisi-export-grid" width="28" height="28" ` +
         'patternUnits="userSpaceOnUse">' +
-        `<circle cx="1" cy="1" r="1" fill="${grid}"/></pattern>` +
+        `<circle cx="1" cy="1" r="1" fill="${escapePisiMapExportXml(grid)}"/></pattern>` +
         '<filter id="pisi-export-card-shadow" x="-30%" y="-30%" ' +
         'width="160%" height="180%"><feDropShadow dx="0" dy="7" ' +
         'stdDeviation="9" flood-color="#000000" flood-opacity="0.28"/>' +
@@ -300,9 +330,9 @@ function buildPisiMapExportSvg() {
         markerDefs.join('') +
         '</defs>' +
         `<rect x="${bounds.x}" y="${bounds.y}" width="${bounds.width}" ` +
-        `height="${bounds.height}" fill="${background}"/>` +
+        `height="${bounds.height}" fill="${escapePisiMapExportXml(background)}"/>` +
         `<rect x="${bounds.x}" y="${bounds.y}" width="${bounds.width}" ` +
-        'height="${bounds.height}" fill="url(#pisi-export-grid)"/>' +
+        `height="${bounds.height}" fill="url(#pisi-export-grid)"/>` +
         `<g>${edgeMarkup.join('')}</g><g>${nodeMarkup}</g></svg>`;
 
     return {

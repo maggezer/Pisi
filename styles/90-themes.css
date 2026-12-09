@@ -36,6 +36,12 @@ html[data-pisi-theme='light'] {
     --pisi-font-display: 'EB Garamond', Georgia, 'Times New Roman', serif;
     /* Note headings in the text color, unless the user chose a color (pisi-theme-colors-core.mjs, TD3). */
     --pisi-node-header-color: var(--pisi-theme-text);
+    /* Map cards and relationship colours (K7), unless the user chose a colour (TD4). */
+    --pisi-map-node-box-color: var(--pisi-theme-surface);
+    --pisi-map-node-title-color: var(--pisi-theme-text);
+    --pisi-map-downhub-color: var(--pisi-theme-map-hub);
+    --pisi-map-stream-color: var(--pisi-theme-map-stream);
+    --pisi-map-colevel-color: var(--pisi-theme-map-peer);
 }
 
 :root[data-pisi-skin='tezhip'][data-pisi-theme='light'] {

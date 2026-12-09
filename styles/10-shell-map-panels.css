@@ -1817,3 +1817,242 @@
     background: transparent;
     color: var(--pisi-theme-faint);
 }
+
+/* Tezhip map (docs/design-plan.md TD4): paper canvas with a quiet dot grid,
+   thin cards with a Garamond title, the hub ringed in gold, the selected card
+   marked with an almond, relationships solid/dashed/dotted in the K7 colours,
+   one zoom box with the level, and a key at the bottom left
+   (renderer/map/pisi-map-key.mjs). The key and the zoom level are only drawn
+   under Tezhip, so dark and light stay as before (TV7). */
+#pisi-map-key,
+#pisi-map-zoom-level {
+    display: none;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-canvas {
+    background: radial-gradient(var(--pisi-theme-grid) 1px, transparent 1px), var(--pisi-theme-bg);
+    background-size: 28px 28px;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-box {
+    border: 1px solid var(--pisi-theme-border-strong);
+    border-radius: 3px;
+    box-shadow: none;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-box::before {
+    display: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-title,
+:root[data-pisi-skin='tezhip'] body .map-node-box.pisi-map-hub-node .map-node-title {
+    border-bottom: 0;
+    background: transparent;
+    font-family: var(--pisi-font-display);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-preview {
+    color: var(--pisi-theme-muted);
+    font-weight: 400;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-box.pisi-map-hub-node {
+    border-color: var(--pisi-theme-accent-fill);
+    box-shadow:
+        0 0 0 3px var(--pisi-theme-bg),
+        0 0 0 4px var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-box.selected {
+    border-color: var(--pisi-theme-accent);
+    box-shadow: 0 0 0 1px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-box.pisi-map-hub-node.selected {
+    box-shadow:
+        0 0 0 1px var(--pisi-theme-accent),
+        0 0 0 3px var(--pisi-theme-bg),
+        0 0 0 4px var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body .map-node-box.selected::after {
+    content: '';
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 14px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pisi-theme-accent);
+    box-shadow: 0 0 0 2px var(--pisi-theme-bg);
+    transform: translateX(-50%);
+    pointer-events: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-port {
+    background: var(--pisi-theme-border-strong);
+    border-color: var(--pisi-theme-surface);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-map-task-count-badge {
+    border: 0;
+    background: var(--pisi-theme-accent-fill);
+    box-shadow: none;
+    color: var(--pisi-theme-on-accent);
+    font-weight: 700;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-edge {
+    stroke-width: var(--pisi-map-edge-stroke-width, 1.75px);
+}
+
+:root[data-pisi-skin='tezhip'] body .map-edge.stream {
+    stroke-dasharray: 8 6;
+    stroke-linecap: butt;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-edge.co-level {
+    stroke-dasharray: 0 6;
+}
+
+:root[data-pisi-skin='tezhip'] body .map-temp-edge {
+    stroke: var(--pisi-theme-accent);
+}
+
+/* One box at the bottom right: − 100% + ↶ ↷ */
+:root[data-pisi-skin='tezhip'] body #map-zoom-controls {
+    flex-direction: row;
+    align-items: center;
+    gap: 0;
+    padding: 2px 4px;
+    border: 1px solid var(--pisi-theme-border);
+    border-radius: 3px;
+    background: var(--pisi-theme-surface);
+    opacity: 1;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-zoom-controls:hover {
+    transform: none;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-zoom-out {
+    order: 1;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-map-zoom-level {
+    order: 2;
+    display: block;
+    min-width: 46px;
+    color: var(--pisi-theme-text);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-zoom-in {
+    order: 3;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-history-undo {
+    order: 4;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-history-redo {
+    order: 5;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-zoom-controls .map-zoom-btn {
+    width: 30px;
+    height: 30px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--pisi-theme-muted);
+    font-size: 18px;
+    font-weight: 400;
+    backdrop-filter: none;
+}
+
+/* A thin rule between zoom and history. */
+:root[data-pisi-skin='tezhip'] body #map-zoom-controls #map-history-undo {
+    margin-left: 6px;
+    border-left-color: var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body #map-zoom-controls .map-zoom-btn:hover,
+:root[data-pisi-skin='tezhip'] body #map-zoom-controls .map-zoom-btn:focus-visible {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-accent);
+    outline: none;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-bases-map-control,
+:root[data-pisi-skin='tezhip'] body #pisi-map-export-control {
+    opacity: 1;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-map-bases-trigger,
+:root[data-pisi-skin='tezhip'] body .pisi-map-export-trigger {
+    width: 34px;
+    height: 34px;
+    border: 1px solid var(--pisi-theme-border);
+    border-radius: 3px;
+    background: var(--pisi-theme-surface);
+    box-shadow: none;
+    color: var(--pisi-theme-muted);
+    backdrop-filter: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-map-bases-trigger:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-map-bases-trigger:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-map-export-trigger:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-map-export-trigger:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-map-export-trigger[aria-expanded='true'] {
+    border-color: var(--pisi-theme-border-strong);
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-accent);
+}
+
+/* The key: what each line means. */
+:root[data-pisi-skin='tezhip'] body #pisi-map-key {
+    position: absolute;
+    left: 18px;
+    bottom: 18px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 8px 12px;
+    border: 1px solid var(--pisi-theme-border);
+    border-radius: 3px;
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-muted);
+    font-size: 12px;
+    pointer-events: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-map-key-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-map-key-line {
+    width: 24px;
+    height: 0;
+    border-top: 2px solid var(--pisi-map-downhub-color);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-map-key-item[data-edge-type='stream'] .pisi-map-key-line {
+    border-top-style: dashed;
+    border-top-color: var(--pisi-map-stream-color);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-map-key-item[data-edge-type='co-level'] .pisi-map-key-line {
+    border-top-style: dotted;
+    border-top-color: var(--pisi-map-colevel-color);
+}
