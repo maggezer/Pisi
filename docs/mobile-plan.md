@@ -556,9 +556,10 @@ Mobile5'in Pixel 7 görünümünde açık ve koyu temada alınan ekran görünt�
 
 **Tasarım ilkeleri:**
 
-- Pisi'nin karakteri korunur: sıcak palet, kedi ikonu, köşedeki çapraz tarih çarkı.
+- Pisi'nin karakteri korunur: sıcak kâğıt paleti, kedi logosu ve sağ alt köşede Pisi'nin (pet) yeri; gün cetveli ekranın altındadır.
+  09-12-2026'dan beri "sade tezhip" görünümü hedeftir ve köşedeki çapraz tarih çarkının yerini alır ([`docs/design-plan.md`](design-plan.md) K1).
 - Sakin ve az öğeli ekranlar.
-- Tek elle kullanım: birincil eylemler ekranın alt yarısındadır.
+- Tek elle kullanım: birincil eylemler ekranın alt yarısındadır. Bilinen istisna: Pisi sekmesinin menü düğmesi sağ üsttedir (`design-plan.md` K3).
 - Her özelliğe en fazla 3 dokunuşla ulaşılır.
 - Metinler önce Türkçe düşünülerek yazılır.
 

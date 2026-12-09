@@ -1,0 +1,305 @@
+# Pisi Tezhip — Claude Code iş tanımı
+
+Sürüm: 1 · 09-12-2026 · Repo: `maggezer/Pisi` · Hedef: mobil ve masaüstü arayüzün "sade tezhip" görünümüne geçmesi; Pisi sekmesinde gün
+cetvelinin alta inmesi ve sağ alt köşenin Pisi'nin (pet) yeri olması
+
+Bu belge repoda `docs/design-plan.md` olarak durur. Görsel yeniden tasarımı faz faz tanımlar: TZ0 (bu belge), mobil TM1–TM5, masaüstü TD1–TD6.
+Mobil fazlarda [`docs/mobile-plan.md`](mobile-plan.md) kuralları da geçerlidir. Tasarım, kullanıcıyla 27-11-2026 ile 09-12-2026 arasında bir tasarım
+tuvalinde çizildi; seçilen ekranların görüntüleri [`docs/design/tezhip/`](design/tezhip/) klasöründedir. Kararlar kullanıcı tarafından 09-12-2026'da
+onaylandı (§1.3).
+
+---
+
+## 0. Çalışma biçimi (her oturumda geçerli)
+
+1. Oturumun başında şunları oku: `CLAUDE.md`, bu belge ve `docs/design/tezhip/` görüntüleri. Mobil fazında `docs/mobile-plan.md` §0, §3.4, §3.6 ve §5'i,
+   masaüstü fazında `styles/README.md`'yi de oku. Fazın ayrıca okunacak dosyaları her fazda listelenmiştir.
+2. **Her oturumda tek faz.** Fazlar sırayla yapılır. Önceki faz birleştirilmeden (merge) sonraki başlamaz.
+3. Her faz **tek PR**dır (CLAUDE.md kural 1). Başlık Conventional Commits biçimindedir; kapsam `mobile`, `ui`, `editor`, `map`, `calendar` ya da `shared`
+   olur. Örnek: `feat(mobile): Pisi ekranında gün cetveli`. Açıklamada madde kimlikleri yazılır (ör. `TM3, TV4`).
+4. CLAUDE.md'deki "Definition of Done" bu işler için de geçerlidir. Ek koşullar §3.6'dadır.
+5. Bütün fazlar birden fazla modüle dokunur: faza başlamadan önce kısa bir uygulama planı yaz ve onay bekle (CLAUDE.md kural 5).
+6. **Karar belirsizse sor, varsayma.** Görünüm için `docs/design/tezhip/` görüntüleri, davranış için bu belge esastır. Belgede yazmayan bir davranışta
+   bugünkü davranış korunur ve PR'da belirtilir.
+7. Görüntüler bir yön gösterir, piksel piksel kopyalanmaz: token ölçeği, 48 dp dokunma alanı, %130 yazı ve yatay ekran görüntüden önce gelir.
+8. **Yeni bağımlılık eklemeden önce sor.** Yazı tipi dosyaları bağımlılık değildir, varlıktır (§3.3).
+9. Her PR açıklamasının sonuna aşağıdaki **oturum raporunu** ekle.
+
+```text
+### Oturum raporu
+- Madde(ler): TM?/TD?, TV?
+- Yapılanlar: (kısa maddeler)
+- Testler: (çalıştırılan komutlar ve sonuçları)
+- Ekran görüntüleri: (önce/sonra; açık ve koyu tema; CI artifact adı yeterli)
+- Belgede olmayan, benim verdiğim kararlar:
+- Bilinen eksikler / riskler:
+- Öteki platforma etkisi: (yok / şu dosyalar, şu testler)
+```
+
+---
+
+## 1. Bağlam
+
+### 1.1 Bugünkü yapı (09-12-2026)
+
+**Mobil (`mobile/`)**
+
+- Renk, boşluk, yazı ve hareket token'ları yalnız `mobile/src/ui/tokens.css`'tedir (açık ve koyu tema). Birlikte kullanılan renk çiftleri
+  `ui/token-pairs.mjs`'te, kontrast testi `tests/contrast.test.mjs`'tedir. Tek yazı ailesi sistem sans'tır (G9).
+- Pisi sekmesi (`screens/pisi/`): üstte tarih başlığı, "Bugün" etiketi ve "Bugüne dön" düğmesi (G3); ortada günlük ve görevler; sol altta menü
+  düğmesi (`.pisi-launcher`, menü `sheets.mjs`); sağ alt köşede 60° döndürülmüş, kaydırılarak gün seçilen tarih çarkı (`date-wheel.mjs`,
+  gün listesi `day-model.mjs` `getWheelDays`, noktalar `ui/month-grid.mjs` `renderDayDots`). Klavye açıkken menü düğmesi ve çark gizlenir.
+- Öteki sekmeler `ui/shell.mjs` başlığı ve 5 öğeli alt menüyle çizilir. İkonlar `ui/icons.mjs`'teki Lucide setidir.
+- E2E (`mobile/e2e/`) her ekranın açık/koyu görüntüsünü alır; görüntüler karşılaştırılmaz, artifact olarak saklanır.
+
+**Masaüstü**
+
+- Tema `html[data-pisi-theme]` ile seçilir: `dark` (varsayılan) ve `light` (`renderer/shell/pisi-customizations.mjs` `PISI_THEME_VALUES`; seçenekler
+  `pisi-command-center.mjs`'te). Açık tema koyu temanın üstüne yazılmıştır: `styles/` ve `renderer/**/*.css` içinde `data-pisi-theme` geçen yaklaşık
+  515 kural vardır, 373'ü `90-themes.css`'tedir.
+- CSS'te yaklaşık 1.400 sabit renk vardır; tema değişkenleri (`--pisi-theme-*`) yalnız bir kısmında kullanılır.
+- Temaya göre dallanan JS: araç çubuğu ikon seti (`pisi-editor-unified-toolbar.mjs` `getPisiToolbarIconPath`), harita dışa aktarma
+  (`pisi-map-export.mjs` `isLight`) ve birkaç küçük yer (`grep -rn "pisiTheme" renderer`).
+- İçerik güvenlik politikası `font-src 'self'`: yazı tipleri paket içinden yüklenmelidir. Gün cetveli yoktur. Belirli günün günlüğünü
+  `window.openPisiDiaryForDate(day)` açar; gün işaretleri `getPisiTaskCalendarSummary` (`shared/task-diary.mjs`) kuralıdır.
+
+### 1.2 Tasarımın özü
+
+"Sade tezhip": Mürekkep düzeninin sadeliği (kart yok, ince çizgiler, yuvarlak onay kutuları) ile nakkaş dokunuşları (EB Garamond başlıklar, lacivert
+vurgu, ince altın çift cetvel, tek bir badem süsü, gecikmişte zencefre kırmızısı) bir arada. Görüntüler:
+
+| Görüntü                                                          | İçerik                                                                                         |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`mobil-gun.png`](design/tezhip/mobil-gun.png)                   | Pisi sekmesi: üst başlık yok, sağ üstte menü düğmesi, altta gün cetveli, sağ altta Pisi köşesi |
+| [`mobil-notlar.png`](design/tezhip/mobil-notlar.png)             | Notlar listesi, sekmeler, "Yeni not" düğmesi, alt menü                                         |
+| [`mobil-takvim.png`](design/tezhip/mobil-takvim.png)             | Ay ızgarası, gün noktaları, seçili günün listesi                                               |
+| [`masaustu-not.png`](design/tezhip/masaustu-not.png)             | Başlık çubuğu, Gezgin, sekmeler, editör, sağ görev paneli, alt gün cetveli, Pisi köşesi        |
+| [`masaustu-harita.png`](design/tezhip/masaustu-harita.png)       | Harita düğümleri ve bağlantı renkleri, özellikler paneli, köşede uyuyan Pisi                   |
+| [`pet-yer-tutucu.png`](design/tezhip/pet-yer-tutucu.png)         | Pisi'nin beş animasyonu ve kare dizisi                                                         |
+| [`pet/pisi-pet-sheet.png`](design/tezhip/pet/pisi-pet-sheet.png) | Yer tutucu kare dizisi (56×58, 5 satır × 4 kare) ve `pisi-pet-sheet.json`                      |
+
+### 1.3 Verilmiş kararlar (09-12-2026)
+
+| Kimlik | Karar                                                                                                                                                                                                                                                                                                                   |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| K1     | Pisi sekmesindeki çapraz tarih çarkı kalkar. Yerine ekranın altında yatay **gün cetveli** gelir; sağ alt köşe **Pisi'nin köşesi**dir. `mobile-plan.md` §5 tasarım ilkesi buna göre güncellendi.                                                                                                                         |
+| K2     | Pisi sekmesindeki üst başlık (tarih, "Bugün", "Bugüne dön"; G3) görünümden kalkar. Cetvelin solundaki ay adı tarih seçiciyi açar; seçili gün bugün değilse cetvelde "Bugün" düğmesi görünür. Seçili günün tam adı ekran okuyucu için görünmez bir başlık olarak kalır.                                                  |
+| K3     | Pisi sekmesinin menü düğmesi sağ üste çıkar (logo, koyu daire, altın halka). "Birincil eylemler alt yarıda" ilkesinin bilinen istisnasıdır.                                                                                                                                                                             |
+| K4     | Yazı: başlıklar ve küçük başlık etiketleri **EB Garamond** (OFL); arayüz ve editör gövdesi sistem sans'ı kalır (Android'de Roboto). G9 "gövde tek aile, başlıklar serif" olarak okunur. Inter paketlenmez.                                                                                                              |
+| K5     | Koyu tema "gece mürekkebi"dir: koyu kahve zemin, krem metin, açık lacivert vurgu, aynı altın. Değerler §3.2'dedir, TM1'de kontrast testiyle kesinleşir.                                                                                                                                                                 |
+| K6     | Masaüstünde Tezhip ayrı bir seçenektir; bugünkü koyu ve açık tema bozulmaz. Uygulama biçimi §3.4'tedir.                                                                                                                                                                                                                 |
+| K7     | Harita bağlantı renkleri iki platformda birlikte değişir: hiyerarşi lacivert, akış yeşil, eş düzey altın-kahve.                                                                                                                                                                                                         |
+| K8     | Pisi (pet) Ayarlar'dan kapatılabilir, varsayılan açıktır. Dokununca yalnız kısa "mutlu" animasyonu oynar; hiçbir yere götürmez. Bugünkü görseller **yer tutucudur** (sıradan bir tekir kedi, yüksek çözünürlüklü piksel); kare dizisi sözleşmesi (§3.5) korunarak değiştirilir. Uygulama logosu pet olarak kullanılmaz. |
+
+### 1.4 Bu planda verilen ek kararlar (PR incelemesinde değiştirilebilir)
+
+- **Masaüstünde Tezhip bir "görünüm"dür, yeni bir `data-pisi-theme` değeri değildir.** `data-pisi-theme` açık/koyu kalır (515 kural olduğu gibi
+  çalışır); Tezhip ayrıca `html[data-pisi-skin='tezhip']` koyar ve yalnız değişkenleri ve kendi yüzeylerini ezer. Ayarlar'daki seçenekler: Koyu, Açık,
+  Tezhip (açık + tezhip), Tezhip gece (koyu + tezhip).
+- **Gün cetvelinde gün dokunarak seçilir.** Kaydırma yalnız gezinmedir; çarktaki "ortada duran gün seçilir" davranışı yatay cetvelde taşınmaz.
+- **Pet animasyonu GIF değil, CSS `steps()` ile kare dizisidir;** durum seçimi saf bir modüldedir ve iki platform aynı modülü kullanır (§3.5).
+
+---
+
+## 2. Değişmez kurallar
+
+| Kimlik | Kural                                                                                                                                                                                                    |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TV1    | Tasarım işi proje dosyalarına hiçbir şey yazmaz ve dosya biçimini değiştirmez. Pet'in durumu ve açık/kapalı tercihi cihaz ayarıdır (`preferences.mjs`, masaüstünde customizations), projeye girmez.      |
+| TV2    | Renk ve yazı ailesi yalnız token'dan gelir: mobilde `tokens.css` (`check:structure`), masaüstünde tema değişkenleri. Bu işte yeni sabit renk yazılmaz; dokunulan yüzeydeki sabit renk değişkene çekilir. |
+| TV3    | Kontrast: metin ≥ 4.5:1, arayüz öğesi ≥ 3:1, açık ve koyu temada. Altın yalnız süstür: tek başına bir durumu göstermez ve metin rengi olmaz. Her yeni çift `token-pairs.mjs`'e eklenir.                  |
+| TV4    | Hiçbir davranış kaybolmaz: tarih seçici, bugüne dönüş, menü, görev ekleme ve gün değiştirme bugünkü kadar (en çok 3 dokunuş) ulaşılabilir kalır; her kontrolün erişilebilir adı vardır (sweep testi).    |
+| TV5    | Hareket: `prefers-reduced-motion`'da pet tek karede durur, cetvel geçişsiz kayar. Pet sekme/pencere görünmezken ve uygulama arka plandayken oynamaz.                                                     |
+| TV6    | Pisi'nin köşesi hiçbir içeriği örtmez: kaydırılan içerik köşenin altına girmez (alt boşluk), klavye açıkken köşe ve cetvel gizlenir, %130 yazıda ve yatay ekranda kontroller üst üste binmez.            |
+| TV7    | Masaüstünde bugünkü koyu ve açık tema aynı görünür; Tezhip kapalıyken hiçbir görüntü değişmez (TD fazlarında önce/sonra görüntüsüyle gösterilir).                                                        |
+| TV8    | Yazı tipleri ve pet görselleri paketin içindedir (çevrimdışı, `font-src 'self'`); lisansları `mobile/THIRD-PARTY-LICENSES.md` ve `assets/fonts/` altında durur.                                          |
+| TV9    | Pet görselleri kare dizisi sözleşmesine (§3.5) uyduğu sürece kod değişmeden değiştirilebilir.                                                                                                            |
+
+---
+
+## 3. Hedef tasarım
+
+### 3.1 Dil
+
+- Kart ve gölge yok; bölümler ince çizgi (`line`) ve başlığın altındaki koyu çizgiyle ayrılır.
+- Başlıklar EB Garamond (500), küçük başlık etiketleri EB Garamond küçük büyük harf (`font-variant: small-caps`, 600, harf aralığı .08em).
+- Vurgu lacivert: seçili sekme, bugün, bağlantı, artı ikonu. Gecikmiş ve yüksek öncelik zencefre kırmızısı.
+- Süs: ince altın **çift cetvel** (iki 1 px çizgi, arası 1 px) ve tek bir **badem** (lacivert badem, altın kenar). Badem etkin sekmenin ve seçili
+  öğenin işaretidir; bir ekranda birden fazla süs öğesi olmaz.
+- Onay kutusu yuvarlak, 22 px görünür, 48 dp dokunma alanı; gecikmişte kenarı kırmızı. Öncelik işareti 7 px nokta.
+- Birincil düğme: koyu (mürekkep) hap, açık yazı, kağıt rengi boşluk ve altın halka.
+
+### 3.2 Renkler (öneri; TM1'de testle kesinleşir)
+
+| Token (mobil adı)    | Açık      | Gece mürekkebi | Not                                                               |
+| -------------------- | --------- | -------------- | ----------------------------------------------------------------- |
+| `--pisi-bg`          | `#f6f2e9` | `#16130f`      | Kâğıt                                                             |
+| `--pisi-surface`     | `#fbf8f1` | `#1e1a15`      | Alan, düğüm, sheet                                                |
+| `--pisi-surface-2`   | `#efe7d6` | `#2a241c`      | Seçili satır, Pisi'nin köşesi                                     |
+| `--pisi-text`        | `#1e1a16` | `#efe6d6`      | 15.5:1 / 15.0:1                                                   |
+| `--pisi-muted`       | `#5f574d` | `#b3a795`      | 6.4:1 / 7.8:1                                                     |
+| `--pisi-line`        | `#e6decf` | `#3a322a`      | Yalnız ayırır                                                     |
+| `--pisi-border`      | `#8c8273` | `#8a7e6c`      | Kontrol kenarı, 3.4:1 / 4.7:1                                     |
+| `--pisi-accent`      | `#1f3d7a` | `#2c4c8f`      | Lacivert dolgu; üstündeki metin 9.4:1 / 6.7:1                     |
+| `--pisi-accent-text` | `#1f3d7a` | `#8fa9dc`      | 9.4:1 / 7.8:1                                                     |
+| `--pisi-danger-text` | `#a8341f` | `#e2826d`      | Zencefre, 5.9:1 / 6.7:1                                           |
+| `--pisi-ornament`    | `#b8902f` | `#c9a04a`      | Yeni: yalnız süs (cetvel, halka, badem kenarı); açıkta 2.7:1      |
+| `--pisi-map-hub`     | `#1f3d7a` | `#8fa9dc`      | K7                                                                |
+| `--pisi-map-stream`  | `#3d6e4a` | `#8cc09a`      | K7                                                                |
+| `--pisi-map-peer`    | `#8a6416` | `#d4ac5e`      | K7; açıkta `surface-2` üstünde 4.4:1, metin olarak yalnız `bg`'de |
+
+Yeni token'lar: `--pisi-ornament`, `--pisi-font-display` (EB Garamond yığını), `--pisi-rule-double` (çift cetvelin kalınlığı). Köşe yarıçapları
+küçülür (kart yok); 48 dp ve 4/8 boşluk ölçeği değişmez.
+
+### 3.3 Yazı tipleri
+
+- EB Garamond 500, 600 ve 400 italik; `latin` + `latin-ext` alt kümeleri (Türkçe), `woff2`. Mobilde `mobile/src/assets/fonts/`, masaüstünde
+  `assets/fonts/`; `@font-face` mobilde `ui/base.css`'te, masaüstünde `styles/00-foundation.css`'te. `font-display: swap`.
+- Lisans (OFL 1.1) metni dosyaların yanında; mobilde `THIRD-PARTY-LICENSES.md`'ye de eklenir. Toplam boyut PR'da yazılır (hedef < 250 KB).
+
+### 3.4 Masaüstünde Tezhip
+
+- `data-pisi-skin='tezhip'` (§1.4) değişkenleri ezer: `--pisi-theme-*` ve eski takma adlar (`--panel-bg`, `--text-color`, `--accent-color` …).
+  Yüzeylerin kendi kuralları `styles/` içinde sahip olan bundle'a `html[data-pisi-skin='tezhip'] …` seçicisiyle yazılır (yeni yama dosyası yok).
+- Temaya göre dallanan JS bir yardımcıdan okur (`isPisiLightTheme()`); Tezhip açık temanın ikon setini kullanır.
+- macOS'ta pencere düğmeleri solda olduğu için başlık çubuğundaki Pisi menüsü onların sağına kayar.
+
+### 3.5 Pisi (pet)
+
+- **Kare dizisi sözleşmesi:** tek PNG, her satır bir animasyon, satır sırası `idle`, `blink`, `tail`, `sleep`, `happy`; yanında JSON
+  (`frameWidth`, `frameHeight`, `displayScale`, her animasyon için `row`, `frames`, `frameDurationMs`, `loop`). Bugünkü yer tutucu
+  `docs/design/tezhip/pet/` altındadır (56×58, 2× gösterim). Görüntü `image-rendering: pixelated` ile tam sayı katında büyütülür.
+- **Durum seçimi** saf modüldür, `shared/pet-model.mjs` (TM4'te yazılır, TD6'da masaüstü kullanır): girdi şimdiki an, son etkileşim anı, son görev
+  tamamlama anı ve rastgele sayı; çıktı oynayacak animasyon ve süresi. Kurallar: tamamlamadan sonra bir kez `happy`; 5 dakika etkileşim yoksa `sleep`;
+  öteki zamanlarda `idle`, arada `blink` (4–8 sn) ve `tail` (15–30 sn). Saat ve rastgelelik dışarıdan verilir (shared-purity).
+- Köşe: çeyrek daire (mobil 136 px, masaüstü 168 px), kenarı altın çift çizgi, içi `surface-2`; arkada belli belirsiz kemerli niş (köşe
+  görselinin sabit zemini). Ekran okuyucu için köşe bir düğmedir: "Pisi" (K8: dokununca `happy`).
+
+---
+
+### 3.6 Tasarım PR'ları için ek "bitti" koşulları
+
+- Mobil fazda `npm --prefix mobile run validate` ve `npm --prefix mobile run e2e`; masaüstü fazında `npm run validate` ve `xvfb-run -a npm run test:e2e`
+  geçer.
+- PR'da açık ve koyu temada **önce/sonra** görüntüleri bulunur; masaüstünde Tezhip kapalıyken görüntünün değişmediği gösterilir (TV7).
+- `mobile/e2e/sweep.spec.mjs` (geri tuşu, klavye, yatay ekran, %130 yazı, adsız kontrol, hareket azaltma) yeni ve değişen ekranları kapsar.
+- `pisi-update.md`'ye tarihli giriş yazılır; bu belgedeki ilgili faz "Yapıldı" notu alır.
+
+---
+
+## 4. Fazlar
+
+### TZ0 · Planı repoya ekle
+
+Bu belge, `docs/design/tezhip/` görüntüleri ve yer tutucu kare dizisi; `mobile-plan.md` §5 tasarım ilkelerinin güncellenmesi; CLAUDE.md'de bu
+belgeye bağlantı. Kod değişmez.
+
+### TM1 · Mobil: token'lar, yazı tipi, ortak bileşenler
+
+**Oku:** `ui/tokens.css`, `ui/token-pairs.mjs`, `ui/base.css`, `ui/components.css`, `gallery/`.
+
+1. §3.2 renkleri iki temada; yeni token'lar; `token-pairs.mjs` ve kontrast testi.
+2. EB Garamond (§3.3); başlık, sheet başlığı ve küçük başlık etiketi sınıfları.
+3. Bileşenler: yuvarlak onay kutusu (gecikmiş kırmızı), çift cetvel, badem süsü (SVG, `ui/ornaments.mjs`), alt menü (üstte çift cetvel, etkin
+   sekmede badem), birincil düğme ve FAB (koyu hap + altın halka), kartsız liste satırı.
+4. Galeri güncellenir; her ekranın önce/sonra görüntüsü.
+
+**Kabul:** kontrast testi geçer; galeri ve bütün sekmeler iki temada yeni dilde; davranış değişmez.
+
+### TM2 · Mobil: Pisi ekranının düzeni
+
+**Oku:** `screens/pisi/index.mjs`, `pisi.css`, `sheets.mjs`, `ui/keyboard.mjs`.
+
+1. Üst başlık görünümden kalkar; seçili günün tam adı görünmez başlık olarak kalır (K2).
+2. Üstte "Günlük" etiketi ve sağ üstte menü düğmesi (K3); menü sheet'i değişmez.
+3. Görevler bölümü yeni dilde (bölüm başlığı + koyu çizgi, gruplar küçük başlık etiketi).
+4. "Bugün" ve tarih seçici geçici olarak bugünkü yerlerinde kalır; TM3'te cetvele taşınır.
+
+**Kabul:** E2E'deki Pisi akışları (gün değiştirme, görev ekleme, menü) değişmeden geçer; sweep geçer.
+
+### TM3 · Mobil: gün cetveli
+
+**Oku:** `date-wheel.mjs`, `day-model.mjs`, `ui/month-grid.mjs`, `ui/date-picker.mjs`, ilgili testler.
+
+1. `date-wheel.mjs` yerine `day-ruler.mjs`: yatay, kaydırılabilir şerit; gün 48 dp; bugün lacivert dolgu + altın halka, seçili gün lacivert kenar,
+   gecikmiş günde kırmızı alt çizgi; görev/günlük noktaları `renderDayDots`. `getWheelDays` gün listesi olarak kalır (adı `getRulerDays` olabilir).
+2. Gün dokunarak seçilir (§1.4). Cetvel seçili günü görünür tutar.
+3. Solda ay adı (küçük başlık etiketi) tarih seçiciyi açar; seçili gün bugün değilse "Bugün" düğmesi (K2).
+4. Cetvelin üstünde çift altın cetvel; sağda Pisi'nin köşesine kadar uzanır (köşe bu fazda boş çeyrek dairedir).
+5. Klavye açıkken gizlenir; %130 yazı ve yatay ekranda taşmaz; kaydırma `scroll-snap`.
+
+**Kabul:** `day-model` testleri; Pisi E2E'si cetvelle gün seçer, tarih seçiciyi açar, bugüne döner; sweep geçer.
+
+### TM4 · Mobil: Pisi'nin köşesi
+
+**Oku:** §3.5, `app/preferences.mjs`, `screens/settings/index.mjs`, `app/lifecycle.mjs`.
+
+1. `shared/pet-model.mjs` ve kökte `tests/shared-pet-model.test.mjs` (saf kurallar, saat ve rastgelelik parametre).
+2. `screens/pisi/pet-corner.mjs`: kare dizisinden CSS `steps()` animasyonu, köşe görseli, dokununca `happy`; görev tamamlanınca
+   (`task-controller`) ve etkileşimde modele haber verilir; sekme görünmezken ve `pause`'da durur (TV5).
+3. Kare dizisi `mobile/src/assets/pet/` (docs'taki yer tutucunun kopyası).
+4. Ayarlar'da "Pisi'yi göster" (varsayılan açık); kapalıyken cetvel tam genişlik.
+
+**Kabul:** model testleri; vitest'te köşe bileşeni (hareket azaltma, kapalı tercih); E2E görev tamamlayınca `happy` sınıfını görür; sweep geçer.
+
+### TM5 · Mobil: öteki ekranlar
+
+Notlar (liste ve not ekranı başlıkları), Takvim, Görevler, Haritalar (K7 renkleri), Ayarlar ve sheet'ler §3.1 diline geçer. Davranış değişmez.
+
+**Kabul:** bütün sekmelerin iki temada önce/sonra görüntüsü; harita renkleri masaüstü TD4 ile aynı token değerleri.
+
+### TD1 · Masaüstü: Tezhip görünümü altyapısı
+
+**Oku:** `renderer/shell/pisi-customizations.mjs`, `pisi-command-center.mjs`, `styles/90-themes.css`, `styles/00-foundation.css`,
+`pisi-editor-unified-toolbar.mjs`, `pisi-map-export.mjs`.
+
+1. Görünüm tercihi ve `data-pisi-skin` (§1.4, §3.4); Ayarlar'da dört seçenek ve önizlemeleri; TR/ENG metinleri.
+2. Değişkenler (§3.2 değerleri masaüstü adlarıyla), `isPisiLightTheme()` yardımcısı ve temaya göre dallanan yerlerin ona geçmesi.
+3. EB Garamond (§3.3).
+
+**Kabul:** Tezhip seçilince değişkenler uygulanır ve tercih saklanır (E2E); koyu/açık temada görüntü değişmez (TV7).
+
+### TD2 · Masaüstü: pencere çerçevesi
+
+Başlık çubuğu (solda logolu Pisi menüsü, ortada arama, sağda pencere düğmeleri; macOS istisnası §3.4), sekmeler (seçilide altın çift alt çizgi),
+Gezgin (seçilide badem), sağ panel görev listesi. Bu yüzeylerdeki sabit renkler değişkene çekilir. Gerekirse yüzey yüzey birden fazla PR'a bölünür.
+
+### TD3 · Masaüstü: editör
+
+Not başlığı ve başlıklar EB Garamond; başlık altında çift cetvel ve badem (yalnız not başlığında); görev bloğu yeni onay kutusu; bağlantı altı altın.
+
+### TD4 · Masaüstü: harita
+
+Düğüm (kâğıt yüzey, ince kenar), merkez düğüm (lacivert kenar + altın halka), seçili düğümde badem, K7 bağlantı renkleri, ızgara noktaları, açıklama ve
+yakınlaştırma kutuları. Dışa aktarma görüntüsü de Tezhip'e uyar.
+
+### TD5 · Masaüstü: alt gün cetveli
+
+**Oku:** `renderer/calendar/*`, `shared/task-diary.mjs`.
+
+1. `renderer/calendar/pisi-day-ruler.mjs`: pencerenin altında iki haftalık şerit, ay adı, önceki/sonraki hafta, "Takvimi aç"; işaretler
+   `getPisiTaskCalendarSummary`'den; tıklama `openPisiDiaryForDate`; görevler değişince yalnız işaretler güncellenir.
+2. Özellik her görünümde vardır, görünüşü temaya uyar; Ayarlar'dan kapatılabilir.
+
+**Kabul:** E2E: güne tıklayınca o günün günlüğü açılır; görev eklenince nokta görünür; kapatılınca yer kaplamaz.
+
+### TD6 · Masaüstü: Pisi'nin köşesi
+
+`shared/pet-model.mjs` ile masaüstü köşesi (168 px); sağ paneli, harita kontrollerini ve editör kaydırmasını örtmez; pencere dar ise gizlenir;
+Ayarlar'dan kapatılabilir.
+
+---
+
+## 5. Kapsam dışı
+
+- Pet'in büyümesi, seviyeleri, ödül ya da seri (streak) sistemi; pet'in projeye yazılan durumu.
+- Kalıcı pet görselleri (yer tutucu değişimi ayrı iş).
+- Masaüstündeki bütün yüzeylerin (Sheet, Paint, Bases, yapılandırılmış görünümler) Tezhip'e geçmesi: TD2–TD4 dışında kalan yüzeyler değişkenleri
+  aldıkları ölçüde uyar, kalan farklar `pisi-error.md`'ye yazılmaz, bu belgeye "sonraki iş" olarak eklenir.
+
+## 6. Oturum başlatma metinleri
+
+```text
+docs/design-plan.md belgesindeki <FAZ> fazını uygula. Önce CLAUDE.md'yi, bu belgeyi (§0, §1.3, §2, §3 ve fazın kendisi) ve docs/design/tezhip/
+görüntülerini oku. Kısa bir uygulama planı yaz ve onayımı bekle. Sonra tek PR aç; açıklamanın sonuna oturum raporunu ekle.
+```
