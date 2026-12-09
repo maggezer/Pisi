@@ -113,3 +113,11 @@
 :root[data-pisi-theme='light'] .pisi-link-editor-field input {
     background: #f7f8fa;
 }
+
+/* Tezhip (docs/design-plan.md TD3): web links like note links, lapis text with a gold underline. */
+:root[data-pisi-skin='tezhip'] body .pisi-rich-editor a[href] {
+    color: var(--pisi-theme-accent);
+    text-decoration-color: var(--pisi-theme-ornament);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}

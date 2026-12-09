@@ -1,5 +1,12 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Masaüstü: Tezhip editör (TD3)
+
+- Tezhip ve Tezhip gece görünümünde notun üstünde başlığı Garamond yazıyla, altında altın çift cetvel ve lacivert bademle görünür; üstünde
+  "Not · oluşturma günü" (günlükte günün adı) yazar. Başlık metinle birlikte kayar, araç çubuğu üstte kalır, metin ortalanmış bir sütundadır.
+- Metindeki başlıklar Garamond, bağlantılar lacivert ve altı altın çizgili, görevlerin onay kutusu yuvarlak; araç çubuğu kutusuz.
+- Ayarlar'dan başlık rengi seçtiysen Tezhip'te de o renk kullanılır. Koyu ve Açık görünüm değişmedi.
+
 ## 09-12-2026 — Masaüstü: Tezhip pencere çerçevesi (TD2)
 
 - Tezhip ve Tezhip gece görünümünde başlık çubuğu, sekmeler, Gezgin, sağ panel ve görev listesi yeni görünümde: kâğıt zemin, altın çift

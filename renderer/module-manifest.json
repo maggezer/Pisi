@@ -378,6 +378,11 @@
         "bindings": ["setupPisiTitleBar", "getPisiProjectDisplayName"]
     },
     {
+        "module": "editor.note-heading",
+        "path": "renderer/editor/pisi-note-heading.mjs",
+        "bindings": ["syncPisiNoteHeading"]
+    },
+    {
         "module": "shell.tabs",
         "path": "renderer/shell/pisi-tabs.mjs",
         "bindings": [

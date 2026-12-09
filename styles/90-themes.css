@@ -34,6 +34,8 @@ html[data-pisi-theme='light'] {
    `:root` keeps it above the light-theme tuning below. Dark and light without the skin are unchanged (TV7). */
 :root[data-pisi-skin='tezhip'] {
     --pisi-font-display: 'EB Garamond', Georgia, 'Times New Roman', serif;
+    /* Note headings in the text color, unless the user chose a color (pisi-theme-colors-core.mjs, TD3). */
+    --pisi-node-header-color: var(--pisi-theme-text);
 }
 
 :root[data-pisi-skin='tezhip'][data-pisi-theme='light'] {

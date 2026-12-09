@@ -337,6 +337,18 @@ görev başlığı, takvim; Koyu ve Açık'ta hiçbiri çizilmez).
 
 Not başlığı ve başlıklar EB Garamond; başlık altında çift cetvel ve badem (yalnız not başlığında); görev bloğu yeni onay kutusu; bağlantı altı altın.
 
+**Yapıldı (09-12-2026, tek PR; kullanıcı kararları: not başlığı yalnız gösterim, araç çubuğu da bu PR'da):** kurallar
+`:root[data-pisi-skin='tezhip'] body …` altındadır; koyu ve açık temanın ekran görüntüsü `main` ile piksel piksel aynıdır (TV7). Editörde
+metnin üstünde not başlığı: küçük büyük harf "Not · oluşturma günü" (günlükte "Günlük" ve günün uzun adı), Garamond başlık, altında altın
+çift cetvel ve lacivert badem (`renderer/editor/pisi-note-heading.mjs`, saf kural `pisi-note-heading-core.mjs`). Başlık yalnız gösterir,
+dosyaya yazılmaz (TV1); sekmeden ya da Gezgin'den yeniden adlandırınca güncellenir. Tezhip'te editör bütün olarak kayar (başlık metinle
+gider, araç çubuğu üstte kalır) ve metin ortalanmış en çok 680 px'lik bir sütundadır; mürekkep katmanı aynı kaydırmayla hizalı kalır
+(`styles/40-editor.css`). Metindeki başlıklar EB Garamond ve metin renginde: Tezhip `--pisi-node-header-color`'ı kendisi verir, kullanıcı
+Ayarlar'dan bir renk seçtiyse o kalır (`isPisiTezhipThemeColor`, `pisi-theme-colors-core.mjs`). Not ve web bağlantıları kutusuz, lacivert,
+altı altın (`pisi-wiki-links.css`, `pisi-editor-links.css`); kırık bağlantı kırmızı kalır. Görev bloğu ve günlük satırı paneldeki yuvarlak
+onay kutusunu kullanır (`pisi-tasks.css`). Araç çubuğu kâğıt zeminde, düğmeler kutusuz, seçili olan lacivert; düzeni değişmedi. Not
+bloğunda gecikmiş tarih işareti yoktur (yeni davranış olacağı için eklenmedi). E2E `scripts/electron-appearance-e2e.mjs`.
+
 ### TD4 · Masaüstü: harita
 
 Düğüm (kâğıt yüzey, ince kenar), merkez düğüm (lacivert kenar + altın halka), seçili düğümde badem, K7 bağlantı renkleri, ızgara noktaları, açıklama ve

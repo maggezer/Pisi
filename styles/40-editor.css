@@ -361,3 +361,136 @@ html[data-pisi-theme] .pisi-rich-editor td[data-pisi-hl-tone='dark'][style*='--p
     flex-direction: column;
     gap: 8px;
 }
+
+/* Tezhip editor (docs/design-plan.md TD3). The note heading (renderer/editor/pisi-note-heading.mjs) is drawn only
+   under Tezhip; there the editor scrolls as a whole so the heading leaves with the text, the toolbar stays on top
+   and the text sits in a centered column. Dark and light are unchanged (TV7). */
+#center-node-editor-heading {
+    display: none;
+}
+
+:root[data-pisi-skin='tezhip'] body #center-node-editor {
+    --pisi-note-column-gutter: max(24px, calc((100% - 680px) / 2));
+    overflow: auto;
+    background: var(--pisi-theme-bg);
+    scroll-padding-top: 112px;
+}
+
+:root[data-pisi-skin='tezhip'] body #center-node-editor > :is(.pisi-node-toolbar-frame, .pisi-editor-toolbar) {
+    position: sticky;
+    top: 0;
+    z-index: 8;
+    flex: none;
+}
+
+:root[data-pisi-skin='tezhip'] body #center-node-editor-content {
+    flex: 1 0 auto;
+    overflow: visible;
+    padding: 4px var(--pisi-note-column-gutter) 64px;
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+}
+
+/* The ink layer keeps its place over the text of the column. */
+:root[data-pisi-skin='tezhip'] body #center-node-editor-content > .pisi-document-ink-layer {
+    left: calc(var(--pisi-note-column-gutter) - 24px);
+}
+
+:root[data-pisi-skin='tezhip'] body #center-node-editor-heading:not([hidden]) {
+    display: block;
+    padding: 36px var(--pisi-note-column-gutter) 12px;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-note-heading-eyebrow {
+    margin: 0 0 4px;
+    color: var(--pisi-theme-muted);
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-weight: 500;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-note-heading-date:not([hidden])::before {
+    content: ' · ';
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-note-heading-title {
+    margin: 0;
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 42px;
+    font-weight: 500;
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+}
+
+/* A gold double rule with a lapis almond in its middle (only under the note's title). */
+:root[data-pisi-skin='tezhip'] body .pisi-note-heading-rule {
+    width: 200px;
+    height: 10px;
+    margin-top: 14px;
+    background:
+        radial-gradient(9px 4px at 50% 50%, var(--pisi-theme-accent-fill) 92%, transparent 100%),
+        radial-gradient(12px 5.5px at 50% 50%, var(--pisi-theme-ornament) 92%, transparent 100%),
+        linear-gradient(var(--pisi-theme-ornament), var(--pisi-theme-ornament)) 0 3px / 100% 1px no-repeat,
+        linear-gradient(var(--pisi-theme-ornament), var(--pisi-theme-ornament)) 0 6px / 100% 1px no-repeat;
+}
+
+/* Headings of the text in EB Garamond; the color comes from --pisi-node-header-color (Tezhip: the text color). */
+:root[data-pisi-skin='tezhip'] body .pisi-rich-editor :is(h1, h2, h3, h4, h5) {
+    font-family: var(--pisi-font-display);
+    letter-spacing: 0;
+}
+
+/* The toolbar on paper: no boxes, a soft ground on hover, the chosen tool in lapis. */
+:root[data-pisi-skin='tezhip'] body .pisi-node-toolbar-frame,
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar,
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-unified-toolbar {
+    background: var(--pisi-theme-bg);
+    border-bottom-color: var(--pisi-theme-border);
+    scrollbar-color: var(--pisi-theme-border-strong) var(--pisi-theme-bg);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-ribbon-btn,
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-ribbon-split-arrow {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-ribbon-btn:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-ribbon-split-arrow:hover {
+    border-color: transparent;
+    background: var(--pisi-theme-hover);
+    box-shadow: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-ribbon-btn.active,
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-ribbon-btn[aria-pressed='true'] {
+    border-color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-selected);
+    box-shadow: none;
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-office-select {
+    border-color: transparent transparent var(--pisi-theme-border-strong);
+    border-radius: 0;
+    background-color: transparent;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar :is(.pisi-sheet-formula-input, .pisi-ribbon-number) {
+    border-color: var(--pisi-theme-border);
+    border-radius: 2px;
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-editor-toolbar .pisi-ribbon-number input {
+    background: transparent;
+    color: var(--pisi-theme-text);
+}
