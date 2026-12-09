@@ -19,6 +19,12 @@ const PISI_E2E_CHROMIUM_FLAGS = [
 // `data-pisi-skin`, its variables are applied and read (text, muted text and the
 // accent on the paper), EB Garamond loads, the toolbar keeps the light icon set,
 // the choice survives a restart, and going back to Koyu or Açık removes the skin.
+// The window frame (TD2): under Tezhip the title bar is paper with a gold double
+// rule, shows the project name and a search box that opens the global search;
+// the selected tab has a gold double rule, a diary day's tab is italic; the
+// selected Explorer row is lapis with an almond; the right panel's selected tab
+// is lapis; the task panel has a Garamond title with its open-task count; the
+// calendar's today is lapis with a gold ring. Under Koyu and Açık none of it shows.
 // Set PISI_APPEARANCE_SCREENSHOTS=<dir> to save one screenshot per appearance.
 
 const require = createRequire(import.meta.url);
@@ -176,6 +182,104 @@ const STATE = `(() => {
     };
 })()`;
 
+// The window frame as drawn (TD2): colors are compared as computed rgb() values.
+const FRAME = `(() => {
+    const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    const rgb = (value) => {
+        canvas.clearRect(0, 0, 1, 1);
+        canvas.fillStyle = '#000';
+        canvas.fillStyle = value;
+        canvas.fillRect(0, 0, 1, 1);
+        const [r, g, b] = canvas.getImageData(0, 0, 1, 1).data;
+        return 'rgb(' + r + ', ' + g + ', ' + b + ')';
+    };
+    const style = (selector, pseudo) => {
+        const element = document.querySelector(selector);
+        return element ? getComputedStyle(element, pseudo) : null;
+    };
+    const variable = (name) => rgb(getComputedStyle(document.documentElement).getPropertyValue(name).trim());
+    const frame = style('#window-frame');
+    const search = style('#pisi-title-search');
+    const project = document.getElementById('pisi-title-project');
+    const activeTab = style('.center-tab.active', '::after');
+    const diaryTitle = style('.center-tab[data-pisi-tab-kind="diary"] .center-tab-title');
+    const row = style('.tree-row.selected');
+    const almond = style('.tree-row.selected', '::before');
+    const rightTab = style('#right-panel-tabs .right-panel-tab.active');
+    const heading = style('.pisi-task-panel-heading');
+    const today = style('.pisi-calendar-day.today');
+    return {
+        vars: {
+            bg: variable('--pisi-theme-bg'),
+            accent: variable('--pisi-theme-accent'),
+            fill: variable('--pisi-theme-accent-fill'),
+            onAccent: variable('--pisi-theme-on-accent'),
+            ornament: variable('--pisi-theme-ornament'),
+            surfaceAlt: variable('--pisi-theme-surface-alt')
+        },
+        frameBackground: frame.backgroundColor,
+        frameRule: frame.borderBottomStyle + ' ' + frame.borderBottomColor,
+        searchDisplay: search?.display || '',
+        projectDisplay: project ? getComputedStyle(project).display : '',
+        projectText: project?.textContent || '',
+        activeTabRule: activeTab ? activeTab.content + ' ' + activeTab.borderTopColor + ' ' + activeTab.borderBottomColor : '',
+        diaryTitleStyle: diaryTitle?.fontStyle || '',
+        rowColor: row?.color || '',
+        almond: almond ? almond.content + ' ' + almond.backgroundColor : '',
+        rightTabColor: rightTab?.color || '',
+        headingDisplay: heading?.display || '',
+        headingFont: style('.pisi-task-panel-title')?.fontFamily || '',
+        headingCount: document.querySelector('.pisi-task-panel-count')?.textContent || '',
+        todayBackground: today?.backgroundColor || '',
+        todayColor: today?.color || '',
+        todayRing: today?.boxShadow || ''
+    };
+})()`;
+
+// Under Koyu and Açık the Tezhip-only parts of the frame are not drawn (TV7).
+async function assertNoTezhipFrame(cdp, label) {
+    const frame = await cdp.evaluate(FRAME);
+    assert(frame.searchDisplay === 'none' && frame.projectDisplay === 'none', `${label}: no title search box and no project name`, frame);
+    assert(frame.headingDisplay === 'none', `${label}: no task panel heading`, frame);
+    assert(frame.activeTabRule === '' || frame.activeTabRule.startsWith('none'), `${label}: no gold rule under the tab`, frame);
+}
+
+async function assertTezhipFrame(cdp, label) {
+    const frame = await waitUntil(`${label} frame`, async () => {
+        const value = await cdp.evaluate(FRAME);
+        // Colors with a transition (tabs, rows) are read once they have settled on the new appearance.
+        const settled = value.rightTabColor === value.vars.accent && value.rowColor === value.vars.accent && value.todayBackground === value.vars.fill;
+        return value.headingDisplay === 'flex' && settled ? value : null;
+    });
+    const { vars } = frame;
+    assert(frame.frameBackground === vars.bg && frame.frameRule === 'double ' + vars.ornament, `${label}: paper title bar with a gold double rule`, frame);
+    assert(frame.searchDisplay === 'flex', `${label}: the search box is in the title bar`, frame);
+    assert(frame.projectDisplay !== 'none' && frame.projectText === path.basename(projectPath), `${label}: the project name follows "Pisi"`, frame);
+    assert(frame.activeTabRule === `"" ${vars.ornament} ${vars.ornament}`, `${label}: a gold double rule under the selected tab`, frame);
+    assert(frame.rowColor === vars.accent && frame.almond === `"" ${vars.accent}`, `${label}: the selected Explorer row is lapis with an almond`, frame);
+    assert(frame.rightTabColor === vars.accent, `${label}: the selected right panel tab is lapis`, frame);
+    assert(frame.headingFont.includes('EB Garamond') && /^\d+ açık$/.test(frame.headingCount), `${label}: the task panel title and its count`, frame);
+    assert(
+        frame.todayBackground === vars.fill && frame.todayColor === vars.onAccent && frame.todayRing.includes(vars.ornament),
+        `${label}: today is lapis with a gold ring`,
+        frame
+    );
+    for (const [name, foreground, background] of [
+        ['today', vars.onAccent, vars.fill],
+        ['selected row', vars.accent, vars.surfaceAlt]
+    ]) {
+        const ratio = await contrast(cdp, foreground, background);
+        assert(ratio >= 4.5, `${label}: ${name} reads (${ratio}:1)`, frame);
+    }
+    return frame;
+}
+
+// Clicking today in the right panel's calendar opens (and creates) the day's diary in a tab.
+async function openTodayDiary(cdp) {
+    await cdp.evaluate("document.querySelector('.pisi-calendar-day.today')?.click()");
+    await waitUntil('the diary tab', () => cdp.evaluate(`Boolean(document.querySelector('.center-tab[data-pisi-tab-kind="diary"]'))`));
+}
+
 async function openPreferences(cdp) {
     await cdp.evaluate("window.openPisiCommandCenter('preferences')");
     return waitUntil('appearance cards', () =>
@@ -280,6 +384,7 @@ try {
     assert(cards[2].preview.includes('tezhip') && cards[3].preview.includes('tezhip-night'), 'Tezhip previews', cards);
     if (screenshotDir) await screenshot(cdp, 'preferences-dark');
     await cdp.evaluate('window.closePisiCommandCenter()');
+    await assertNoTezhipFrame(cdp, 'Koyu');
     if (screenshotDir) await screenshot(cdp, 'app-dark');
 
     // 2. Açık: the light theme as before, no skin.
@@ -287,6 +392,7 @@ try {
     const light = await cdp.evaluate(STATE);
     assert(light.theme === 'light' && light.skin === '' && light.lightHelper, 'Açık is the light theme without a skin', light);
     assert(light.bg === '#e7e9ec' && light.accent === '#f39c12', 'the light theme keeps its palette (TV7)', light);
+    await assertNoTezhipFrame(cdp, 'Açık');
     if (screenshotDir) await screenshot(cdp, 'app-light');
 
     // 3. Tezhip: light theme + skin, the §3.2 paper values, readable pairs, the light icon set.
@@ -307,6 +413,21 @@ try {
     })()`);
     assert(font === true, 'EB Garamond 500 and 600 load (latin and latin-ext)');
     assert(tezhip.display.includes('EB Garamond'), 'the display font variable is set', tezhip);
+
+    // The window frame under Tezhip; a diary day's tab is italic, the note is selected again.
+    await openTodayDiary(cdp);
+    const diaryTab = await cdp.evaluate(FRAME);
+    assert(diaryTab.diaryTitleStyle === 'italic', "a diary day's tab is italic", diaryTab);
+    await cdp.evaluate(`document.querySelector('.center-tab[data-pisi-tab-kind="node"]').click()`);
+    await waitUntil('the note tab again', () => cdp.evaluate(`Boolean(document.querySelector('.center-tab.active[data-pisi-tab-kind="node"]'))`));
+    await assertTezhipFrame(cdp, 'Tezhip');
+    await cdp.evaluate("document.getElementById('pisi-title-search').click()");
+    await waitUntil('the global search from the title bar', () =>
+        cdp.evaluate(
+            "document.getElementById('pisi-global-search-overlay')?.hidden === false && document.activeElement?.closest('#pisi-global-search-overlay') !== null"
+        )
+    );
+    await cdp.evaluate('window.closePisiGlobalSearch()');
     if (screenshotDir) await screenshot(cdp, 'app-tezhip');
 
     // 4. The choice survives a restart.
@@ -327,6 +448,7 @@ try {
     assert(night.theme === 'dark' && night.skin === 'tezhip' && night.lightHelper === false, 'Tezhip gece is the dark theme with the skin', night);
     assert(night.bg === '#16130f' && night.text === '#efe6d6' && night.accent === '#8fa9dc' && night.ornament === '#c9a04a', 'night values', night);
     await assertReadable(cdp, night, 'Tezhip gece');
+    await assertTezhipFrame(cdp, 'Tezhip gece');
     const darkIcons = await toolbarIconSources(cdp);
     assert(darkIcons.length > 0 && darkIcons.every((src) => !src.includes('/light/')), 'Tezhip gece uses the dark toolbar icons', darkIcons);
     if (screenshotDir) await screenshot(cdp, 'app-tezhip-night');
@@ -336,9 +458,10 @@ try {
     const back = await cdp.evaluate(STATE);
     assert(back.theme === 'dark' && back.skin === '' && back.storedSkin === null, 'Koyu removes the skin', back);
     assert(back.bodyBackground === darkBackground && back.bg === fresh.bg && back.accent === fresh.accent, 'the dark theme is unchanged', { back, fresh });
+    await assertNoTezhipFrame(cdp, 'Koyu again');
 
     console.log(
-        '[E2E] Appearance passed: four cards, Tezhip applies the light theme with the skin and its variables (readable, EB Garamond, light icons), survives a restart, Tezhip gece is dark with the skin, Koyu and Açık are unchanged.'
+        '[E2E] Appearance passed: four cards, Tezhip applies the light theme with the skin and its variables (readable, EB Garamond, light icons), survives a restart, Tezhip gece is dark with the skin, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), Koyu and Açık are unchanged.'
     );
 } finally {
     await stop(cdp);

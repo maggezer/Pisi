@@ -420,3 +420,193 @@ body {
     background: #3e3e3e;
     color: #f39c12;
 }
+
+/* Tezhip window frame (docs/design-plan.md TD2): every rule below is under
+   `:root[data-pisi-skin='tezhip']` and reads the theme variables, so Tezhip and
+   Tezhip gece share it and the dark and light themes are untouched (TV7). */
+#pisi-title-project,
+#pisi-title-search {
+    display: none;
+}
+
+:root[data-pisi-skin='tezhip'] body #window-frame {
+    position: relative;
+    height: 40px;
+    background: var(--pisi-theme-bg);
+    border-bottom: 3px double var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body #window-title {
+    gap: 8px;
+    padding-left: 8px;
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-title-project:not([hidden]) {
+    display: inline;
+    max-width: 22vw;
+    overflow: hidden;
+    color: var(--pisi-theme-muted);
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-title-project::before {
+    content: '· ';
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-title-search {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(420px, 36vw);
+    height: 28px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 6px 0 12px;
+    border: 1px solid var(--pisi-theme-border-strong);
+    border-radius: 999px;
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-muted);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    -webkit-app-region: no-drag;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-title-search:hover {
+    border-color: var(--pisi-theme-accent);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-title-search:focus-visible {
+    outline: 2px solid var(--pisi-theme-accent);
+    outline-offset: 2px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-title-search-icon {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 14px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-title-search-text {
+    flex: 1 1 auto;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-title-search-key:not([hidden]) {
+    padding: 1px 6px;
+    border: 1px solid var(--pisi-theme-border);
+    border-radius: 4px;
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-muted);
+    font: inherit;
+    font-size: 11px;
+}
+
+:root[data-pisi-skin='tezhip'] body .window-btn {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .window-btn:not(.close):hover {
+    background: var(--pisi-theme-hover);
+}
+
+/* The window button icons are black images: on the night paper they are drawn light. */
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .window-btn img {
+    filter: invert(0.9);
+}
+
+/* Tezhip Explorer: a small-caps title, plain action icons, rows without boxes;
+   the selected row is lapis with an almond (badem) at its left edge. */
+:root[data-pisi-skin='tezhip'] body #left-panel {
+    padding-left: 0;
+    background: var(--pisi-theme-bg);
+    border-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body #project-header {
+    padding-left: 18px;
+}
+
+/* The tree keeps a gutter on its left for the almond of the selected row. */
+:root[data-pisi-skin='tezhip'] body #file-tree {
+    padding-left: 14px;
+}
+
+:root[data-pisi-skin='tezhip'] body #project-title {
+    color: var(--pisi-theme-muted);
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-weight: 600;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+}
+
+:root[data-pisi-skin='tezhip'] body .project-action-btn {
+    width: 28px;
+    height: 28px;
+    flex-basis: 28px;
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .project-action-btn:hover {
+    border-color: transparent;
+    background: var(--pisi-theme-hover);
+    box-shadow: none;
+    transform: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .project-action-btn:focus-visible {
+    outline-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .tree-row {
+    position: relative;
+    overflow: visible;
+    border-radius: 0;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .tree-row:hover {
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .tree-row.selected {
+    background: var(--pisi-theme-surface-alt);
+    box-shadow: -14px 0 0 var(--pisi-theme-surface-alt);
+    color: var(--pisi-theme-accent);
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .tree-row.selected::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: -12px;
+    width: 12px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--pisi-theme-accent);
+    transform: translateY(-50%);
+}
+
+:root[data-pisi-skin='tezhip'] body .tree-toggle {
+    color: var(--pisi-theme-muted);
+}

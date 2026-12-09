@@ -1646,3 +1646,174 @@
     font-size: 12px;
     font-weight: 800;
 }
+
+/* Tezhip shell (docs/design-plan.md TD2): the app menu's logo in a gold ring,
+   tabs without boxes (the selected one has a gold double rule under it, a
+   diary day is italic) and the right panel's tab bar without boxes (the
+   selected icon is lapis with an almond above it). Only under Tezhip (TV7). */
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button {
+    width: 40px;
+    border-radius: 50%;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button:hover,
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button:focus-visible,
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button[aria-expanded='true'] {
+    background: transparent;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button #window-logo {
+    width: 28px;
+    height: 28px;
+    padding: 3px;
+    border-radius: 50%;
+    background: var(--pisi-theme-surface);
+    box-shadow: 0 0 0 1.5px var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button:hover #window-logo,
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button[aria-expanded='true'] #window-logo {
+    box-shadow: 0 0 0 2.5px var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-app-menu-button:focus-visible #window-logo {
+    box-shadow:
+        0 0 0 1.5px var(--pisi-theme-ornament),
+        0 0 0 4px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body #center-toolbar,
+:root[data-pisi-skin='tezhip'] body .center-tabs {
+    background: var(--pisi-theme-bg);
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tabs {
+    gap: 0;
+    padding: 0 8px;
+}
+
+:root[data-pisi-skin='tezhip'] #center-panel > div#center-toolbar::after {
+    background: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab {
+    position: relative;
+    height: 40px;
+    padding: 0 10px 0 14px;
+    border: 0;
+    border-right: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab:hover {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab.active {
+    background: transparent;
+    box-shadow: none;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab.active::after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    bottom: 3px;
+    left: 10px;
+    height: 4px;
+    border-top: 1px solid var(--pisi-theme-ornament);
+    border-bottom: 1px solid var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab-icon {
+    display: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab-title {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab.active .center-tab-title {
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab[data-pisi-tab-kind='diary'] .center-tab-title {
+    font-style: italic;
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab-close,
+:root[data-pisi-skin='tezhip'] body .center-tabs-empty {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .center-tab-close:hover,
+:root[data-pisi-skin='tezhip'] body .center-tab.active .center-tab-close:hover {
+    background: var(--pisi-theme-surface-alt);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel,
+:root[data-pisi-skin='tezhip'] body #right-panel-content,
+:root[data-pisi-skin='tezhip'] body #right-panel-content .right-tab-page {
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+    border-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel > #right-panel-tabs {
+    justify-content: flex-start;
+    gap: 4px;
+    background: var(--pisi-theme-bg);
+    border-bottom: 1px solid var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab {
+    position: relative;
+    border-color: transparent;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: none;
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab:hover {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-text);
+    transform: none;
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab.active {
+    border-color: transparent;
+    background: transparent;
+    box-shadow: none;
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab.active::before {
+    content: '';
+    position: absolute;
+    top: -3px;
+    left: 50%;
+    width: 12px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pisi-theme-accent);
+    transform: translateX(-50%);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab:focus-visible {
+    outline: 2px solid var(--pisi-theme-accent);
+    outline-offset: 1px;
+}
+
+:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab:disabled,
+:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab[aria-disabled='true'] {
+    background: transparent;
+    color: var(--pisi-theme-faint);
+}

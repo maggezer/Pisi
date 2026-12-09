@@ -444,6 +444,7 @@
         "Pisi çalışma merkezi": "Pisi workspace center",
         "Önce bir proje açın.": "Open a project first.",
         "Sayfa yüklenemedi.": "The page could not be loaded.",
+        "{count} açık": "{count} open",
         "Görevler": "Tasks",
         "Özellikler": "Properties",
         "Global Quick Add": "Global Quick Add",

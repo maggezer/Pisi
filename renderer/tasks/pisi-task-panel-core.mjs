@@ -56,7 +56,7 @@ export function normalizePisiTaskPanelPrefs(prefs = {}) {
 /**
  * What a list shows (`visible`, sorted), the number of tasks each date filter
  * would show with the other choices kept (`counts`), and the number of done
- * tasks. The default view, "Öncelikli", is the work order of the open tasks.
+ * tasks (and of the others, `openCount`). The default view, "Öncelikli", is the work order of the open tasks.
  */
 export function getPisiTaskPanelModel(tasks, prefs, today) {
     const chosen = normalizePisiTaskPanelPrefs(prefs);
@@ -71,6 +71,7 @@ export function getPisiTaskPanelModel(tasks, prefs, today) {
         visible: sortPisiTasks(shown, { mode: chosen.sort, today }),
         counts,
         completedCount: all.filter((task) => task.status === 'done').length,
+        openCount: all.filter((task) => task.status !== 'done').length,
         total: all.length
     };
 }

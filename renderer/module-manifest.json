@@ -373,6 +373,11 @@
         "bindings": ["setupWindowControls", "bindRightPanelTabs", "setupCenterFileTabs", "setupPisiAppMenu"]
     },
     {
+        "module": "shell.title-bar",
+        "path": "renderer/shell/pisi-title-bar.mjs",
+        "bindings": ["setupPisiTitleBar", "getPisiProjectDisplayName"]
+    },
+    {
         "module": "shell.tabs",
         "path": "renderer/shell/pisi-tabs.mjs",
         "bindings": [

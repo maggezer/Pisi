@@ -1,5 +1,12 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Masaüstü: Tezhip pencere çerçevesi (TD2)
+
+- Tezhip ve Tezhip gece görünümünde başlık çubuğu, sekmeler, Gezgin, sağ panel ve görev listesi yeni görünümde: kâğıt zemin, altın çift
+  çizgiler, seçili olanlar lacivert. Başlık çubuğunda proje adı ve ortada bir arama kutusu var; tıklayınca genel arama açılır.
+- Görev panelinin üstünde "Görevler" başlığı ve açık görev sayısı, onay kutuları yuvarlak. Sağdaki takvimde bugün lacivert ve altın halkalı.
+- Koyu ve Açık görünüm değişmedi.
+
 ## 09-12-2026 — Masaüstü: Tezhip görünümü seçilebilir (TD1)
 
 - Ayarlar → Tercihler → Görünüm'de dört seçenek var: Koyu, Açık, Tezhip ve Tezhip gece. Tezhip kâğıt zemin, lacivert ve altın süsle
