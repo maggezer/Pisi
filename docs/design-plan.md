@@ -228,6 +228,12 @@ FAB'da altın halka; liste ve görev listesi çerçevesiz. Harita bağlantı ren
 
 **Kabul:** E2E'deki Pisi akışları (gün değiştirme, görev ekleme, menü) değişmeden geçer; sweep geçer.
 
+**Yapıldı (09-12-2026):** üst satırda solda tarih düğmesi (küçük başlık etiketi, tarih seçiciyi açar) ile "Bugün"/"Bugüne dön", sağda
+logolu menü düğmesi (koyu daire, altın halka; klavye açıkken de görünür). Seçili günün tam adı görünmez `h1`'de (`<time>` ile). Günlük
+kutusuz yazılır (alt çizgi, odakta lacivert); gövde yazısı sistem yazısı kaldı (kullanıcı kararı, K4). "Görevler" Garamond başlık + koyu
+çizgi ve "N açık" sayısı; grup başlıkları "BU GÜN · 4"; ekleme satırının üstünde kesikli çizgi. Tasarımdaki "Gecikmiş" grubu eklenmedi:
+geciken görev bugüne gelmez (G8).
+
 ### TM3 · Mobil: gün cetveli
 
 **Oku:** `date-wheel.mjs`, `day-model.mjs`, `ui/month-grid.mjs`, `ui/date-picker.mjs`, ilgili testler.

@@ -48,6 +48,7 @@
     "action.undo": "Undo",
     "pisi.diary": "Diary",
     "pisi.tasks": "Tasks",
+    "pisi.openCount": "{count} open",
     "pisi.diaryPlaceholder": "What happened today?",
     "pisi.diaryOtherBlock": "This diary has {count} more block that is edited on the desktop.",
     "pisi.diaryOtherBlocks": "This diary has {count} more blocks that are edited on the desktop.",

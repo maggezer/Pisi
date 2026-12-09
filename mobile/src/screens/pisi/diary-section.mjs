@@ -20,7 +20,7 @@ export function createDiarySection({ t, onInput }) {
     const element = h(
         'section',
         { class: 'pisi-home-section pisi-diary', 'aria-labelledby': 'pisi-diary-title' },
-        h('h2', { class: 'pisi-home-heading', id: 'pisi-diary-title' }, t('pisi.diary')),
+        h('h2', { class: 'pisi-home-heading pisi-home-heading-diary', id: 'pisi-diary-title' }, t('pisi.diary')),
         textarea,
         note
     );
