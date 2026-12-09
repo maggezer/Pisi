@@ -48,7 +48,9 @@ export function renderSegmented({ label, options, selected, onSelect }) {
                     dataset: { value: option.value },
                     onClick: () => option.value !== selected && onSelect(option.value)
                 },
-                option.label
+                option.label,
+                // A count reads with its word: "Tümü 5".
+                option.count === undefined ? null : [' ', h('span', { class: 'pisi-segment-count' }, String(option.count))]
             )
         )
     );

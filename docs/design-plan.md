@@ -278,6 +278,17 @@ Notlar (liste ve not ekranı başlıkları), Takvim, Görevler, Haritalar (K7 re
 
 **Kabul:** bütün sekmelerin iki temada önce/sonra görüntüsü; harita renkleri masaüstü TD4 ile aynı token değerleri.
 
+**Yapıldı (09-12-2026):** sekmelerin kendi ekranında başlık büyük Garamond (`renderHeader({ large })`), alt ekranlarda eski boy;
+Ayarlar dişlisi yerinde (tasarımdaki "…" menüsü yeni davranış olurdu). Çip, segment, yazı alanı ve arama `ui/controls.css`'e taşındı ve
+kutusuz oldu: seçim küçük büyük harfli kelime, seçili lacivert ve altında altın çift çizgi (durum rengi ve kalınlıkla okunur, altın yalnız
+süs); alan alt çizgili, arama ve "Görev ekle" koyu çizgili. Notlar filtresi her seçeneğin sayısını yazar (aramayla değişir); satırlar
+kartsız, günlük satırı italik gün adıyla ("Perşembe, 12 Kasım"; EB Garamond 400 italik bu fazda eklendi, 70 KB), "GÜNLÜK" etiketi
+lacivert (kırmızı yalnız gecikmiş ve yüksek öncelik). Takvim: büyük ay başlığı ve italik yıl, yuvarlak oklar, çift cetvel + badem;
+bugün lacivert dolu ve altın halkalı, seçili gün lacivert kenarlı (TM3 cetveliyle aynı; tarih seçicide de). Tasarımdaki gün özeti ve
+"Gecikmiş" noktası eklenmedi (kullanıcı kararı: davranış ve masaüstü takvim kuralı değişmez); güne dokunmak Pisi sekmesini açar.
+Sheet ve diyalogların üst kenarında altın çift çizgi, köşeleri küçük. Harita notları gölgesiz, başlıkları Garamond; yakınlaştırma
+düğmeleri yuvarlak. Harita bağlantı renkleri TM1'den beri §3.2 değerleridir (`--pisi-map-hub/stream/peer`); TD4 aynı değerleri kullanır.
+
 ### TD1 · Masaüstü: Tezhip görünümü altyapısı
 
 **Oku:** `renderer/shell/pisi-customizations.mjs`, `pisi-command-center.mjs`, `styles/90-themes.css`, `styles/00-foundation.css`,

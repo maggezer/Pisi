@@ -232,18 +232,22 @@
 
 /* ===== Add task ===== */
 
+/* No box (design-plan §3.1): a lapis plus and the text on a dark rule, like the search field. */
 .pisi-task-add-line {
     display: flex;
     align-items: center;
-    border: 1px solid var(--pisi-border);
-    border-radius: var(--pisi-radius-md);
-    background: var(--pisi-surface);
+    border-bottom: 1px solid var(--pisi-text);
+}
+
+.pisi-task-add-line:focus-within {
+    border-bottom-color: var(--pisi-accent-text);
+    box-shadow: inset 0 -0.125rem 0 var(--pisi-accent-text);
 }
 
 .pisi-task-add-icon {
     display: flex;
     flex: none;
-    padding-inline-start: var(--pisi-space-3);
+    padding-inline-start: var(--pisi-space-1);
     color: var(--pisi-accent-text);
 }
 
@@ -653,8 +657,7 @@
 .pisi-home-tasks .pisi-task-add-line {
     border: 0;
     border-top: 1px dashed var(--pisi-border);
-    border-radius: 0;
-    background: transparent;
+    box-shadow: none;
 }
 
 .pisi-home-tasks .pisi-task-add-icon {

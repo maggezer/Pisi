@@ -18,6 +18,18 @@ export function listNotes({ notes, filter = PISI_DEFAULT_NOTE_FILTER, query = ''
     return kind ? found.filter((note) => note.kind === kind) : found;
 }
 
+/** How many of `notes` each filter lets through: `{ all, notes, diary }`. */
+export function countNotes(notes) {
+    const count = (kind) => notes.filter((note) => note.kind === kind).length;
+    return { all: notes.length, notes: count('note'), diary: count('diary') };
+}
+
+/** The day a diary note is for (`YYYY-MM-DD`, from its `diary/<day>.node` key), or null. */
+export function getDiaryDay(note) {
+    const match = /^diary\/(\d{4}-\d{2}-\d{2})\.node$/.exec(String(note?.key ?? ''));
+    return match ? match[1] : null;
+}
+
 /** The local calendar day (`YYYY-MM-DD`) of a note's `updatedAt`, or null when it has none. */
 export function getNoteDay(note) {
     const date = new Date(note?.updatedAt || '');

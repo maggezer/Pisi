@@ -15,6 +15,7 @@ import { h } from '../../ui/dom.mjs';
 import { PISI_DIARY_FOLDER } from '../../../../shared/diary-rules.mjs';
 import { parentKey } from '../../data/drivers/keys.mjs';
 import { renderDayLegend, renderMonthGrid } from '../../ui/month-grid.mjs';
+import { renderBadem, renderDoubleRule } from '../../ui/ornaments.mjs';
 import { getCalendarMarks, monthOf } from './calendar-model.mjs';
 
 // A sideways swipe on the month changes it when it is long and clearly horizontal (the same rule as the Pisi tab).
@@ -69,13 +70,13 @@ export function createCalendarScreen({ project = null, tasks, platform, onOpenDa
             h(
                 'div',
                 { class: 'pisi-calendar-month' },
+                title,
                 renderIconButton({
                     icon: 'chevron-left',
                     label: t('date.previousMonth'),
                     dataset: { action: 'previous-month' },
                     onClick: () => showMonth(shiftMonth(state.month, -1))
                 }),
-                title,
                 renderIconButton({
                     icon: 'chevron-right',
                     label: t('date.nextMonth'),
@@ -83,6 +84,7 @@ export function createCalendarScreen({ project = null, tasks, platform, onOpenDa
                     onClick: () => showMonth(shiftMonth(state.month, 1))
                 })
             ),
+            h('div', { class: 'pisi-calendar-ornament' }, renderDoubleRule(), renderBadem(), renderDoubleRule()),
             grid,
             h(
                 'div',
@@ -106,7 +108,13 @@ export function createCalendarScreen({ project = null, tasks, platform, onOpenDa
         const key = [state.month, locale, today, selectedDate];
         if (drawn && drawn.marks === current && drawn.key.every((value, index) => value === key[index])) return;
         drawn = { key, marks: current };
-        parts.title.textContent = formatMonthTitle(state.month, locale);
+        // "Kasım 2026": the year in italics (design-plan TM5); the text stays the month's full name.
+        const title = formatMonthTitle(state.month, locale);
+        const year = state.month.slice(0, 4);
+        const at = title.lastIndexOf(year);
+        parts.title.replaceChildren(
+            ...(at < 0 ? [title] : [title.slice(0, at), h('span', { class: 'pisi-calendar-year' }, year), title.slice(at + year.length)])
+        );
         parts.thisMonth.hidden = state.month === monthOf(today);
         parts.grid.setAttribute('aria-busy', tasks.isLoaded() ? 'false' : 'true');
         parts.grid.replaceChildren(

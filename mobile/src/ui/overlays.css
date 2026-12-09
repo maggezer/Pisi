@@ -26,7 +26,9 @@
     max-height: 85%;
     overflow-y: auto;
     padding: var(--pisi-space-2) var(--pisi-space-4) calc(var(--pisi-space-4) + var(--pisi-safe-bottom));
-    border-radius: var(--pisi-radius-lg) var(--pisi-radius-lg) 0 0;
+    /* A page laid over the screen: small corners and the gold double rule along its top edge (design-plan §3.1). */
+    border-top: var(--pisi-rule-double) double var(--pisi-ornament);
+    border-radius: var(--pisi-radius-md) var(--pisi-radius-md) 0 0;
     background: var(--pisi-surface);
     box-shadow: var(--pisi-shadow-2);
     animation: pisi-sheet-in var(--pisi-motion) var(--pisi-ease);
@@ -107,7 +109,8 @@
     max-height: 100%;
     overflow-y: auto;
     padding: var(--pisi-space-5) var(--pisi-space-5) var(--pisi-space-3);
-    border-radius: var(--pisi-radius-lg);
+    border-top: var(--pisi-rule-double) double var(--pisi-ornament);
+    border-radius: var(--pisi-radius-md);
     background: var(--pisi-surface);
     box-shadow: var(--pisi-shadow-2);
 }
@@ -218,7 +221,11 @@
 .pisi-date-weekday {
     padding: var(--pisi-space-1) 0;
     color: var(--pisi-muted);
+    font-family: var(--pisi-font-display);
     font-size: var(--pisi-text-sm);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
 }
 
 .pisi-date-cell {
@@ -248,13 +255,18 @@
     border-radius: var(--pisi-radius-full);
 }
 
-.pisi-date-cell[aria-current='date'] .pisi-date-number {
+/* As on the day ruler (TM3): today is lapis with a gold ring, the selected day has a lapis edge. */
+.pisi-date-cell[aria-pressed='true'] .pisi-date-number {
     border-color: var(--pisi-accent-text);
     font-weight: 700;
 }
 
-.pisi-date-cell[aria-pressed='true'] .pisi-date-number {
+.pisi-date-cell[aria-current='date'] .pisi-date-number {
+    border-color: var(--pisi-accent);
     background: var(--pisi-accent);
+    box-shadow:
+        0 0 0 0.125rem var(--pisi-bg),
+        0 0 0 0.1875rem var(--pisi-ornament);
     color: var(--pisi-on-accent);
     font-weight: 700;
 }

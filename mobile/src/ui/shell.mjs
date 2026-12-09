@@ -5,9 +5,12 @@ import { h } from './dom.mjs';
 import { icon } from './icons.mjs';
 import { renderBadem, renderDoubleRule } from './ornaments.mjs';
 
-/** Top header: an optional leading control, the title and optional trailing controls. */
-export function renderHeader({ title, leading = null, trailing = null }) {
-    return h('header', { class: 'pisi-header' }, leading, h('h1', { class: 'pisi-header-title' }, title), trailing);
+/**
+ * Top header: an optional leading control, the title and optional trailing controls.
+ * `large`: a tab's own screen, titled in large Garamond (design-plan TM5); sub-screens keep the smaller title.
+ */
+export function renderHeader({ title, leading = null, trailing = null, large = false }) {
+    return h('header', { class: `pisi-header${large ? ' pisi-header-large' : ''}` }, leading, h('h1', { class: 'pisi-header-title' }, title), trailing);
 }
 
 /**
@@ -46,6 +49,7 @@ export function renderBottomNav({ label, items, active, onSelect }) {
 export function createShell({ t, title, tabs, activeTab, inSubScreen, body, onSelectTab, onOpenSettings, onBack }) {
     const header = renderHeader({
         title,
+        large: !inSubScreen,
         leading: inSubScreen ? renderIconButton({ icon: 'back', label: t('action.back'), dataset: { action: 'back' }, onClick: onBack }) : null,
         trailing: inSubScreen
             ? null
