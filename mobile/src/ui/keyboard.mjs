@@ -8,7 +8,7 @@
 // is left alone, so this does nothing where the WebView has scrolled it itself.
 //
 // While the keyboard is open the document carries `data-keyboard="open"`: what
-// is pinned to the bottom of the screen (the menu button and the date wheel of
+// is pinned to the bottom of the screen (the day ruler of
 // the Pisi tab, the tab bar) would ride on the keyboard and cover the field, so
 // the stylesheet hides it. The keyboard counts as open while a field has the
 // focus and the window is clearly shorter than it has been at this width; the

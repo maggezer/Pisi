@@ -99,62 +99,81 @@ afterEach(() => {
 });
 
 describe('Pisi sekmesi: başlık ve gün değiştirme', () => {
-    it('seçili günü yazar; bugün değilse "Bugün" etiketi gider, "Bugüne dön" gelir (G3)', async () => {
+    it('seçili günü görünmez başlıkta yazar; bugün değilse cetvelde "Bugün" düğmesi gelir (K2)', async () => {
         await start();
         expect($('h1 time').textContent).toBe('Cumartesi, 14 Kasım');
-        expect([$('.pisi-day-today').hidden, $('[data-action="go-today"]').hidden]).toEqual([false, true]);
+        expect($('[data-action="go-today"]').hidden).toBe(true);
+        expect($('.pisi-ruler [data-action="pick-date"]').getAttribute('aria-label')).toBe('Cumartesi, 14 Kasım, tarih seç');
 
-        tap('[data-wheel="track"] [data-date="2026-11-12"]');
+        tap('[data-ruler="track"] [data-date="2026-11-12"]');
         expect(selectedDate()).toBe('2026-11-12');
         expect($('h1 time').textContent).toBe('Perşembe, 12 Kasım');
         expect($('h1 time').getAttribute('datetime')).toBe('2026-11-12');
-        expect([$('.pisi-day-today').hidden, $('[data-action="go-today"]').hidden]).toEqual([true, false]);
+        expect($('[data-action="go-today"]').hidden).toBe(false);
+        expect($('[data-action="go-today"]').textContent).toBe('Bugün');
+        expect($('.pisi-ruler [data-action="pick-date"]').getAttribute('aria-label')).toBe('Perşembe, 12 Kasım, tarih seç');
 
         tap('[data-action="go-today"]');
         expect(selectedDate()).toBe(TODAY);
-        expect($('.pisi-day-today').hidden).toBe(false);
+        expect($('[data-action="go-today"]').hidden).toBe(true);
+        // "Today" hides itself; the focus goes to the month next to it.
+        expect(document.activeElement).toBe($('.pisi-ruler [data-action="pick-date"]'));
     });
 
-    it('çark: bugün ve seçili gün ayrı işaretlenir, görevli ve günlüklü günlerde nokta vardır (G15)', async () => {
-        const { platform } = await start({
+    it('cetvelin ay adı tarih seçiciyi açar', async () => {
+        await start();
+        tap('.pisi-ruler [data-action="pick-date"]');
+        expect($('[role="dialog"]').getAttribute('aria-labelledby')).toBeTruthy();
+        expect($('.pisi-date-grid').dataset.month).toBe('2026-11');
+        tap('.pisi-date-grid [data-date="2026-11-20"]');
+        expect(selectedDate()).toBe('2026-11-20');
+        expect($('.pisi-ruler-month-text').textContent).toBe('Kasım');
+    });
+
+    it('cetvel: bugün ve seçili gün ayrı işaretlenir, görevli ve günlüklü günlerde nokta, gecikmiş günde kırmızı çizgi vardır (G15)', async () => {
+        await start({
             files: { '.pisi/tasks.json': tasksFile(), 'diary/2026-11-10.node': noteFile({ id: 'node_d', title: '10-11-2026' }) }
         });
-        const day = (date) => $(`[data-wheel="track"] [data-date="${date}"]`);
-        expect(all('[data-wheel="track"] [aria-pressed="true"]').map((item) => item.dataset.date)).toEqual([TODAY]);
+        const day = (date) => $(`[data-ruler="track"] [data-date="${date}"]`);
+        expect(all('[data-ruler="track"] [aria-pressed="true"]').map((item) => item.dataset.date)).toEqual([TODAY]);
         expect(day(TODAY).getAttribute('aria-current')).toBe('date');
         expect(day(TODAY).getAttribute('aria-label')).toBe('Cumartesi, 14 Kasım, Bugün, görev var');
+        expect(day(TODAY).querySelector('.pisi-ruler-weekday').textContent).toBe('Cmt');
+        expect(day(TODAY).querySelector('.pisi-ruler-face').textContent).toBe('14');
         expect(day('2026-11-10').getAttribute('aria-label')).toBe('Salı, 10 Kasım, günlük var');
         expect(day('2026-11-12').querySelector('.pisi-day-dot-tasks')).not.toBe(null);
         expect(day('2026-11-10').querySelector('.pisi-day-dot-diary')).not.toBe(null);
         expect(day('2026-11-11').querySelectorAll('.pisi-day-dot').length).toBe(0);
-        expect($('.pisi-wheel-month').textContent).toBe('Kas');
+        // A day gone by with an open task is late; a day ahead with tasks is not.
+        expect(day('2026-11-12').classList.contains('pisi-ruler-day-late')).toBe(true);
+        expect(day('2026-11-12').getAttribute('aria-label')).toBe('Perşembe, 12 Kasım, görev var, gecikmiş görev var');
+        expect(all('.pisi-ruler-day-late').map((item) => item.dataset.date)).toEqual(['2026-11-12']);
+        expect($('.pisi-ruler-month-text').textContent).toBe('Kasım');
 
-        tap('[data-wheel="track"] [data-date="2026-11-15"]');
+        tap('[data-ruler="track"] [data-date="2026-11-15"]');
         expect(day('2026-11-15').getAttribute('aria-pressed')).toBe('true');
         expect(day(TODAY).getAttribute('aria-pressed')).toBe('false');
         expect(day(TODAY).getAttribute('aria-current')).toBe('date');
+    });
 
-        // Scrolling the wheel: the day that comes to rest in the middle is selected, with a light vibration on the way.
-        const track = $('[data-wheel="track"]');
-        const target = day('2026-11-17');
-        Object.defineProperty(track, 'clientWidth', { value: 300, configurable: true });
-        for (const [index, item] of [...track.children].entries()) {
-            Object.defineProperty(item, 'offsetLeft', { value: index * 48, configurable: true });
-            Object.defineProperty(item, 'offsetWidth', { value: 48, configurable: true });
-        }
-        track.scrollLeft = target.offsetLeft - 126;
+    it('cetveli kaydırmak gün seçmez; yalnız dokunmak seçer (design-plan §1.4)', async () => {
+        const { platform } = await start();
+        const track = $('[data-ruler="track"]');
+        track.scrollLeft = 480;
         track.dispatchEvent(new Event('scroll'));
-        expect(platform.calls.haptics).toBe(1);
-        expect(selectedDate()).toBe('2026-11-15');
-        await vi.advanceTimersByTimeAsync(100);
+        await vi.advanceTimersByTimeAsync(500);
+        expect(selectedDate()).toBe(TODAY);
+        expect(platform.calls.haptics).toBe(0);
+        tap('[data-ruler="track"] [data-date="2026-11-17"]');
         expect(selectedDate()).toBe('2026-11-17');
     });
 
-    it('çark uzak bir güne gidince o günün çevresinde yeniden kurulur', async () => {
+    it('cetvel uzak bir güne gidince o günün çevresinde yeniden kurulur; başka yıldaki ayın yılı yazılır', async () => {
         await start();
         app.router.setSelectedDate('2027-03-01');
-        expect($('[data-wheel="track"] [aria-pressed="true"]').dataset.date).toBe('2027-03-01');
-        expect($('.pisi-wheel-month').textContent).toBe('Mar');
+        expect($('[data-ruler="track"] [aria-pressed="true"]').dataset.date).toBe('2027-03-01');
+        expect($('[data-ruler="track"] [data-date="2027-04-15"]')).not.toBe(null);
+        expect($('.pisi-ruler-month-text').textContent).toBe('Mart 2027');
         expect($('h1 time').textContent).toBe('Pazartesi, 1 Mart 2027');
     });
 
@@ -230,12 +249,12 @@ describe('Pisi sekmesi: görevler', () => {
 
     it('geciken görev kendi gününde açıktır; görevsiz günde boş durum ve ekleme satırı vardır', async () => {
         await start({ files: { '.pisi/tasks.json': tasksFile(), ...NOTES } });
-        tap('[data-wheel="track"] [data-date="2026-11-12"]');
+        tap('[data-ruler="track"] [data-date="2026-11-12"]');
         expect(titles('day')).toEqual(['Kira ödemesi']);
         expect(all(`[data-task="${TASKS[2].id}"] .pisi-task-meta-item`).map((item) => item.textContent)).toEqual(['Yüksek', 'Ev']);
-        tap('[data-wheel="track"] [data-date="2026-11-15"]');
+        tap('[data-ruler="track"] [data-date="2026-11-15"]');
         expect(titles('day')).toEqual(['Yarınki iş']);
-        tap('[data-wheel="track"] [data-date="2026-11-16"]');
+        tap('[data-ruler="track"] [data-date="2026-11-16"]');
         expect($('[data-tasks="empty"]').textContent).toBe('Bu gün için görev yok.');
         expect($('[data-action="add-task-input"]').placeholder).toBe('Görev ekle');
     });
@@ -264,7 +283,7 @@ describe('Pisi sekmesi: görevler', () => {
 
     it('"Geri al" 5 saniye sonra kaybolur; geçmiş günde tamamlanan görev o güne sayılır ve yeniden açılabilir', async () => {
         const { driver } = await start({ files: { '.pisi/tasks.json': tasksFile(), ...NOTES } });
-        tap('[data-wheel="track"] [data-date="2026-11-12"]');
+        tap('[data-ruler="track"] [data-date="2026-11-12"]');
         tap(`[data-task-toggle="${TASKS[2].id}"]`);
         await settle();
         expect(snackbar()).toBe('Görev tamamlandı.');
@@ -291,7 +310,7 @@ describe('Pisi sekmesi: görevler', () => {
         expect(storedTasks(driver)[5]).toMatchObject({ dueDate: TODAY, missed: ['2026-11-13'] });
         expect(titles('day')).toContain('Akşam yürüyüşü');
 
-        tap('[data-wheel="track"] [data-date="2026-11-13"]');
+        tap('[data-ruler="track"] [data-date="2026-11-13"]');
         expect(titles('day')).toEqual(['Akşam yürüyüşü']);
         tap(`[data-task-toggle="${walk.id}"]`);
         await settle();
@@ -336,7 +355,7 @@ describe('Pisi sekmesi: görevler', () => {
             ]
         });
         const { driver } = await start({ files: { '.pisi/tasks.json': tasksFile([daily]) } });
-        tap('[data-wheel="track"] [data-date="2026-11-13"]');
+        tap('[data-ruler="track"] [data-date="2026-11-13"]');
         tap('[data-action="toggle-completed"]');
         const locked = $(`[data-task-toggle="${daily.id}"]`);
         expect([locked.disabled, locked.getAttribute('aria-checked'), locked.getAttribute('aria-label')]).toEqual([
@@ -345,7 +364,7 @@ describe('Pisi sekmesi: görevler', () => {
             'Kilitli: Spor daha sonra yeniden tamamlandı'
         ]);
 
-        tap('[data-wheel="track"] [data-date="2026-11-14"]');
+        tap('[data-ruler="track"] [data-date="2026-11-14"]');
         tap('[data-action="toggle-completed"]');
         expect($(`[data-task-toggle="${daily.id}"]`).disabled).toBe(false);
         tap(`[data-task-toggle="${daily.id}"]`);
@@ -359,7 +378,7 @@ describe('Pisi sekmesi: görevler', () => {
         const chips = () => all('.pisi-parse-chip').map((chip) => chip.textContent);
         expect([$('.pisi-task-add-chips').hidden, $('[data-action="add-task"]').disabled]).toEqual([true, true]);
 
-        tap('[data-wheel="track"] [data-date="2026-11-16"]');
+        tap('[data-ruler="track"] [data-date="2026-11-16"]');
         type('[data-action="add-task-input"]', 'Süt al');
         expect([chips(), $('[data-action="add-task"]').disabled]).toEqual([['16 Kas'], false]);
         type('[data-action="add-task-input"]', '10:30 doktor her gün');
@@ -440,8 +459,8 @@ describe('Pisi sekmesi: günlük', () => {
         const saved = JSON.parse(driver.snapshot()['diary/2026-11-14.node']);
         expect(saved.pisi.title).toBe('14-11-2026');
         expect(saved.content).toContain('>S</div>');
-        // The day now has a diary dot on the wheel.
-        expect($(`[data-wheel="track"] [data-date="${TODAY}"] .pisi-day-dot-diary`)).not.toBe(null);
+        // The day now has a diary dot on the ruler.
+        expect($(`[data-ruler="track"] [data-date="${TODAY}"] .pisi-day-dot-diary`)).not.toBe(null);
     });
 
     it('yazarken gecikmeli kaydeder; değişmeyen metin yeniden yazılmaz (V4)', async () => {
@@ -472,7 +491,7 @@ describe('Pisi sekmesi: günlük', () => {
         expect(diary(TODAY)).toContain('Duraklamadan önce');
 
         type('[data-diary="text"]', 'Gün değişmeden önce');
-        tap('[data-wheel="track"] [data-date="2026-11-13"]');
+        tap('[data-ruler="track"] [data-date="2026-11-13"]');
         await settle();
         expect(diary(TODAY)).toContain('Gün değişmeden önce');
         expect($('[data-diary="text"]').value).toBe('');
@@ -487,7 +506,7 @@ describe('Pisi sekmesi: günlük', () => {
         platform.pressBack();
         await settle();
         expect($('[data-diary="text"]').value).toBe('Dünün notu');
-        tap('[data-wheel="track"] [data-date="2026-11-14"]');
+        tap('[data-ruler="track"] [data-date="2026-11-14"]');
         await settle();
         expect($('[data-diary="text"]').value).toBe('Gün değişmeden önce');
     });
@@ -568,8 +587,8 @@ describe('Pisi sekmesi: açılış', () => {
         clock = new Date(2026, 10, 15, 0, 5);
         platform.resume();
         expect(selectedDate()).toBe(TODAY);
-        expect([$('.pisi-day-today').hidden, $('[data-action="go-today"]').hidden]).toEqual([true, false]);
-        expect($(`[data-wheel="track"] [data-date="2026-11-15"]`).getAttribute('aria-current')).toBe('date');
+        expect($('[data-action="go-today"]').hidden).toBe(false);
+        expect($(`[data-ruler="track"] [data-date="2026-11-15"]`).getAttribute('aria-current')).toBe('date');
         tap('[data-action="go-today"]');
         expect(selectedDate()).toBe('2026-11-15');
     });

@@ -51,6 +51,12 @@ export function formatMonthShort(isoDate, locale) {
     return part(isoDate, locale, { month: 'short' }).replace(/\.$/, '');
 }
 
+/** "Kasım" for a day; "Ocak 2027" when it is not in `today`'s year. */
+export function formatMonthName(isoDate, locale, today = isoDate) {
+    const name = part(isoDate, locale, { month: 'long' });
+    return isoDate.slice(0, 4) === today.slice(0, 4) ? name : `${name} ${isoDate.slice(0, 4)}`;
+}
+
 /** "Kasım 2026" for a `YYYY-MM` month. */
 export function formatMonthTitle(month, locale) {
     return part(`${month}-01`, locale, { month: 'long', year: 'numeric' });

@@ -49,8 +49,9 @@ describe('uygulama kabuğu', () => {
         expect(screen()).toBe('pisi');
         expect(root.querySelector('h1 time').getAttribute('datetime')).toBe('2026-11-14');
         expect(root.querySelector('h1 time').textContent).toBe('Cumartesi, 14 Kasım');
-        expect(root.querySelector('.pisi-day-today').textContent).toBe('Bugün');
-        expect(root.querySelector('.pisi-day-today').hidden).toBe(false);
+        // Today is selected: the ruler names the month and shows no "Today" button.
+        expect(root.querySelector('.pisi-ruler-month-text').textContent).toBe('Kasım');
+        expect(root.querySelector('[data-action="go-today"]').hidden).toBe(true);
         // The Pisi tab draws its own header and hides the bottom navigation.
         expect(root.querySelector('.pisi-tabs')).toBe(null);
         expect(root.querySelector('.pisi-header')).toBe(null);
@@ -138,10 +139,10 @@ describe('uygulama kabuğu', () => {
     it('dil: cihaz dilinden gelir, değiştirilince bütün metinler ve html lang değişir', () => {
         const { storage } = start({ deviceLanguage: 'en-US' });
         expect(document.documentElement.lang).toBe('en');
-        expect(root.querySelector('.pisi-day-today').textContent).toBe('Today');
         expect(root.querySelector('h1 time').textContent).toBe('Saturday, 14 November');
         expect([...root.querySelectorAll('.pisi-home-heading')].map((heading) => heading.textContent)).toEqual(['Diary', 'Tasks']);
-        expect(root.querySelector('.pisi-wheel-month').textContent).toBe('Nov');
+        expect(root.querySelector('.pisi-ruler-month-text').textContent).toBe('November');
+        expect(root.querySelector('[data-action="go-today"]').textContent).toBe('Today');
 
         openSettings();
         tap('[data-setting="language"]');
@@ -154,7 +155,7 @@ describe('uygulama kabuğu', () => {
         app.destroy();
         start({ deviceLanguage: 'en-US', storage });
         expect([...root.querySelectorAll('.pisi-home-heading')].map((heading) => heading.textContent)).toEqual(['Günlük', 'Görevler']);
-        expect(root.querySelector('.pisi-wheel-month').textContent).toBe('Kas');
+        expect(root.querySelector('.pisi-ruler-month-text').textContent).toBe('Kasım');
     });
 
     it('bekleyen kayıtlar duraklatmada, ekran değişiminde ve geri tuşunda yazılır', async () => {

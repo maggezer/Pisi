@@ -1,5 +1,16 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Mobil: Pisi sekmesinde gün cetveli (Tezhip TM3)
+
+- Sağ alttaki çapraz tarih çarkının yerini ekranın altındaki yatay gün cetveli aldı. Gün dokunarak seçilir; cetveli kaydırmak
+  yalnız günler arasında gezdirir, seçili günü değiştirmez. Seçilen gün cetvelin ortasına kayar.
+- Bugün lacivert dolu ve altın halkalı, seçili gün lacivert kenarlı görünür; görev ve günlük noktaları aynı kalır. Açık görevi kalmış
+  geçmiş günün altında kırmızı çizgi vardır (ekran okuyucu "gecikmiş görev var" der).
+- Cetvelin solundaki ay adı tarih seçiciyi açar; başka bir gün seçiliyken yanında "Bugün" düğmesi görünür. Üstteki tarih düğmesi,
+  "Bugün" etiketi ve "Bugüne dön" düğmesi kalktı; menü düğmesi "Günlük" etiketiyle aynı satırda.
+- Cetvelin üstünde ince altın çift cetvel, sağ altta Pisi'nin köşesi (şimdilik boş çeyrek daire; Pisi TM4'te gelecek). Klavye açıkken
+  cetvel ve köşe gizlenir; yatay ekranda ve %130 yazıda kontroller üst üste binmez.
+
 ## 09-12-2026 — Mobil: Pisi ekranının yeni düzeni (Tezhip TM2)
 
 - Pisi sekmesinin menü düğmesi sol alttan sağ üste taşındı: koyu daire içinde kedi logosu, ince altın halka. Klavye açıkken de görünür

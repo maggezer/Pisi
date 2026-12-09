@@ -15,18 +15,18 @@ import {
 } from './helpers.mjs';
 
 const dayTitle = (page) => page.locator('h1 time');
-const wheelDay = (page, date) => page.locator(`[data-wheel="track"] [data-date="${date}"]`);
+const rulerDay = (page, date) => page.locator(`[data-ruler="track"] [data-date="${date}"]`);
+const rulerMonth = (page) => page.locator('.pisi-ruler-month-text');
 const group = (page, id) => page.locator(`[data-group="${id}"]`);
 const taskTitles = (page, id) => group(page, id).locator('.pisi-task-title');
 const diary = (page) => page.locator('[data-diary="text"]');
 const storedTasks = async (page) => (await readProjectJson(page, '.pisi/tasks.json')).tasks;
 
-test('soğuk açılış: Pisi ekranı bugünle gelir; alt menü yok, menü düğmesi ve tarih çarkı var', async ({ page }) => {
+test('soğuk açılış: Pisi ekranı bugünle gelir; alt menü yok, menü düğmesi ve gün cetveli var', async ({ page }) => {
     await open(page);
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     await expect(dayTitle(page)).toHaveText('Cumartesi, 14 Kasım');
     await expect(dayTitle(page)).toHaveAttribute('datetime', TODAY);
-    await expect(page.locator('.pisi-day-today')).toBeVisible();
     await expect(page.locator('[data-action="go-today"]')).toBeHidden();
     await expect(page.locator('.pisi-tabs')).toHaveCount(0);
     await expect(page.locator('.pisi-home-heading')).toHaveText(['Günlük', 'Görevler']);
@@ -41,16 +41,19 @@ test('soğuk açılış: Pisi ekranı bugünle gelir; alt menü yok, menü düğ
     await expect(page.locator('[data-tasks="empty"]')).toHaveText('Bugün için görev yok.');
     await expect(page.getByRole('textbox', { name: 'Görev ekle' })).toBeVisible();
 
-    await expect(wheelDay(page, TODAY)).toHaveAttribute('aria-pressed', 'true');
-    await expect(wheelDay(page, TODAY)).toHaveAttribute('aria-current', 'date');
-    await expect(page.locator('.pisi-wheel-month')).toHaveText('Kas');
+    await expect(rulerDay(page, TODAY)).toHaveAttribute('aria-pressed', 'true');
+    await expect(rulerDay(page, TODAY)).toHaveAttribute('aria-current', 'date');
+    await expect(rulerMonth(page)).toHaveText('Kasım');
+    await expect(page.getByRole('complementary', { name: 'Gün cetveli' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Menüyü aç' })).toBeVisible();
     // No tasks: no open count.
     await expect(page.locator('[data-tasks="open-count"]')).toBeHidden();
     await shot(page, '11-pisi-empty');
 });
 
-test('TM2 düzeni: menü düğmesi sağ üstte; gün yalnız görünmez başlıkta tam adıyla, tarih düğmesi küçük etiket; başlıksız günlük alanı', async ({ page }) => {
+test('TM2 düzeni: menü düğmesi sağ üstte, "Günlük" etiketiyle aynı satırda; gün yalnız görünmez başlıkta tam adıyla; kutusuz günlük alanı', async ({
+    page
+}) => {
     await open(page);
     const viewport = page.viewportSize();
     const menu = await page.getByRole('button', { name: 'Menüyü aç' }).boundingBox();
@@ -58,7 +61,11 @@ test('TM2 düzeni: menü düğmesi sağ üstte; gün yalnız görünmez başlık
     expect(menu.y + menu.height).toBeLessThan(100);
     expect(viewport.width - (menu.x + menu.width)).toBeLessThan(32);
     expect(Math.min(menu.width, menu.height)).toBeGreaterThanOrEqual(48);
-    // The page's only h1 names the day for screen readers and is not drawn (K2); the date button still opens the picker.
+    // The diary's label shares the menu button's line and stays clear of it.
+    const label = await page.locator('#pisi-diary-title').boundingBox();
+    expect(Math.abs(label.y + label.height / 2 - (menu.y + menu.height / 2))).toBeLessThanOrEqual(2);
+    expect(label.x + label.width).toBeLessThanOrEqual(menu.x);
+    // The page's only h1 names the day for screen readers and is not drawn (K2); the month on the ruler opens the picker.
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.locator('h1').evaluate((element) => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cumartesi, 14 Kasım');
@@ -121,8 +128,8 @@ test('görevler: gruplar, iki satıra saran başlık, saat ve öncelik; tamamlam
     expect(rowBox.width).toBeGreaterThan(page.viewportSize().width - 40);
     // G5: the planned time and the priority are on the meta line.
     await expect(long.locator('.pisi-task-meta-item')).toHaveText(['10:00', 'Çok düşük']);
-    await expect(wheelDay(page, TODAY).locator('.pisi-day-dot')).toHaveCount(2);
-    await expect(wheelDay(page, '2026-11-12').locator('.pisi-day-dot-tasks')).toHaveCount(1);
+    await expect(rulerDay(page, TODAY).locator('.pisi-day-dot')).toHaveCount(2);
+    await expect(rulerDay(page, '2026-11-12').locator('.pisi-day-dot-tasks')).toHaveCount(1);
     await page.getByRole('status').waitFor({ state: 'detached' });
     await shot(page, '13-pisi-day');
 
@@ -202,7 +209,7 @@ test('görev ekleme: doğal dil çipte görünür; tarih yoksa seçili güne yaz
     await expect(input).toHaveValue('');
     await expect(chips).toHaveCount(0);
 
-    await wheelDay(page, '2026-11-16').tap();
+    await rulerDay(page, '2026-11-16').tap();
     await expect(dayTitle(page)).toHaveText('Pazartesi, 16 Kasım');
     await input.fill('Süt al');
     await expect(chips).toHaveText(['16 Kas']);
@@ -219,7 +226,7 @@ test('görev ekleme: doğal dil çipte görünür; tarih yoksa seçili güne yaz
 
     // Cold start: both are read back from storage on their own days.
     await page.reload();
-    await wheelDay(page, '2026-11-15').tap();
+    await rulerDay(page, '2026-11-15').tap();
     await expect(taskTitles(page, 'day')).toHaveText(['yarın 14:00 rapor yaz']);
     await expect(group(page, 'day').locator('.pisi-task-meta-time')).toHaveText('14:00');
 });
@@ -241,7 +248,7 @@ test('günlük: ilk karakterle dosya oluşur, kendiliğinden kaydedilir ve yenid
     expect(saved.content).toMatch(
         /^<div class="pisi-editor-block" data-pisi-block-id="[^"]+" data-pisi-block-type="paragraph"[^>]*>Sabah erken kalktım\.<\/div>$/
     );
-    await expect(wheelDay(page, TODAY).locator('.pisi-day-dot-diary')).toHaveCount(1);
+    await expect(rulerDay(page, TODAY).locator('.pisi-day-dot-diary')).toHaveCount(1);
     expect((await paths()).filter((path) => path.endsWith('.tmp'))).toEqual([]);
 
     // Text typed right before the app is hidden is written without waiting for the timer.
@@ -255,37 +262,43 @@ test('günlük: ilk karakterle dosya oluşur, kendiliğinden kaydedilir ve yenid
     await page.reload();
     await expect(diary(page)).toHaveValue('Sabah erken kalktım. Yürüdüm.');
     // Another day starts empty and creates nothing until something is written.
-    await wheelDay(page, '2026-11-13').tap();
+    await rulerDay(page, '2026-11-13').tap();
     await expect(diary(page)).toHaveValue('');
-    await wheelDay(page, TODAY).tap();
+    await rulerDay(page, TODAY).tap();
     await expect(diary(page)).toHaveValue('Sabah erken kalktım. Yürüdüm.');
     expect((await paths()).filter((path) => path.startsWith('diary/'))).toEqual(['diary/.pisi-diary', 'diary/2026-11-14.node']);
 });
 
-test('gün üç yolla değişir: çark, içerikte kaydırma ve tarih seçici', async ({ page }) => {
+test('gün üç yolla değişir: cetvel, içerikte kaydırma ve tarih seçici', async ({ page }) => {
     await open(page);
     await loadSampleProject(page);
 
-    // 1. The wheel: a tap, then a scroll that brings another day to rest in the middle.
-    await wheelDay(page, '2026-11-13').tap();
+    // 1. The ruler: a tap picks a day; scrolling only moves along it (design-plan §1.4).
+    await rulerDay(page, '2026-11-13').tap();
     await expect(dayTitle(page)).toHaveText('Cuma, 13 Kasım');
-    await expect(page.locator('.pisi-day-today')).toBeHidden();
     await expect(page.locator('[data-action="go-today"]')).toBeVisible();
-    await expect(wheelDay(page, '2026-11-13')).toHaveAttribute('aria-pressed', 'true');
-    await expect(wheelDay(page, TODAY)).toHaveAttribute('aria-pressed', 'false');
-    await expect(wheelDay(page, TODAY)).toHaveAttribute('aria-current', 'date');
+    await expect(page.locator('[data-action="go-today"]')).toHaveText('Bugün');
+    await expect(rulerDay(page, '2026-11-13')).toHaveAttribute('aria-pressed', 'true');
+    await expect(rulerDay(page, TODAY)).toHaveAttribute('aria-pressed', 'false');
+    await expect(rulerDay(page, TODAY)).toHaveAttribute('aria-current', 'date');
     await shot(page, '17-pisi-other-day');
 
-    await page.locator('[data-wheel="track"]').evaluate((track) => {
-        const item = track.querySelector('[data-date="2026-11-17"]');
-        track.scrollLeft = item.offsetLeft - (track.clientWidth - item.offsetWidth) / 2;
-    });
+    const track = page.locator('[data-ruler="track"]');
+    const before = await track.evaluate((element) => element.scrollLeft);
+    const strip = await track.boundingBox();
+    const row = strip.y + strip.height / 2;
+    await swipe(page, { x: strip.x + strip.width - 20, y: row }, { x: strip.x + 20, y: row });
+    await expect.poll(() => track.evaluate((element) => element.scrollLeft)).toBeGreaterThan(before);
+    await page.waitForTimeout(300);
+    await expect(dayTitle(page)).toHaveText('Cuma, 13 Kasım');
+    await rulerDay(page, '2026-11-17').tap();
     await expect(dayTitle(page)).toHaveText('Salı, 17 Kasım');
     await expect(taskTitles(page, 'day')).toHaveText(['Haftalık plan toplantısı']);
 
     await page.locator('[data-action="go-today"]').tap();
     await expect(dayTitle(page)).toHaveText('Cumartesi, 14 Kasım');
-    await expect(page.locator('.pisi-day-today')).toBeVisible();
+    await expect(page.locator('[data-action="go-today"]')).toBeHidden();
+    await expect(page.locator('[data-action="pick-date"]')).toBeFocused();
 
     // 2. A sideways swipe on the content; a vertical one only scrolls.
     const box = await page.locator('[data-home="scroll"]').boundingBox();
@@ -298,8 +311,8 @@ test('gün üç yolla değişir: çark, içerikte kaydırma ve tarih seçici', a
     await swipe(page, { x: middle.x, y: middle.y + 150 }, { x: middle.x + 20, y: middle.y - 150 });
     await expect(dayTitle(page)).toHaveText('Cuma, 13 Kasım');
 
-    // 3. The date picker behind the date button (TM2: the h1 is not drawn).
-    await page.locator('[data-action="pick-date"]').tap();
+    // 3. The date picker behind the month's name on the ruler (K2).
+    await page.getByRole('button', { name: 'Cuma, 13 Kasım, tarih seç' }).tap();
     const picker = page.getByRole('dialog', { name: 'Tarih seç' });
     await expect(picker.locator('.pisi-date-month-title')).toHaveText('Kasım 2026');
     await expect(picker.locator('.pisi-date-weekday')).toHaveText(['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']);
@@ -312,31 +325,46 @@ test('gün üç yolla değişir: çark, içerikte kaydırma ve tarih seçici', a
     await picker.locator('[data-date="2026-12-03"]').tap();
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(dayTitle(page)).toHaveText('Perşembe, 3 Aralık');
-    await expect(page.locator('.pisi-wheel-month')).toHaveText('Ara');
-    await expect(wheelDay(page, '2026-12-03')).toHaveAttribute('aria-pressed', 'true');
+    await expect(rulerMonth(page)).toHaveText('Aralık');
+    await expect(rulerDay(page, '2026-12-03')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('çark: her gün 48 px dokunma alanı; seçili gün ortada, bugün ve seçili gün ayrı görünür', async ({ page }) => {
+test('cetvel: her gün 48 px dokunma alanı; seçili gün görünür ve ortada, bugün dolu, seçili gün kenarlı, gecikmiş gün kırmızı çizgili', async ({ page }) => {
     await open(page);
-    const size = await wheelDay(page, TODAY).evaluate((item) => [item.offsetWidth, item.offsetHeight]);
+    await loadSampleProject(page);
+    const size = await rulerDay(page, TODAY).evaluate((item) => [item.offsetWidth, item.offsetHeight]);
     expect(Math.min(...size)).toBeGreaterThanOrEqual(48);
     const centred = () =>
-        page.locator('[data-wheel="track"]').evaluate((track) => {
+        page.locator('[data-ruler="track"]').evaluate((track) => {
             const item = track.querySelector('[aria-pressed="true"]');
             return Math.abs(item.offsetLeft + item.offsetWidth / 2 - (track.scrollLeft + track.clientWidth / 2));
         });
     expect(await centred()).toBeLessThanOrEqual(1);
 
-    await wheelDay(page, '2026-11-16').tap();
-    expect(await centred()).toBeLessThanOrEqual(1);
+    await rulerDay(page, '2026-11-16').tap();
+    // The new day slides to the middle.
+    await expect.poll(centred).toBeLessThanOrEqual(1);
     const face = (date) =>
-        wheelDay(page, date)
-            .locator('.pisi-wheel-face')
+        rulerDay(page, date)
+            .locator('.pisi-ruler-face')
             .evaluate((element) => [getComputedStyle(element).backgroundColor, getComputedStyle(element).borderTopColor]);
     const [selected, today, plain] = [await face('2026-11-16'), await face(TODAY), await face('2026-11-15')];
-    expect(selected[0]).not.toBe(plain[0]);
-    expect(today[0]).toBe(plain[0]);
-    expect(today[1]).not.toBe(plain[1]);
+    expect(today[0]).not.toBe(plain[0]);
+    expect(selected[0]).toBe(plain[0]);
+    expect(selected[1]).not.toBe(plain[1]);
+    // "Kira ödemesi" is still open on 12 November: a late day.
+    await expect(rulerDay(page, '2026-11-12')).toHaveClass(/pisi-ruler-day-late/);
+    await expect(rulerDay(page, '2026-11-12')).toHaveAccessibleName(/gecikmiş görev var$/);
+    await expect(page.locator('.pisi-ruler-day-late')).toHaveCount(1);
+
+    // The strip and its controls stop at the corner; the corner rises above the strip and covers nothing that cannot scroll clear of it (TV6).
+    const corner = await page.locator('.pisi-ruler-corner').boundingBox();
+    const strip = await page.locator('[data-ruler="track"]').boundingBox();
+    expect(strip.x + strip.width).toBeLessThanOrEqual(corner.x + 1);
+    const scroll = page.locator('[data-home="scroll"]');
+    await scroll.evaluate((element) => (element.scrollTop = element.scrollHeight));
+    const last = await page.locator('.pisi-task-add-line').boundingBox();
+    expect(last.y + last.height).toBeLessThanOrEqual(corner.y);
 });
 
 test('%130 yazıda taşma yok, dokunma hedefleri 48 px; İngilizcede metinler çevrilir (G2)', async ({ page }) => {
@@ -355,8 +383,8 @@ test('%130 yazıda taşma yok, dokunma hedefleri 48 px; İngilizcede metinler ç
     await back(page);
     await expect(page.locator('.pisi-home-heading')).toHaveText(['Diary', 'Tasks']);
     await expect(dayTitle(page)).toHaveText('Saturday, 14 November');
-    await expect(page.locator('.pisi-day-today')).toHaveText('Today');
-    await expect(page.locator('.pisi-wheel-month')).toHaveText('Nov');
+    await expect(rulerMonth(page)).toHaveText('November');
+    await expect(rulerDay(page, TODAY)).toHaveAccessibleName('Saturday, 14 November, Today, has tasks, has a diary entry');
     await expect(group(page, 'day').locator('.pisi-task-group-title')).toContainText('This day');
     await expect(group(page, 'day').locator('.pisi-task').first().locator('.pisi-task-meta-item')).toHaveText(['07:30', 'Medium', 'Every day']);
     await page.evaluate(() => (document.documentElement.style.fontSize = ''));
@@ -368,7 +396,7 @@ test.describe('hareket azaltma açıkken', () => {
 
     test('gün değişimi animasyonsuzdur', async ({ page }) => {
         await open(page);
-        await wheelDay(page, '2026-11-15').tap();
+        await rulerDay(page, '2026-11-15').tap();
         await expect(dayTitle(page)).toHaveText('Pazar, 15 Kasım');
         const animations = await page
             .locator('[data-home="scroll"] > *')

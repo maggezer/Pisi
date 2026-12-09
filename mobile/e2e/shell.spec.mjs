@@ -15,7 +15,7 @@ test('soğuk açılışta Pisi ekranı bugünün tarihiyle gelir', async ({ page
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     await expect(page.locator('h1 time')).toHaveAttribute('datetime', '2026-11-14');
     await expect(page.locator('h1 time')).toHaveText('Cumartesi, 14 Kasım');
-    await expect(page.locator('.pisi-day-today')).toHaveText('Bugün');
+    await expect(page.locator('.pisi-ruler-month-text')).toHaveText('Kasım');
     await shot(page, '01-pisi');
 
     // Reloading is a cold start: it returns to the Pisi tab from anywhere.
@@ -110,7 +110,7 @@ test('dil İngilizce yapılınca metinler değişir ve seçim saklanır', async 
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 
     await page.reload();
-    await expect(page.locator('.pisi-day-today')).toHaveText('Today');
+    await expect(page.locator('.pisi-ruler-month-text')).toHaveText('November');
     await page.locator('[data-action="launcher"]').tap();
     await expect(page.locator('[data-menu]')).toHaveText(['Tasks', 'Notes', 'Calendar', 'Maps', 'Settings']);
     await page.locator('[data-menu="tasks"]').tap();
@@ -152,6 +152,6 @@ test('üretim derlemesinde bileşen galerisi yoktur', async ({ page }) => {
         .map((file) => fs.readFileSync(`dist/assets/${file}`, 'utf8'))
         .join('\n');
     expect(bundle).toContain('pisi-tab');
-    expect(bundle).toContain('pisi-wheel');
+    expect(bundle).toContain('pisi-ruler');
     expect(bundle).not.toContain('gallery');
 });

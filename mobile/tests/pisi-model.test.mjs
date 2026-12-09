@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getDayMarks, getTaskTime, getWheelDays, groupDayTasks, parseTaskDraft } from '../src/screens/pisi/day-model.mjs';
+import { getDayMarks, getRulerDays, getTaskTime, groupDayTasks, isLateDay, parseTaskDraft } from '../src/screens/pisi/day-model.mjs';
 import {
     diffIsoDays,
     formatDayTitle,
@@ -134,10 +134,19 @@ describe('günün görev grupları', () => {
         expect(getTaskTime(task('a', { dueTime: '10:00' }))).toBe(null);
     });
 
-    it('çark seçili günün iki yanında eşit sayıda gün gösterir', () => {
-        const days = getWheelDays(TODAY, 3);
+    it('gün cetveli seçili günün iki yanında eşit sayıda gün gösterir', () => {
+        const days = getRulerDays(TODAY, 3);
         expect(days).toEqual(['2026-11-11', '2026-11-12', '2026-11-13', TODAY, '2026-11-15', '2026-11-16', '2026-11-17']);
-        expect(getWheelDays(TODAY)).toHaveLength(91);
+        expect(getRulerDays(TODAY)).toHaveLength(91);
+    });
+
+    it('gecikmiş gün: bugünden önce ve açık görevi olan gün (takvimin noktası)', () => {
+        const marks = { tasks: new Set(['2026-11-12', TODAY, '2026-11-16']), diary: new Set(['2026-11-10']) };
+        expect(isLateDay('2026-11-12', { today: TODAY, marks })).toBe(true);
+        expect(isLateDay(TODAY, { today: TODAY, marks })).toBe(false);
+        expect(isLateDay('2026-11-16', { today: TODAY, marks })).toBe(false);
+        expect(isLateDay('2026-11-10', { today: TODAY, marks })).toBe(false);
+        expect(isLateDay('2026-11-12', { today: TODAY, marks: null })).toBe(false);
     });
 });
 

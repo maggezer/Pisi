@@ -247,6 +247,12 @@ geciken görev bugüne gelmez (G8).
 
 **Kabul:** `day-model` testleri; Pisi E2E'si cetvelle gün seçer, tarih seçiciyi açar, bugüne döner; sweep geçer.
 
+**Yapıldı (09-12-2026):** `date-wheel.mjs` kalktı, yerine `day-ruler.mjs` geldi (gün listesi `getRulerDays`, gecikmiş gün
+`isLateDay`: bugünden önce ve açık görevi olan gün, takvimin noktası). Cetvel seçili günün iki yanında 45'er gün gösterir; daha uzak
+gün tarih seçiciyle seçilir ve cetvel onun çevresinde yeniden kurulur. Yeni seçilen gün ortaya kayar (hareket azaltmada geçişsiz),
+cetvelin genişliği değişince (yatay ekran, yazı boyutu) yeniden ortalanır; kaydırmadaki titreşim kalktı. Menü düğmesi "Günlük"
+etiketiyle aynı satırda yüzer; içerik kayarken altından geçer. Köşe bu fazda boş çeyrek dairedir (136 px, yatay ekranda 96 px).
+
 ### TM4 · Mobil: Pisi'nin köşesi
 
 **Oku:** §3.5, `app/preferences.mjs`, `screens/settings/index.mjs`, `app/lifecycle.mjs`.
