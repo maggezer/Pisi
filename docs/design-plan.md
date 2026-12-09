@@ -319,6 +319,20 @@ açıkta birebir aynı, koyuda yalnız `main`–`main` arasında da çıkan 1/25
 Başlık çubuğu (solda logolu Pisi menüsü, ortada arama, sağda pencere düğmeleri; macOS istisnası §3.4), sekmeler (seçilide altın çift alt çizgi),
 Gezgin (seçilide badem), sağ panel görev listesi. Bu yüzeylerdeki sabit renkler değişkene çekilir. Gerekirse yüzey yüzey birden fazla PR'a bölünür.
 
+**Yapıldı (09-12-2026, tek PR; kullanıcı kararı):** bütün kurallar `:root[data-pisi-skin='tezhip']` altındadır ve değişkenlerden okur
+(Tezhip ve Tezhip gece aynı kuralı paylaşır); koyu ve açık temanın ekran görüntüsü `main` ile piksel piksel aynıdır (TV7). Başlık çubuğu
+kâğıt, altında altın çift çizgi; logolu Pisi menüsü altın halkada, "Pisi" Garamond, ardından proje adı; ortada arama kutusu **genel aramayı**
+açar ve kullanıcının kısayolunu gösterir (kullanıcı kararı; komut paleti Mod+K olarak kalır). Kutu ve proje adı her görünümde DOM'dadır,
+yalnız Tezhip'te çizilir (`renderer/shell/pisi-title-bar.mjs`, CSS `styles/00-foundation.css`). macOS istisnası (§3.4) gerekmedi: pencere
+her platformda çerçevesizdir ve düğmeler sağdadır. Sekmeler kutusuz, seçilinin altında altın çift çizgi; günlük gününün sekmesi italik
+(`data-pisi-tab-kind`, `pisi-startup.mjs`). Gezgin başlığı küçük büyük harf, eylem düğmeleri çerçevesiz, satırlar kutusuz; seçili satır
+lacivert ve solunda badem. Sağ panelin sekme çubuğu çerçevesiz, seçili ikon lacivert ve üstünde badem. Görev paneli: "Görevler" Garamond
+başlık ve açık görev sayısı (`openCount`, `pisi-task-panel-core.mjs`; başlık yalnız Tezhip'te), alt çizgili seçimler, yazı düğmeler,
+yuvarlak onay kutuları, gecikmiş tarih zencefre (`pisi-task-panel.css`). Sağ paneldeki takvimde bugün lacivert dolu ve altın halkalı
+(`--pisi-theme-on-accent` eklendi). Görev paneli bugünkü gibi tek liste olarak kaldı: tasarımdaki "Gecikmiş · 1 / Bugün · 4" gruplaması
+yeni bir davranış olacağı için eklenmedi. E2E `scripts/electron-appearance-e2e.mjs` (çerçeve, arama kutusu, sekme, Gezgin, sağ panel,
+görev başlığı, takvim; Koyu ve Açık'ta hiçbiri çizilmez).
+
 ### TD3 · Masaüstü: editör
 
 Not başlığı ve başlıklar EB Garamond; başlık altında çift cetvel ve badem (yalnız not başlığında); görev bloğu yeni onay kutusu; bağlantı altı altın.

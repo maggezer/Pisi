@@ -39,6 +39,7 @@ html[data-pisi-theme='light'] {
 :root[data-pisi-skin='tezhip'][data-pisi-theme='light'] {
     --pisi-theme-accent: #1f3d7a;
     --pisi-theme-accent-fill: #1f3d7a;
+    --pisi-theme-on-accent: #f6f2e9;
     --pisi-theme-danger-text: #a8341f;
     --pisi-theme-ornament: #b8902f;
     --pisi-theme-bg: #f6f2e9;
@@ -70,6 +71,7 @@ html[data-pisi-theme='light'] {
 :root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] {
     --pisi-theme-accent: #8fa9dc;
     --pisi-theme-accent-fill: #2c4c8f;
+    --pisi-theme-on-accent: #efe6d6;
     --pisi-theme-danger-text: #e2826d;
     --pisi-theme-ornament: #c9a04a;
     --pisi-theme-bg: #16130f;

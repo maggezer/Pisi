@@ -122,6 +122,10 @@ function buildPisiTaskToolbar(state) {
     add.setAttribute('aria-keyshortcuts', 'Control+M');
     actions.append(completed, add);
     if (state.surface === 'side') {
+        // The panel's title and its open-task count; shown only under Tezhip (pisi-task-panel.css, docs/design-plan.md TD2).
+        const heading = makePisiTaskPanelElement('div', 'pisi-task-panel-heading');
+        heading.append(makePisiTaskPanelElement('h2', 'pisi-task-panel-title', t('Görevler')), makePisiTaskPanelElement('span', 'pisi-task-panel-count'));
+        toolbar.appendChild(heading);
         const workspace = createPisiTaskPanelButton('pisi-task-toolbar-button', t('Çalışma alanı'), {
             label: t('Görev çalışma alanını aç'),
             onClick: () => void window.openPisiTaskWorkspace?.()
@@ -158,6 +162,8 @@ function updatePisiTaskToolbar(state, model) {
     const completed = toolbar.querySelector('[data-pisi-task-toggle-completed]');
     completed.textContent = `${t(model.prefs.showCompleted ? 'Tamamlananları gizle' : 'Tamamlananları göster')} (${model.completedCount})`;
     completed.setAttribute('aria-pressed', model.prefs.showCompleted ? 'true' : 'false');
+    const count = toolbar.querySelector('.pisi-task-panel-count');
+    if (count) count.textContent = t('{count} açık').replace('{count}', String(model.openCount));
     const readOnly = window.isPisiTaskStoreReadOnly?.() === true;
     toolbar.querySelector('[data-pisi-task-add]').disabled = readOnly;
     for (const button of toolbar.querySelectorAll('[data-pisi-task-view-button]')) {

@@ -177,6 +177,7 @@ function setupPisiAppMenu() {
 
 function setupWindowControls() {
     setupPisiAppMenu();
+    setupPisiTitleBar();
 
     const minBtn = document.getElementById('win-min');
     const maxBtn = document.getElementById('win-max');

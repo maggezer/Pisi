@@ -1,4 +1,11 @@
 import { registerModule } from '../core/module-registry.mjs';
+import { PISI_DIARY_FOLDER, getPisiDiaryDateFromFileName } from '../../shared/diary-rules.mjs';
+
+/** True for a day of the project's diary (`diary/YYYY-MM-DD.node`). */
+function isPisiDiaryTabPath(tabPath) {
+    const parts = String(tabPath || '').split(/[\\/]+/);
+    return parts.length >= 2 && parts.at(-2) === PISI_DIARY_FOLDER && Boolean(getPisiDiaryDateFromFileName(parts.at(-1)));
+}
 
 function beginPisiOpenTabTitleRename(tab, titleEl) {
     if (!tab || !titleEl || titleEl.dataset.renaming === '1') return;
@@ -99,6 +106,7 @@ function renderPisiOpenTabs() {
         const tabEl = document.createElement('div');
         tabEl.className = 'center-tab';
         tabEl.title = tab.path;
+        tabEl.dataset.pisiTabKind = tab.type === 'map' ? 'map' : isPisiDiaryTabPath(tab.path) ? 'diary' : 'node';
 
         if (state.activeTabPath && pisiSameTabPath(state.activeTabPath, tab.path)) {
             tabEl.classList.add('active');

@@ -290,6 +290,78 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     background: #333;
 }
 
+:root[data-pisi-skin='tezhip'] body .pisi-calendar {
+    border-color: var(--pisi-theme-border);
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+    box-shadow: 0 8px 20px var(--pisi-theme-shadow);
+}
+
+/* Tezhip calendar (docs/design-plan.md TD2, the right panel's calendar): today
+   is filled lapis with a gold ring, the selected day has a lapis edge, the
+   month title is Garamond and the buttons are boxless, as on the phone (TM5). */
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-month-label {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-month-label:hover {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-icon-btn,
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-today-btn {
+    border-color: var(--pisi-theme-border);
+    background: transparent;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-icon-btn {
+    border-radius: 50%;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-icon-btn:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-today-btn:hover {
+    border-color: var(--pisi-theme-accent);
+    background: transparent;
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-weekday {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-day {
+    border-radius: 50%;
+    color: var(--pisi-theme-text);
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-day:hover {
+    border-color: var(--pisi-theme-border-strong);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-day.other-month {
+    color: var(--pisi-theme-faint);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-day.today {
+    border-color: var(--pisi-theme-accent-fill);
+    background: var(--pisi-theme-accent-fill);
+    box-shadow: 0 0 0 2px var(--pisi-theme-ornament);
+    color: var(--pisi-theme-on-accent);
+    font-weight: 700;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-calendar-day.selected:not(.today) {
+    border-color: var(--pisi-theme-accent);
+    color: var(--pisi-theme-accent);
+}
+
 .pisi-diary-managed-block {
     display: flex;
     align-items: center;

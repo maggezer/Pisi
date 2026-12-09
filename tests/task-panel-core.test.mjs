@@ -76,6 +76,8 @@ test('panel modeli: açık görevler iş sırasıyla (gecikenler önce), süzge�
     );
     assert.deepEqual(model.counts, { all: 5, today: 1, upcoming: 1, overdue: 1, undated: 1 });
     assert.equal(model.completedCount, 1);
+    assert.equal(model.openCount, 5, 'Tezhip panel başlığındaki açık görev sayısı süzgeçlerden bağımsızdır');
+    assert.equal(getPisiTaskPanelModel(tasks, { dateFilter: 'today', status: 'done' }, TODAY).openCount, 5);
     assert.equal(model.total, 6);
 
     const withDone = getPisiTaskPanelModel(tasks, { showCompleted: true, dateFilter: 'today' }, TODAY);

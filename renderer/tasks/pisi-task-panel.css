@@ -616,3 +616,144 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Tezhip (docs/design-plan.md TD2): the side panel gets a Garamond title with
+   its open-task count, boxless controls (underlined choices, text buttons) and
+   round check boxes; colors come from the theme variables, so Tezhip and
+   Tezhip gece share these rules. The heading is hidden under the dark and
+   light themes, which stay as they were (TV7). */
+.pisi-task-panel-heading {
+    display: none;
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-panel-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+    padding: 0 2px 6px;
+    border-bottom: 1px solid var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-panel-title {
+    margin: 0;
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-panel-count {
+    color: var(--pisi-theme-muted);
+    font-size: 12px;
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-filter,
+:root[data-pisi-skin='tezhip'] .pisi-task-card-status {
+    border: 0;
+    border-bottom: 1px solid var(--pisi-theme-border-strong);
+    border-radius: 0;
+    background: transparent;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar-button,
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar-toggle,
+:root[data-pisi-skin='tezhip'] .pisi-task-view-button,
+:root[data-pisi-skin='tezhip'] .pisi-task-more,
+:root[data-pisi-skin='tezhip'] .pisi-task-card-open {
+    padding: 2px 4px;
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar-button:hover,
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar-toggle:hover,
+:root[data-pisi-skin='tezhip'] .pisi-task-view-button:hover,
+:root[data-pisi-skin='tezhip'] .pisi-task-more:hover,
+:root[data-pisi-skin='tezhip'] .pisi-task-card-open:hover {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar-primary {
+    color: var(--pisi-theme-accent);
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar-primary::before {
+    content: '+ ';
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar-toggle[aria-pressed='true'],
+:root[data-pisi-skin='tezhip'] .pisi-task-view-button[aria-pressed='true'] {
+    border-color: transparent;
+    border-bottom: 3px double var(--pisi-theme-ornament);
+    background: transparent;
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card {
+    padding: 9px 2px;
+    border-bottom-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card[data-priority='5'] {
+    border-left-color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card[data-priority='4'] {
+    border-left-color: var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card.drag-over {
+    box-shadow: inset 0 2px 0 var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card-check {
+    width: 18px;
+    height: 18px;
+    margin: 2px 0 0;
+    border: 1.5px solid var(--pisi-theme-border-strong);
+    border-radius: 50%;
+    background: transparent;
+    appearance: none;
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-overdue .pisi-task-card-check {
+    border-color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card-check:checked {
+    border-color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-accent);
+    box-shadow: inset 0 0 0 3px var(--pisi-theme-bg);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card-title {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card-meta,
+:root[data-pisi-skin='tezhip'] .pisi-task-card-place {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card-day.late,
+:root[data-pisi-skin='tezhip'] .pisi-task-card-blocked {
+    color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card-tags,
+:root[data-pisi-skin='tezhip'] .pisi-task-title-link,
+:root[data-pisi-skin='tezhip'] .pisi-task-card-link {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] .pisi-task-card :focus-visible,
+:root[data-pisi-skin='tezhip'] .pisi-task-toolbar :focus-visible {
+    outline-color: var(--pisi-theme-accent);
+}
