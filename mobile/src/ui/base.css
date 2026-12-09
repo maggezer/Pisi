@@ -50,6 +50,19 @@ button {
     height: 100%;
 }
 
+/* Read by screen readers, not drawn: a screen's heading when the screen shows it another way. */
+.pisi-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+}
+
 /* `hidden` wins over the display value a component class sets. */
 :root [hidden] {
     display: none;

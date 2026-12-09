@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Mobil: Pisi ekranının yeni düzeni (Tezhip TM2)
+
+- Pisi sekmesinin menü düğmesi sol alttan sağ üste taşındı: koyu daire içinde kedi logosu, ince altın halka. Klavye açıkken de görünür
+  kalır.
+- Üstteki büyük tarih başlığı kalktı. Gün, solda küçük başlık etiketi olarak durur ve dokununca tarih seçici açılır; "Bugün" ve
+  "Bugüne dön" yanında. Ekran okuyucu seçili günün tam adını ekranın başlığı olarak okumaya devam eder.
+- Günlük kutusuz, kâğıda yazılır gibi; "Görevler" büyük başlık ve koyu çizginin altında, sonunda açık görev sayısı ("4 açık"). Grup
+  başlıkları "BU GÜN · 4" biçiminde; "Görev ekle" satırının üstünde kesikli çizgi.
+- Davranış değişmedi; tarih çarkı TM3'te gün cetveline dönüşecek.
+
 ## 09-12-2026 — Mobil: Tezhip renkleri, EB Garamond başlıklar ve ortak bileşenler (TM1)
 
 - Pisi Mobil'in açık teması kâğıt, koyu teması "gece mürekkebi" paletine geçti (`docs/design-plan.md` §3.2): vurgu turuncu yerine

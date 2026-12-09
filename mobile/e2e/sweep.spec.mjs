@@ -119,7 +119,7 @@ test('geri tuşu: sheet, alt ekran ve sekme sırasıyla kapanır; Pisi sekmesind
     expect(await where()).toBe('pisi');
 });
 
-test('klavye: yazılan alan klavyenin altında kalmaz; köşe düğmeleri ve alt menü klavye açıkken çekilir', async ({ page }) => {
+test('klavye: yazılan alan klavyenin altında kalmaz; tarih çarkı ve alt menü klavye açıkken çekilir, üstteki menü düğmesi kalır', async ({ page }) => {
     await openSampleProject(page);
     // The keyboard is stood in for by a shorter window, as Android makes it with Keyboard.resize: native.
     const keyboard = { width: PORTRAIT.width, height: 470 };
@@ -133,8 +133,9 @@ test('klavye: yazılan alan klavyenin altında kalmaz; köşe düğmeleri ve alt
     await page.setViewportSize(keyboard);
     await expect.poll(keyboardOpen).toBe('open');
     await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(keyboard.height);
-    await expect(page.locator('[data-action="launcher"]')).toBeHidden();
+    // The wheel steps aside; the menu button is at the top (design-plan K3) and stays.
     await expect(page.locator('.pisi-wheel')).toBeHidden();
+    await expect(page.locator('[data-action="launcher"]')).toBeVisible();
     await page.keyboard.type('klavyenin üstünde');
     await expect(add).toHaveValue('klavyenin üstünde');
     await shot(page, '90-keyboard-pisi');

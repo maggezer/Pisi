@@ -45,7 +45,31 @@ test('soğuk açılış: Pisi ekranı bugünle gelir; alt menü yok, menü düğ
     await expect(wheelDay(page, TODAY)).toHaveAttribute('aria-current', 'date');
     await expect(page.locator('.pisi-wheel-month')).toHaveText('Kas');
     await expect(page.getByRole('button', { name: 'Menüyü aç' })).toBeVisible();
+    // No tasks: no open count.
+    await expect(page.locator('[data-tasks="open-count"]')).toBeHidden();
     await shot(page, '11-pisi-empty');
+});
+
+test('TM2 düzeni: menü düğmesi sağ üstte; gün yalnız görünmez başlıkta tam adıyla, tarih düğmesi küçük etiket; başlıksız günlük alanı', async ({ page }) => {
+    await open(page);
+    const viewport = page.viewportSize();
+    const menu = await page.getByRole('button', { name: 'Menüyü aç' }).boundingBox();
+    // The top right corner (design-plan K3): within the first 100 px and against the right edge.
+    expect(menu.y + menu.height).toBeLessThan(100);
+    expect(viewport.width - (menu.x + menu.width)).toBeLessThan(32);
+    expect(Math.min(menu.width, menu.height)).toBeGreaterThanOrEqual(48);
+    // The page's only h1 names the day for screen readers and is not drawn (K2); the date button still opens the picker.
+    await expect(page.locator('h1')).toHaveCount(1);
+    expect(await page.locator('h1').evaluate((element) => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Cumartesi, 14 Kasım');
+    await expect(page.locator('[data-action="pick-date"]')).toHaveAccessibleName(/Cumartesi, 14 Kasım/);
+    expect(await page.locator('[data-action="pick-date"]').evaluate((element) => getComputedStyle(element).fontVariantCaps)).toBe('small-caps');
+    // The diary is written on the page: no box, only a line under it.
+    const field = await diary(page).evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { top: style.borderTopWidth, bottom: style.borderBottomWidth, background: style.backgroundColor };
+    });
+    expect(field).toEqual({ top: '0px', bottom: '1px', background: 'rgba(0, 0, 0, 0)' });
 });
 
 test('menü her ekranı iki dokunuşla açar', async ({ page }) => {
@@ -54,6 +78,8 @@ test('menü her ekranı iki dokunuşla açar', async ({ page }) => {
     const menu = page.getByRole('dialog', { name: 'Menü' });
     await expect(menu.locator('[data-menu]')).toHaveText(['Görevler', 'Notlar', 'Takvim', 'Haritalar', 'Ayarlar']);
     await expect(menu.locator('[data-menu] svg')).toHaveCount(5);
+    // The picture waits until the sheet has finished rising.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished)));
     await shot(page, '12-pisi-menu');
     await back(page);
     await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -80,6 +106,8 @@ test('görevler: gruplar, iki satıra saran başlık, saat ve öncelik; tamamlam
         'Okuma listesini düzenle'
     ]);
     await expect(page.locator('[data-action="toggle-completed"]')).toHaveCount(0);
+    // TM2: the open tasks are counted at the end of the ruled "Tasks" heading.
+    await expect(page.locator('[data-tasks="open-count"]')).toHaveText('4 açık');
     await expect(diary(page)).toHaveValue('Örnek proje yüklendi.');
 
     // G4: the long title uses the full width and wraps instead of being cut.
@@ -102,6 +130,7 @@ test('görevler: gruplar, iki satıra saran başlık, saat ve öncelik; tamamlam
     await page.getByRole('checkbox', { name: 'Tamamla: Market alışverişi' }).tap();
     await expect(page.getByRole('status')).toContainText('Görev tamamlandı.');
     await expect(taskTitles(page, 'day')).toHaveCount(3);
+    await expect(page.locator('[data-tasks="open-count"]')).toHaveText('3 açık');
     await expect(page.locator('[data-action="toggle-completed"]')).toHaveText('Tamamlanan (1)');
     await expect.poll(async () => (await storedTasks(page)).find((task) => task.id === market.id).status).toBe('done');
     await shot(page, '14-pisi-completed-undo');
@@ -269,8 +298,8 @@ test('gün üç yolla değişir: çark, içerikte kaydırma ve tarih seçici', a
     await swipe(page, { x: middle.x, y: middle.y + 150 }, { x: middle.x + 20, y: middle.y - 150 });
     await expect(dayTitle(page)).toHaveText('Cuma, 13 Kasım');
 
-    // 3. The date picker behind the title.
-    await dayTitle(page).tap();
+    // 3. The date picker behind the date button (TM2: the h1 is not drawn).
+    await page.locator('[data-action="pick-date"]').tap();
     const picker = page.getByRole('dialog', { name: 'Tarih seç' });
     await expect(picker.locator('.pisi-date-month-title')).toHaveText('Kasım 2026');
     await expect(picker.locator('.pisi-date-weekday')).toHaveText(['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz']);

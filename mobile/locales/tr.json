@@ -48,6 +48,7 @@
     "action.undo": "Geri al",
     "pisi.diary": "Günlük",
     "pisi.tasks": "Görevler",
+    "pisi.openCount": "{count} açık",
     "pisi.diaryPlaceholder": "Bugün neler oldu?",
     "pisi.diaryOtherBlock": "Bu günlükte masaüstünde düzenlenen {count} blok daha var.",
     "pisi.diaryOtherBlocks": "Bu günlükte masaüstünde düzenlenen {count} blok daha var.",

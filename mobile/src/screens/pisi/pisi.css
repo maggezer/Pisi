@@ -1,7 +1,7 @@
 /*
- * The Pisi tab (docs/mobile-plan.md M5): its own date header, the diary, the
- * accent line, the tasks, the diagonal date wheel in the bottom right corner
- * and the menu button in the bottom left. Colours and sizes come from
+ * The Pisi tab (docs/mobile-plan.md M5, docs/design-plan.md TM2): a top row
+ * with the date button and the menu button, the diary, the tasks under their
+ * ruled heading and the diagonal date wheel in the bottom right corner. Colours and sizes come from
  * ui/tokens.css; the task row, the day dots and the date picker are shared
  * components (ui/components.css, ui/overlays.css).
  */
@@ -16,55 +16,79 @@
     overflow: hidden;
 }
 
-/* ===== Header: the selected day ===== */
+/* ===== Top row: the selected day and the menu ===== */
 
 .pisi-home-header {
     display: flex;
+    align-items: flex-start;
+    gap: var(--pisi-space-2);
+    min-height: 4.5rem;
+    padding: var(--pisi-space-2) var(--pisi-space-3) var(--pisi-space-1) var(--pisi-space-4);
+}
+
+/* The day's controls wrap among themselves; the menu button keeps the top right corner at any font size. */
+.pisi-home-day {
+    display: flex;
+    flex: 1;
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--pisi-space-2);
-    min-height: 3.5rem;
-    padding: var(--pisi-space-1) var(--pisi-space-2) var(--pisi-space-1) var(--pisi-space-4);
-}
-
-.pisi-home-title {
     min-width: 0;
-    margin: 0;
-    font-family: var(--pisi-font-display);
-    font-size: var(--pisi-text-xl);
-    font-weight: 500;
-    line-height: var(--pisi-leading-tight);
+    padding-top: var(--pisi-space-1);
 }
 
+/* The day as a small-caps label; it opens the date picker (TM3 moves it to the day ruler). */
 .pisi-home-date {
     display: inline-flex;
     align-items: center;
     gap: var(--pisi-space-1);
+    min-width: 0;
     min-height: var(--pisi-touch);
     padding: 0 var(--pisi-space-1) 0 0;
     border: 0;
     border-radius: var(--pisi-radius-sm);
     background: transparent;
+    color: var(--pisi-muted);
     font-family: var(--pisi-font-display);
-    font-size: var(--pisi-text-xl);
-    font-weight: 500;
+    font-size: var(--pisi-text-md);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     line-height: var(--pisi-leading-tight);
     text-align: start;
 }
 
 .pisi-home-date .pisi-icon {
-    width: 1.25rem;
-    height: 1.25rem;
-    color: var(--pisi-muted);
+    width: 1rem;
+    height: 1rem;
 }
 
-.pisi-home-header > .pisi-button {
-    margin-inline-start: auto;
+/* The menu button at the top right (design-plan K3): an ink circle with the cat, a ring of paper and a thin gold ring. */
+.pisi-launcher {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin: var(--pisi-space-1) var(--pisi-space-1) 0 0;
+    padding: 0;
+    border: 1px solid var(--pisi-primary-edge);
+    border-radius: var(--pisi-radius-full);
+    background: var(--pisi-primary);
+    box-shadow:
+        0 0 0 0.1875rem var(--pisi-bg),
+        0 0 0 0.25rem var(--pisi-ornament);
+    color: var(--pisi-on-primary);
+}
+
+.pisi-launcher:active {
+    filter: brightness(0.94);
 }
 
 /* ===== Content ===== */
 
-/* The bottom padding lets the last row scroll clear of the wheel and the menu button. */
+/* The bottom padding lets the last row scroll clear of the wheel. */
 .pisi-home-scroll {
     flex: 1;
     min-height: 0;
@@ -93,20 +117,47 @@
 }
 
 .pisi-home-heading {
-    margin: 0 0 var(--pisi-space-2);
-    color: var(--pisi-accent-text);
-    font-size: var(--pisi-text-md);
-    font-weight: 700;
+    margin: 0;
     line-height: var(--pisi-leading-tight);
 }
 
-/* The accent line between the diary and the tasks. */
-.pisi-home-divider {
-    height: 0.125rem;
-    margin: var(--pisi-space-5) 0 var(--pisi-space-4);
-    border: 0;
-    border-radius: var(--pisi-radius-full);
-    background: linear-gradient(to right, var(--pisi-accent-text), transparent);
+.pisi-home-heading-diary {
+    margin: 0 0 var(--pisi-space-1);
+    color: var(--pisi-muted);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-md);
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+/* "Tasks" in the display face over a dark rule, the open count at its end. */
+.pisi-home-tasks {
+    margin-top: var(--pisi-space-6);
+}
+
+.pisi-home-tasks-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--pisi-space-3);
+    margin-bottom: var(--pisi-space-4);
+    padding-bottom: var(--pisi-space-2);
+    border-bottom: 1px solid var(--pisi-text);
+}
+
+.pisi-home-heading-tasks {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-2xl);
+    font-weight: 500;
+}
+
+.pisi-home-count {
+    flex: none;
+    color: var(--pisi-muted);
+    font-size: var(--pisi-text-sm);
+    font-variant-numeric: tabular-nums;
 }
 
 .pisi-home-empty,
@@ -122,18 +173,30 @@
 
 /* ===== Diary ===== */
 
+/* Written on the page: no box, a thin line under the text that turns lapis while typing. */
 .pisi-diary-text {
     display: block;
     width: 100%;
     /* Three lines when empty; it grows with the text. */
-    min-height: calc(3em * var(--pisi-leading) + var(--pisi-space-3) * 2 + 2px);
-    padding: var(--pisi-space-3);
+    min-height: calc(3em * var(--pisi-leading) + var(--pisi-space-2) * 2 + 1px);
+    padding: var(--pisi-space-2) 0;
     overflow: hidden;
-    border: 1px solid var(--pisi-line);
-    border-radius: var(--pisi-radius-md);
-    background: var(--pisi-surface);
+    border: 0;
+    border-bottom: 1px solid var(--pisi-line);
+    border-radius: 0;
+    background: transparent;
+    font-size: var(--pisi-text-lg);
     line-height: var(--pisi-leading);
     resize: none;
+}
+
+.pisi-diary-text:focus {
+    border-bottom-color: var(--pisi-accent-text);
+}
+
+.pisi-diary-text:focus-visible {
+    outline: 0;
+    box-shadow: 0 1px 0 var(--pisi-accent-text);
 }
 
 .pisi-diary-text::placeholder {
@@ -142,9 +205,10 @@
 }
 
 .pisi-diary-note {
-    margin: var(--pisi-space-2) var(--pisi-space-1) 0;
+    margin: var(--pisi-space-2) 0 0;
     color: var(--pisi-muted);
     font-size: var(--pisi-text-sm);
+    font-style: italic;
 }
 
 .pisi-diary-note-error {
@@ -161,7 +225,7 @@
     display: flex;
     align-items: center;
     gap: var(--pisi-space-2);
-    margin: 0 var(--pisi-space-1) var(--pisi-space-2);
+    margin: 0 0 var(--pisi-space-1);
     color: var(--pisi-muted);
     font-family: var(--pisi-font-display);
     font-size: var(--pisi-text-md);
@@ -171,13 +235,9 @@
     line-height: var(--pisi-leading-tight);
 }
 
-.pisi-task-group-count {
-    min-width: 1.5rem;
-    padding: 0.0625rem var(--pisi-space-2);
-    border-radius: var(--pisi-radius-full);
-    background: var(--pisi-surface-2);
-    color: var(--pisi-text);
-    text-align: center;
+/* "This day · 4": the count follows the label after a middle dot. */
+.pisi-task-group-count::before {
+    content: '· ';
 }
 
 .pisi-task-group-toggle {
@@ -304,32 +364,7 @@
     border: 1px solid var(--pisi-accent-text);
 }
 
-/* ===== Menu button ===== */
-
-.pisi-launcher {
-    position: absolute;
-    bottom: calc(var(--pisi-space-4) + var(--pisi-safe-bottom));
-    left: var(--pisi-space-4);
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3.5rem;
-    height: 3.5rem;
-    padding: 0;
-    border: 1px solid var(--pisi-accent-text);
-    border-radius: var(--pisi-radius-lg);
-    background: var(--pisi-accent);
-    box-shadow: var(--pisi-shadow-2);
-    color: var(--pisi-on-accent);
-}
-
-.pisi-launcher:active {
-    filter: brightness(0.94);
-}
-
-/* While the keyboard is open the corner controls would ride on it and cover the field being typed in (ui/keyboard.mjs). */
-[data-keyboard='open'] .pisi-launcher,
+/* While the keyboard is open the wheel would ride on it and cover the field being typed in (ui/keyboard.mjs). The menu button is at the top and stays. */
 [data-keyboard='open'] .pisi-wheel {
     display: none;
 }
@@ -510,4 +545,16 @@
     .pisi-task-group-toggle .pisi-icon {
         transition: none;
     }
+}
+
+/* The Pisi tab's add line sits under the list: a dashed rule above, a lapis plus, no box (design-plan §3.1). */
+.pisi-home-tasks .pisi-task-add-line {
+    border: 0;
+    border-top: 1px dashed var(--pisi-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+.pisi-home-tasks .pisi-task-add-icon {
+    padding-inline-start: var(--pisi-space-2);
 }

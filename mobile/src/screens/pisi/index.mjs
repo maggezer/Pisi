@@ -1,5 +1,6 @@
 // The Pisi tab, the start screen: the selected day's diary and tasks, the
-// date wheel in the corner and the menu button (docs/mobile-plan.md M5). The
+// date wheel in the corner and the menu button in the top right
+// (docs/mobile-plan.md M5, docs/design-plan.md TM2). The
 // tasks are the day's diary section, shown as soon as the app opens without
 // another tap (docs/task-plan.md §1.3, G8); a late task stays on its own day.
 //
@@ -127,8 +128,10 @@ export function createPisiScreen({
     function drawHeader() {
         const { t, locale, selectedDate, today } = context;
         const title = formatDayTitle(selectedDate, locale, today);
+        // The screen's heading names the day for screen readers; the date button shows it as a small label (K2).
         parts.time.textContent = title;
         parts.time.setAttribute('datetime', selectedDate);
+        parts.dateLabel.textContent = title;
         parts.dateButton.setAttribute('aria-label', t('pisi.pickDateLabel', { date: title }));
         parts.todayBadge.hidden = selectedDate !== today;
         parts.goToday.hidden = selectedDate === today;
@@ -142,11 +145,15 @@ export function createPisiScreen({
 
     function drawTasks() {
         const { t, locale, selectedDate, today } = context;
+        const groups = groupDayTasks(tasks.getTasks(), { selectedDate });
+        const open = tasks.isLoaded() ? groups.day.length : 0;
+        parts.openCount.textContent = open ? t('pisi.openCount', { count: open }) : '';
+        parts.openCount.hidden = !open;
         parts.groups.replaceChildren(
             renderTaskGroups({
                 t,
                 locale,
-                groups: groupDayTasks(tasks.getTasks(), { selectedDate }),
+                groups,
                 selectedDate,
                 today,
                 loaded: tasks.isLoaded(),
@@ -185,7 +192,8 @@ export function createPisiScreen({
     function build() {
         const { t } = context;
         parts?.wheel.destroy();
-        const time = h('time', { class: 'pisi-home-date-text' });
+        const time = h('time');
+        const dateLabel = h('span', { class: 'pisi-home-date-text' });
         const dateButton = h(
             'button',
             {
@@ -198,7 +206,7 @@ export function createPisiScreen({
                     onOpenOverlay(PISI_OVERLAY_DATE);
                 }
             },
-            time,
+            dateLabel,
             icon('chevron-down')
         );
         const todayBadge = h('span', { class: 'pisi-day-today' }, t('pisi.today'));
@@ -221,15 +229,20 @@ export function createPisiScreen({
         });
         const addRow = createTaskAddRow({ t, describe: describeDraft, onSubmit: (text) => void addTask(text) });
         const groups = h('div', { class: 'pisi-home-groups' });
+        const openCount = h('span', { class: 'pisi-home-count', dataset: { tasks: 'open-count' }, hidden: true });
         const scroll = h(
             'div',
             { class: 'pisi-home-scroll', dataset: { home: 'scroll' } },
             diary.element,
-            h('hr', { class: 'pisi-home-divider' }),
             h(
                 'section',
                 { class: 'pisi-home-section pisi-home-tasks', 'aria-labelledby': 'pisi-tasks-title' },
-                h('h2', { class: 'pisi-home-heading', id: 'pisi-tasks-title' }, t('pisi.tasks')),
+                h(
+                    'div',
+                    { class: 'pisi-home-tasks-head' },
+                    h('h2', { class: 'pisi-home-heading pisi-home-heading-tasks', id: 'pisi-tasks-title' }, t('pisi.tasks')),
+                    openCount
+                ),
                 groups,
                 addRow.element
             )
@@ -256,14 +269,15 @@ export function createPisiScreen({
                 dataset: { action: 'launcher' },
                 onClick: () => onOpenOverlay(PISI_OVERLAY_MENU)
             },
-            icon('menu')
+            icon('pisi')
         );
-        parts = { time, dateButton, todayBadge, goToday, diary, addRow, groups, scroll, wheel };
+        const title = h('h1', { class: 'pisi-visually-hidden', dataset: { home: 'title' } }, time);
+        parts = { dateLabel, time, dateButton, todayBadge, goToday, diary, addRow, groups, openCount, scroll, wheel };
+        // The menu button sits at the top right (design-plan K3): it is the one control of the screen that is not in its lower half.
         element.replaceChildren(
-            h('header', { class: 'pisi-home-header' }, h('h1', { class: 'pisi-home-title' }, dateButton), todayBadge, goToday),
+            h('header', { class: 'pisi-home-header' }, title, h('div', { class: 'pisi-home-day' }, dateButton, todayBadge, goToday), launcher),
             scroll,
-            wheel.element,
-            launcher
+            wheel.element
         );
     }
 
