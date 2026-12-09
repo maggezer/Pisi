@@ -1,5 +1,10 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Test: senkron matrisi gün cetvelini kullanır
+
+- İki cihazlı senkron matrisinin (`scripts/sync-e2e-matrix.mjs`) telefon tarafı, 4. ve 24. senaryolarda günü kaldırılan tarih
+  çarkı yerine gün cetvelinden (TM3, `[data-ruler="track"]`) seçer. Uygulama davranışı değişmedi.
+
 ## 09-12-2026 — Mobil: Pisi sekmesinde gün cetveli (Tezhip TM3)
 
 - Sağ alttaki çapraz tarih çarkının yerini ekranın altındaki yatay gün cetveli aldı. Gün dokunarak seçilir; cetveli kaydırmak
