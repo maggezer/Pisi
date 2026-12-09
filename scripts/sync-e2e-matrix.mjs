@@ -350,7 +350,7 @@ try {
         const key = `diary/${day}.node`;
         phone.offline = true;
         await phone.home();
-        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${day}"]`));
+        await phone.tap(phone.page.locator(`[data-ruler="track"] [data-date="${day}"]`));
         await phone.page.locator('[data-diary="text"]').fill('Telefonun günlüğü S4');
         await phone.page.locator('[data-diary="text"]').blur();
         await phone.until('4: telefonda günlük', async () => (await phone.read(key))?.includes('Telefonun günlüğü S4'));
@@ -366,7 +366,7 @@ try {
         const stray = [...(await desktop.files((name) => /Günlük çakışması/.test(name))).keys()];
         assert(stray.length === 0, '4: günlük çakışma kopyası oluşmaz', stray);
         await phone.home();
-        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${today}"]`));
+        await phone.tap(phone.page.locator(`[data-ruler="track"] [data-date="${today}"]`));
         await assertSameProject('4');
     });
 
@@ -943,7 +943,7 @@ try {
         // The phone, offline, ticks yesterday on yesterday's page; the desktop completes today.
         phone.offline = true;
         await phone.home();
-        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${yesterday}"]`));
+        await phone.tap(phone.page.locator(`[data-ruler="track"] [data-date="${yesterday}"]`));
         await phone.tap(phone.page.getByRole('checkbox', { name: 'Tamamla: Matris S24 spor' }));
         await phone.until('24: telefonda dün tamamlandı', async () => (await storedTask(phone, id))?.completions?.length === 1);
         const completed = await desktopTask('task.complete.v1', { taskId: id, day: today });
@@ -965,7 +965,7 @@ try {
             assert((await sectionIds(device, tomorrow))?.includes(id), `24: ${side} yarının bölümünde`, await sectionIds(device, tomorrow));
         }
         await phone.home();
-        await phone.tap(phone.page.locator(`[data-wheel="track"] [data-date="${today}"]`));
+        await phone.tap(phone.page.locator(`[data-ruler="track"] [data-date="${today}"]`));
         await assertSameProject('24');
     });
 
