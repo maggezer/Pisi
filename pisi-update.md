@@ -1,5 +1,14 @@
 # PISI Güncelleme Takip Dosyası
 
+## 09-12-2026 — Masaüstü: alt gün cetveli (TD5)
+
+- Pencerenin altında iki haftalık gün cetveli var: bir güne tıklayınca o günün günlüğü açılır. Açık görevi olan gün çizgiyle, geçmişte
+  açık görevi kalan gün kırmızı çizgiyle, bugün dolu daireyle işaretli. Oklarla önceki ve sonraki haftaya geçilir; "Bugün" bu haftaya
+  döner, "Takvimi aç" görev çalışma alanını takvim görünümünde açar.
+- Cetvel Tezhip ve Tezhip gece'de kendiliğinden görünür. Koyu ve Açık'ta kapalıdır; Ayarlar → Tercihler → Görünüm'deki "Gün cetveli" ile
+  her görünümde açılıp kapatılabilir. Kapalıyken yer kaplamaz.
+- Düzeltme: Tezhip görünümünde pencerenin en altındaki 8 piksellik şerit kesiliyordu.
+
 ## 09-12-2026 — Masaüstü: Tezhip harita (TD4)
 
 - Tezhip ve Tezhip gece görünümünde harita kâğıt zeminde: düğümler ince kenarlı sade kartlar, başlıkları Garamond. Alt düğümleri olan

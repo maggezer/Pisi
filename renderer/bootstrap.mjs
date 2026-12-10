@@ -130,6 +130,7 @@ import './map/pisi-map-key.mjs';
 import './shell/pisi-tutorial.mjs';
 import './shell/pisi-interaction-regressions.mjs';
 import './runtime.mjs';
+import './calendar/pisi-day-ruler.mjs';
 
 sealRendererModuleRegistry();
 

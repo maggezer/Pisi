@@ -1240,6 +1240,11 @@
         "bindings": ["pisiMapTouchState", "initializePisiMapTouch"]
     },
     {
+        "module": "calendar.day-ruler",
+        "path": "renderer/calendar/pisi-day-ruler.mjs",
+        "bindings": ["getPisiDayRulerShown", "setPisiDayRulerPreference", "renderPisiDayRuler"]
+    },
+    {
         "module": "map.key",
         "path": "renderer/map/pisi-map-key.mjs",
         "bindings": ["syncPisiMapZoomLevel"]
