@@ -1532,6 +1532,57 @@ html[data-pisi-theme='light'] body .pisi-sheet-pagination button:hover:not(:disa
     background: #dfe3e7;
 }
 
+/* Light Theme: conditional colours, the block title and the column menu actions (white on white before TD8). */
+html[data-pisi-theme='light'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='red'] {
+    background: rgba(239, 83, 80, 0.2);
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='orange'] {
+    background: rgba(255, 167, 38, 0.2);
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='yellow'] {
+    background: rgba(255, 213, 79, 0.18);
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='green'] {
+    background: rgba(102, 187, 106, 0.2);
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='blue'] {
+    background: rgba(66, 165, 245, 0.2);
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='purple'] {
+    background: rgba(171, 71, 188, 0.2);
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='gray'] {
+    background: rgba(158, 158, 158, 0.18);
+}
+
+html[data-pisi-theme='light'] body :is(.pisi-sheet-section-title, .pisi-canvas-section-title),
+html[data-pisi-theme='light'] body :is(.pisi-sheet-section-title, .pisi-canvas-section-title):is(:hover, :focus) {
+    color: #2d3136;
+}
+
+html[data-pisi-theme='light'] body :is(.pisi-sheet-column-menu-actions, .pisi-sheet-hidden-columns-group) button {
+    color: #3a3d42;
+}
+
+html[data-pisi-theme='light'] body :is(.pisi-sheet-column-menu-actions, .pisi-sheet-hidden-columns-group) button:hover:not(:disabled) {
+    background: #f4eadb;
+    color: #202226;
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-column-menu-actions button.danger {
+    color: #b84a4a;
+}
+
+html[data-pisi-theme='light'] body .pisi-sheet-column-menu-actions button:disabled {
+    color: #9a9da3;
+}
+
 /* Light Theme: Map Context Menu */
 html[data-pisi-theme='light'] body .pisi-map-context-menu {
     border-color: #cbd0d6;

@@ -1,5 +1,17 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Tezhip Sheet ve Paint (TD8)
+
+- Tezhip ve Tezhip gece'de Sheet kâğıt üstünde cetvelli bir defter gibi: ince çizgiler, Garamond sütun harfleri ve satır numaraları;
+  seçili hücre ve başlık turuncu yerine lacivert.
+- Sütun menüsü ve görünüm kuralları penceresi öteki pencerelerle aynı çerçevede (altın çift çizgi, Garamond başlık); soluk kalan etiketler
+  ve menü eylemleri artık okunuyor. Hücre menüsü, değer seçiciler ve araç çubuğunun renk, şekil ve kalem boyu menüleri kâğıt renginde.
+- Rollup bloğu ve düzenleme penceresi Tezhip'te; tuvalin beyaz sayfası kalıyor, çevresinde ince bir çerçeve var.
+- Düzeltme: Tezhip'te not kaydırılınca Sheet'in başlığı ve arama kutusu araç çubuğunun üstüne biniyordu; artık altından geçiyor.
+- Düzeltme: Açık temada koşullu renkler hiç görünmüyordu; Sheet ve Canvas başlığı ile sütun menüsündeki eylemler beyaz üstünde beyazdı.
+  Artık görünüyor.
+- Koyu görünüm değişmedi; Açık görünümde yalnız bu düzeltmeler var.
+
 ## 10-12-2026 — Masaüstü: Tezhip pencereler (TD7)
 
 - Tezhip ve Tezhip gece'de açılan bütün pencereler aynı görünümde: Görev ekle, görev ayrıntısı, komut paleti, global arama, çalışma merkezi
