@@ -2276,10 +2276,6 @@ body.pisi-sheet-column-resizing * {
     color: #f39c12;
 }
 
-.pisi-sheet-table td[data-formula] {
-    color: #b9ddff;
-}
-
 #node-modal .pisi-editor-toolbar,
 .center-node-editor .pisi-editor-toolbar {
     border-bottom: 1px solid #333;

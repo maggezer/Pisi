@@ -17,7 +17,8 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // - the canvas keeps its white page;
 // - scrolled under the sticky editor toolbar, the sheet's search row stays under it.
 // Koyu keeps its orange sheet (TV7). Açık now shows the conditional colours, the block title
-// and the column menu actions, which were white on white before.
+// and the column menu actions, which were white on white before; its column menu and view
+// rules read at 4.5:1 with 3:1 field edges and no dark type box (pisi-error.md §5o).
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-tezhip-sheet-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -284,6 +285,17 @@ try {
     await openSurface(SURFACES[1]);
     const lightAction = await run(READABLE('.pisi-sheet-column-menu [data-pisi-sheet-column-action="viewRules"]'));
     assert(lightAction >= 4.5, 'Açık shows the column menu actions', lightAction);
+    // The column menu and the view rules read on the light paper (pisi-error.md §5o): labels at 4.5:1,
+    // field edges at 3:1 and no dark type box. Açık keeps its own orange and blue, so only these are checked.
+    for (const surface of SURFACES.filter((item) => ['column menu', 'view rules'].includes(item.name))) {
+        await openSurface(surface);
+        const state = await measure(surface.root, surface.title || '', USER_COLOURS);
+        assert(state.lowText.length === 0, 'Açık ' + surface.name + ' text reaches 4.5:1', state.lowText);
+        assert(state.lowEdges.length === 0, 'Açık ' + surface.name + ' field edges reach 3:1', state.lowEdges);
+    }
+    await openSurface(SURFACES[1]);
+    const typeBox = await run("getComputedStyle(document.querySelector('.pisi-sheet-column-menu .pisi-sheet-column-type-icon')).backgroundColor");
+    assert(typeBox === 'rgb(255, 255, 255)', 'Açık draws the column type box on the light paper', typeBox);
     await run(closeMenus);
 
     for (const appearance of ['tezhip', 'tezhip-night']) {

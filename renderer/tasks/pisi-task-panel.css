@@ -626,6 +626,12 @@ html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) .pisi-task-card-tag
     color: #8a5100;
 }
 
+/* Açık: the filter and status pickers' edges reach 3:1 on the light paper (pisi-error.md §5p). */
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) .pisi-task-filter,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) .pisi-task-card-status {
+    border-color: #80878f;
+}
+
 /* Tezhip (docs/design-plan.md TD2): the side panel gets a Garamond title with
    its open-task count, boxless controls (underlined choices, text buttons) and
    round check boxes; colors come from the theme variables, so Tezhip and
