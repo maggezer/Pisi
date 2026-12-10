@@ -225,6 +225,8 @@ function syncPisiDayRulerVisibility() {
     }
     ruler.hidden = !shown;
     if (shown) renderPisiDayRuler();
+    // Pisi's corner sits at the ruler's right end (renderer/shell/pisi-pet-corner.mjs).
+    document.dispatchEvent(new CustomEvent('pisi:day-ruler-changed', { detail: { shown } }));
     return shown;
 }
 

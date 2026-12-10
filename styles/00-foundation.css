@@ -854,14 +854,105 @@ body {
     outline-color: var(--pisi-theme-accent);
 }
 
-/* Preferences: the day ruler's row, with a line under its name. */
-.pisi-day-ruler-preference-copy {
+/* Preferences: the rows that show or hide a part of the window (the day ruler, Pisi), with a line under their name. */
+.pisi-preference-show-copy {
     display: grid;
     gap: 2px;
     min-width: 0;
 }
 
-.pisi-day-ruler-preference-copy small {
+.pisi-preference-show-copy small {
     color: var(--muted-text-color, #a0a0a0);
     font-size: 12px;
+}
+
+/* Pisi's corner (docs/design-plan.md TD6, §3.5; renderer/shell/pisi-pet-corner.mjs): a
+   quarter circle at the right end of the day ruler, with the pet in it. It is
+   there only with the ruler, so Koyu and Açık are as before (TV7). While it is
+   shown the ruler and the right panel keep room for it: it covers no content
+   (the panel's list and calendar end above it), and the map and the editor
+   end left of the right panel. */
+#pisi-app[data-pisi-pet='shown'] {
+    --pisi-pet-corner-size: 168px;
+}
+
+#pisi-app[data-pisi-pet='shown'] > #pisi-day-ruler {
+    padding-right: calc(var(--pisi-pet-corner-size) + 12px);
+}
+
+#pisi-app[data-pisi-pet='shown'] > #main-layout > #right-panel {
+    padding-bottom: calc(var(--pisi-pet-corner-size) - 60px + 12px);
+}
+
+.pisi-pet-corner {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    width: var(--pisi-pet-corner-size);
+    height: var(--pisi-pet-corner-size);
+    padding: 0 14px 2px 0;
+    border: 0;
+    border-top: 3px double var(--pisi-theme-ornament, var(--border-color, #444444));
+    border-left: 3px double var(--pisi-theme-ornament, var(--border-color, #444444));
+    border-top-left-radius: 100%;
+    background: var(--pisi-theme-surface-alt, var(--panel-bg, #252526));
+    cursor: pointer;
+}
+
+.pisi-pet-corner[hidden] {
+    display: none;
+}
+
+/* The arched niche behind Pisi: the corner's fixed ground. */
+.pisi-pet-corner::before {
+    position: absolute;
+    right: 18%;
+    bottom: 0;
+    width: 54%;
+    height: 72%;
+    border-radius: 999px 999px 0 0;
+    background: var(--pisi-theme-bg, var(--bg-color, #1e1e1e));
+    content: '';
+}
+
+.pisi-pet-corner:focus-visible {
+    outline: 2px solid var(--pisi-theme-accent, #f39c12);
+    outline-offset: -6px;
+}
+
+/* The sheet's frames, stepped through by one animation; whole-number scale only, so the pixels stay square and sharp. */
+.pisi-pet-corner-sprite {
+    position: relative;
+    display: block;
+    flex: none;
+    width: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-scale));
+    height: calc(var(--pisi-pet-frame-h) * var(--pisi-pet-scale));
+    background-image: url('../assets/pet/pisi-pet-sheet.png');
+    background-repeat: no-repeat;
+    background-position: 0 calc(var(--pisi-pet-frame-h) * var(--pisi-pet-row) * var(--pisi-pet-scale) * -1);
+    background-size: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-columns) * var(--pisi-pet-scale))
+        calc(var(--pisi-pet-frame-h) * var(--pisi-pet-rows) * var(--pisi-pet-scale));
+    image-rendering: pixelated;
+    animation: pisi-pet-corner-frames calc(var(--pisi-pet-frames) * var(--pisi-pet-frame-ms) * 1ms) steps(var(--pisi-pet-frames)) infinite;
+}
+
+/* Hidden window or another app in front: the frames stand still (TV5). */
+.pisi-pet-corner[data-pet-paused] .pisi-pet-corner-sprite {
+    animation-play-state: paused;
+}
+
+@keyframes pisi-pet-corner-frames {
+    to {
+        background-position-x: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-frames) * var(--pisi-pet-scale) * -1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pisi-pet-corner-sprite {
+        animation: none;
+    }
 }

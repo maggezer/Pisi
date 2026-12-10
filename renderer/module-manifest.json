@@ -1245,6 +1245,11 @@
         "bindings": ["getPisiDayRulerShown", "setPisiDayRulerPreference", "renderPisiDayRuler"]
     },
     {
+        "module": "shell.pet-corner",
+        "path": "renderer/shell/pisi-pet-corner.mjs",
+        "bindings": ["getPisiPetCornerWanted", "setPisiPetCornerPreference", "getPisiPetCornerState"]
+    },
+    {
         "module": "map.key",
         "path": "renderer/map/pisi-map-key.mjs",
         "bindings": ["syncPisiMapZoomLevel"]
