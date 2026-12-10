@@ -248,7 +248,11 @@ benzeri; Bases'in Tezhip işiyle (TD9) birlikte ele alınabilir. Aynı yerde, se
 
 ## 5o. Açık temada Sheet sütun menüsünde koyu ikon kutuları ve soluk etiketler
 
-**[Düşük · arayüz / erişilebilirlik · doğrulandı]**
+**[Düşük · arayüz / erişilebilirlik · çözüldü (10-12-2026)]** Açık temaya özel kurallar (`styles/90-themes.css`,
+`html[data-pisi-theme='light']:not([data-pisi-skin='tezhip'])`) tür kutusunu ve "İkon" alanını beyaza alır, etiketleri `#5d6570`
+(4.5:1 üstü), alan kenarlarını `#80878f` (3:1 üstü) ile çizer; ölü `td[data-formula]` kuralları silindi. `scripts/electron-tezhip-sheet-e2e.mjs`
+Açık temada sütun menüsünü ve görünüm kurallarını 4.5:1 yazı ve 3:1 kenarla sınar. Rollup penceresinin etiketleri gerçekte 5:1'in üstündedir
+(ölçüm yardımcısı gradyan zemini okuyamaz); başlık simgesi koyu turuncu oldu. Eski kayıt:
 Açık temada Sheet'in sütun menüsünde tür ikonu kutusu (`.pisi-sheet-column-type-icon`) ve "İkon" alanı (`.pisi-sheet-column-icon-input`)
 koyu temanın `#1f2023` zemininde kalır; alan etiketleri (`.pisi-sheet-column-property-label`, `#aeb0b5`) beyaz üstünde yaklaşık 2.2:1'dir;
 görünüm kuralları penceresindeki seçim kutularının kenarı (`#cfcfcf`) 3:1'in altındadır. TD8 Açık temada yalnız görünmeyen öğeleri (koşullu
@@ -257,7 +261,10 @@ renkler, blok başlığı, menü eylemleri) düzeltti; bunlar TV7 gereği bırak
 
 ## 5p. Açık temada panellerdeki alan kenarları ve birkaç küçük yazı zayıf
 
-**[Düşük · arayüz / erişilebilirlik · doğrulandı]**
+**[Düşük · arayüz / erişilebilirlik · çözüldü (10-12-2026)]** Alan kenarları Açık temada `#80878f` (görev seçicileri
+`renderer/tasks/pisi-task-panel.css`'te), küçük yazılar `#5d6570`, simgeler `#8a5100`'dür; Koyu ve Tezhip değişmez.
+`scripts/electron-tezhip-panels-e2e.mjs` Açık temada Bases, özellik düzenleyicisi ve görev listesinin alan kenarlarını 3:1, sözdizimi
+satırını, sonuç türü rozetini ve Bağlantılar sayısını 4.5:1'le sınar. Eski kayıt:
 TD9'un ölçümü Açık temada (Tezhip'te değil) şunları buldu: görev panelinin süzgeç ve durum seçicileri (`.pisi-task-filter`,
 `.pisi-task-card-status`) kenarı yaklaşık 1.4:1, Bases-lite'ın sorgu alanı ve kayıtlı filtre seçicisi ile özellik satırlarının alanları
 yaklaşık 1.6:1'dir (3:1 gerekir). Arama sekmesindeki sözdizimi satırı (`.pisi-right-search-syntax`, 3.4:1), sonuç türü rozetleri (4.4:1) ve

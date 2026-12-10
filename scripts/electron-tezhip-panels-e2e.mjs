@@ -13,7 +13,8 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // colours, text reads at 4.5:1 and field edges at 3:1, nothing scrolls sideways, the headings
 // are Garamond and the records sit on the page between thin lines (no filled cards).
 // Koyu keeps its look (TV7); Açık now shows the Bases "Aç" link and the muted sync text at
-// 4.5:1 (pisi-error.md §5n).
+// 4.5:1 (pisi-error.md §5n), and its field edges reach 3:1 and the small search and Links
+// labels 4.5:1 (§5p).
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-tezhip-panels-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -255,7 +256,11 @@ const LIGHT_FIXES = [
     { surface: 'links tab', selector: '#right-tab-links .pisi-links-empty', dark: 'rgb(136, 141, 149)' },
     { surface: 'task list', selector: '#pisi-task-workspace .pisi-task-toolbar-primary', dark: 'rgb(243, 156, 18)' },
     { surface: 'task list', selector: '#pisi-task-workspace .pisi-task-card-tags', dark: 'rgb(243, 156, 18)' },
-    { surface: 'sync pairing', selector: '.pisi-sync-dialog .pisi-sync-muted', dark: 'rgb(154, 154, 154)' }
+    { surface: 'sync pairing', selector: '.pisi-sync-dialog .pisi-sync-muted', dark: 'rgb(154, 154, 154)' },
+    // pisi-error.md §5p: the small search and Links labels.
+    { surface: 'search tab', selector: '#right-tab-search .pisi-right-search-syntax', dark: 'rgb(118, 125, 135)' },
+    { surface: 'search tab', selector: '#right-tab-search .pisi-right-search-result-kind', dark: 'rgb(196, 200, 206)' },
+    { surface: 'links tab', selector: '#right-tab-links .pisi-links-count', dark: 'rgb(191, 195, 202)' }
 ];
 
 // The colour of `selector` and its contrast on the first opaque background under it.
@@ -338,6 +343,13 @@ try {
     await openSurface(SURFACES.find((surface) => surface.name === 'properties editor'));
     const chevron = await run("getComputedStyle(document.querySelector('#center-node-editor .pisi-property-row select')).backgroundRepeat");
     assert(chevron === 'no-repeat', 'Açık draws one chevron in the property type select', chevron);
+    // Field edges reach 3:1 on the light paper (pisi-error.md §5p).
+    for (const surface of SURFACES.filter((item) => ['Bases table', 'properties editor', 'task list'].includes(item.name))) {
+        await openSurface(surface);
+        const state = await measure(surface.root, surface.title || '');
+        assert(state && state.lowEdges.length === 0, 'Açık ' + surface.name + ' field edges reach 3:1', state?.lowEdges);
+    }
+    await run(closeAll);
 
     for (const appearance of ['tezhip', 'tezhip-night']) {
         await choose(appearance);

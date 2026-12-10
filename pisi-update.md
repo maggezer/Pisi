@@ -1,5 +1,16 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Açık temada kalan kontrast sorunları
+
+- Düzeltme: Açık temada Sheet'in sütun menüsündeki tür kutusu ve "İkon" alanı koyu zeminde kalıyordu; artık beyaz. Menünün soluk etiketleri
+  ("Açıklama", "Tip", "Genişlik"…) ve "Seçenekler" başlığı okunuyor; alanların ve görünüm kuralları penceresindeki seçicilerin kenarı
+  belirgin. Sütun adı alanının turuncu odak kenarı biraz koyulaştı.
+- Düzeltme: Açık temada görev panelinin süzgeç ve durum seçicileri, Bases-lite'ın sorgu alanı ve kayıtlı görünüm seçicisi ile özellik
+  satırlarının alanları kenarsız gibi görünüyordu; artık kenarları belirgin.
+- Düzeltme: Açık temada Arama sekmesindeki sözdizimi satırı, sonuç türü rozetleri ve Bağlantılar'daki sayılar ve rozetler biraz soluktu;
+  artık okunuyor. Arama kutusunun ve sonuçların simgeleri ile Rollup penceresinin başlık simgesi açık turuncu yerine koyu turuncu.
+- Koyu, Tezhip ve Tezhip gece görünümleri değişmedi.
+
 ## 10-12-2026 — Masaüstü: Tezhip Bases, sağ panel ve görev çalışma alanı (TD9)
 
 - Tezhip ve Tezhip gece'de Bases-lite'ın tablo ve kart görünümü, sağ panelin Özellikler, Zihin haritası, Etiketler, Bağlantılar ve Arama

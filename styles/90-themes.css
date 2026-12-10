@@ -1495,10 +1495,6 @@ html[data-pisi-theme='light'] body .pisi-sheet-table td.pisi-sheet-cell-editing 
     box-shadow: inset 0 0 0 2px #f39c12;
 }
 
-html[data-pisi-theme='light'] body .pisi-sheet-table td[data-formula] {
-    color: #155799;
-}
-
 html[data-pisi-theme='light'] body .pisi-sheet-toolbar-status {
     color: #555c66;
 }
@@ -1605,6 +1601,58 @@ html[data-pisi-theme='light'] body .pisi-tag-result-node {
 html[data-pisi-theme='light'] body .pisi-tag-results-heading,
 html[data-pisi-theme='light'] body .pisi-links-empty {
     color: var(--pisi-theme-muted);
+}
+
+/* Light Theme only (not Tezhip, which has its own): the Sheet column menu and view rules, the Rollup editor icon,
+   the Bases, property and search fields and the small search and Links labels (pisi-error.md §5o, §5p).
+   Field edges reach 3:1 and small text 4.5:1 on the light paper; the column menu's type box leaves the dark ground. */
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-name-input:not(:focus),
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-description-input,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-select,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-width-input,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-decimals-input,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-view-rules-select,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-view-rules-input,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-property-row input,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-property-row select,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-bases-toolbar input,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-saved-view-controls select {
+    border-color: #80878f;
+}
+
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-name-input:focus {
+    border-color: #c07400;
+}
+
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-icon-input {
+    border-color: #80878f;
+    background: #ffffff;
+    color: #222222;
+}
+
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-type-icon {
+    border-color: var(--pisi-theme-border-strong);
+    background: #ffffff;
+    color: #8a5100;
+}
+
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-column-property-label,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-sheet-hidden-columns-title,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-right-search-syntax,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-links-count,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-links-type,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-links-map-title {
+    color: #5d6570;
+}
+
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-rollup-block-dialog > header > div,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-right-search-result-icon,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-right-search-result-kind {
+    color: #8a5100;
+}
+
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) body .pisi-right-search-input-icon {
+    background: #8a5100;
 }
 
 /* Light Theme: Map Context Menu */
