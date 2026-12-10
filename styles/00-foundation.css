@@ -610,3 +610,258 @@ body {
 :root[data-pisi-skin='tezhip'] body .tree-toggle {
     color: var(--pisi-theme-muted);
 }
+
+/* Under Tezhip the title bar is 40px high: the app takes the rest of the window, so nothing is cut off at the bottom. */
+:root[data-pisi-skin='tezhip'] body #pisi-app {
+    height: calc(100vh - 40px);
+}
+
+/* The day ruler (docs/design-plan.md TD5, renderer/calendar/pisi-day-ruler.mjs): two
+   weeks along the bottom of the window, under every panel. It is shown with
+   Tezhip, and under Koyu and Açık only when the user turns it on; a hidden
+   ruler takes no space and leaves the layout as before (TV7). */
+#pisi-app[data-pisi-day-ruler='shown'] {
+    flex-direction: column;
+}
+
+#pisi-app[data-pisi-day-ruler='shown'] > #main-layout {
+    flex: 1 1 0;
+    height: auto;
+}
+
+#pisi-day-ruler {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 60px;
+    padding: 0 20px;
+    border-top: 1px solid var(--border-color, #333333);
+    background: var(--panel-bg, #252526);
+    color: var(--text-color, #d4d4d4);
+    font-size: 13px;
+    user-select: none;
+}
+
+#pisi-day-ruler[hidden] {
+    display: none;
+}
+
+.pisi-day-ruler-month {
+    flex: 0 0 auto;
+    min-width: 128px;
+    color: var(--muted-text-color, #a0a0a0);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pisi-day-ruler-days {
+    display: flex;
+    flex: 0 1 auto;
+    min-width: 0;
+    gap: 2px;
+    overflow: hidden;
+}
+
+.pisi-day-ruler-step,
+.pisi-day-ruler-link,
+.pisi-day-ruler-day {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pisi-day-ruler-step {
+    flex: 0 0 auto;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--muted-text-color, #a0a0a0);
+    font-size: 18px;
+    line-height: 1;
+}
+
+.pisi-day-ruler-link {
+    flex: 0 0 auto;
+    padding: 4px 6px;
+    border-radius: 4px;
+    color: var(--accent-color, #f39c12);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.pisi-day-ruler-link[hidden] {
+    display: none;
+}
+
+.pisi-day-ruler-calendar {
+    margin-left: auto;
+}
+
+.pisi-day-ruler-day {
+    position: relative;
+    flex: 0 0 auto;
+    width: 44px;
+    height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0;
+    border-radius: 6px;
+}
+
+.pisi-day-ruler-weekday {
+    color: var(--muted-text-color, #a0a0a0);
+    font-size: 10px;
+    line-height: 1;
+}
+
+.pisi-day-ruler-number {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* A mark under the number: open tasks, late (before today with an open task), all done, or only a diary. */
+.pisi-day-ruler-day::after {
+    content: '';
+    position: absolute;
+    bottom: 1px;
+    left: 50%;
+    width: 18px;
+    height: 2px;
+    border-radius: 1px;
+    background: transparent;
+    transform: translateX(-50%);
+}
+
+.pisi-day-ruler-day.has-open-tasks::after {
+    background: var(--accent-color, #f39c12);
+}
+
+.pisi-day-ruler-day.is-late::after {
+    background: var(--pisi-theme-danger-text, #e74c3c);
+}
+
+.pisi-day-ruler-day.has-done-tasks::after {
+    background: var(--muted-text-color, #808080);
+}
+
+.pisi-day-ruler-day.has-diary::after {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--muted-text-color, #808080);
+}
+
+.pisi-day-ruler-day.is-selected .pisi-day-ruler-number {
+    border-color: var(--accent-color, #f39c12);
+}
+
+.pisi-day-ruler-day[aria-current='date'] .pisi-day-ruler-number {
+    border-color: var(--accent-color, #f39c12);
+    background: var(--accent-color, #f39c12);
+    color: var(--pisi-theme-on-accent, #1e1e1e);
+    font-weight: 700;
+}
+
+.pisi-day-ruler-step:hover,
+.pisi-day-ruler-link:hover,
+.pisi-day-ruler-day:hover {
+    background: var(--pisi-theme-hover, rgb(255 255 255 / 6%));
+}
+
+.pisi-day-ruler-step:focus-visible,
+.pisi-day-ruler-link:focus-visible,
+.pisi-day-ruler-day:focus-visible {
+    outline: 2px solid var(--accent-color, #f39c12);
+    outline-offset: 1px;
+}
+
+/* Tezhip: on the paper under a gold double rule; the month in small caps, today lapis with a gold ring. */
+:root[data-pisi-skin='tezhip'] body #pisi-day-ruler {
+    border-top: 3px double var(--pisi-theme-ornament);
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-month,
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-link {
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-weight: 500;
+    font-variant: small-caps;
+    letter-spacing: 0.08em;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-month {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-link {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-step,
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-weekday {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day.has-open-tasks::after {
+    background: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day.is-late::after {
+    background: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day.has-done-tasks::after,
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day.has-diary::after {
+    background: var(--pisi-theme-faint);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day.is-selected .pisi-day-ruler-number {
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day[aria-current='date'] .pisi-day-ruler-number {
+    border-color: var(--pisi-theme-accent-fill);
+    background: var(--pisi-theme-accent-fill);
+    box-shadow:
+        0 0 0 2px var(--pisi-theme-bg),
+        0 0 0 3px var(--pisi-theme-ornament);
+    color: var(--pisi-theme-on-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-step:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-link:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day:hover {
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-step:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-link:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-day-ruler-day:focus-visible {
+    outline-color: var(--pisi-theme-accent);
+}
+
+/* Preferences: the day ruler's row, with a line under its name. */
+.pisi-day-ruler-preference-copy {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pisi-day-ruler-preference-copy small {
+    color: var(--muted-text-color, #a0a0a0);
+    font-size: 12px;
+}

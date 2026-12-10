@@ -229,6 +229,37 @@ function makePisiThemeOption(theme, label, description, activeTheme, onSelect) {
     return button;
 }
 
+/** The day ruler under the window (TD5): on with Tezhip until the user chooses; here it can be turned on or off under every appearance. */
+function makePisiDayRulerPreferenceRow() {
+    const row = document.createElement('div');
+    row.id = 'pisi-preference-day-ruler';
+    row.className = 'pisi-preference-toggle-row pisi-day-ruler-preference';
+    const copy = document.createElement('span');
+    copy.className = 'pisi-day-ruler-preference-copy';
+    const label = document.createElement('span');
+    label.className = 'pisi-preference-toggle-label';
+    label.textContent = pisiCommandTranslate('Gün cetveli');
+    const description = document.createElement('small');
+    description.textContent = pisiCommandTranslate('Pencerenin altında iki hafta; güne tıklayınca o günün günlüğü açılır.');
+    copy.append(label, description);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'pisi-preference-toggle-button';
+    button.setAttribute('aria-label', label.textContent);
+    const sync = (shown) => {
+        button.textContent = pisiCommandTranslate(shown ? 'Gösterilir' : 'Gösterilmez');
+        button.setAttribute('aria-pressed', shown ? 'true' : 'false');
+        button.classList.toggle('active', shown);
+    };
+    sync(getPisiDayRulerShown());
+    button.addEventListener('click', () => sync(setPisiDayRulerPreference(!getPisiDayRulerShown())));
+    // Choosing an appearance changes the ruler while the user has not chosen.
+    const onTheme = () => (row.isConnected ? sync(getPisiDayRulerShown()) : document.removeEventListener('pisi:theme-changed', onTheme));
+    document.addEventListener('pisi:theme-changed', onTheme);
+    row.append(copy, button);
+    return row;
+}
+
 function renderPisiSettingsPage(container) {
     const page = document.createElement('section');
     page.className = 'pisi-settings-page pisi-preferences-page';
@@ -290,7 +321,7 @@ function renderPisiPreferencesPage(container) {
         )
     );
 
-    page.append(heading, appearanceHeading, options);
+    page.append(heading, appearanceHeading, options, makePisiDayRulerPreferenceRow());
     renderPisiCustomizationPreferences(page);
     container.appendChild(page);
 }

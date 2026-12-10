@@ -377,6 +377,20 @@ kullanıcının seçtiği renk kalır (`PISI_TEZHIP_THEME_COLOR_KEYS`); Ayarlar'
 
 **Kabul:** E2E: güne tıklayınca o günün günlüğü açılır; görev eklenince nokta görünür; kapatılınca yer kaplamaz.
 
+**Yapıldı (09-12-2026, tek PR; kullanıcı kararı: önerilenlerle doğrudan yap):** cetvel `renderer/calendar/pisi-day-ruler.mjs`'tir (saf
+kurallar `pisi-day-ruler-core.mjs`: iki haftanın günleri, ay etiketi, işaretler, görünürlük). Pencerenin altında bütün panellerin altında
+durur: solda ay ("Kasım 2026", iki ay ya da yıl değişiminde "Kasım – Aralık 2026"), önceki hafta, bu haftanın pazartesisinden başlayan
+14 gün, sonraki hafta, bugün görünmezken "Bugün" ve "Takvimi aç" (görev çalışma alanının takvim görünümü). Güne tıklayınca
+`openPisiDiaryForDate` o günün günlüğünü açar; açık günlüğün günü seçili görünür. İşaretler takvimin kuralıdır
+(`getPisiTaskCalendarSummary` ve günlük günleri): açık görev çizgisi, bugünden önce açık görevi olan günde kırmızı çizgi (gecikmiş),
+hepsi bitmişte soluk çizgi, yalnız günlük olan günde nokta; görev değişince günler yeniden çizilmez, yalnız işaretler güncellenir. Gece
+yarısı bugün kendiliğinden ilerler. Tezhip'te kâğıt zeminde, üstünde altın çift cetvel, ay ve bağlantılar küçük büyük harf Garamond,
+bugün lacivert dolu ve altın halkalı. **Karar:** plan "her görünümde vardır" der, TV7 ise koyu ve açığın değişmemesini ister; ikisini
+birden sağlamak için cetvel kullanıcı seçmedikçe Tezhip ile gelir, Koyu ve Açık'ta kapalıdır; Tercihler → Görünüm'deki "Gün cetveli"
+satırı onu her görünümde açar ya da kapatır (cihaz ayarı `pisi.dayRuler.v1`, projeye yazılmaz, TV1). Kapalı cetvel yer kaplamaz ve
+koyu ile açığın ekran görüntüsü `main` ile piksel piksel aynıdır. Bu arada Tezhip'te 40 px'lik başlık çubuğu yüzünden pencerenin
+altında kesilen 8 px düzeltildi. E2E `scripts/electron-day-ruler-e2e.mjs`.
+
 ### TD6 · Masaüstü: Pisi'nin köşesi
 
 `shared/pet-model.mjs` ile masaüstü köşesi (168 px); sağ paneli, harita kontrollerini ve editör kaydırmasını örtmez; pencere dar ise gizlenir;
