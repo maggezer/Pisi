@@ -740,6 +740,63 @@
     user-select: none;
 }
 
+/* Tezhip toolbar popovers (docs/design-plan.md TD8): the colour, shape, size, table and formula pickers of the
+   editor and Paint toolbars are paper menus with a Garamond title; the colour swatches keep their own colours. */
+:root[data-pisi-skin='tezhip'] body .pisi-office-popover {
+    border-color: var(--pisi-theme-border);
+    border-radius: 6px;
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+    box-shadow: 0 12px 32px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-office-popover-title {
+    border-bottom-color: var(--pisi-theme-border);
+    color: var(--pisi-theme-muted);
+    font-family: var(--pisi-font-display);
+    font-size: 14px;
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-office-custom-color, .pisi-office-formula-save) {
+    border-top-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-office-custom-color input,
+:root[data-pisi-skin='tezhip'] body .pisi-office-table-cell {
+    border-color: var(--pisi-theme-border-strong);
+    background: var(--pisi-theme-bg);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-office-table-cell.selected {
+    border-color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-selected);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-office-symbol-item, .pisi-office-shape-item, .pisi-office-formula-item, .pisi-office-formula-save) {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-office-symbol-item, .pisi-office-shape-item):hover,
+:root[data-pisi-skin='tezhip'] body :is(.pisi-office-formula-item:hover:not(:disabled), .pisi-office-formula-save:hover) {
+    border-color: var(--pisi-theme-border-strong);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-office-formula-item span, .pisi-office-formula-empty, .pisi-office-size-control output) {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-office-formula-item em {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-office-size-control input {
+    accent-color: var(--pisi-theme-accent);
+}
+
 /* ===== Source: styles/66-document-ink.css ===== */
 /* Transparent document-level ink layer used when no embedded canvas exists. */
 .pisi-rich-editor:has(> .pisi-document-ink-layer) {
@@ -2362,4 +2419,356 @@ body.pisi-sheet-column-resizing * {
 html[data-pisi-theme='light'] .pisi-sheet-block,
 html[data-pisi-theme='light'] .pisi-canvas-block {
     --pisi-composite-divider-color: rgba(70, 77, 87, 0.42);
+}
+
+/* Tezhip Sheet and Paint (docs/design-plan.md TD8). The sheet is a ruled ledger on the paper: thin lines, the column
+   letters and row numbers in Garamond on the warm band, the chosen cell and headers in lapis instead of orange. Its
+   menus and the view-rules window wear the window frame of TD7. The canvas keeps its white page (§3.2) inside a thin
+   frame. Colours come only from the theme variables; Koyu and Açık are unchanged (TV7). Conditional colours are the
+   user's own tints and stay as they are. */
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-block,
+:root[data-pisi-skin='tezhip'] body .pisi-canvas-block {
+    --pisi-composite-divider-color: var(--pisi-theme-border);
+    /* In Tezhip the whole editor scrolls under its sticky toolbar (TD3); the sticky title and search rows of a
+       sheet keep their layers inside the block, so they pass under the toolbar instead of over it. */
+    isolation: isolate;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-section-title, .pisi-canvas-section-title) {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 16px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-section-title, .pisi-canvas-section-title):is(:hover, :focus) {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip']
+    body
+    :is(.pisi-sheet-section-toggle, .pisi-canvas-section-toggle, .pisi-section-copy, .pisi-section-new-line, .pisi-section-delete) {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-section-toggle, .pisi-canvas-section-toggle):is(:hover, :focus-visible),
+:root[data-pisi-skin='tezhip'] body :is(.pisi-section-copy, .pisi-section-new-line):is(:hover, :focus-visible) {
+    color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-section-delete:is(:hover, :focus-visible) {
+    color: var(--pisi-theme-danger-text);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table {
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table :is(th, td) {
+    border-color: color-mix(in srgb, var(--pisi-theme-border-strong) 40%, var(--pisi-theme-border));
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table th {
+    background: var(--pisi-theme-surface-alt);
+    color: var(--pisi-theme-muted);
+    font-family: var(--pisi-font-display);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td {
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td[data-formula] {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table :is(th[data-row-header], th[data-col-header]):hover {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table th.pisi-sheet-header-selected {
+    background: var(--pisi-theme-selected);
+    color: var(--pisi-theme-accent);
+    box-shadow: inset 0 -2px 0 var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td.pisi-sheet-cell-selected {
+    background: color-mix(in srgb, var(--pisi-theme-accent) 9%, var(--pisi-theme-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pisi-theme-accent) 45%, transparent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td.pisi-sheet-cell-active,
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td.pisi-sheet-cell-editing {
+    background: var(--pisi-theme-surface);
+    box-shadow: inset 0 0 0 2px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td.pisi-sheet-drag-fill-preview {
+    background: color-mix(in srgb, var(--pisi-theme-accent) 12%, var(--pisi-theme-surface));
+    box-shadow: inset 0 0 0 1px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table.pisi-sheet-formula-reference-mode td.pisi-sheet-cell-selected {
+    background: color-mix(in srgb, var(--pisi-theme-map-stream) 14%, var(--pisi-theme-surface));
+    box-shadow: inset 0 0 0 1px var(--pisi-theme-map-stream);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-drag-fill-handle {
+    border-color: var(--pisi-theme-surface);
+    background: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table .pisi-sheet-column-pinned-last {
+    box-shadow: 2px 0 0 var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table :is(th.pisi-sheet-col-drop-before::before, th.pisi-sheet-col-drop-after::after),
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table th[data-col-header]:hover .pisi-sheet-col-resizer::after,
+:root[data-pisi-skin='tezhip'] body.pisi-sheet-column-resizing .pisi-sheet-col-resizer::after {
+    background: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-block.pisi-composite-alignment-active > .pisi-sheet-table {
+    outline-color: var(--pisi-theme-accent);
+    box-shadow: none;
+}
+
+/* The conditional tints of the user's rules show over the paper cells too. */
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='red'] {
+    background: rgba(239, 83, 80, 0.2);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='orange'] {
+    background: rgba(255, 167, 38, 0.2);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='yellow'] {
+    background: rgba(255, 213, 79, 0.18);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='green'] {
+    background: rgba(102, 187, 106, 0.2);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='blue'] {
+    background: rgba(66, 165, 245, 0.2);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='purple'] {
+    background: rgba(171, 71, 188, 0.2);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table tbody :is(td, th)[data-pisi-conditional-color='gray'] {
+    background: rgba(158, 158, 158, 0.18);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-formula-bar > span {
+    color: var(--pisi-theme-accent);
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-style: italic;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-formula-input:focus {
+    border-color: var(--pisi-theme-accent);
+    box-shadow: 0 0 0 1px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-toolbar-status {
+    color: var(--pisi-theme-muted);
+}
+
+/* Search and paging over the sheet: a paper field and a paper strip. */
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-search {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    background: var(--pisi-theme-bg);
+    box-shadow: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-search.active {
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-search-icon, .pisi-sheet-search-status, .pisi-sheet-search-clear),
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-search-input::placeholder {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-search-input {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-search-clear:hover {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-pagination {
+    border-color: var(--pisi-theme-border);
+    border-radius: 6px;
+    background: var(--pisi-theme-surface);
+    box-shadow: 0 -3px 12px var(--pisi-theme-shadow);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-pagination :is(button, select) {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-pagination button:hover:not(:disabled) {
+    background: var(--pisi-theme-hover);
+}
+
+/* Menus and windows of the sheet: the column menu and the view rules carry the window frame (TD7), the cell menu
+   and the value pickers are plain paper menus. */
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-menu, .pisi-sheet-view-rules-panel) {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border: 1px solid var(--pisi-theme-border);
+    border-top: 3px double var(--pisi-theme-ornament);
+    border-radius: 6px;
+    box-shadow: 0 18px 48px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-context-menu, .pisi-sheet-typed-editor) {
+    border-color: var(--pisi-theme-border);
+    border-radius: 6px;
+    background: var(--pisi-theme-surface);
+    box-shadow: 0 12px 32px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-column-type-icon {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    background: var(--pisi-theme-surface-alt);
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-column-menu :is(input:not([type='checkbox']), select, textarea),
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-view-rules-select, .pisi-sheet-view-rules-input, .pisi-sheet-date-input) {
+    border: 1px solid var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-column-menu :is(input:not([type='checkbox']), select, textarea):focus,
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-view-rules-select, .pisi-sheet-view-rules-input, .pisi-sheet-date-input):focus {
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-sheet-column-menu :is(input, select, textarea),
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body :is(.pisi-sheet-view-rules-select, .pisi-sheet-view-rules-input, .pisi-sheet-date-input) {
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-menu, .pisi-sheet-view-rules-panel) input[type='checkbox'] {
+    accent-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-property-label, .pisi-sheet-view-rules-summary),
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-view-rules-empty, .pisi-sheet-typed-editor-empty) {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-hidden-columns-title,
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-view-rules-section-heading h4 {
+    color: var(--pisi-theme-muted);
+    font-family: var(--pisi-font-display);
+    font-size: 14px;
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-view-rules-heading strong {
+    font-family: var(--pisi-font-display);
+    font-size: 20px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-menu-actions, .pisi-sheet-hidden-columns-group, .pisi-sheet-column-options-group),
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-view-rules-section {
+    border-top-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-menu-actions, .pisi-sheet-hidden-columns-group) button,
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-option-add, .pisi-sheet-column-option-remove, .pisi-sheet-view-rules-button),
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-context-menu button, .pisi-sheet-option-choice),
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-typed-editor-clear, .pisi-sheet-typed-editor-actions button) {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-menu-actions, .pisi-sheet-hidden-columns-group) button:hover:not(:disabled),
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-option-add, .pisi-sheet-column-option-remove):hover,
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-view-rules-button:hover:not(:disabled),
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-context-menu button:is(:hover:not(:disabled), :focus-visible),
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-option-choice:hover,
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-typed-editor-clear, .pisi-sheet-typed-editor-actions button):hover {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-view-rules-button.active, .pisi-sheet-option-choice[aria-pressed='true']) {
+    background: var(--pisi-theme-selected);
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-column-menu-actions button.danger, .pisi-sheet-view-rules-button.danger) {
+    color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-column-menu-actions button:disabled,
+:root[data-pisi-skin='tezhip'] body :is(.pisi-sheet-view-rules-button, .pisi-sheet-context-menu button):disabled {
+    color: var(--pisi-theme-muted);
+    opacity: 1;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-filter-group {
+    border-color: var(--pisi-theme-border);
+    border-radius: 4px;
+    background: transparent;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-filter-group.root {
+    border-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-option-chip {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-checkbox-control {
+    border-color: var(--pisi-theme-border-strong);
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-checkbox-control[aria-checked='true'] {
+    border-color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-selected);
+}
+
+/* Paint: the white canvas stays, framed by a thin line and chosen with the lapis ring. */
+:root[data-pisi-skin='tezhip'] body .pisi-paint-canvas {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-paint-canvas.selected {
+    outline-color: var(--pisi-theme-accent);
 }

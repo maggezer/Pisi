@@ -2607,6 +2607,115 @@ html[data-pisi-theme='light'] .pisi-quick-add-error {
     color: #ff9d9d;
 }
 
+/* Tezhip Rollup (docs/design-plan.md TD8): the block is a ruled note on the paper, not a glowing card. The aggregate
+   is a lapis word with the value in Garamond under it; its editor wears the window frame of TD7. */
+:root[data-pisi-skin='tezhip'] body .pisi-block-system > .pisi-rollup-block {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border: 1px solid var(--pisi-theme-border);
+    border-left: 3px double var(--pisi-theme-ornament);
+    border-radius: 4px;
+    box-shadow: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-block-system > .pisi-rollup-block:is(.pisi-block-active, :focus-visible) {
+    background: var(--pisi-theme-surface);
+    border-color: var(--pisi-theme-accent);
+    border-left-color: var(--pisi-theme-ornament);
+    box-shadow: 0 0 0 1px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-rollup-block-header, .pisi-rollup-block-value) {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-header > strong {
+    font-family: var(--pisi-font-display);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-icon {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-value {
+    font-family: var(--pisi-font-display);
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-badge {
+    color: var(--pisi-theme-accent);
+    background: transparent;
+    border-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-rollup-block-detail, .pisi-rollup-block-loading, .pisi-rollup-block-empty),
+:root[data-pisi-skin='tezhip'] body :is(.pisi-rollup-block-editor-field > span, .pisi-rollup-block-dialog-loading, .pisi-rollup-block-editor-status) {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-rollup-block-error, .pisi-rollup-block-dialog-error) {
+    color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-overlay {
+    background: var(--pisi-theme-overlay);
+    backdrop-filter: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-dialog {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border: 1px solid var(--pisi-theme-border);
+    border-top: 3px double var(--pisi-theme-ornament);
+    border-radius: 6px;
+    box-shadow: 0 18px 48px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-dialog > header {
+    background: transparent;
+    border-bottom-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-dialog > header > div {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-dialog > header strong {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 22px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-dialog-close {
+    color: var(--pisi-theme-muted);
+    border-radius: 999px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-dialog-close:is(:hover, :focus-visible) {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-editor-field > select {
+    color: var(--pisi-theme-text);
+    background-color: var(--pisi-theme-bg);
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    color-scheme: light;
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-rollup-block-editor-field > select {
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-rollup-block-editor-field > select:is(:hover, :focus) {
+    border-color: var(--pisi-theme-accent);
+    box-shadow: none;
+}
+
 .pisi-node-toolbar-frame {
     position: relative;
     min-width: 0;

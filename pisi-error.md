@@ -245,6 +245,15 @@ o PR'da değiştirilmedi. Çözüm: açık tema için `html[data-pisi-theme='lig
 benzeri; Bases'in Tezhip işiyle (TD9) birlikte ele alınabilir. Aynı yerde, senkron bölümündeki açıklamalar (`.pisi-sync-muted`) var olmayan
 `--pisi-theme-text-muted` değişkenini okuyup `#9a9a9a`'ya düşer (Açık'ta beyaz üstünde yaklaşık 2.8:1).
 
+## 5o. Açık temada Sheet sütun menüsünde koyu ikon kutuları ve soluk etiketler
+
+**[Düşük · arayüz / erişilebilirlik · doğrulandı]**
+Açık temada Sheet'in sütun menüsünde tür ikonu kutusu (`.pisi-sheet-column-type-icon`) ve "İkon" alanı (`.pisi-sheet-column-icon-input`)
+koyu temanın `#1f2023` zemininde kalır; alan etiketleri (`.pisi-sheet-column-property-label`, `#aeb0b5`) beyaz üstünde yaklaşık 2.2:1'dir;
+görünüm kuralları penceresindeki seçim kutularının kenarı (`#cfcfcf`) 3:1'in altındadır. TD8 Açık temada yalnız görünmeyen öğeleri (koşullu
+renkler, blok başlığı, menü eylemleri) düzeltti; bunlar TV7 gereği bırakıldı. Tezhip'te hepsi düzgündür. Ayrıca açık temanın
+`.pisi-sheet-table td[data-formula]` kuralı ölüdür: Sheet artık hücreye `data-formula` yazmıyor.
+
 ## 6. Güncel doğrulama snapshot’ı
 
 6 Ekim 2026 current `main` kontrolü:

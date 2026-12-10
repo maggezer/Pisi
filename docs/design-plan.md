@@ -436,6 +436,20 @@ kaymama; Koyu'da çerçeve değişmez.
 Sheet'in turuncu sütun/satır başlıkları, ızgarası, seçimi, formül çubuğu, sütun menüsü, görünüm kuralları ve koşullu renk pencereleri, Rollup
 bloğu; Paint'in tuval çerçevesi ve araç çubuğu Tezhip'e geçer. Tuvalin beyaz zemini kalır (çizim rengi). Koyu ve Açık değişmez (TV7).
 
+**Yapıldı (10-12-2026, tek PR):** Sheet ve Canvas kuralları `styles/65-shared-ui.css`'in sonundaki "Tezhip Sheet and Paint" bölümünde, araç
+çubuğu açılır pencereleri (renk, şekil, kalem boyu, tablo, formül) aynı dosyanın araç çubuğu bölümünde, Rollup `styles/58-workspaces-platform.css`'te
+Rollup kurallarının hemen altındadır. Sheet cetvelli bir defter gibidir: ince çizgiler, sıcak bantta Garamond sütun harfleri ve satır numaraları,
+seçili başlık ve etkin hücre lacivert; formül çubuğundaki `fx` lacivert italik Garamond. Sütun menüsü, görünüm kuralları ve Rollup düzenleyicisi
+TD7'nin pencere çerçevesini (altın çift çizgi) taşır; hücre menüsü ve değer seçicileri düz kâğıt menüdür; grup başlıkları Garamond küçük büyük harf.
+Rollup bloğu parlayan kart yerine solunda altın çift çizgi olan kâğıt nottur. Tuval beyaz kalır, ince çerçeve ve seçiliyken lacivert halka alır.
+**Kararlar:** koşullu renkler kullanıcının seçtiği tonlardır, Tezhip'te de aynı kalır; formül başvuru kipindeki seçim (Koyu'da mavi) Tezhip'te
+yeşil `map-stream` tonudur. **Düzeltmeler:** Tezhip'te editör bütün olarak kaydığı için (TD3) Sheet'in yapışkan başlık ve arama satırı yapışkan
+araç çubuğunun üstüne biniyordu; Sheet ve Canvas blokları Tezhip'te kendi katmanlarını tutar (`isolation: isolate`). Açık temada beyaz üstünde
+beyaz kalan üç şey artık görünür: koşullu renkler (açık temanın hücre zemini onları eziyordu), Sheet/Canvas başlığı ve sütun menüsünün eylemleri.
+E2E `scripts/electron-tezhip-sheet-e2e.mjs` (ölçüm `scripts/e2e-tezhip-measure.mjs`, TD7 E2E'si de onu kullanır): iki Tezhip görünümünde
+dokuz yüzey yalnız palet renkleri, 4.5:1 metin ve 3:1 alan kenarı; Garamond başlıklar, lacivert etkin hücre, beyaz tuval, araç çubuğunun altından
+geçen arama satırı; Koyu'da turuncu Sheet; Açık'ta koşullu renkler, başlık ve menü eylemleri.
+
 ### TD9 · Masaüstü: Bases ve yapılandırılmış görünümler
 
 Bases ve yapılandırılmış görünümler (tablo, kart, pano) ile sağ panelin Özellikler, Zihin haritası, Etiketler, Bağlantılar ve Arama sekmeleri ve
