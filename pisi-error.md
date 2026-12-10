@@ -118,7 +118,11 @@ sürükleme ayrı bir işte ele alınmalı.
 
 ## 5a. Türkçe arayüzde "node" ve "map" terimleri hâlâ karışık
 
-**[Düşük · i18n · doğrulandı, çözülmedi]** Bildirim ve onay metinleri
+**[Düşük · i18n · çözüldü (10-12-2026)]** TR değerleri (`locales/lang-tr.json`, `ui-translations.json` `tr`) ve yalnız TR
+gösterilen kaynak metinler "not"/"harita"ya geçti; anahtarlar ve ENG değişmedi, yeni dosyalar "Yeni Not"/"Yeni Harita" adını alır.
+Kalan: Project Integrity bulgularının teknik açıklamaları (`main/functions/project-integrity-*.js`, `renderer/.../pisi-project-integrity.mjs`)
+ve `[PISI]` günlük iletileri "node"/"map" içerebilir; bunlar zaten İngilizce teknik terimlerle (payload, schema, relationshipViews)
+yazılmıştır ve ayrı bir metin temizliğinde ele alınmalıdır. Eski kayıt: Bildirim ve onay metinleri
 "not" ve "harita" terimlerine geçirildi (ENG arayüz zaten "note" ve "map"
 kullanıyor). Düğme etiketleri, araç ipuçları ve menüler hâlâ "node"/"map"
 diyor (ör. "Yeni Node", "Node sil", "Map referansını kaldır"); yeni dosyaların

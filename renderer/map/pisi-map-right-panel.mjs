@@ -3,7 +3,7 @@ import { registerModule } from '../core/module-registry.mjs';
 const mindMapPanelText = {
     tr: {
         tab: 'Mind Map araçları',
-        empty: 'Mind Map araçlarını kullanmak için orta alanda bir map aç.',
+        empty: 'Mind Map araçlarını kullanmak için orta alanda bir harita aç.',
         filters: 'Filtreler',
         titles: 'Yalnız başlık'
     },

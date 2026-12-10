@@ -61,7 +61,7 @@ function persistPisiRelationshipView(mapPath, relationship, presentation = {}) {
     const mapInfo = documentStore.ensurePisiFileMetadata(mapPath);
     if (!mapInfo.ok) return mapInfo;
     if (!mapInfo.data.map || typeof mapInfo.data.map !== 'object') {
-        return { ok: false, error: 'Map state bulunamadı.' };
+        return { ok: false, error: 'Harita durumu bulunamadı.' };
     }
 
     mapSemanticCore.upsertPisiRelationshipView(mapInfo.data.map, relationship, presentation);
@@ -73,7 +73,7 @@ function removePisiRelationshipViewFromMap(mapPath, relationshipId) {
     const mapInfo = documentStore.ensurePisiFileMetadata(mapPath);
     if (!mapInfo.ok) return mapInfo;
     if (!mapInfo.data.map || typeof mapInfo.data.map !== 'object') {
-        return { ok: false, error: 'Map state bulunamadı.' };
+        return { ok: false, error: 'Harita durumu bulunamadı.' };
     }
     mapSemanticCore.removePisiRelationshipView(mapInfo.data.map, relationshipId);
     writePisiMapSemanticState(mapPath, mapInfo);
@@ -92,7 +92,7 @@ function upsertPisiMapSemanticConnection(mapPath, edge = {}) {
     if (!validNodeIds.has(normalized.sourceId) || !validNodeIds.has(normalized.targetId)) {
         return {
             ok: false,
-            error: 'Semantic ilişkinin source veya target node’u bu map görünümünde yok.'
+            error: 'İlişkinin kaynak veya hedef notu bu haritada yok.'
         };
     }
 

@@ -285,7 +285,7 @@ try {
             .then((state) => (state?.id === nodeB ? state : null))
     );
     assert(
-        /Yeni Node/.test(focused.label) && /1 bağlantı/.test(focused.description) && focused.selected,
+        /Yeni Not/.test(focused.label) && /1 bağlantı/.test(focused.description) && focused.selected,
         'Focused node is selected, named and described with its connections',
         focused
     );

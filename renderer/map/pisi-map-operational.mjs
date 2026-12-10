@@ -17,7 +17,7 @@ const operationalState = {
 
 const operationalText = {
     tr: {
-        search: 'Map içinde ara',
+        search: 'Haritada ara',
         all: 'Tümü',
         active: 'Aktif iş',
         blocked: 'Blocked',
@@ -28,7 +28,7 @@ const operationalText = {
         flow: 'Flow',
         peer: 'Peer',
         focus: 'Komşulara odaklan',
-        linked: 'Bağlı node oluştur',
+        linked: 'Bağlı not oluştur',
         deps: 'Dependencies',
         labels: 'Labels',
         work: 'Work badges',

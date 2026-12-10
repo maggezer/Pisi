@@ -23,7 +23,7 @@ const PISI_TRASH_TEXT = {
         confirmEmpty: 'Çöp kutusundaki tüm öğeler kalıcı olarak silinsin mi? Bu işlem geri alınamaz.',
         restoreConflict: 'Bu öğe güvenli biçimde geri yüklenemiyor.',
         pathExists: 'Önceki konumda aynı adlı bir öğe var.',
-        parentMissing: 'Öğenin önceki parent map’i artık mevcut değil.',
+        parentMissing: 'Öğenin önceki haritası artık yok.',
         taskConflict: 'Aynı görev kimliği aktif projede yeniden kullanılmış.',
         relationshipConflict: 'Eski semantic ilişki mevcut proje yapısıyla çakışıyor.',
         operationFailed: 'Çöp kutusu işlemi başarısız.',
@@ -31,7 +31,7 @@ const PISI_TRASH_TEXT = {
         maps: 'map',
         tasks: 'görev',
         relationships: 'ilişki',
-        mapReferences: 'map referansı'
+        mapReferences: 'harita referansı'
     },
     eng: {
         title: 'Trash',

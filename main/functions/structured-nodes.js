@@ -77,7 +77,7 @@ function savePisiNodeProperties(nodePath, properties = {}) {
         const nodeInfo = ensurePisiFileMetadata(nodePath);
         if (!nodeInfo.ok) return nodeInfo;
         if (nodeInfo.metadata.type !== 'node') {
-            return { ok: false, error: 'Özellikler yalnızca node dosyasına kaydedilebilir.' };
+            return { ok: false, error: 'Özellikler yalnız not dosyasına kaydedilebilir.' };
         }
         if (typeof globalThis.snapshotPisiNodeVersion === 'function') {
             const snapshot = globalThis.snapshotPisiNodeVersion(nodePath, 'properties-save');
@@ -226,7 +226,7 @@ function applyPisiDatabaseTemplate(nodePath, templateId, options = {}) {
         if (!template) return { ok: false, error: 'Şablon bulunamadı.' };
         const nodeInfo = ensurePisiFileMetadata(nodePath);
         if (!nodeInfo.ok || nodeInfo.metadata.type !== 'node') {
-            return { ok: false, error: 'Şablon yalnızca node dosyasına uygulanabilir.' };
+            return { ok: false, error: 'Şablon yalnız not dosyasına uygulanabilir.' };
         }
         if (typeof globalThis.snapshotPisiNodeVersion === 'function') {
             const snapshot = globalThis.snapshotPisiNodeVersion(nodePath, 'template-apply');
@@ -274,7 +274,7 @@ function createPisiPropertyMap(projectFolder, options = {}) {
             references.push({ id: info.metadata.id, path: relativePath });
         }
         if (!references.length) {
-            return { ok: false, error: 'Map için eşleşen node bulunamadı.' };
+            return { ok: false, error: 'Harita için eşleşen not bulunamadı.' };
         }
 
         const created = createUniquePisiFile(projectFolder, '.map');
@@ -383,7 +383,7 @@ function detachPisiMapReference(mapPath, nodeId) {
         const references = Array.isArray(mapInfo.data.map?.references) ? mapInfo.data.map.references : [];
         const reference = references.find((item) => item.id === id) || null;
         if (!reference) {
-            return { ok: false, error: 'Map referansı bulunamadı.' };
+            return { ok: false, error: 'Harita referansı bulunamadı.' };
         }
         const layout = (mapInfo.data.map.nodes || []).find((item) => item.id === id) || null;
         mapInfo.data.map.references = references.filter((item) => item.id !== id);
@@ -410,14 +410,14 @@ function attachPisiMapReference(mapPath, reference = {}, layout = null) {
         if (!mapInfo.ok) return mapInfo;
         const id = normalizePisiId(reference?.id, '.node');
         const nodePath = projectFolder ? resolvePisiMapReference(projectFolder, { id, path: reference?.path }) : null;
-        if (!id || !nodePath) return { ok: false, code: 'MAP_REFERENCE_TARGET_MISSING', error: 'Referans verilen node bulunamadı.' };
+        if (!id || !nodePath) return { ok: false, code: 'MAP_REFERENCE_TARGET_MISSING', error: 'Referans verilen not bulunamadı.' };
         const nodeInfo = ensurePisiFileMetadata(nodePath, { ensureSidecar: false });
-        if (!nodeInfo.ok || nodeInfo.metadata.id !== id) return { ok: false, code: 'MAP_REFERENCE_TARGET_MISSING', error: 'Referans verilen node bulunamadı.' };
+        if (!nodeInfo.ok || nodeInfo.metadata.id !== id) return { ok: false, code: 'MAP_REFERENCE_TARGET_MISSING', error: 'Referans verilen not bulunamadı.' };
         const map = mapInfo.data.map;
         map.references = Array.isArray(map.references) ? map.references : [];
         map.nodes = Array.isArray(map.nodes) ? map.nodes : [];
         if (map.references.some((item) => item.id === id) || map.nodes.some((item) => item.id === id)) {
-            return { ok: false, code: 'MAP_REFERENCE_EXISTS', error: 'Node bu map içinde zaten var.' };
+            return { ok: false, code: 'MAP_REFERENCE_EXISTS', error: 'Not bu haritada zaten var.' };
         }
         map.references.push({ id, path: makePisiRelativeReference(projectFolder, nodePath) });
         const fallback = getDefaultNodeLayout(map.nodes.length);

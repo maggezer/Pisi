@@ -86,7 +86,7 @@ async function getPisiNodePropertyMapContext(nodePath) {
               ? await window.pisiProject?.listMapNodes?.(preferredMapPath)
               : { ok: true, nodes: [] };
     if (!result?.ok) {
-        throw new Error(result?.error || 'Map özellikleri yüklenemedi.');
+        throw new Error(result?.error || 'Harita özellikleri yüklenemedi.');
     }
     const nodes = Array.isArray(result.nodes) ? result.nodes : [];
     return {
@@ -111,7 +111,7 @@ async function getPisiActiveMapPropertyContext() {
     }
     const result = await window.pisiProject?.listMapNodes?.(mapPath);
     if (!result?.ok) {
-        throw new Error(result?.error || 'Map özellikleri yüklenemedi.');
+        throw new Error(result?.error || 'Harita özellikleri yüklenemedi.');
     }
     const nodes = Array.isArray(result.nodes) ? result.nodes : [];
     return {
