@@ -104,7 +104,10 @@ metin kayboluyordu.
 
 ## 5. Editörde fareyle blok sürükle-bırak çalışmıyor
 
-**[Düşük · editor · doğrulandı, çözülmedi]** `renderer/editor/pisi-block-editor.mjs`
+**[Düşük · editor · çözüldü (10-12-2026)]** Bloğun üstüne gelince sağ kenarda bir tutamak belirir
+(`renderer/editor/pisi-block-drag.mjs`; sol kenarda başlık katlama oku, madde işareti ve görev kutusu durduğu için sağda); sürükleme
+`movePisiBlockSectionTo` ile Alt+Shift+↑/↓'nın bölüm kuralını kullanır, bırakılacak yeri çizgi gösterir, günlüğün görev bölümü son kalır.
+E2E `scripts/electron-editor-block-drag-e2e.mjs`. Eski kayıt: `renderer/editor/pisi-block-editor.mjs`
 içindeki `handlePisiBlockDrop`, sürüklenen bloğu
 `pisiBlocksEditorState.draggedBlockId` üzerinden bulur. Ancak bu alan kaynakta
 hiçbir yerde atanmıyor (yalnız `null` yapılıyor) ve bloklar için bir `dragstart`

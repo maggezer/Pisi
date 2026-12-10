@@ -40,7 +40,6 @@ const PISI_BLOCK_SLASH_COMMANDS = Object.freeze([
 const pisiBlocksEditorState = {
     editor: null,
     block: null,
-    draggedBlockId: null,
     sourceOverlay: null,
     sourceEditor: null,
     sourceTextarea: null
@@ -652,23 +651,16 @@ function handlePisiBlocksEditorKeydown(editor, event) {
     if (handlePisiBlockBoundaryKey(editor, event)) return;
     applyPisiMarkdownBlockShortcut(event, block);
 }
-function handlePisiBlockDrop(editor, event) {
-    const target = getPisiBlockAtEvent(editor, event.target);
-    const draggedId = pisiBlocksEditorState.draggedBlockId;
-    if (!draggedId) return;
-    const dragged = Array.from(editor.children).find((item) => item.dataset?.pisiBlockId === draggedId);
-    const items = getPisiMovableBlockSection(editor, dragged);
-    if (!target || target.parentElement !== editor || !items.length || items.includes(target)) return;
-    event.preventDefault();
-    const rect = target.getBoundingClientRect();
-    const before = event.clientY < rect.top + rect.height / 2;
-    const boundary = getPisiHeadingBoundary(editor, target, getPisiMoveHeadingLevel(dragged));
+/** Moves `block` with its section above or below `target` (mouse drag, renderer/editor/pisi-block-drag.mjs). */
+function movePisiBlockSectionTo(editor, block, target, before) {
+    const items = getPisiMovableBlockSection(editor, block);
+    if (!target || target.parentElement !== editor || !items.length || items.includes(target)) return false;
+    const boundary = getPisiHeadingBoundary(editor, target, getPisiMoveHeadingLevel(block));
     const anchor = before ? boundary : getPisiBlockSectionEnd(editor, boundary);
-    if (!anchor || items.includes(anchor)) return;
+    if (!anchor || items.includes(anchor)) return false;
     if (before) anchor.before(...items);
     else anchor.after(...items);
-    pisiBlocksEditorState.draggedBlockId = null;
-    commitPisiBlockMutation(editor, dragged);
+    return commitPisiBlockMutation(editor, block);
 }
 function bindPisiBlocksEditor(editor) {
     if (!editor || editor.dataset.pisiBlocksEditorBound === '1') return false;
@@ -700,13 +692,6 @@ function bindPisiBlocksEditor(editor) {
         const block = getPisiSelectionBlock(editor) || getPisiActiveBlock();
         if (block) selectPisiBlock(editor, block);
     });
-    editor.addEventListener('dragover', (event) => {
-        if (pisiBlocksEditorState.draggedBlockId && getPisiBlockAtEvent(editor, event.target)) {
-            event.preventDefault();
-            event.dataTransfer.dropEffect = 'move';
-        }
-    });
-    editor.addEventListener('drop', (event) => handlePisiBlockDrop(editor, event));
     return true;
 }
 function ensurePisiMarkdownSourceDialog() {
@@ -846,6 +831,8 @@ const moduleApi = {
     decoratePisiBlockTypes,
     applyPisiBlockType,
     movePisiBlock,
+    movePisiBlockSectionTo,
+    getPisiBlockMoveSection: getPisiMovableBlockSection,
     duplicatePisiBlock,
     deletePisiBlock,
     copyPisiBlockReference,

@@ -1,5 +1,12 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Editörde bloklar fareyle sürüklenerek taşınıyor
+
+- Düzeltme: Editörde bloklar fareyle taşınamıyordu (sürükleme kodu vardı ama hiç başlamıyordu). Artık bir bloğun üstüne gelince sağ
+  kenarda bir tutamak (⠿) belirir; tutamağı sürükleyince bloğun ineceği yer ince bir çizgiyle gösterilir. Başlık kendi bölümüyle, madde
+  alt maddeleriyle birlikte taşınır (Alt+Shift+↑/↓ ile aynı kural); taşıma kaydedilir ve tek Ctrl+Z ile geri alınır. Günlüğün görev
+  bölümü tutamak göstermez ve hep son blok kalır.
+
 ## 10-12-2026 — Masaüstü: Görev satırının üstüne gelince başlık artık kaymıyor
 
 - Düzeltme: Not bloğundaki ve günlük satırındaki bir görevin üstüne gelince boş çipler (Tarih, Öncelik, Tekrar, Hatırlatma, Etiket)

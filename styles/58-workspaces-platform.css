@@ -2294,6 +2294,63 @@ html[data-pisi-theme='light'] .pisi-quick-add-error {
     background: color-mix(in srgb, var(--accent-color) 7%, transparent);
 }
 
+/* Mouse drag of a block (renderer/editor/pisi-block-drag.mjs): the grip in the right margin and the drop line. */
+.pisi-block-drag-handle {
+    position: fixed;
+    z-index: 40;
+    width: 18px;
+    height: 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted-text-color, #8a8a8a);
+    font-size: 14px;
+    line-height: 22px;
+    text-align: center;
+    cursor: grab;
+    opacity: 0.7;
+}
+
+.pisi-block-drag-handle::before {
+    content: '\283F';
+}
+
+.pisi-block-drag-handle:hover {
+    opacity: 1;
+    background: color-mix(in srgb, var(--border-color, #555) 35%, transparent);
+}
+
+.pisi-block-drag-handle:active {
+    cursor: grabbing;
+}
+
+.pisi-block-drag-handle[hidden],
+.pisi-block-drop-line[hidden] {
+    display: none;
+}
+
+.pisi-block-drop-line {
+    position: fixed;
+    z-index: 40;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent-color, #f39c12);
+    pointer-events: none;
+}
+
+.pisi-block-system > .pisi-editor-block.pisi-block-dragging {
+    opacity: 0.45;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-block-drag-handle {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-block-drop-line {
+    background: var(--pisi-theme-accent);
+}
+
 .pisi-block-system > [data-pisi-block-type='bullet'] {
     padding-left: 22px;
 }
