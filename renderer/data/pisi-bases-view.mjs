@@ -70,7 +70,7 @@ async function loadPisiBasesContext() {
 
     const listed = await window.pisiProject?.listMapNodes?.(mapPath);
     if (!listed?.ok) {
-        throw new Error(listed?.error || 'Map özellikleri yüklenemedi.');
+        throw new Error(listed?.error || 'Harita özellikleri yüklenemedi.');
     }
     let nodes = Array.isArray(listed.nodes) ? listed.nodes : [];
     let propertyDefinitions = [];

@@ -264,7 +264,7 @@ function prepareSemanticRelationshipUpsert(currentRelationships, raw, options = 
                     ok: false,
                     code: 'SECOND_PARENT_CONFIRM_REQUIRED',
                     requiresConfirmation: true,
-                    error: 'Hedef node zaten semantic bir parent ilişkisine sahip.',
+                    error: 'Hedef notun zaten bir parent ilişkisi var.',
                     suggestedRelationship: convertSemanticRelationshipToStream(incoming)
                 };
             }
@@ -339,7 +339,7 @@ function deletePisiSemanticRelationshipsForNodes(projectFolder, nodeIds = []) {
             (Array.isArray(nodeIds) ? nodeIds : [nodeIds]).map((nodeId) => pathSecurity.normalizePisiId(nodeId, '.node')).filter(Boolean)
         );
         if (!safeNodeIds.size) {
-            return { ok: false, error: 'Geçerli node kimliği bulunamadı.' };
+            return { ok: false, error: 'Geçerli not kimliği bulunamadı.' };
         }
 
         const current = readPisiRelationshipStore(projectFolder);

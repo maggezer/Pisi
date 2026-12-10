@@ -18,7 +18,7 @@ function pisiVersionHistoryProjectFolder(nodePath, options = {}) {
 function pisiVersionHistoryDirectory(nodePath, options = {}) {
     const ensureMetadata = options.ensurePisiFileMetadata || globalThis.ensurePisiFileMetadata;
     if (typeof ensureMetadata !== 'function') {
-        return { ok: false, error: 'Node metadata servisi kullanılamıyor.' };
+        return { ok: false, error: 'Not bilgisi servisi kullanılamıyor.' };
     }
     const info = ensureMetadata(nodePath, { ensureSidecar: false });
     if (!info?.ok || info.metadata?.type !== 'node') return info;
@@ -385,7 +385,7 @@ function restorePisiNodeHistoryVersionBounded(nodePath, historyId, options = {})
         const current = ensureMetadata(nodePath, { ensureSidecar: false });
         if (!current?.ok) return current;
         if (version.data?.pisi?.id !== current.metadata?.id) {
-            return { ok: false, error: 'Sürüm başka bir node kimliğine ait.' };
+            return { ok: false, error: 'Sürüm başka bir nota ait.' };
         }
         // Retention may evict the target snapshot while capturing the current
         // document. Keep its assets alive until the restored document owns them.

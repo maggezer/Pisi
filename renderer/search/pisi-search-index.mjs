@@ -451,7 +451,7 @@ async function scanPisiSearchFolder(folderPath, context) {
         context.maps.push(mapRecord);
         if (!mapResult?.ok) {
             context.complete = false;
-            context.errors.push(mapResult?.error || 'Map okunamadı: ' + item.fullPath);
+            context.errors.push(mapResult?.error || 'Harita okunamadı: ' + item.fullPath);
             continue;
         }
 
@@ -497,7 +497,7 @@ async function hydratePisiStandaloneNodes(rawNodes, context) {
             const node = batch[index];
             if (!result?.ok) {
                 context.complete = false;
-                context.errors.push(result?.error || 'Node okunamadı: ' + node.path);
+                context.errors.push(result?.error || 'Not okunamadı: ' + node.path);
                 return;
             }
             node.content = String(result.data?.content || '');

@@ -229,7 +229,7 @@ export async function loadMapTreeChildren(mapPath, containerEl, level) {
             const errorRow = document.createElement('div');
             errorRow.className = 'tree-row';
             errorRow.style.paddingLeft = `${level * 14 + 6}px`;
-            errorRow.textContent = '⚠️ ' + (result?.error || 'Map node listesi okunamadı');
+            errorRow.textContent = '⚠️ ' + (result?.error || 'Haritanın not listesi okunamadı');
 
             fragment.appendChild(errorRow);
             containerEl.replaceChildren(fragment);

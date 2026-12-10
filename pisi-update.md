@@ -1,5 +1,14 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Türkçe arayüzde "node" ve "map" yerine "not" ve "harita"
+
+- Türkçe arayüzdeki düğmeler, menüler, araç ipuçları, boş durum metinleri ve iletiler artık "not" ve "harita" diyor (ör. "Notu sil",
+  "Haritayı sil", "Harita referansını kaldır", "Haritada göster", "Not özellikleri"). İngilizce arayüz zaten "note" ve "map" diyordu,
+  değişmedi.
+- Yeni dosyaların varsayılan adı Türkçe arayüzde "Yeni Not" ve "Yeni Harita". Mevcut dosyaların adı değişmez.
+- Ana süreçten gelen hata iletileri de (ör. "Harita dosyası bulunamadı.", "Yalnız notlar ve haritalar silinebilir.") yeni terimleri
+  kullanıyor. Proje bütünlüğü raporunun teknik açıklamaları ve geliştirici günlükleri olduğu gibi kaldı.
+
 ## 10-12-2026 — Masaüstü: Editörde bloklar fareyle sürüklenerek taşınıyor
 
 - Düzeltme: Editörde bloklar fareyle taşınamıyordu (sürükleme kodu vardı ama hiç başlamıyordu). Artık bir bloğun üstüne gelince sağ

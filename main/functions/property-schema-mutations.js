@@ -226,7 +226,7 @@ function savePisiNodePropertiesBySchema(projectFolder, nodePath, properties = {}
 
         const nodeInfo = ensurePisiFileMetadata(nodePath);
         if (!nodeInfo.ok || nodeInfo.metadata.type !== 'node') {
-            return { ok: false, error: 'Property yalnızca node dosyasına kaydedilebilir.' };
+            return { ok: false, error: 'Property yalnız not dosyasına kaydedilebilir.' };
         }
         if (typeof globalThis.snapshotPisiNodeVersion === 'function') {
             const snapshot = globalThis.snapshotPisiNodeVersion(nodePath, 'properties-save');

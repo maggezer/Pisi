@@ -11,14 +11,14 @@ let preferenceObserver = null;
 const badgeText = {
     tr: {
         title: 'Badges',
-        description: 'Mapteki node property değerlerini küçük badge olarak göster.',
+        description: 'Haritadaki notların property değerlerini küçük badge olarak göster.',
         add: 'Rozet ekle',
         text: 'Metin',
         number: 'Sayı',
         multiselect: 'Etiket',
         back: 'Geri',
         remove: 'Kaldır',
-        noMap: 'Badge eklemek için orta alanda bir map aç.',
+        noMap: 'Badge eklemek için orta alanda bir harita aç.',
         noProperties: 'Bu tipte kullanılabilir property yok.',
         empty: 'Henüz badge seçilmedi.'
     },

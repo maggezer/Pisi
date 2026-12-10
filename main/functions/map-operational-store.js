@@ -163,7 +163,7 @@ function readPisiOperationalMapState(mapPath) {
     const mapInfo = documentStore.ensurePisiFileMetadata(mapPath);
     if (!mapInfo.ok) return mapInfo;
     if (mapInfo.metadata?.type !== 'map') {
-        return { ok: false, error: 'Operational state yalnız map dosyasına aittir.' };
+        return { ok: false, error: 'Operasyonel durum yalnız harita dosyasına aittir.' };
     }
     return {
         ok: true,
@@ -245,7 +245,7 @@ function savePisiOperationalMapState(mapPath, payload = {}) {
             return writePisiOperationalMapState(mapPath, state, current.mapInfo);
         }
 
-        return { ok: false, error: 'Bilinmeyen operational map işlemi.' };
+        return { ok: false, error: 'Bilinmeyen operasyonel harita işlemi.' };
     } catch (error) {
         return { ok: false, error: error.message };
     }

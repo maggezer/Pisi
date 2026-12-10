@@ -33,7 +33,7 @@ function walkPisiPropertyNodePaths(projectFolder) {
         maxFiles: 100000
     });
     if (!result.ok) {
-        throw new Error(result.error || 'Property node taraması başarısız.');
+        throw new Error(result.error || 'Property için notlar taranamadı.');
     }
     return result.entries.map((entry) => entry.path).sort((a, b) => a.localeCompare(b, 'en'));
 }
@@ -136,7 +136,7 @@ function collectPisiPropertyCarriers(projectFolder) {
                 }
                 if (typeof globalThis.snapshotPisiNodeVersion === 'function') {
                     const snapshot = globalThis.snapshotPisiNodeVersion(nodePath, reason);
-                    if (!snapshot?.ok) throw new Error(snapshot?.error || 'Node history snapshot başarısız.');
+                    if (!snapshot?.ok) throw new Error(snapshot?.error || 'Not geçmişine kayıt alınamadı.');
                 }
                 latest.data.properties = properties;
                 latest.data.pisi.updatedAt = new Date().toISOString();
@@ -413,7 +413,7 @@ function savePisiNodePropertiesStable(projectFolder, nodePath, properties = []) 
 
         const nodeInfo = ensurePisiFileMetadata(nodePath);
         if (!nodeInfo.ok || nodeInfo.metadata.type !== 'node') {
-            return { ok: false, error: 'Property yalnızca node dosyasına kaydedilebilir.' };
+            return { ok: false, error: 'Property yalnız not dosyasına kaydedilebilir.' };
         }
         if (typeof globalThis.snapshotPisiNodeVersion === 'function') {
             const snapshot = globalThis.snapshotPisiNodeVersion(nodePath, 'properties-save');

@@ -237,7 +237,7 @@ async function deletePisiFile(targetPath) {
         if (ext !== '.map' && ext !== '.node') {
             return {
                 ok: false,
-                error: 'Sadece .map ve .node dosyaları silinebilir.'
+                error: 'Yalnız notlar ve haritalar silinebilir.'
             };
         }
 

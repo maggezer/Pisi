@@ -8,7 +8,7 @@ function createNodeUnderMap(mapPath) {
         if (!mapPath || !fs.existsSync(mapPath)) {
             return {
                 ok: false,
-                error: 'Map dosyası bulunamadı.'
+                error: 'Harita dosyası bulunamadı.'
             };
         }
 
@@ -17,7 +17,7 @@ function createNodeUnderMap(mapPath) {
         if (ext !== '.map') {
             return {
                 ok: false,
-                error: 'Node sadece .map dosyası altında oluşturulabilir.'
+                error: 'Not yalnız bir haritanın altında oluşturulabilir.'
             };
         }
 
@@ -33,7 +33,7 @@ function createNodeUnderMap(mapPath) {
         if (!mapSidecarPath || !fs.existsSync(mapSidecarPath)) {
             return {
                 ok: false,
-                error: 'Map bağlantı klasörü bulunamadı.'
+                error: 'Haritanın not klasörü bulunamadı.'
             };
         }
 
@@ -80,7 +80,7 @@ function renamePisiFile(oldPath, newBaseName) {
         if (ext !== '.node' && ext !== '.map') {
             return {
                 ok: false,
-                error: 'Sadece .node ve .map dosyaları yeniden adlandırılabilir.'
+                error: 'Yalnız notlar ve haritalar yeniden adlandırılabilir.'
             };
         }
 
