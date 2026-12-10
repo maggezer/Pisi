@@ -178,8 +178,8 @@ try {
     assertShown(state, 'Koyu, turned on');
     assert(state.border !== 'double' && state.background === 'rgb(37, 37, 38)', 'under Koyu it takes the dark panel', state);
 
-    // A restart keeps the choice.
-    await pisi.stop();
+    // A restart keeps the choice (closed like a user would, so the device preference reaches the disk).
+    await pisi.stop({ graceful: true });
     app = await pisi.launch(projectPath, { keepSettings: true });
     state = await waitUntil('the ruler after a restart', () => ruler().then((value) => (value.shown ? value : null)));
     assertShown(state, 'after a restart');

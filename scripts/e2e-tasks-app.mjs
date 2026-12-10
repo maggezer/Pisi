@@ -168,7 +168,15 @@ export function createPisiTasksE2E({ tempRoot, port, inspectPort }) {
         return app;
     }
 
-    async function stop() {
+    /**
+     * Stops Pisi. `graceful` closes the window first so Chromium writes localStorage to disk: on Windows
+     * SIGTERM ends the process at once and a device preference written just before is lost.
+     */
+    async function stop({ graceful = false } = {}) {
+        if (graceful && app?.cdp && child && child.exitCode === null) {
+            await app.cdp.evaluate('window.electronWindow.close(); true').catch(() => {});
+            await waitUntil('Electron exit after closing the window', async () => child.exitCode !== null, 10000).catch(() => {});
+        }
         app?.cdp?.close();
         app?.main?.close();
         if (child && child.exitCode === null) {
