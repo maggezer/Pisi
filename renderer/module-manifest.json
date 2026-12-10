@@ -1308,6 +1308,8 @@
             "decoratePisiBlockTypes",
             "applyPisiBlockType",
             "movePisiBlock",
+            "movePisiBlockSectionTo",
+            "getPisiBlockMoveSection",
             "duplicatePisiBlock",
             "deletePisiBlock",
             "copyPisiBlockReference",
@@ -1321,5 +1323,10 @@
             "recordPisiEditorHistory",
             "stepPisiEditorHistory"
         ]
+    },
+    {
+        "module": "editor.block-drag",
+        "path": "renderer/editor/pisi-block-drag.mjs",
+        "bindings": ["hidePisiBlockDragHandle"]
     }
 ]

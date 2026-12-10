@@ -222,7 +222,7 @@ test('B3 heading moves keep contiguous sections and resolve destination heading 
     assert.ok(source.includes('section.some((item, index) => item.parentElement !== editor'));
     assert.ok(source.includes('const targetEnd = getPisiBlockSectionEnd(editor, boundary)'));
     assert.ok(source.includes('targetEnd.after(...items)'));
-    assert.ok(source.includes('const boundary = getPisiHeadingBoundary(editor, target, getPisiMoveHeadingLevel(dragged))'));
+    assert.ok(source.includes('const boundary = getPisiHeadingBoundary(editor, target, getPisiMoveHeadingLevel(block))'));
     assert.ok(source.includes('const anchor = before ? boundary : getPisiBlockSectionEnd(editor, boundary)'));
     assert.ok(source.includes('const anchor = getPisiHeadingBoundary(editor, prev, headingLevel)'));
     assert.ok(source.includes('items.includes(target)'));
@@ -248,7 +248,7 @@ test('B5 structural block operations share one mutation finalizer', () => {
     assert.match(source, /function movePisiBlock[\s\S]*?commitPisiBlockMutation\(editor, block\)/);
     assert.match(source, /function duplicatePisiBlock[\s\S]*?commitPisiBlockMutation\(editor, clones\[0\]\)/);
     assert.match(source, /function deletePisiBlock[\s\S]*?commitPisiBlockMutation\(editor, focusTarget/);
-    assert.match(source, /function handlePisiBlockDrop[\s\S]*?commitPisiBlockMutation\(editor, dragged\)/);
+    assert.match(source, /function movePisiBlockSectionTo[\s\S]*?commitPisiBlockMutation\(editor, block\)/);
 });
 
 test('B6 heading ownership and folding share a validated section-exit rule', () => {

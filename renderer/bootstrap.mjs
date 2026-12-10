@@ -57,6 +57,7 @@ import './tags/pisi-tag-panels.mjs';
 import './navigation/pisi-block-navigation.mjs';
 import './tags/pisi-tag-editor.mjs';
 import './editor/pisi-block-editor.mjs';
+import './editor/pisi-block-drag.mjs';
 import './editor/pisi-unified-command-menu.mjs';
 import './editor/pisi-unified-command-formatting.mjs';
 import './editor/pisi-editor-image-block.mjs';
