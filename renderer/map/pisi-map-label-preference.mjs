@@ -29,7 +29,7 @@ function syncOperationalLabelsPreference() {
 function syncPreferenceButton(button) {
     if (!button) return;
     const enabled = getPisiRelationshipLabelsPreference();
-    button.textContent = enabled ? 'On' : 'Off';
+    button.textContent = window.pisiT?.(enabled ? 'Etkin' : 'Kapalı') ?? (enabled ? 'Etkin' : 'Kapalı');
     button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     button.classList.toggle('active', enabled);
 }

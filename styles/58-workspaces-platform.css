@@ -1695,6 +1695,388 @@ html[data-pisi-theme='light'] .pisi-quick-add-error {
     }
 }
 
+/* Tezhip windows (docs/design-plan.md TD7): every window shares one frame. A paper page with small corners and the
+   gold double rule along its top edge, a Garamond title over a thin line, a round close button, no cards inside
+   (sections are separated by lines), the ink pill as the primary button (§3.1) and the lapis focus ring. Colours
+   come only from the theme variables, so Tezhip and Tezhip gece share these rules; Koyu and Açık are unchanged (TV7).
+   The task detail, project merge, sync pairing and global search windows add their own rules next to their styles. */
+:root[data-pisi-skin='tezhip'] body :focus-visible {
+    outline-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-overlay,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-overlay,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-overlay,
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette-overlay {
+    background: var(--pisi-theme-overlay);
+    backdrop-filter: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-dialog,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog,
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-dialog {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border: 1px solid var(--pisi-theme-border);
+    border-top: 3px double var(--pisi-theme-ornament);
+    border-radius: 6px;
+    box-shadow: 0 18px 48px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-header,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-header,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog-header,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-header {
+    background: transparent;
+    border-bottom: 1px solid var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-header > strong,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-header strong,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog-header > strong,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-header h2 {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-header > div {
+    color: var(--pisi-theme-accent);
+}
+
+/* Quick Add (and the task detail, which uses its frame) draws from its own variables. */
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-overlay {
+    --pisi-quick-modal-bg: var(--pisi-theme-surface);
+    --pisi-quick-modal-surface: var(--pisi-theme-surface);
+    --pisi-quick-modal-field: var(--pisi-theme-bg);
+    --pisi-quick-modal-border: var(--pisi-theme-border);
+    --pisi-quick-modal-border-strong: var(--pisi-theme-border-strong);
+    --pisi-quick-modal-text: var(--pisi-theme-text);
+    --pisi-quick-modal-muted: var(--pisi-theme-muted);
+    --pisi-quick-modal-accent: var(--pisi-theme-accent);
+    --pisi-quick-modal-accent-hover: var(--pisi-theme-accent);
+    --pisi-quick-modal-shadow: var(--pisi-theme-shadow);
+    background: var(--pisi-theme-overlay);
+    backdrop-filter: none;
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-quick-add-overlay {
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='light'] body .pisi-quick-add-overlay {
+    color-scheme: light;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-heading-icon {
+    display: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-dialog .pisi-quick-field input,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-dialog .pisi-quick-field select {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-dialog .pisi-quick-field input:focus,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-dialog .pisi-quick-field select:focus {
+    border-color: var(--pisi-theme-accent);
+    box-shadow: 0 0 0 1px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-dialog .pisi-date-parse-preview {
+    border-color: var(--pisi-theme-border);
+    border-radius: 4px;
+    background: transparent;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-close,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-close,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog-close,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-close {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 999px;
+    box-shadow: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-close:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-close:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog-close:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-close:hover {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-close:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-close:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog-close:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-quick-add-close:focus-visible {
+    color: var(--pisi-theme-text);
+    background: transparent;
+    box-shadow: none;
+    outline: 2px solid var(--pisi-theme-accent);
+    outline-offset: 0;
+}
+
+/* Tabs: text in the muted colour, the chosen one in lapis with a line under it. */
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-tabs {
+    border-bottom-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-tab {
+    color: var(--pisi-theme-muted);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-tab:hover {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-tab.active {
+    color: var(--pisi-theme-accent);
+    font-weight: 600;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: inset 0 -2px 0 var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-history-tabs {
+    border-bottom-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-history-tab {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-history-tab[aria-selected='true'] {
+    color: var(--pisi-theme-accent);
+}
+
+/* No cards: a section is a heading over a thin line. */
+:root[data-pisi-skin='tezhip'] body .pisi-portable-section,
+:root[data-pisi-skin='tezhip'] body .pisi-bases {
+    padding: 16px 0 0;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-body > :first-child > .pisi-portable-section:first-child,
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog-body .pisi-portable-section:first-child,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-content > .pisi-bases {
+    padding-top: 0;
+    border-top: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-portable-section h2,
+:root[data-pisi-skin='tezhip'] body .pisi-bases h2,
+:root[data-pisi-skin='tezhip'] body .pisi-command-section-heading h2,
+:root[data-pisi-skin='tezhip'] body .pisi-preferences-heading h2 {
+    font-family: var(--pisi-font-display);
+    font-size: 19px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-error,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-error {
+    color: var(--pisi-theme-danger-text);
+    background: transparent;
+    border-color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-empty,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-dialog-loading {
+    color: var(--pisi-theme-muted);
+    border-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-history-row,
+:root[data-pisi-skin='tezhip'] body .pisi-backup-row {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+/* Preferences: each group is a small-caps label over a line, its rows separated by lines. */
+:root[data-pisi-skin='tezhip'] body .pisi-customize-group {
+    background: transparent;
+    border: 0;
+    border-top: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-customize-group summary {
+    padding: 0;
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-customize-group summary::after {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-customize-row {
+    padding-inline: 0;
+    border-top-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-customize-row label {
+    color: var(--pisi-theme-text);
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-color-input {
+    background: var(--pisi-theme-bg);
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-color-input:hover {
+    border-color: var(--pisi-theme-accent);
+}
+
+/* Fields in Settings, history, export and Bases: paper with a 3:1 edge. */
+:root[data-pisi-skin='tezhip'] body .pisi-command-center-body select,
+:root[data-pisi-skin='tezhip']
+    body
+    .pisi-command-center-body
+    input:is([type='text'], [type='url'], [type='password'], [type='number'], [type='time'], [type='search']),
+:root[data-pisi-skin='tezhip'] body .pisi-portability-dialog-body select,
+:root[data-pisi-skin='tezhip'] body .pisi-bases-toolbar input,
+:root[data-pisi-skin='tezhip'] body .pisi-saved-view-controls select {
+    color: var(--pisi-theme-text);
+    background-color: var(--pisi-theme-bg);
+    border: 1px solid var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-command-center-body :is(select, input),
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-portability-dialog-body select,
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-bases-dialog :is(select, input) {
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-inline-status,
+:root[data-pisi-skin='tezhip'] body .pisi-portable-description,
+:root[data-pisi-skin='tezhip'] body .pisi-customize-note,
+:root[data-pisi-skin='tezhip'] body .pisi-badge-preference-empty {
+    color: var(--pisi-theme-muted);
+}
+
+/* Buttons: the primary one is the ink pill (lapis at night) with a paper gap and a gold ring; the others are
+   outlined pills in the text colour, and a destructive one is cinnabar. */
+:root[data-pisi-skin='tezhip'] body .pisi-primary-button {
+    color: var(--pisi-theme-on-primary);
+    background: var(--pisi-theme-primary);
+    border: 1px solid var(--pisi-theme-primary-edge);
+    border-radius: 999px;
+    box-shadow:
+        0 0 0 2px var(--pisi-theme-surface),
+        0 0 0 3px var(--pisi-theme-ornament);
+    font-weight: 600;
+    filter: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-primary-button:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--pisi-theme-primary) 86%, var(--pisi-theme-on-primary));
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-secondary-button,
+:root[data-pisi-skin='tezhip'] body .pisi-base-layout-button,
+:root[data-pisi-skin='tezhip'] body .pisi-customize-reset {
+    color: var(--pisi-theme-text);
+    background: transparent;
+    border: 1px solid var(--pisi-theme-border-strong);
+    border-radius: 999px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-secondary-button:hover:not(:disabled),
+:root[data-pisi-skin='tezhip'] body .pisi-base-layout-button:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-customize-reset:hover {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-hover);
+    border-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-base-layout-button.active {
+    color: var(--pisi-theme-on-accent);
+    background: var(--pisi-theme-accent-fill);
+    border-color: var(--pisi-theme-accent-fill);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-danger-outline-button {
+    color: var(--pisi-theme-danger-text);
+    background: transparent;
+    border: 1px solid var(--pisi-theme-danger-text);
+    border-radius: 999px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-danger-outline-button:hover:not(:disabled) {
+    background: var(--pisi-theme-hover);
+}
+
+/* A disabled button keeps its text readable; only the cursor and a dashed edge say it does nothing. */
+:root[data-pisi-skin='tezhip'] body :is(.pisi-primary-button, .pisi-secondary-button, .pisi-danger-outline-button):disabled {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border-color: var(--pisi-theme-border-strong);
+    border-style: dashed;
+    box-shadow: none;
+    opacity: 1;
+}
+
+/* Bases-lite results: links in lapis on the paper. */
+:root[data-pisi-skin='tezhip'] body .pisi-base-open {
+    color: var(--pisi-theme-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--pisi-theme-accent) 40%, transparent);
+    text-underline-offset: 3px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-base-table th {
+    color: var(--pisi-theme-muted);
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-base-table th,
+:root[data-pisi-skin='tezhip'] body .pisi-base-table td {
+    border-bottom-color: var(--pisi-theme-border);
+}
+
+/* Command palette: the chosen command on the selected tone. */
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette-input {
+    border-bottom-color: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette-input::placeholder {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette-item {
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette-item:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette-item.selected {
+    background: var(--pisi-theme-selected);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-command-palette-item kbd {
+    color: var(--pisi-theme-muted);
+}
+
 /* ===== Source: styles/59-platform-system.css ===== */
 /* Block editor and command registry */
 

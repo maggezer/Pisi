@@ -5,6 +5,8 @@ const PISI_DOUBLE_DOT_COMMANDS_STORAGE_KEY = 'pisi.editor.doubleDotCommands.v1';
 
 let editorCommandPreferenceObserver = null;
 
+const pisiEditorPreferenceTranslate = (value) => window.pisiT?.(value) ?? String(value ?? '');
+
 function readPisiBooleanPreference(key, defaultValue) {
     try {
         const raw = localStorage.getItem(key);
@@ -59,7 +61,7 @@ function ensurePisiEditorCommandPreferenceStyle() {
 
 function syncPisiEditorPreferenceButton(button, enabled) {
     if (!button) return;
-    button.textContent = enabled ? 'On' : 'Off';
+    button.textContent = pisiEditorPreferenceTranslate(enabled ? 'Etkin' : 'Kapalı');
     button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     button.classList.toggle('active', enabled);
 }
@@ -121,12 +123,14 @@ function installPisiEditorCommandPreferenceRows() {
 
     const heading = document.createElement('h3');
     heading.className = 'pisi-editor-command-preference-heading';
-    heading.textContent = 'Editor commands';
+    heading.textContent = pisiEditorPreferenceTranslate('Editör komutları');
 
     const latex = makePisiEditorPreferenceRow({
         id: 'pisi-preference-latex-commands',
-        labelText: 'LaTeX support',
-        descriptionText: 'Enable extended / and .. commands including formatting, blocks and LaTeX. Todo and done stay available.',
+        labelText: pisiEditorPreferenceTranslate('LaTeX desteği'),
+        descriptionText: pisiEditorPreferenceTranslate(
+            'Biçimlendirme, bloklar ve LaTeX dahil genişletilmiş / ve .. komutlarını açar. Yapılacak ve yapıldı her zaman kullanılabilir.'
+        ),
         getValue: getPisiLatexCommandsPreference,
         setValue: setPisiLatexCommandsPreference,
         eventKey: 'latex'
@@ -134,8 +138,8 @@ function installPisiEditorCommandPreferenceRows() {
 
     const doubleDot = makePisiEditorPreferenceRow({
         id: 'pisi-preference-double-dot-commands',
-        labelText: '.. commands',
-        descriptionText: 'Allow .. as an alternative to / for editor commands.',
+        labelText: pisiEditorPreferenceTranslate('.. komutları'),
+        descriptionText: pisiEditorPreferenceTranslate('Editör komutları için / yerine .. da yazılabilir.'),
         getValue: getPisiDoubleDotCommandsPreference,
         setValue: setPisiDoubleDotCommandsPreference,
         eventKey: 'doubleDot'

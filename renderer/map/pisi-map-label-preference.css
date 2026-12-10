@@ -61,3 +61,34 @@ body.pisi-light-theme .pisi-preference-toggle-button.active {
     background: #fff1d7;
     color: #a85f00;
 }
+
+/* Tezhip (docs/design-plan.md TD7): rows separated by lines; the switch is an outlined pill, lapis when on. */
+:root[data-pisi-skin='tezhip'] body .pisi-preference-toggle-row {
+    padding-inline: 0;
+    border: 0;
+    border-top: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+    background: transparent;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-preference-toggle-button {
+    border-color: var(--pisi-theme-border-strong);
+    background: transparent;
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-preference-toggle-button:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-preference-toggle-button:focus-visible {
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-preference-toggle-button:focus-visible {
+    outline: 2px solid var(--pisi-theme-accent);
+    outline-offset: 2px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-preference-toggle-button.active {
+    border-color: var(--pisi-theme-accent-fill);
+    background: var(--pisi-theme-accent-fill);
+    color: var(--pisi-theme-on-accent);
+}

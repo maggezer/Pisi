@@ -3,7 +3,7 @@
 Sürüm: 1 · 09-12-2026 · Repo: `maggezer/Pisi` · Hedef: mobil ve masaüstü arayüzün "sade tezhip" görünümüne geçmesi; Pisi sekmesinde gün
 cetvelinin alta inmesi ve sağ alt köşenin Pisi'nin (pet) yeri olması
 
-Bu belge repoda `docs/design-plan.md` olarak durur. Görsel yeniden tasarımı faz faz tanımlar: TZ0 (bu belge), mobil TM1–TM5, masaüstü TD1–TD6.
+Bu belge repoda `docs/design-plan.md` olarak durur. Görsel yeniden tasarımı faz faz tanımlar: TZ0 (bu belge), mobil TM1–TM5, masaüstü TD1–TD9.
 Mobil fazlarda [`docs/mobile-plan.md`](mobile-plan.md) kuralları da geçerlidir. Tasarım, kullanıcıyla 27-11-2026 ile 09-12-2026 arasında bir tasarım
 tuvalinde çizildi; seçilen ekranların görüntüleri [`docs/design/tezhip/`](design/tezhip/) klasöründedir. Kararlar kullanıcı tarafından 09-12-2026'da
 onaylandı (§1.3).
@@ -410,14 +410,45 @@ küçükse (iki hafta, "Bugün" ve "Takvimi aç" köşenin yanına sığmaz ya d
 kalkar. Tercihler → Görünüm'de "Gün cetveli"nin altında "Pisi'yi göster" (varsayılan açık; cihaz ayarı `pisi.pet.v1`, projeye
 yazılmaz, TV1). E2E `scripts/electron-pet-corner-e2e.mjs`.
 
+### TD7 · Masaüstü: pencereler
+
+TD6'dan sonra eklendi (10-12-2026, kullanıcı onayı). Açılan bütün pencereler tek bir Tezhip kabuğunda: Quick Add, görev ayrıntısı, komut paleti,
+global arama, çalışma merkezi (Ayarlar, Tercihler ve öteki sekmeler), Bases-lite, sürüm geçmişi, dışa aktarma, proje ekleme ve cihaz eşleştirme.
+Kâğıt sayfa, küçük köşeler ve üst kenarda altın çift çizgi; Garamond başlık ve altında ince çizgi; yuvarlak kapatma düğmesi; içeride kart yok
+(bölümler çizgiyle ayrılır); birincil düğme mürekkep hap (§3.1); odak halkası lacivert. Ayarlar'da İngilizce kalan metinler çevrilir.
+
+**Yapıldı (10-12-2026, tek PR):** ortak kurallar `styles/58-workspaces-platform.css`'teki "Tezhip windows" bölümündedir; global arama
+`styles/50-productivity.css`'te, görev ayrıntısı, proje ekleme, senkron, tercih düğmeleri, editör komutları ve rozetler kendi tembel CSS'lerinde.
+Birincil düğmenin renkleri §3.2'deki üçlüdür: `--pisi-theme-primary` / `-on-primary` / `-primary-edge` (açıkta mürekkep, gecede lacivert); kâğıt
+renkli boşluk ve altın halka `box-shadow` ile çizilir. İkincil düğmeler metin renginde çerçeveli hap, tehlikeli olanlar zencefre; devre dışı
+düğme okunur kalır (soluk metin, kesik kenar). Seçili sekme lacivert ve altı çizgili; Tercihler'in grup başlıkları Garamond küçük büyük harf;
+aç/kapa düğmesi açıkken lacivert dolu. Quick Add ve görev ayrıntısı kendi `--pisi-quick-modal-*` değişkenlerini Tezhip'ten alır. Chromium'un
+turuncu varsayılan odak halkası Tezhip'te lacivert olur (`:focus-visible` `outline-color`). **Düzeltmeler (her görünümde):** görev ayrıntısı
+uzun bir "Yer" seçeneğinde yana kayıyordu (alan tek daralabilir sütun, `min-width: 0`); Tercihler'deki "Editor commands", "LaTeX support",
+".. commands", açıklamaları ve On/Off ile "Add badge" Türkçe değildi (`Editör komutları`, `LaTeX desteği`, `Etkin`/`Kapalı`, `Rozet ekle`).
+**Kararlar:** pencere arkasındaki bulanıklık Tezhip'te kalkar (yalnız `overlay` rengi); Quick Add başlığındaki turuncu ikon Tezhip'te
+gizlenir; Koyu ve Açık önizleme kartlarındaki turuncu kasıtlıdır (o görünümlerin rengidir). E2E `scripts/electron-tezhip-windows-e2e.mjs`:
+her pencere iki Tezhip görünümünde çift çizgi, Garamond başlık, yalnız palet renkleri, 4.5:1 metin ve 3:1 alan kenarı, mürekkep hap ve yana
+kaymama; Koyu'da çerçeve değişmez.
+
+### TD8 · Masaüstü: Sheet ve Paint
+
+Sheet'in turuncu sütun/satır başlıkları, ızgarası, seçimi, formül çubuğu, sütun menüsü, görünüm kuralları ve koşullu renk pencereleri, Rollup
+bloğu; Paint'in tuval çerçevesi ve araç çubuğu Tezhip'e geçer. Tuvalin beyaz zemini kalır (çizim rengi). Koyu ve Açık değişmez (TV7).
+
+### TD9 · Masaüstü: Bases ve yapılandırılmış görünümler
+
+Bases ve yapılandırılmış görünümler (tablo, kart, pano) ile sağ panelin Özellikler, Zihin haritası, Etiketler, Bağlantılar ve Arama sekmeleri ve
+görev çalışma alanının başlıkları Tezhip'e geçer. Bittiğinde Tercihler'deki Tezhip kartlarından "Geliştiriliyor: bazı yüzeyler henüz…" notu kalkar.
+
 ---
 
 ## 5. Kapsam dışı
 
 - Pet'in büyümesi, seviyeleri, ödül ya da seri (streak) sistemi; pet'in projeye yazılan durumu.
 - Kalıcı pet görselleri (yer tutucu değişimi ayrı iş).
-- Masaüstündeki bütün yüzeylerin (Sheet, Paint, Bases, yapılandırılmış görünümler) Tezhip'e geçmesi: TD2–TD4 dışında kalan yüzeyler değişkenleri
-  aldıkları ölçüde uyar, kalan farklar `pisi-error.md`'ye yazılmaz, bu belgeye "sonraki iş" olarak eklenir.
+- Masaüstünde TD2–TD9 dışında kalan yüzeyler değişkenleri aldıkları ölçüde uyar; kalan farklar `pisi-error.md`'ye yazılmaz, bu belgeye
+  "sonraki iş" olarak eklenir. (Pencereler TD7, Sheet ve Paint TD8, Bases ve yapılandırılmış görünümler TD9 ile bu listeden çıktı.)
 
 ## 6. Oturum başlatma metinleri
 

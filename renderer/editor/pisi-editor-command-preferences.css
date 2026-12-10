@@ -31,3 +31,16 @@ html[data-pisi-theme='light'] .pisi-editor-command-preference-description,
 body.pisi-light-theme .pisi-editor-command-preference-description {
     color: #707884;
 }
+
+/* Tezhip (docs/design-plan.md TD7): a small-caps label like the other preference groups. */
+:root[data-pisi-skin='tezhip'] body .pisi-editor-command-preference-heading {
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-editor-command-preference-description {
+    color: var(--pisi-theme-muted);
+}

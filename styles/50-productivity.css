@@ -1609,6 +1609,138 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     white-space: nowrap;
 }
 
+/* Tezhip (docs/design-plan.md TD7): the search window in the shared window frame (styles/58-workspaces-platform.css),
+   a Garamond title, a boxless field over a line, the chosen filter and result in lapis and the selected tone. */
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-overlay {
+    background: var(--pisi-theme-overlay);
+    backdrop-filter: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-dialog {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border: 1px solid var(--pisi-theme-border);
+    border-top: 3px double var(--pisi-theme-ornament);
+    border-radius: 6px;
+    box-shadow: 0 18px 48px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-title {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-input-row {
+    background: var(--pisi-theme-bg);
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-input-row:focus-within {
+    border-color: var(--pisi-theme-accent);
+    box-shadow: 0 0 0 1px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-input-icon {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-input {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-input::placeholder,
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-status,
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-syntax,
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-empty,
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result-context {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-status[data-mode='warning'],
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-status[data-mode='empty'] {
+    color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-shortcut,
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-footer kbd {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border-color: var(--pisi-theme-border-strong);
+    box-shadow: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-filter {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-filter:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-filter:focus-visible {
+    color: var(--pisi-theme-text);
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-filter.active {
+    color: var(--pisi-theme-on-accent);
+    background: var(--pisi-theme-accent-fill);
+    border-color: var(--pisi-theme-accent-fill);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result {
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result.selected {
+    background: var(--pisi-theme-selected);
+    border-color: transparent;
+    box-shadow: inset 2px 0 0 var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result:focus-visible {
+    outline-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result-icon {
+    color: var(--pisi-theme-accent);
+    background: transparent;
+    border: 1px solid var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result-title {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result-preview {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result-kind {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border: 1px solid var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result.recent::after {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-result-fuzzy {
+    color: var(--pisi-theme-muted);
+    border-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-global-search-footer {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border-top-color: var(--pisi-theme-border);
+}
+
 .pisi-right-search-syntax {
     margin: -3px 2px 0;
     color: #767d87;

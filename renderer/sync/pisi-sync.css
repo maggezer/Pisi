@@ -188,3 +188,62 @@
 .pisi-sync-progress[hidden] {
     display: none;
 }
+
+/* Tezhip (docs/design-plan.md TD7): Settings → Senkron and the pairing window in the shared window frame
+   (styles/58-workspaces-platform.css); fields get the 3:1 edge on the paper, the key warning is cinnabar. */
+:root[data-pisi-skin='tezhip'] body .pisi-sync-muted {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-warning {
+    color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-body h3 {
+    font-family: var(--pisi-font-display);
+    font-size: 17px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-form {
+    padding-inline: 0;
+    border: 0;
+    border-top: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-field input {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    background: var(--pisi-theme-bg);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-dialog-overlay {
+    background: var(--pisi-theme-overlay);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-dialog {
+    border-top: 3px double var(--pisi-theme-ornament);
+    border-radius: 6px;
+    box-shadow: 0 18px 48px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-dialog h2 {
+    font-family: var(--pisi-font-display);
+    font-size: 22px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-dialog-close {
+    color: var(--pisi-theme-muted);
+    border-radius: 999px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-dialog-close:hover {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-sync-progress {
+    accent-color: var(--pisi-theme-accent-fill);
+}

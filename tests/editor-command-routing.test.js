@@ -397,10 +397,10 @@ test('Preferences UI exposes and wires LaTeX and .. command toggles', () => {
     const bootstrap = read('renderer/bootstrap.mjs');
 
     assert.match(source, /id: 'pisi-preference-latex-commands'/);
-    assert.match(source, /labelText: 'LaTeX support'/);
+    assert.match(source, /labelText: pisiEditorPreferenceTranslate\('LaTeX desteği'\)/);
     assert.match(source, /setValue: setPisiLatexCommandsPreference/);
     assert.match(source, /id: 'pisi-preference-double-dot-commands'/);
-    assert.match(source, /labelText: '\.\. commands'/);
+    assert.match(source, /labelText: pisiEditorPreferenceTranslate\('\.\. komutları'\)/);
     assert.match(source, /setValue: setPisiDoubleDotCommandsPreference/);
     assert.match(source, /pisi:editor-command-preferences-changed/);
 

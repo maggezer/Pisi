@@ -236,6 +236,15 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 ürettiği için bugün etkisizdir. Çözüm: `electron-builder` asar 4'e ve `temp`'siz ya da `glob` 7'siz bir
 `electron-winstaller`'a geçince iki `overrides` girdisi kaldırılır (`electron-builder` 27 asar 4 kullanıyor).
 
+## 5n. Açık temada Bases-lite'taki not bağlantıları okunmuyor
+
+**[Düşük · arayüz / erişilebilirlik · doğrulandı]**
+Bases-lite sonuç tablosundaki not bağlantıları (`.pisi-base-open`) bütün temalarda `#bfd0ff` renginde çizilir. Koyu temada okunur, Açık temada
+beyaz zemin üstünde kontrastı yaklaşık 1.5:1'dir. Tezhip'te TD7 bağlantıları lacivert yapar; Açık tema TV7 gereği (Koyu ve Açık değişmez)
+o PR'da değiştirilmedi. Çözüm: açık tema için `html[data-pisi-theme='light'] .pisi-base-open { color: var(--pisi-theme-accent) }` ya da
+benzeri; Bases'in Tezhip işiyle (TD9) birlikte ele alınabilir. Aynı yerde, senkron bölümündeki açıklamalar (`.pisi-sync-muted`) var olmayan
+`--pisi-theme-text-muted` değişkenini okuyup `#9a9a9a`'ya düşer (Açık'ta beyaz üstünde yaklaşık 2.8:1).
+
 ## 6. Güncel doğrulama snapshot’ı
 
 6 Ekim 2026 current `main` kontrolü:
