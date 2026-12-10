@@ -1,5 +1,12 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Görev satırının üstüne gelince başlık artık kaymıyor
+
+- Düzeltme: Not bloğundaki ve günlük satırındaki bir görevin üstüne gelince boş çipler (Tarih, Öncelik, Tekrar, Hatırlatma, Etiket)
+  beliriyor ve başlığı daraltıyordu; dar pencerede başlık yeniden kırılıyor, fare altındaki `[[Not]]` bağlantısı alt satıra iniyor ve tıklama
+  çipe düşüyordu. Artık satırın üstüne gelince yalnız satırın sonunda soluk bir "+" belirir; yeri her zaman ayrılmıştır, başlık oynamaz. "+"ya
+  tıklayınca boş çipler açılır, fare satırdan çıkınca kapanır. Dolu çipler eskisi gibi hep görünür.
+
 ## 10-12-2026 — Masaüstü: Açık temada kalan kontrast sorunları
 
 - Düzeltme: Açık temada Sheet'in sütun menüsündeki tür kutusu ve "İkon" alanı koyu zeminde kalıyordu; artık beyaz. Menünün soluk etiketleri

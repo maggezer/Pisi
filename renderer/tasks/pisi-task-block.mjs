@@ -26,6 +26,7 @@ import { openPisiTaskPopover } from './pisi-task-popover.mjs';
 // yet and is never saved. The diary's section is drawn by pisi-task-diary.mjs.
 
 const PENDING = 'pisiTaskPending';
+const PISI_TASK_CHIPS_OPEN = 'pisi-task-chips-open';
 
 function pisiTaskBlockTranslate(value) {
     return pisiTaskViewTranslate(value);
@@ -196,7 +197,14 @@ function cleanPisiTaskDrawingsForSave(root) {
             return;
         }
         block.replaceChildren();
-        block.classList.remove('pisi-task-done', 'pisi-task-block-missing', 'pisi-block-active', 'pisi-task-block-flash', 'pisi-task-pending');
+        block.classList.remove(
+            'pisi-task-done',
+            'pisi-task-block-missing',
+            'pisi-block-active',
+            'pisi-task-block-flash',
+            'pisi-task-pending',
+            PISI_TASK_CHIPS_OPEN
+        );
         if (!block.classList.contains('pisi-editor-block')) block.classList.add('pisi-editor-block');
         for (const attribute of Array.from(block.attributes)) {
             if (!['class', 'data-pisi-block-id', 'data-pisi-block-type', 'data-pisi-task-id', 'contenteditable'].includes(attribute.name))
@@ -266,8 +274,10 @@ function handlePisiTaskChipActivate(chip) {
         task,
         onPatch: (patch) => void window.updatePisiTaskFromEditor?.(editor, task.id, patch),
         onClose: ({ restoreFocus }) => {
+            const row = chip.closest('[data-pisi-task-row], .pisi-task-block');
+            if (row && !row.matches(':hover')) row.classList.remove(PISI_TASK_CHIPS_OPEN);
             if (!restoreFocus) return;
-            const field = chip.closest('[data-pisi-task-row], .pisi-task-block')?.querySelector('[data-pisi-task-title]');
+            const field = row?.querySelector('[data-pisi-task-title]');
             field?.focus?.({ preventScroll: true });
         }
     });
@@ -286,6 +296,13 @@ function handlePisiTaskBlockClick(event) {
         event.preventDefault();
         event.stopPropagation();
         handlePisiTaskChipActivate(chip);
+        return;
+    }
+    const more = event.target?.closest?.('[data-pisi-task-chips-more]');
+    if (more) {
+        event.preventDefault();
+        event.stopPropagation();
+        more.closest('[data-pisi-task-row], .pisi-task-block')?.classList.toggle(PISI_TASK_CHIPS_OPEN);
         return;
     }
     const add = event.target?.closest?.('.pisi-task-homeless-add');
@@ -321,10 +338,18 @@ function initializePisiTaskBlocks() {
     document.addEventListener(
         'mousedown',
         (event) => {
-            if (event.target?.closest?.('[data-pisi-task-check], [data-pisi-task-chip]')) event.preventDefault();
+            if (event.target?.closest?.('[data-pisi-task-check], [data-pisi-task-chip], [data-pisi-task-chips-more]')) event.preventDefault();
         },
         true
     );
+    // The row's empty chips close again when the pointer leaves it, unless it goes into the chip's window.
+    document.addEventListener('mouseout', (event) => {
+        const row = event.target?.closest?.(`.${PISI_TASK_CHIPS_OPEN}`);
+        const next = event.relatedTarget;
+        if (!row || (next instanceof Node && row.contains(next))) return;
+        if (next instanceof Element && next.closest('.pisi-task-popover')) return;
+        row.classList.remove(PISI_TASK_CHIPS_OPEN);
+    });
     document.addEventListener('pisi:task-store-updated', (event) => {
         applyPisiTaskStoreUpdate(event.detail || {});
         // A sync turn left open diaries to the editor: the section is drawn again and saved.

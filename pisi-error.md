@@ -189,7 +189,10 @@ Kalanlar (parantez içi kapatacak faz):
 
 ## 5i. Görev satırının üstüne gelince boş çipler görünüp başlığı kaydırıyor
 
-**[Düşük · tasks · doğrulandı, çözülmedi]**
+**[Düşük · tasks · çözüldü (10-12-2026)]** Boş çipler artık üstüne gelince görünmez; satırın sonundaki "+" (`[data-pisi-task-chips-more]`,
+yeri her zaman ayrılmış, yalnız soluklaşır) satıra `pisi-task-chips-open` sınıfını verir ve boş çipleri açar; fare satırdan çıkınca kapanır
+(`renderer/tasks/pisi-task-view.mjs`, `pisi-task-block.mjs`). `scripts/electron-tasks-editor-e2e.mjs` üstüne gelmenin başlığı
+oynatmadığını ve "+"nın çipleri açıp kapadığını sınar. Eski kayıt:
 Not bloğundaki ve günlük satırındaki boş çipler (Öncelik, Tekrar, Tarih, Etiket) yalnız `:hover` ya da
 `:focus-within` iken `display: inline` olur (`renderer/tasks/pisi-tasks.css` `.pisi-task-chip-empty`). Görünür
 olunca satırdaki başlık daralır; dar pencerede (ör. 1024 px ve açık sağ panel) başlık kaydırılır ve fare

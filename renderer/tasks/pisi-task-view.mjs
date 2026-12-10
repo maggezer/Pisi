@@ -135,7 +135,11 @@ function describePisiTaskChip(task, kind) {
     return { text: empty ? pisiTaskViewTranslate('Hatırlatma') : `⏰ ${text}`, empty, label: pisiTaskViewTranslate('Hatırlatma') };
 }
 
-/** The chips of a task (date, priority, repeat, reminder, tags), updated in place; an empty chip shows only on hover or focus. */
+/**
+ * The chips of a task (date, priority, repeat, reminder, tags), updated in place. An empty chip is hidden until the
+ * "+" at the end of the chips opens the row (`pisi-task-chips-open`): showing it on hover narrowed the title under the
+ * pointer and moved its text (pisi-error.md §5i). The "+" keeps its place whether it shows or not.
+ */
 export function ensurePisiTaskChips(container, task, { kinds = ['date', 'priority', 'repeat', 'reminder', 'tags'], readOnly = false } = {}) {
     let chips = container.querySelector(':scope > .pisi-task-chips');
     if (!chips) {
@@ -143,7 +147,8 @@ export function ensurePisiTaskChips(container, task, { kinds = ['date', 'priorit
         container.appendChild(chips);
     }
     const wanted = new Set(kinds);
-    for (const chip of Array.from(chips.children)) if (!wanted.has(chip.dataset.pisiTaskChip)) chip.remove();
+    for (const chip of Array.from(chips.querySelectorAll(':scope > [data-pisi-task-chip]'))) if (!wanted.has(chip.dataset.pisiTaskChip)) chip.remove();
+    let anyEmpty = false;
     for (const kind of kinds) {
         let chip = chips.querySelector(`:scope > [data-pisi-task-chip="${kind}"]`);
         if (!chip) {
@@ -159,9 +164,29 @@ export function ensurePisiTaskChips(container, task, { kinds = ['date', 'priorit
         chip.disabled = readOnly;
         if (chip.textContent !== described.text) chip.textContent = described.text;
         chip.setAttribute('aria-label', described.label);
+        if (described.empty) anyEmpty = true;
     }
+    ensurePisiTaskChipsMore(chips, task.id, anyEmpty && !readOnly);
+    if (!anyEmpty || readOnly) container.classList.remove('pisi-task-chips-open');
     container.appendChild(chips);
     return chips;
+}
+
+function ensurePisiTaskChipsMore(chips, taskId, wanted) {
+    let more = chips.querySelector(':scope > [data-pisi-task-chips-more]');
+    if (!wanted) {
+        more?.remove();
+        return;
+    }
+    if (!more) {
+        more = makePisiTaskView('button', 'pisi-task-chips-more', '+');
+        more.type = 'button';
+        more.setAttribute('tabindex', '-1');
+        more.setAttribute('aria-label', pisiTaskViewTranslate('Görev alanlarını göster'));
+        more.title = pisiTaskViewTranslate('Görev alanlarını göster');
+    }
+    more.dataset.pisiTaskChipsMore = taskId;
+    chips.appendChild(more);
 }
 
 /**
