@@ -455,6 +455,22 @@ geçen arama satırı; Koyu'da turuncu Sheet; Açık'ta koşullu renkler, başl�
 Bases ve yapılandırılmış görünümler (tablo, kart, pano) ile sağ panelin Özellikler, Zihin haritası, Etiketler, Bağlantılar ve Arama sekmeleri ve
 görev çalışma alanının başlıkları Tezhip'e geçer. Bittiğinde Tercihler'deki Tezhip kartlarından "Geliştiriliyor: bazı yüzeyler henüz…" notu kalkar.
 
+**Yapıldı (10-12-2026, tek PR):** Bases ve özellik kuralları `styles/58-workspaces-platform.css`'te TD7'nin "Tezhip windows" bölümünün sonunda
+("Tezhip Bases and node properties"), Etiketler sekmesi `styles/10-shell-map-panels.css`'te sağ panel kurallarının altında, Arama ve Bağlantılar
+sekmeleri `styles/50-productivity.css`'te global aramanın Tezhip kurallarının altında; tembel CSS'teki yüzeyler kendi dosyalarındadır: görev
+çalışma alanı `renderer/tasks/pisi-task-panel.css`, Zihin haritası sekmesi `renderer/map/pisi-map-right-panel.css`. Kayıtlar (Bases kartları,
+özellik satırları, etiket sonuçları, bağlantılar, arama sonuçları, Kanban/zaman çizelgesi görevleri, ilerleme rakamları) dolu kart yerine
+sayfada ince çizgiler arasındadır; adlar ve başlıklar Garamond, grup başlıkları (tablo başlıkları, bağlantı bölümleri, Kanban sütunları,
+takvim gün adları) Garamond küçük büyük harf; alanlar kâğıt üstünde güçlü kenarlı, eylemler kutusuz lacivert, menüler düz kâğıt menü.
+Çalışma alanının "Görevler" başlığı yan paneldeki gibi Garamond ve altı çizgili; takvim ince ızgara, bugün seçili tonda; zaman çizelgesi
+işaretleri lacivert, gecikenler zencefre. Masaüstünde "pano" görünümü yoktur (Bases'te tablo ve kart). Tercihler'deki Tezhip kartlarından
+"Geliştiriliyor…" notu kalktı. **Düzeltmeler (Açık):** beyaz üstünde okunmayan Bases not bağlantıları ve senkron açıklamaları
+(`pisi-error.md` §5n), özellik silme düğmesi, şablon sayısı, Etiketler sonuçlarının not adı ve grup başlığı, boş Bağlantılar bölümü, görev
+panelinin "Görev ekle" düğmesi ve kart etiketleri artık 4.5:1; özellik tür seçicisinde alan boyunca tekrarlanan ok (açık temanın `background`
+kısaltması `background-repeat`'i sıfırlıyordu) Açık ve Tezhip'te tektir. E2E `scripts/electron-tezhip-panels-e2e.mjs`: iki Tezhip görünümünde
+15 yüzey yalnız palet renkleri, 4.5:1 metin, 3:1 alan kenarı, yana kaymama, Garamond başlıklar ve sayfadaki kayıtlar; Koyu'da renkler aynı;
+Açık'ta düzeltilen dokuz öğe 4.5:1. Masaüstü Tezhip fazları (TD1–TD9) bununla tamamlandı.
+
 ---
 
 ## 5. Kapsam dışı

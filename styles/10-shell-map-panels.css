@@ -1818,6 +1818,110 @@
     color: var(--pisi-theme-faint);
 }
 
+/* Tezhip Tags tab (docs/design-plan.md TD9): the picker is a field on the paper, the results sit on the page
+   between thin lines with the note's name in Garamond lapis, the group headings in small capitals. */
+:root[data-pisi-skin='tezhip'] body #pisi-tag-picker-button {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-bg);
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-tag-picker-button:hover:not(:disabled) {
+    background: var(--pisi-theme-bg);
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-tag-picker-button::after {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body #pisi-tag-picker-button:disabled {
+    color: var(--pisi-theme-muted);
+    border-color: var(--pisi-theme-border-strong);
+    border-style: dashed;
+    opacity: 1;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-picker-menu {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border-color: var(--pisi-theme-border);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-picker-option {
+    color: var(--pisi-theme-text);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-picker-option:hover {
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-picker-option.active {
+    color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-selected);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-picker-name {
+    color: inherit;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-picker-count {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border: 1px solid var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-block-results {
+    gap: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-result-card {
+    padding: 9px 2px;
+    color: var(--pisi-theme-text);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-result-card:hover {
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-result-card:focus-visible {
+    outline: 2px solid var(--pisi-theme-accent);
+    outline-offset: -2px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-result-node {
+    margin-bottom: 2px;
+    color: var(--pisi-theme-accent);
+    font-family: var(--pisi-font-display);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-result-text {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-tag-results-heading {
+    margin-top: 12px;
+    padding-bottom: 3px;
+    color: var(--pisi-theme-muted);
+    border-bottom: 1px solid var(--pisi-theme-border-strong);
+    font-family: var(--pisi-font-display);
+    font-size: 14px;
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: none;
+}
+
 /* Tezhip map (docs/design-plan.md TD4): paper canvas with a quiet dot grid,
    thin cards with a Garamond title, the hub ringed in gold, the selected card
    marked with an almond, relationships solid/dashed/dotted in the K7 colours,

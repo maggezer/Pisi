@@ -620,6 +620,12 @@
     }
 }
 
+/* Açık: the orange "Görev ekle" and card tags were 1.9:1 on the light paper (TD9); Koyu keeps its orange. */
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) .pisi-task-toolbar-primary,
+html[data-pisi-theme='light']:not([data-pisi-skin='tezhip']) .pisi-task-card-tags {
+    color: #8a5100;
+}
+
 /* Tezhip (docs/design-plan.md TD2): the side panel gets a Garamond title with
    its open-task count, boxless controls (underlined choices, text buttons) and
    round check boxes; colors come from the theme variables, so Tezhip and
@@ -797,4 +803,207 @@
 :root[data-pisi-skin='tezhip'] body .pisi-task-detail-delete {
     color: var(--pisi-theme-danger-text);
     border-color: var(--pisi-theme-danger-text);
+}
+
+/* Tezhip task workspace (docs/design-plan.md TD9): the page title in Garamond over a rule like the side panel,
+   the Kanban columns and the progress figures under a thin rule with small-capital Garamond headings, and the
+   tasks of every view on the page between thin lines (no filled cards). The timeline marks are lapis, late ones
+   in the danger ink. Dark and light keep their workspace (TV7). */
+:root[data-pisi-skin='tezhip'] body .pisi-task-workspace {
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-workspace-header h2 {
+    padding: 0 2px 6px;
+    border-bottom: 1px solid var(--pisi-theme-text);
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban {
+    gap: 18px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-column {
+    gap: 0;
+    padding: 4px 0 0;
+    border: 0;
+    border-top: 1px solid var(--pisi-theme-text);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-column.drag-over {
+    box-shadow: inset 0 2px 0 var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-header,
+:root[data-pisi-skin='tezhip'] body .pisi-task-timeline-header strong,
+:root[data-pisi-skin='tezhip'] body .pisi-task-completion header strong,
+:root[data-pisi-skin='tezhip'] body .pisi-task-stat-distributions section > strong,
+:root[data-pisi-skin='tezhip'] body .pisi-task-undated-tray > strong {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 16px;
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-header {
+    padding: 2px 2px 6px;
+    border-bottom: 1px solid var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-header b {
+    color: var(--pisi-theme-muted);
+    font-family: inherit;
+    font-size: 12px;
+    font-variant: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-cards {
+    gap: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-card,
+:root[data-pisi-skin='tezhip'] body .pisi-task-undated-task,
+:root[data-pisi-skin='tezhip'] body .pisi-task-timeline-label {
+    padding: 6px 2px;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-task {
+    padding: 1px 5px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: inset 2px 0 0 var(--pisi-theme-accent);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-task-kanban-card, .pisi-task-undated-task, .pisi-task-timeline-label, .pisi-task-calendar-task):hover {
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-task-kanban-card, .pisi-task-undated-task, .pisi-task-timeline-label, .pisi-task-calendar-task):focus-visible {
+    outline: 2px solid var(--pisi-theme-accent);
+    outline-offset: -2px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-kanban-card.dependency-blocked {
+    border-bottom-style: dashed;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-task-kanban-card small, .pisi-task-view-rest, .pisi-task-timeline-row time, .pisi-task-timeline-header span) {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-title {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 20px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-grid {
+    gap: 0;
+    border-top: 1px solid var(--pisi-theme-border-strong);
+    border-left: 1px solid var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-weekday {
+    padding: 4px 0;
+    border-right: 1px solid var(--pisi-theme-border);
+    border-bottom: 1px solid var(--pisi-theme-border);
+    color: var(--pisi-theme-muted);
+    font-family: var(--pisi-font-display);
+    font-size: 14px;
+    font-variant: small-caps;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-day {
+    border: 0;
+    border-right: 1px solid var(--pisi-theme-border);
+    border-bottom: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-day.today {
+    background: var(--pisi-theme-selected);
+    box-shadow: inset 0 2px 0 var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-day-number,
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-more {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-calendar-day.today .pisi-task-calendar-day-number {
+    color: var(--pisi-theme-accent);
+    font-weight: 700;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-undated-tray {
+    border-top-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-timeline {
+    gap: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-timeline-header {
+    padding: 0 2px 6px;
+    border-bottom: 1px solid var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-task-timeline-track, .pisi-task-progress-track) {
+    background: var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-timeline-marker {
+    background: var(--pisi-theme-accent);
+    box-shadow: 0 0 0 2px var(--pisi-theme-surface);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-timeline-row.overdue .pisi-task-timeline-marker {
+    background: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-stat-cards {
+    gap: 0 18px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-stat-card {
+    padding: 8px 2px;
+    border: 0;
+    border-top: 1px solid var(--pisi-theme-border-strong);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-stat-card strong {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 30px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-task-stat-card span, .pisi-task-stat-card small, .pisi-task-progress-label b, .pisi-task-completion header b) {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-progress-track > span {
+    background: var(--pisi-theme-accent);
 }

@@ -309,3 +309,67 @@ body.pisi-light-theme #right-tab-mindmap #pisi-mindmap-filter-button[aria-expand
     border-color: rgba(70, 112, 185, 0.48);
     background: rgba(70, 112, 185, 0.1);
 }
+
+/* Tezhip Mind map tab (docs/design-plan.md TD9): fields on the paper with a strong edge, the tools as boxless
+   ink icons (the pressed one on the selected tone with a lapis edge), the filter panel in a thin frame and the
+   summary as a muted line under a rule. Dark and light keep their panel (TV7). */
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-bar :is(input, select) {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body #right-tab-mindmap .pisi-map-operational-bar :is(input, select) {
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-bar :is(input, select):focus {
+    border-color: var(--pisi-theme-accent);
+    outline: 1px solid var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-bar button {
+    border-color: transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-bar button:hover:not(:disabled),
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-bar button:focus-visible {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-bar button:focus-visible {
+    outline: 2px solid var(--pisi-theme-accent);
+    outline-offset: -2px;
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-mindmap-icon-button[aria-pressed='true'],
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap #pisi-mindmap-filter-button[aria-expanded='true'] {
+    border-color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-selected);
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-bar button:disabled {
+    color: var(--pisi-theme-muted);
+    opacity: 1;
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-mindmap-filter-menu {
+    border-color: var(--pisi-theme-border);
+    border-radius: 4px;
+    background: transparent;
+}
+
+:root[data-pisi-skin='tezhip'] body #right-tab-mindmap .pisi-map-operational-summary {
+    padding: 6px 2px;
+    border: 0;
+    border-top: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+    background: transparent;
+    color: var(--pisi-theme-muted);
+}

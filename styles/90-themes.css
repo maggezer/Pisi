@@ -1083,6 +1083,9 @@ html[data-pisi-theme='light'] body .pisi-saved-view-controls select {
 
 html[data-pisi-theme='light'] body .pisi-property-row select {
     background-image: url('../assets/properties/light/chevron-down.svg');
+    background-position: right 9px center;
+    background-repeat: no-repeat;
+    background-size: 12px 12px;
     color-scheme: light;
 }
 
@@ -1581,6 +1584,27 @@ html[data-pisi-theme='light'] body .pisi-sheet-column-menu-actions button.danger
 
 html[data-pisi-theme='light'] body .pisi-sheet-column-menu-actions button:disabled {
     color: #9a9da3;
+}
+
+/* Light Theme: the Bases note links, the property remove button and template count, the Tags results and the
+   empty Links sections (unreadable on the light paper before TD9, pisi-error.md §5n). */
+html[data-pisi-theme='light'] body .pisi-base-open {
+    color: #155799;
+}
+
+html[data-pisi-theme='light'] body .pisi-property-remove {
+    color: #a33f3f;
+    border-color: rgb(163 63 63 / 45%);
+}
+
+html[data-pisi-theme='light'] body .pisi-property-template-option > small,
+html[data-pisi-theme='light'] body .pisi-tag-result-node {
+    color: #8a5100;
+}
+
+html[data-pisi-theme='light'] body .pisi-tag-results-heading,
+html[data-pisi-theme='light'] body .pisi-links-empty {
+    color: var(--pisi-theme-muted);
 }
 
 /* Light Theme: Map Context Menu */

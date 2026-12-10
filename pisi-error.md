@@ -238,7 +238,8 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 
 ## 5n. Açık temada Bases-lite'taki not bağlantıları okunmuyor
 
-**[Düşük · arayüz / erişilebilirlik · doğrulandı]**
+**[Düşük · arayüz / erişilebilirlik · çözüldü (TD9, 10-12-2026)]** TD9 Açık temada not bağlantılarını `#155799`, `.pisi-sync-muted`'ı
+`--pisi-theme-muted` ile çizer; `scripts/electron-tezhip-panels-e2e.mjs` ikisini 4.5:1'le sınar. Eski kayıt:
 Bases-lite sonuç tablosundaki not bağlantıları (`.pisi-base-open`) bütün temalarda `#bfd0ff` renginde çizilir. Koyu temada okunur, Açık temada
 beyaz zemin üstünde kontrastı yaklaşık 1.5:1'dir. Tezhip'te TD7 bağlantıları lacivert yapar; Açık tema TV7 gereği (Koyu ve Açık değişmez)
 o PR'da değiştirilmedi. Çözüm: açık tema için `html[data-pisi-theme='light'] .pisi-base-open { color: var(--pisi-theme-accent) }` ya da
@@ -253,6 +254,15 @@ koyu temanın `#1f2023` zemininde kalır; alan etiketleri (`.pisi-sheet-column-p
 görünüm kuralları penceresindeki seçim kutularının kenarı (`#cfcfcf`) 3:1'in altındadır. TD8 Açık temada yalnız görünmeyen öğeleri (koşullu
 renkler, blok başlığı, menü eylemleri) düzeltti; bunlar TV7 gereği bırakıldı. Tezhip'te hepsi düzgündür. Ayrıca açık temanın
 `.pisi-sheet-table td[data-formula]` kuralı ölüdür: Sheet artık hücreye `data-formula` yazmıyor.
+
+## 5p. Açık temada panellerdeki alan kenarları ve birkaç küçük yazı zayıf
+
+**[Düşük · arayüz / erişilebilirlik · doğrulandı]**
+TD9'un ölçümü Açık temada (Tezhip'te değil) şunları buldu: görev panelinin süzgeç ve durum seçicileri (`.pisi-task-filter`,
+`.pisi-task-card-status`) kenarı yaklaşık 1.4:1, Bases-lite'ın sorgu alanı ve kayıtlı filtre seçicisi ile özellik satırlarının alanları
+yaklaşık 1.6:1'dir (3:1 gerekir). Arama sekmesindeki sözdizimi satırı (`.pisi-right-search-syntax`, 3.4:1), sonuç türü rozetleri (4.4:1) ve
+Bağlantılar'daki sayılar ve rozetler (4.3:1) 4.5:1'in biraz altındadır; arama kutusunun simgesi ve sonuç simgeleri turuncudur. TD9 Açık temada
+yalnız okunmayan öğeleri düzeltti; bunlar TV7 gereği bırakıldı. Tezhip'te hepsi düzgündür.
 
 ## 6. Güncel doğrulama snapshot’ı
 

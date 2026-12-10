@@ -189,6 +189,11 @@
     display: none;
 }
 
+/* Açık: the muted lines on the light paper (the theme has no --pisi-theme-text-muted; pisi-error.md §5n). */
+html[data-pisi-theme='light'] body .pisi-sync-muted {
+    color: var(--pisi-theme-muted);
+}
+
 /* Tezhip (docs/design-plan.md TD7): Settings → Senkron and the pairing window in the shared window frame
    (styles/58-workspaces-platform.css); fields get the 3:1 edge on the paper, the key warning is cinnabar. */
 :root[data-pisi-skin='tezhip'] body .pisi-sync-muted {
