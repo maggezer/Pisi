@@ -1,5 +1,17 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Tezhip Bases, sağ panel ve görev çalışma alanı (TD9)
+
+- Tezhip ve Tezhip gece'de Bases-lite'ın tablo ve kart görünümü, sağ panelin Özellikler, Zihin haritası, Etiketler, Bağlantılar ve Arama
+  sekmeleri, not araç çubuğunun altındaki özellik düzenleyicisi ve görev çalışma alanının bütün görünümleri (Liste, Kanban, Takvim, Zaman
+  çizelgesi, İlerleme) Tezhip'te: dolu kutular yerine ince çizgiler, Garamond başlıklar, lacivert seçim; turuncu ve mavi vurgular kalktı.
+- Masaüstü Tezhip tamamlandı: Tercihler'deki Tezhip kartlarında "Geliştiriliyor: bazı yüzeyler henüz…" notu artık yok.
+- Düzeltme: Açık temada Bases-lite'taki not bağlantıları, senkron eşleştirme penceresindeki açıklamalar, özellik silme düğmesi, Etiketler
+  sekmesindeki not adları ve "Görevler" başlığı, boş Bağlantılar bölümündeki "Kayıt yok", görev panelinin "Görev ekle" düğmesi ve kart
+  etiketleri beyaz zeminde okunmuyordu; artık okunuyor.
+- Düzeltme: Açık temada özellik satırının tür seçicisinde ok simgesi alan boyunca tekrarlanıyordu; artık tek.
+- Koyu görünüm değişmedi; Açık görünümde yalnız bu düzeltmeler var.
+
 ## 10-12-2026 — Masaüstü: Tezhip Sheet ve Paint (TD8)
 
 - Tezhip ve Tezhip gece'de Sheet kâğıt üstünde cetvelli bir defter gibi: ince çizgiler, Garamond sütun harfleri ve satır numaraları;

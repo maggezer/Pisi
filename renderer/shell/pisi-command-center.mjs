@@ -24,9 +24,9 @@ const PISI_APPLICATION_PAGE_LABELS = {
         light: 'Açık',
         lightDescription: 'Açık yüzeyler ve koyu metinlerle aydınlık Pisi paleti.',
         tezhip: 'Tezhip',
-        tezhipDescription: 'Kâğıt zemin, lacivert ve altın süs. Geliştiriliyor: bazı yüzeyler henüz açık temada.',
+        tezhipDescription: 'Kâğıt zemin, lacivert ve altın süs.',
         'tezhip-night': 'Tezhip gece',
-        'tezhip-nightDescription': 'Gece kâğıdı, açık lacivert ve altın süs. Geliştiriliyor: bazı yüzeyler henüz koyu temada.'
+        'tezhip-nightDescription': 'Gece kâğıdı, açık lacivert ve altın süs.'
     },
     eng: {
         settings: 'Settings',
@@ -40,9 +40,9 @@ const PISI_APPLICATION_PAGE_LABELS = {
         light: 'Light',
         lightDescription: 'A bright Pisi palette with light surfaces and dark text.',
         tezhip: 'Tezhip',
-        tezhipDescription: 'Paper ground with lapis and gold ornament. In progress: some surfaces still use the light theme.',
+        tezhipDescription: 'Paper ground with lapis and gold ornament.',
         'tezhip-night': 'Tezhip night',
-        'tezhip-nightDescription': 'Night paper with light lapis and gold ornament. In progress: some surfaces still use the dark theme.'
+        'tezhip-nightDescription': 'Night paper with light lapis and gold ornament.'
     }
 };
 

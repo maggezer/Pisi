@@ -2047,7 +2047,11 @@ html[data-pisi-theme='light'] .pisi-quick-add-error {
 
 :root[data-pisi-skin='tezhip'] body .pisi-base-table th {
     color: var(--pisi-theme-muted);
+    font-family: var(--pisi-font-display);
+    font-size: 14px;
+    font-variant: small-caps;
     font-weight: 600;
+    letter-spacing: 0.08em;
 }
 
 :root[data-pisi-skin='tezhip'] body .pisi-base-table th,
@@ -2075,6 +2079,199 @@ html[data-pisi-theme='light'] .pisi-quick-add-error {
 
 :root[data-pisi-skin='tezhip'] body .pisi-command-palette-item kbd {
     color: var(--pisi-theme-muted);
+}
+
+/* Tezhip Bases and node properties (docs/design-plan.md TD9): records sit on the page between thin lines
+   (no filled cards), names in Garamond, fields on the paper with a strong edge, the actions as quiet
+   lapis buttons and the menus as plain paper menus. Colours come only from the theme variables. */
+:root[data-pisi-skin='tezhip'] body .pisi-base-cards {
+    gap: 0 18px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-base-card {
+    padding: 10px 2px;
+    color: var(--pisi-theme-text);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-base-card .pisi-base-open {
+    justify-self: start;
+    font-family: var(--pisi-font-display);
+    font-size: 18px;
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-base-card small, .pisi-base-card div span) {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-properties-info-list {
+    gap: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-properties-info-row,
+:root[data-pisi-skin='tezhip'] body .pisi-properties-info-row[data-system='true'] {
+    gap: 3px;
+    padding: 9px 2px;
+    color: var(--pisi-theme-text);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-theme-border);
+    border-radius: 0;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-properties-info-row-heading > strong {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-properties-info-row[data-system='true'] .pisi-properties-info-row-heading > strong {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-properties-info-type {
+    color: var(--pisi-theme-muted);
+    font-size: 11px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-properties-info-value {
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-node-properties-drawer {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border-color: var(--pisi-theme-border);
+    box-shadow: none;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-properties-editor {
+    background: transparent;
+    border-color: transparent;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-title {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-row input,
+:root[data-pisi-skin='tezhip'] body .pisi-property-row select,
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-picker > summary {
+    color: var(--pisi-theme-text);
+    background-color: var(--pisi-theme-bg);
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-property-row select {
+    background-image: url('../assets/properties/chevron-down.svg');
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-row :is(input, select):focus {
+    border-color: var(--pisi-theme-accent);
+    outline: 1px solid var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-type-readonly {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-name-toggle,
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-picker > summary::after {
+    color: var(--pisi-theme-accent);
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-name-toggle:hover:not(:disabled),
+:root[data-pisi-skin='tezhip'] body .pisi-property-name-toggle:focus-visible {
+    background: var(--pisi-theme-selected);
+    outline-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-remove {
+    color: var(--pisi-theme-danger-text);
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-remove:hover {
+    background: var(--pisi-theme-hover);
+    border-color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-icon-button,
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-trigger {
+    color: var(--pisi-theme-accent);
+    background: transparent;
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-icon-button:hover:not(:disabled),
+:root[data-pisi-skin='tezhip'] body .pisi-property-icon-button:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-trigger:hover:not(:disabled),
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-trigger:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-trigger[aria-expanded='true'] {
+    color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-selected);
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-trigger:disabled {
+    color: var(--pisi-theme-muted);
+    border-style: dashed;
+    opacity: 1;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-menu,
+:root[data-pisi-skin='tezhip'] body .pisi-property-suggestions,
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-picker-menu {
+    color: var(--pisi-theme-text);
+    background: var(--pisi-theme-surface);
+    border-color: var(--pisi-theme-border);
+    border-radius: 6px;
+    box-shadow: 0 12px 32px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-option:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-option:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-property-suggestion:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-property-suggestion:focus-visible,
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-picker-option:hover {
+    background: var(--pisi-theme-hover);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-template-option > small {
+    color: var(--pisi-theme-muted);
+    background: transparent;
+    border: 1px solid var(--pisi-theme-border);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-suggestion > span,
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-picker-empty {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-picker[open] > summary {
+    border-color: var(--pisi-theme-accent);
+    box-shadow: 0 0 0 1px var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-property-node-picker-option[data-legacy='true'] > span {
+    color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body :is(.pisi-property-value-host, .pisi-property-node-picker-option) input[type='checkbox'] {
+    accent-color: var(--pisi-theme-accent);
 }
 
 /* ===== Source: styles/59-platform-system.css ===== */

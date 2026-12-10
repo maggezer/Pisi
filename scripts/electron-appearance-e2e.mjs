@@ -523,8 +523,8 @@ try {
     assert(cards[0].pressed === 'true' && cards.slice(1).every((card) => card.pressed === 'false'), 'Koyu is the pressed card', cards);
     assert(cards[2].title === 'Tezhip' && cards[3].title === 'Tezhip gece', 'Tezhip titles', cards);
     assert(
-        cards.slice(2).every((card) => /Geliştiriliyor/.test(card.description)),
-        'the Tezhip cards say they are in progress',
+        cards.slice(2).every((card) => card.description && !/Geliştiriliyor/.test(card.description)),
+        'the Tezhip cards no longer say they are in progress (TD9)',
         cards
     );
     assert(cards[2].preview.includes('tezhip') && cards[3].preview.includes('tezhip-night'), 'Tezhip previews', cards);
