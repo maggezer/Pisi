@@ -243,9 +243,8 @@ try {
 
     // ---- 5. Ctrl+click on [[Hedef]] in the title opens the note.
     {
-        // Hovering the row shows its empty chips, which narrows the title: in a narrow window
-        // (1024 px on Windows CI) the link moves to the next line. So the pointer moves onto the
-        // row first, as a user's does, and the link is measured after that layout.
+        // The pointer moves onto the row first, as a user's does, and the link is measured after
+        // that layout. (Hovering once showed the empty chips and moved the link, pisi-error.md §5i.)
         const measure = () =>
             run(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
                 const field = ${EDITOR}.querySelector('[data-pisi-task-title="${task.id}"]');

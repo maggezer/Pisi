@@ -79,12 +79,35 @@
     display: none;
 }
 
-.pisi-task-block:hover .pisi-task-chip-empty,
-.pisi-task-block:focus-within .pisi-task-chip-empty,
-.pisi-diary-task-row:hover .pisi-task-chip-empty,
-.pisi-diary-task-row:focus-within .pisi-task-chip-empty {
+/* An empty chip shows only after the "+" opens the row: showing it on hover narrowed the title under the pointer
+   (pisi-error.md §5i). The "+" itself always keeps its place and only fades in. */
+.pisi-task-chips-open .pisi-task-chip-empty {
     display: inline;
     opacity: 0.6;
+}
+
+.pisi-task-chips .pisi-task-chips-more {
+    flex: 0 0 auto;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted-text-color, #aaa);
+    font: inherit;
+    font-size: 0.82em;
+    cursor: pointer;
+    opacity: 0;
+}
+
+.pisi-task-block:is(:hover, :focus-within) .pisi-task-chips-more,
+.pisi-diary-task-row:is(:hover, :focus-within) .pisi-task-chips-more {
+    opacity: 0.6;
+}
+
+.pisi-task-chips-open .pisi-task-chips-more,
+.pisi-task-chips .pisi-task-chips-more:hover,
+.pisi-task-chips .pisi-task-chips-more:focus-visible {
+    opacity: 1;
 }
 
 .pisi-diary-task-info {

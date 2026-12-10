@@ -1286,6 +1286,7 @@
         "Bu nota ait {count} görev notta görünmüyor.": "{count} tasks that belong to this note are not shown in it.",
         "Sona ekle": "Add at the end",
         "Görev menüsü": "Task menu",
+        "Görev alanlarını göster": "Show task fields",
         "Notu aç": "Open note",
         "Tarihi değiştir": "Change date",
         "Bu günden kaldır": "Remove from this day",

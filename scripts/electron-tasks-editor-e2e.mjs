@@ -388,6 +388,44 @@ try {
     }
     await assertIntegrityClean(app, 'find and replace');
 
+    // Hovering a task row does not move its title: the empty chips stay hidden until the "+" opens the row
+    // (pisi-error.md §5i), and they close again when the pointer leaves it.
+    {
+        const hoverTaskId = (await editorBlocks()).find((block) => block.type === 'task').taskId;
+        const row = `${EDITOR}.querySelector('[data-pisi-task-title="${hoverTaskId}"]').closest('.pisi-task-block')`;
+        const state = () =>
+            run(`new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => {
+                const row = ${row};
+                const title = row.querySelector('[data-pisi-task-title]').getBoundingClientRect();
+                const more = row.querySelector('[data-pisi-task-chips-more]').getBoundingClientRect();
+                const empty = Array.from(row.querySelectorAll('.pisi-task-chip-empty'));
+                resolve({
+                    title: [title.left, title.top, title.width, title.height].map(Math.round).join(','),
+                    more: { x: more.left + more.width / 2, y: more.top + more.height / 2 },
+                    emptyCount: empty.length,
+                    emptyShown: empty.filter((chip) => getComputedStyle(chip).display !== 'none').length,
+                    open: row.classList.contains('pisi-task-chips-open')
+                });
+            })))`);
+        const mouse = (type, point, extra = {}) => app.cdp.request('Input.dispatchMouseEvent', { type, x: point.x, y: point.y, ...extra });
+        await run(`(${row}.scrollIntoView({ block: 'center' }), true)`);
+        await mouse('mouseMoved', { x: 2, y: 2 });
+        const before = await state();
+        assert(before.emptyCount > 0 && before.emptyShown === 0, 'empty chips are hidden at rest', before);
+        await mouse('mouseMoved', before.more);
+        const hovered = await state();
+        assert(hovered.title === before.title, 'hovering the row does not move its title', { before, hovered });
+        assert(hovered.emptyShown === 0, 'hovering the row does not show the empty chips', hovered);
+        await mouse('mousePressed', before.more, { button: 'left', clickCount: 1 });
+        await mouse('mouseReleased', before.more, { button: 'left', clickCount: 1 });
+        const opened = await state();
+        assert(opened.open && opened.emptyShown === opened.emptyCount, 'the "+" shows the empty chips', opened);
+        assert(Math.abs(opened.more.x - before.more.x) < 1, 'the "+" stays under the pointer', { before, opened });
+        await mouse('mouseMoved', { x: 2, y: 2 });
+        const left = await state();
+        assert(!left.open && left.emptyShown === 0, 'the empty chips close when the pointer leaves the row', left);
+    }
+
     // A chip opens its window; the date lands in tasks.json and the day's diary gets the task (§3.3).
     {
         const chipTaskId = (await editorBlocks()).find((block) => block.type === 'task').taskId;
