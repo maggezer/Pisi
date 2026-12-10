@@ -70,10 +70,30 @@ async function choose(id) {
     await waitUntil('appearance ' + id, () => run(`document.querySelector('.pisi-theme-option[data-theme="${id}"]').getAttribute('aria-pressed') === 'true'`));
 }
 
-// A test window may be behind other windows (Windows CI): it counts as in front, so the pet plays.
-async function bringToFront() {
+// A test window may be behind other windows and smaller than a desktop (Windows CI):
+// it counts as in front, so the pet plays, and is as large as a laptop screen.
+const LARGE = { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false };
+async function prepareWindow() {
+    await app.cdp.request('Emulation.setDeviceMetricsOverride', LARGE);
     await app.cdp.request('Emulation.setFocusEmulationEnabled', { enabled: true });
     await run("window.dispatchEvent(new Event('focus')), true");
+}
+
+/** Waits for the corner to be as `accept` wants; on a timeout the last state is in the error. */
+async function waitForCorner(label, accept, timeoutMs) {
+    let last = null;
+    try {
+        return await waitUntil(
+            label,
+            async () => {
+                last = await corner();
+                return accept(last) ? last : null;
+            },
+            timeoutMs
+        );
+    } catch (error) {
+        throw new Error(error.message + ' State: ' + json(last));
+    }
 }
 
 function assertCornerClear(state, label) {
@@ -88,16 +108,16 @@ function assertCornerClear(state, label) {
 try {
     await fs.mkdir(projectPath, { recursive: true });
     app = await pisi.launch(projectPath);
-    await bringToFront();
+    await prepareWindow();
 
     // 1. Koyu: no ruler, so no corner and no room kept.
-    let state = await waitUntil('the corner set up', () => corner().then((value) => (value.label ? value : null)));
+    let state = await waitForCorner('the corner set up', (value) => value.label);
     assert(!state.shown && state.appMode === '' && state.panelPadding === '12px', 'Koyu: no corner, the right panel as before', state);
 
     // 2. Tezhip: the corner at the right end of the day ruler, Pisi in it.
     await choose('tezhip');
     await run('window.closePisiCommandCenter()');
-    state = await waitUntil('the corner under Tezhip', () => corner().then((value) => (value.shown && value.state.playing ? value : null)));
+    state = await waitForCorner('the corner under Tezhip', (value) => value.shown && value.state.playing);
     assertCornerClear(state, 'Tezhip');
     assert(state.label === 'Pisi' && state.border === 'double', 'Tezhip: the corner is a button named Pisi with the double rule', state);
     assert(
@@ -116,7 +136,7 @@ try {
         (await run('window.Pisi.state.activeCenterTabId ?? document.querySelector(".center-tab.active")?.textContent ?? ""')) === before,
         'a click opens nothing'
     );
-    await waitUntil('happy over', () => corner().then((value) => value.animation !== 'happy'), 6000);
+    await waitForCorner('happy over', (value) => value.animation !== 'happy', 6000);
 
     // 4. Completing a task cheers Pisi; renaming one does not.
     const today = getPisiTodayIsoDate(new Date());
@@ -127,8 +147,8 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 400));
     assert((await corner()).animation !== 'happy', 'a new or renamed task does not cheer');
     await command('task.complete.v1', { taskId });
-    await waitUntil('happy after a completion', () => corner().then((value) => value.animation === 'happy'));
-    await waitUntil('happy over again', () => corner().then((value) => value.animation !== 'happy'), 6000);
+    await waitForCorner('happy after a completion', (value) => value.animation === 'happy');
+    await waitForCorner('happy over again', (value) => value.animation !== 'happy', 6000);
 
     // 5. Reduced motion: the frames stand still.
     await app.cdp.request('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -137,10 +157,10 @@ try {
 
     // 6. A small window: no corner, no room kept.
     await app.cdp.request('Emulation.setDeviceMetricsOverride', { width: 1180, height: 820, deviceScaleFactor: 1, mobile: false });
-    state = await waitUntil('no corner in a small window', () => corner().then((value) => (!value.shown && value.window.width === 1180 ? value : null)));
+    state = await waitForCorner('no corner in a small window', (value) => !value.shown && value.window.width === 1180);
     assert(state.appMode === '' && !state.state.playing, 'a small window: hidden and still', state);
-    await app.cdp.request('Emulation.clearDeviceMetricsOverride');
-    state = await waitUntil('the corner back', () => corner().then((value) => (value.shown ? value : null)));
+    await app.cdp.request('Emulation.setDeviceMetricsOverride', LARGE);
+    state = await waitForCorner('the corner back', (value) => value.shown);
     assertCornerClear(state, 'back in a large window');
 
     // 7. Preferences: off (no room kept), and on again; kept after a restart.
@@ -148,26 +168,26 @@ try {
     await waitUntil('the Pisi preference', () => run("Boolean(document.querySelector('#pisi-preference-pet button'))"));
     assert(await run("document.querySelector('#pisi-preference-pet button').getAttribute('aria-pressed') === 'true'"), 'Pisi is on by default');
     await click('#pisi-preference-pet button');
-    state = await waitUntil('no corner after turning it off', () => corner().then((value) => (!value.shown ? value : null)));
+    state = await waitForCorner('no corner after turning it off', (value) => !value.shown);
     assert(state.appMode === '' && state.panelPadding === '12px', 'off: the right panel takes its room back', state);
     assert((await run("localStorage.getItem('pisi.pet.v1')")) === 'off', 'the choice is stored on the device');
     await pisi.stop({ graceful: true });
     app = await pisi.launch(projectPath, { keepSettings: true });
-    await bringToFront();
+    await prepareWindow();
     await waitUntil('Tezhip after a restart', () => run("document.documentElement.dataset.pisiSkin === 'tezhip'"));
-    state = await waitUntil('the corner set up after a restart', () => corner().then((value) => (value.label ? value : null)));
+    state = await waitForCorner('the corner set up after a restart', (value) => value.label);
     assert(!state.shown, 'still off after a restart', state);
     await run("window.openPisiCommandCenter('preferences')");
     await waitUntil('the Pisi preference again', () => run("Boolean(document.querySelector('#pisi-preference-pet button'))"));
     await click('#pisi-preference-pet button');
     await run('window.closePisiCommandCenter()');
-    state = await waitUntil('the corner on again', () => corner().then((value) => (value.shown && value.state.playing ? value : null)));
+    state = await waitForCorner('the corner on again', (value) => value.shown && value.state.playing);
     assertCornerClear(state, 'on again');
 
     // 8. Back to Koyu: the day ruler goes and the corner with it.
     await choose('dark');
     await run('window.closePisiCommandCenter()');
-    state = await waitUntil('no corner under Koyu', () => corner().then((value) => (!value.shown ? value : null)));
+    state = await waitForCorner('no corner under Koyu', (value) => !value.shown);
     assert(state.appMode === '' && state.panelPadding === '12px', 'Koyu again: as before', state);
 
     await assertIntegrityClean(app, 'pet corner');
