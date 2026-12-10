@@ -396,6 +396,20 @@ altında kesilen 8 px düzeltildi. E2E `scripts/electron-day-ruler-e2e.mjs`.
 `shared/pet-model.mjs` ile masaüstü köşesi (168 px); sağ paneli, harita kontrollerini ve editör kaydırmasını örtmez; pencere dar ise gizlenir;
 Ayarlar'dan kapatılabilir.
 
+**Yapıldı (10-12-2026, tek PR):** köşe `renderer/shell/pisi-pet-corner.mjs`'tir (saf kurallar `pisi-pet-corner-core.mjs`). Pencerenin sağ
+alt köşesinde, gün cetvelinin sağ ucunda 168 px'lik çeyrek dairedir: kenarı altın çift çizgi, içi `surface-2`, arkada kemerli niş;
+ekran okuyucu için "Pisi" adlı bir düğmedir. Ne oynayacağına telefondaki gibi `shared/pet-model.mjs` karar verir; kare dizisi
+`assets/pet/`'tedir (docs'taki yer tutucunun kopyası), JSON'u çalışma anında okunur ve kareler CSS `steps()` ile oynar, yani sözleşmeye
+uyan yeni bir görsel kod istemez (TV9). Tıklayınca `happy` oynar, hiçbir yere götürmez (K8); bu pencerede tamamlanan görev de sevindirir
+(senkronla gelen ve yeni ya da yeniden adlandırılan görev sevindirmez). Pencerede bir tıklama ya da tuş uyuyan Pisi'yi uyandırır. Pencere
+görünmezken ya da başka uygulama öndeyken zamanlayıcı kurmaz ve kareler durur; hareket azaltmada tek kare durur (TV5). **Kararlar:**
+köşe gün cetvelinin parçasıdır, cetvel yokken (Koyu ve Açık'ta kullanıcı açmadıkça) köşe de yoktur, böylece TV7 kendiliğinden korunur.
+Örtmeme kuralı yer ayırarak sağlanır: köşe açıkken sağ panel altta köşe kadar boşluk bırakır (liste ve takvim köşenin üstünde biter),
+cetvel sağda köşe kadar boşluk bırakır; harita ve editör sağ panelin solunda bittiği için köşeye hiç değmez. Pencere 1280 × 700'den
+küçükse (iki hafta, "Bugün" ve "Takvimi aç" köşenin yanına sığmaz ya da sağ panelin listesine yer kalmaz) köşe gizlenir ve boşluk
+kalkar. Tercihler → Görünüm'de "Gün cetveli"nin altında "Pisi'yi göster" (varsayılan açık; cihaz ayarı `pisi.pet.v1`, projeye
+yazılmaz, TV1). E2E `scripts/electron-pet-corner-e2e.mjs`.
+
 ---
 
 ## 5. Kapsam dışı

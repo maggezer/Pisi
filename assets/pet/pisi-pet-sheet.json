@@ -1,0 +1,37 @@
+{
+    "frameWidth": 56,
+    "frameHeight": 58,
+    "displayScale": 2,
+    "animations": {
+        "idle": {
+            "row": 0,
+            "frames": 4,
+            "frameDurationMs": 260,
+            "loop": true
+        },
+        "blink": {
+            "row": 1,
+            "frames": 4,
+            "frameDurationMs": 90,
+            "loop": true
+        },
+        "tail": {
+            "row": 2,
+            "frames": 4,
+            "frameDurationMs": 170,
+            "loop": true
+        },
+        "sleep": {
+            "row": 3,
+            "frames": 4,
+            "frameDurationMs": 480,
+            "loop": true
+        },
+        "happy": {
+            "row": 4,
+            "frames": 4,
+            "frameDurationMs": 180,
+            "loop": true
+        }
+    }
+}

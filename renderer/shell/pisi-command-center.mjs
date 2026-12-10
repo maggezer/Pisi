@@ -230,17 +230,23 @@ function makePisiThemeOption(theme, label, description, activeTheme, onSelect) {
 }
 
 /** The day ruler under the window (TD5): on with Tezhip until the user chooses; here it can be turned on or off under every appearance. */
-function makePisiDayRulerPreferenceRow() {
+/**
+ * A Preferences row that shows or hides a part of the window ("Shown" /
+ * "Hidden"). `isShown` reads the state now, `setShown` stores the choice and
+ * returns the new state; the row follows the appearance while it is open,
+ * since Tezhip decides while the user has not chosen.
+ */
+function makePisiPreferenceToggleRow({ id, className, label: labelText, description: descriptionText, isShown, setShown }) {
     const row = document.createElement('div');
-    row.id = 'pisi-preference-day-ruler';
-    row.className = 'pisi-preference-toggle-row pisi-day-ruler-preference';
+    row.id = id;
+    row.className = `pisi-preference-toggle-row pisi-preference-show-row ${className}`;
     const copy = document.createElement('span');
-    copy.className = 'pisi-day-ruler-preference-copy';
+    copy.className = 'pisi-preference-show-copy';
     const label = document.createElement('span');
     label.className = 'pisi-preference-toggle-label';
-    label.textContent = pisiCommandTranslate('Gün cetveli');
+    label.textContent = labelText;
     const description = document.createElement('small');
-    description.textContent = pisiCommandTranslate('Pencerenin altında iki hafta; güne tıklayınca o günün günlüğü açılır.');
+    description.textContent = descriptionText;
     copy.append(label, description);
     const button = document.createElement('button');
     button.type = 'button';
@@ -251,13 +257,34 @@ function makePisiDayRulerPreferenceRow() {
         button.setAttribute('aria-pressed', shown ? 'true' : 'false');
         button.classList.toggle('active', shown);
     };
-    sync(getPisiDayRulerShown());
-    button.addEventListener('click', () => sync(setPisiDayRulerPreference(!getPisiDayRulerShown())));
-    // Choosing an appearance changes the ruler while the user has not chosen.
-    const onTheme = () => (row.isConnected ? sync(getPisiDayRulerShown()) : document.removeEventListener('pisi:theme-changed', onTheme));
+    sync(isShown());
+    button.addEventListener('click', () => sync(setShown(!isShown())));
+    const onTheme = () => (row.isConnected ? sync(isShown()) : document.removeEventListener('pisi:theme-changed', onTheme));
     document.addEventListener('pisi:theme-changed', onTheme);
     row.append(copy, button);
     return row;
+}
+
+function makePisiDayRulerPreferenceRow() {
+    return makePisiPreferenceToggleRow({
+        id: 'pisi-preference-day-ruler',
+        className: 'pisi-day-ruler-preference',
+        label: pisiCommandTranslate('Gün cetveli'),
+        description: pisiCommandTranslate('Pencerenin altında iki hafta; güne tıklayınca o günün günlüğü açılır.'),
+        isShown: () => getPisiDayRulerShown(),
+        setShown: (shown) => setPisiDayRulerPreference(shown)
+    });
+}
+
+function makePisiPetPreferenceRow() {
+    return makePisiPreferenceToggleRow({
+        id: 'pisi-preference-pet',
+        className: 'pisi-pet-preference',
+        label: pisiCommandTranslate("Pisi'yi göster"),
+        description: pisiCommandTranslate('Gün cetvelinin sağ ucunda, kendi köşesinde; tıklayınca sevinir.'),
+        isShown: () => getPisiPetCornerWanted(),
+        setShown: (shown) => setPisiPetCornerPreference(shown)
+    });
 }
 
 function renderPisiSettingsPage(container) {
@@ -321,7 +348,7 @@ function renderPisiPreferencesPage(container) {
         )
     );
 
-    page.append(heading, appearanceHeading, options, makePisiDayRulerPreferenceRow());
+    page.append(heading, appearanceHeading, options, makePisiDayRulerPreferenceRow(), makePisiPetPreferenceRow());
     renderPisiCustomizationPreferences(page);
     container.appendChild(page);
 }

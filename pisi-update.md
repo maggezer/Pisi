@@ -1,5 +1,13 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Pisi'nin köşesi (TD6)
+
+- Tezhip'te pencerenin sağ alt köşesinde, gün cetvelinin ucunda Pisi duruyor. Ara sıra göz kırpıp kuyruk sallıyor, beş dakika
+  dokunulmazsa uyuyor; tıklayınca ya da bir görevi tamamlayınca seviniyor. Hiçbir yere götürmüyor.
+- Köşe hiçbir şeyi örtmüyor: açıkken sağ panel ve gün cetveli ona yer bırakıyor. Pencere küçükse (1280 × 700'den az) köşe gizleniyor.
+- Pencere arka plandayken Pisi duruyor; sistemde hareket azaltma açıksa tek karede kalıyor.
+- Ayarlar → Tercihler → Görünüm'deki "Pisi'yi göster" ile kapatılabiliyor. Gün cetveli kapalıyken (Koyu ve Açık'ta varsayılan) köşe de yok.
+
 ## 09-12-2026 — Masaüstü: alt gün cetveli (TD5)
 
 - Pencerenin altında iki haftalık gün cetveli var: bir güne tıklayınca o günün günlüğü açılır. Açık görevi olan gün çizgiyle, geçmişte
