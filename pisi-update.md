@@ -1,5 +1,13 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Sürüm 0.76.8 hazırlığı
+
+- Sürüm 0.76.8: `package.json`, `mobile/package.json` ve iki `package-lock.json`; sürüm notları `docs/releases/v0.76.8.md`.
+  0.73.0'dan sonra 38 değişiklik var (Tezhip fazları ayrı ayrı, fazların içindeki düzeltmeler ve yazı renginin üç kısmı ayrı sayıldı;
+  yalnız belge olan Tezhip planı TZ0 sayılmadı); liste sürüm notlarında.
+- `npm run audit` temiz; `npm --prefix mobile run audit` orta ve üstü bulgu vermiyor (yalnız düşük dereceli bir `minimatch` bildirimi
+  var, eşiğin altında).
+
 ## 10-12-2026 — Masaüstü: Türkçe arayüzde "node" ve "map" yerine "not" ve "harita"
 
 - Türkçe arayüzdeki düğmeler, menüler, araç ipuçları, boş durum metinleri ve iletiler artık "not" ve "harita" diyor (ör. "Notu sil",
