@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 10-12-2026 — Masaüstü: Tezhip pencereler (TD7)
+
+- Tezhip ve Tezhip gece'de açılan bütün pencereler aynı görünümde: Görev ekle, görev ayrıntısı, komut paleti, global arama, çalışma merkezi
+  (Ayarlar, Tercihler…), Bases-lite, sürüm geçmişi, dışa aktarma, proje ekleme ve cihaz eşleştirme. Kâğıt zemin, üst kenarda altın çift çizgi,
+  Garamond başlık; içeride kutular yerine ince çizgiler.
+- Ana düğme (Kaydet, Görevi ekle, Projeyi denetle…) koyu mürekkep renkli yuvarlak düğme, gece görünümünde lacivert. Seçili sekme, seçili sonuç
+  ve odak halkası lacivert; turuncu ve mavi vurgular kalktı. Silme ve geri yükleme gibi düğmeler zencefre kırmızısı.
+- Bases-lite'taki not bağlantıları ve geçmişteki "Bu sürümü geri yükle" düğmesi Tezhip'te artık okunuyor.
+- Düzeltme: görev ayrıntısı penceresi, "Yer" listesinde uzun bir not adı olunca yana kayıyordu; artık bütün görünümlerde kaymıyor.
+- Düzeltme: Tercihler'de "Editor commands", "LaTeX support", ".. commands", açıklamaları, "On/Off" ve "Add badge" Türkçe arayüzde İngilizceydi;
+  artık "Editör komutları", "LaTeX desteği", ".. komutları", "Etkin/Kapalı" ve "Rozet ekle".
+- Koyu ve Açık görünüm, bu iki düzeltme dışında değişmedi.
+
 ## 10-12-2026 — Masaüstü: Pisi'nin köşesi (TD6)
 
 - Tezhip'te pencerenin sağ alt köşesinde, gün cetvelinin ucunda Pisi duruyor. Ara sıra göz kırpıp kuyruk sallıyor, beş dakika

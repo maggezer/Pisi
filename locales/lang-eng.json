@@ -1444,6 +1444,13 @@
         "Açık belgeler kaydedilemedi; proje eklenmedi.": "The open documents could not be saved; nothing was added.",
         "Yedek alınıyor ve proje ekleniyor…": "Taking a backup and adding the project…",
         "Proje ekleniyor…": "Adding the project…",
-        "Proje ekleme": "Adding a project"
+        "Proje ekleme": "Adding a project",
+        "Editör komutları": "Editor commands",
+        "LaTeX desteği": "LaTeX support",
+        "Biçimlendirme, bloklar ve LaTeX dahil genişletilmiş / ve .. komutlarını açar. Yapılacak ve yapıldı her zaman kullanılabilir.": "Enable extended / and .. commands including formatting, blocks and LaTeX. Todo and done stay available.",
+        ".. komutları": ".. commands",
+        "Editör komutları için / yerine .. da yazılabilir.": "Allow .. as an alternative to / for editor commands.",
+        "Etkin": "On",
+        "Kapalı": "Off"
     }
 }

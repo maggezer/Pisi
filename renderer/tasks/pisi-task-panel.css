@@ -520,6 +520,8 @@
 
 .pisi-task-detail-field {
     display: grid;
+    /* One shrinkable column: a long option (the "Yer" list names notes by path) must not widen the window. */
+    grid-template-columns: minmax(0, 1fr);
     gap: 4px;
 }
 
@@ -538,6 +540,7 @@
 
 .pisi-task-detail-field input,
 .pisi-task-detail-field select {
+    min-width: 0;
     min-height: 28px;
     padding: 3px 6px;
     border: 1px solid var(--border-color, #555);
@@ -756,4 +759,42 @@
 :root[data-pisi-skin='tezhip'] .pisi-task-card :focus-visible,
 :root[data-pisi-skin='tezhip'] .pisi-task-toolbar :focus-visible {
     outline-color: var(--pisi-theme-accent);
+}
+
+/* Tezhip (docs/design-plan.md TD7): the detail window is the Quick Add frame (styles/58-workspaces-platform.css);
+   its fields get the 3:1 edge on the paper and the delete button is cinnabar. */
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-label,
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-hint {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-field input,
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-field select {
+    border-color: var(--pisi-theme-border-strong);
+    border-radius: 4px;
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-task-detail-field :is(input, select) {
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-field input:focus,
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-field select:focus {
+    border-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-chip {
+    border-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-chip-remove,
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-completion-remove {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-detail-delete {
+    color: var(--pisi-theme-danger-text);
+    border-color: var(--pisi-theme-danger-text);
 }

@@ -12,7 +12,7 @@ const badgeText = {
     tr: {
         title: 'Badges',
         description: 'Mapteki node property değerlerini küçük badge olarak göster.',
-        add: 'Add badge',
+        add: 'Rozet ekle',
         text: 'Metin',
         number: 'Sayı',
         multiselect: 'Etiket',

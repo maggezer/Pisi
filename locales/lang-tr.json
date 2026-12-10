@@ -1444,6 +1444,13 @@
         "Açık belgeler kaydedilemedi; proje eklenmedi.": "Açık belgeler kaydedilemedi; proje eklenmedi.",
         "Yedek alınıyor ve proje ekleniyor…": "Yedek alınıyor ve proje ekleniyor…",
         "Proje ekleniyor…": "Proje ekleniyor…",
-        "Proje ekleme": "Proje ekleme"
+        "Proje ekleme": "Proje ekleme",
+        "Editör komutları": "Editör komutları",
+        "LaTeX desteği": "LaTeX desteği",
+        "Biçimlendirme, bloklar ve LaTeX dahil genişletilmiş / ve .. komutlarını açar. Yapılacak ve yapıldı her zaman kullanılabilir.": "Biçimlendirme, bloklar ve LaTeX dahil genişletilmiş / ve .. komutlarını açar. Yapılacak ve yapıldı her zaman kullanılabilir.",
+        ".. komutları": ".. komutları",
+        "Editör komutları için / yerine .. da yazılabilir.": "Editör komutları için / yerine .. da yazılabilir.",
+        "Etkin": "Etkin",
+        "Kapalı": "Kapalı"
     }
 }

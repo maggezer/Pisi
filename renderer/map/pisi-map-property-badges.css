@@ -236,3 +236,9 @@ html[data-pisi-theme='light'] .pisi-badge-picker {
 html[data-pisi-theme='light'] .pisi-badge-preference-item strong {
     color: #30353b;
 }
+
+/* Tezhip (docs/design-plan.md TD7): the hint reads at 4.5:1 on the paper. */
+:root[data-pisi-skin='tezhip'] body .pisi-badge-picker-empty,
+:root[data-pisi-skin='tezhip'] body .pisi-badge-preference-empty {
+    color: var(--pisi-theme-muted);
+}
