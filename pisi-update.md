@@ -1,5 +1,20 @@
 # PISI Güncelleme Takip Dosyası
 
+## 11-12-2026 — Masaüstü: Proje bütünlüğü raporu sade Türkçe; belgeler güncel duruma getirildi
+
+- Düzeltme (`pisi-error.md` §5a'nın kalanı): Ayarlar → Proje bütünlüğü raporundaki ilişki, belge, harita, özellik, Çöp Kutusu
+  ve yarım kalan yazma bulgularının iletileri ve onarım açıklamaları artık sade Türkçe ("not", "harita", "özellik", "Çöp Kutusu";
+  önce "Canonical relationship store", "Map node referansı", "Trash manifest", "atomic mutation" gibi karışık metinlerdi). Bulgu kodları,
+  önem dereceleri ve onarımlar değişmedi. Türkçe `[PISI]` geliştirici günlüklerindeki "node"/"map" de "not"/"harita" oldu.
+- Test: kaynak metni regex'le arayan bir sınama (`tests/project-integrity-contract.test.js`) davranış testine çevrildi
+  (`tests/project-integrity-recovery.test.mjs`: yarım kalan ve tamamlanmış mutation günlüğü "İncele" sınıfında kalır, güvenli onarıma girmez,
+  denetim günlüğe dokunmaz).
+- Belgeler: `pisi-error.md` §1 ve §2 son yayının (v0.76.8) iş günlüklerine göre yeniden yazıldı (yayın hattı çalışıyor; paketler imzasız,
+  güncelleme adresi yok, Store paketi atlanıyor); §6 snapshot'ı bugünün sayılarıyla yenilendi; çözülmüş §4, §5, §5a, §5i, §5n, §5o, §5p
+  §7'ye "eski" olarak taşındı; yeni bulgu §5q (İngilizce arayüzde bulgular Türkçe). `docs/sync-qa.md` ve `docs/mobile-qa.md` sonuç
+  satırları gerçek işaret durumunu söylüyor; `docs/mobile-plan.md` M10'a MVP'den sonra eklenen işaretsiz maddeler, `docs/sync-plan.md`'ye
+  §5d'nin kapandığı yazıldı.
+
 ## 11-12-2026 — Masaüstü: Haritada uzaklaştırınca notlar arası bağlantı yeniden kurulabiliyor
 
 - Düzeltme: Harita %60'ın altına uzaklaştırılınca ya da "Yalnız başlıklar" görünümü açıkken bir notun bağlantı portundan sürüklenen

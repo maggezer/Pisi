@@ -100,7 +100,7 @@ export async function flushActiveMapCameraSave() {
 
         return Boolean(result?.ok);
     } catch (error) {
-        console.error('[PISI] Map kamerası kaydedilemedi:', error);
+        console.error('[PISI] Harita kamerası kaydedilemedi:', error);
         return false;
     }
 }

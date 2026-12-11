@@ -526,7 +526,7 @@ Her faz: amaç → yapılacaklar → kabul kriterleri. Madde kimlikleri PR'larda
 
 **Kabul:** kontrol listesindeki tüm maddeler işaretli olur. §5'te açık madde kalmaz.
 
-**Durum:** kabul edildi (16-11-2026). Kullanıcı `docs/mobile-qa.md` §4 cihaz kabul listesini telefonunda uyguladı; bütün maddeler geçti ve işaretlendi. Böylece MVP (M0–M10) tamamlandı.
+**Durum:** kabul edildi (16-11-2026). Kullanıcı `docs/mobile-qa.md` §4 cihaz kabul listesini telefonunda uyguladı; bütün maddeler geçti ve işaretlendi. Böylece MVP (M0–M10) tamamlandı. MVP'den sonra listeye eklenen maddeler (Tezhip, senkron, hatırlatma bildirimleri; 11-12-2026'da 32 madde) henüz cihazda uygulanmadı; bkz. `docs/mobile-qa.md` §4.
 
 ---
 

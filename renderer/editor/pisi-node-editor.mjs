@@ -841,7 +841,7 @@ async function performCurrentCenterNodeEditorSave(node, options = {}) {
         refreshPisiTagsPanelSoon();
         return activeCenterNode !== node || Number(node.revision || 0) === saveRevision;
     } catch (error) {
-        console.error('[PISI] Center node editor kaydetme hatası:', error);
+        console.error('[PISI] Ortadaki not editörü kaydedilemedi:', error);
         pisiNotifyNoteSaveError('Not kaydedilirken hata oluştu.', node?.path, error?.message);
         return false;
     } finally {

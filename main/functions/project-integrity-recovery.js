@@ -24,12 +24,12 @@ function auditTrash(projectFolder, context) {
                     domain: 'trash',
                     path: shared.relativePath(projectFolder, itemPath),
                     entityId: entry.name,
-                    message: `Trash manifest okunamıyor: ${result.error}`
+                    message: `Çöp Kutusu öğesinin kaydı (manifest) okunamıyor: ${result.error}`
                 },
                 {
                     safety: 'manual',
                     action: 'inspect-trash-item',
-                    description: 'Payloadı silmeden önce manifest ve payloadı manuel inceleyin; invalid Trash item otomatik temizlenmez.'
+                    description: 'Bir şey silmeden önce öğenin kaydını ve dosyasını elle inceleyin; geçersiz Çöp Kutusu öğesi kendiliğinden temizlenmez.'
                 }
             );
             continue;
@@ -49,12 +49,12 @@ function auditTrash(projectFolder, context) {
                         domain: 'trash',
                         path: shared.relativePath(projectFolder, itemPath),
                         entityId: manifest.id,
-                        message: `Trash restore destination duplicate/geçersiz: ${originalPath || '?'}`
+                        message: `Çöp Kutusu’ndaki geri yükleme hedefi yinelenmiş ya da geçersiz: ${originalPath || '?'}`
                     },
                     {
                         safety: 'manual',
                         action: 'repair-trash-manifest',
-                        description: 'Duplicate destination kayıtlarını payload ile eşleştirerek manuel düzeltin.'
+                        description: 'Yinelenen geri yükleme hedeflerini öğelerin dosyalarıyla eşleştirerek elle düzeltin.'
                     }
                 );
             }
@@ -73,12 +73,12 @@ function auditTrash(projectFolder, context) {
                         domain: 'trash',
                         path: shared.relativePath(projectFolder, itemPath),
                         entityId: manifest.id,
-                        message: `Trash payload bulunamadı veya item dışına çıkıyor: ${payloadPath || '?'}`
+                        message: `Çöp Kutusu öğesinin dosyası bulunamadı ya da öğenin klasörü dışını gösteriyor: ${payloadPath || '?'}`
                     },
                     {
                         safety: 'manual',
                         action: 'recover-trash-payload',
-                        description: 'Trash item’i silmeden önce kayıp payloadı yedeklerden kurtarın.'
+                        description: 'Çöp Kutusu öğesini silmeden önce kayıp dosyayı yedekten geri getirin.'
                     }
                 );
             }
@@ -99,12 +99,12 @@ function auditTrash(projectFolder, context) {
                             domain: 'trash',
                             path: shared.relativePath(projectFolder, itemPath),
                             entityId: manifest.id,
-                            message: `Trash manifest ${kind} identity listesi geçersiz/duplicate: ${String(id)}`
+                            message: `Çöp Kutusu kaydındaki ${kind === 'map' ? 'harita' : 'not'} kimlikleri geçersiz ya da yinelenmiş: ${String(id)}`
                         },
                         {
                             safety: 'manual',
                             action: 'repair-trash-identities',
-                            description: 'Manifest identity listesini payload içindeki gerçek Pisi metadata ile doğrulayın.'
+                            description: 'Kayıttaki kimlik listesini öğenin dosyalarındaki Pisi bilgisiyle karşılaştırın.'
                         }
                     );
                 }
@@ -135,12 +135,12 @@ function auditAtomic(projectFolder, context) {
                     domain: 'recovery',
                     path: shared.relativePath(projectFolder, directoryPath),
                     entityId: entry.name,
-                    message: `Atomic mutation journal okunamıyor: ${error.message}`
+                    message: `Bir yazma işleminin günlüğü (mutation journal) okunamıyor: ${error.message}`
                 },
                 {
                     safety: 'manual',
                     action: 'inspect-atomic-journal',
-                    description: 'Journal/snapshot verisini silmeden önce manuel inceleyin; recovery güvenli karar veremiyor.'
+                    description: 'Günlüğü ve anlık görüntüleri silmeden önce elle inceleyin; kurtarma güvenli bir karar veremiyor.'
                 }
             );
             continue;
@@ -155,12 +155,12 @@ function auditAtomic(projectFolder, context) {
                     domain: 'recovery',
                     path: shared.relativePath(projectFolder, directoryPath),
                     entityId: manifest.id,
-                    message: 'Committed atomic journal cleanup bekliyor.'
+                    message: 'Tamamlanmış bir yazma işleminin günlüğü temizlenmeyi bekliyor.'
                 },
                 {
                     safety: 'review',
                     action: 'retry-atomic-recovery',
-                    description: 'Project Integrity bulk repairinin dışında, recovery gate üzerinden committed cleanup’ı yeniden deneyin.'
+                    description: 'Projeyi yeniden açın: açılıştaki kurtarma adımı temizliği yeniden dener.'
                 }
             );
         } else if (manifest.phase === 'rollback-failed') {
@@ -172,12 +172,12 @@ function auditAtomic(projectFolder, context) {
                     domain: 'recovery',
                     path: shared.relativePath(projectFolder, directoryPath),
                     entityId: manifest.id,
-                    message: `Atomic rollback başarısız kalmış: ${(manifest.rollbackErrors || []).join(' | ') || 'detay yok'}`
+                    message: `Yarım kalan bir yazma işlemi geri alınamadı: ${(manifest.rollbackErrors || []).join(' | ') || 'detay yok'}`
                 },
                 {
                     safety: 'manual',
                     action: 'inspect-atomic-journal',
-                    description: 'Snapshotları doğrulayıp recovery işlemini journal bütünlüğü incelendikten sonra tekrar çalıştırın.'
+                    description: 'Anlık görüntüleri ve günlüğü inceledikten sonra kurtarmayı yeniden çalıştırın.'
                 }
             );
         } else {
@@ -189,12 +189,12 @@ function auditAtomic(projectFolder, context) {
                     domain: 'recovery',
                     path: shared.relativePath(projectFolder, directoryPath),
                     entityId: manifest.id,
-                    message: `Tamamlanmamış atomic mutation bulundu: ${String(manifest.phase || '?')}`
+                    message: `Tamamlanmamış bir yazma işlemi bulundu: ${String(manifest.phase || '?')}`
                 },
                 {
                     safety: 'review',
                     action: 'retry-atomic-recovery',
-                    description: 'Project Integrity transaction’ı içine nested recovery sokmadan startup/domain recovery gate’ini yeniden çalıştırın.'
+                    description: 'Projeyi yeniden açın: açılıştaki kurtarma adımı yarım kalan işlemi tamamlar ya da geri alır.'
                 }
             );
         }

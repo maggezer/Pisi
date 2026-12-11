@@ -55,7 +55,7 @@ Pisi Mobil'in kendisi [`docs/mobile-plan.md`](mobile-plan.md) ile geliştirildi;
 - Pisi Mobil `Directory.Data/projects/default/` altında masaüstüyle aynı biçimde bir proje tutar (`docs/mobile-plan.md` §3.3).
 - Bütün yazmalar `mobile/src/data/project-writer.mjs` içindeki `ProjectWriter`'dan geçer: tek kuyruk, değişmeyen dosya yazılmaz, atomik yazma, her yazmadan sonra `fileChanged(key)`. Bugün diske senkron metadata'sı yazılmaz.
 - Mobil not silmez, yeniden adlandırmaz, görev silmez (V9). Haritalar salt okunurdur. Not içinde yalnız paragraf, başlık 1–3 ve madde blokları düzenlenir; geri kalanı bayt bayt korunur (V8).
-- Kaynağı not bloğu olan görevde mobil yalnız `tasks.json`'daki durumu değiştirir; nottaki işaret eski kalır (`pisi-error.md` §5d). Senkron bu riski gerçek hâle getirir (bkz. S3 adım 7).
+- (Plan yazıldığında) kaynağı not bloğu olan görevde mobil yalnız `tasks.json`'daki durumu değiştiriyor, nottaki işaret eski kalıyordu (eski `pisi-error.md` §5d). Bu risk görev sisteminin yeniden kurulmasıyla kalktı: not artık yalnız görev kimliğini taşır (G2) ve telefon sürüm 2 görevlerle çalışır; §5d G8'de kapandı (`docs/task-plan.md`).
 
 ### 1.3 Verilmiş kararlar
 
@@ -586,7 +586,7 @@ Aşağıdakiler bu planın ilk sürümüne girmez. Her biri ayrı bir karar ve p
 - Proje paylaşımı (birden çok kullanıcı), web arayüzü, sunucuda arama.
 - iOS.
 - Telefonda kaydedilen eklerin temizlenmesi ve depolama yönetimi.
-- `pisi-error.md` §5d'nin kalıcı çözümü (mobilin görev bloğu işaretini güncellemesi). Bu planda yalnız SV13 ve S1 adım 6 vardır.
+- Mobilin görev bloğu işaretini güncellemesi (eski `pisi-error.md` §5d): artık gerekmez; görev planında çözüldü (not yalnız görev kimliğini taşır, G2; telefon sürüm 2 görevlerle çalışır, G8).
 
 ---
 
