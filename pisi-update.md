@@ -1,5 +1,28 @@
 # PISI Güncelleme Takip Dosyası
 
+## 11-12-2026 — Masaüstü: Arama yeni notu buluyor; import sırasında çöken test dosyası artık geçmiş sayılmıyor
+
+- Düzeltme (`pisi-error.md` §5h'nin arama maddesi): "Yeni not" düğmesiyle oluşan not, arama dizini yeniden kurulana kadar
+  aranamıyordu. Sebep daha genişti: dosya izleyicisi Pisi'nin kendi yazmalarını bilerek bırakır, bu yüzden Pisi'nin oluşturduğu,
+  kaydettiği, yeniden adlandırdığı ya da sildiği hiçbir not arama dizinine ulaşmıyordu (kapanmış notun yeni içeriği de
+  bulunmuyordu). Artık ana süreç kendi yazdığı notları ve haritaları ayrı bir kanalla bildirir (`project:internal-files-changed`;
+  `path-security.js` `onPisiInternalFileChange`, süzgeç `project-watcher-core.js` `selectPisiWrittenDocumentPaths`: proje
+  dışı, gizli klasörler, Çöp Kutusu, geçici dosyalar ve aramanın zaten taramadığı günlük klasörü gitmez); arama dizini yalnız o belgeleri yeniden okur (baştan kurmaz).
+  Dizin henüz kurulmamışsa hiçbir şey yapılmaz.
+- Düzeltme: arama dizini baştan kurulurken `.pisi` klasörüne de iniyordu; silinen notlar Çöp Kutusu'ndaki kopyalarıyla aramada
+  çıkıyordu. Tarama artık Explorer gibi `.pisi` ve `.pisi-history` klasörlerini atlar.
+- Düzeltme (`pisi-error.md` §5g): `main/functions/logger.js` süreç düzeyindeki `uncaughtException`/`unhandledRejection`
+  yakalayıcılarını yalnız gerçek Electron ana sürecinde kurar. Testlerde (düz Node) kurulmaz; masaüstü modüllerini yükleyen bir
+  test dosyası import sırasında çökerse `node --test` artık onu geçti saymaz, başarısız sayar.
+- Test: `tests/test-runner-import-crash.test.mjs` logger'ı yükleyip import sırasında çöken bir test dosyasını `node --test` ile
+  çalıştırır ve sürecin başarısız bittiğini denetler (düzeltme olmadan düşer); `tests/logger-process.test.mjs` yakalayıcıların düz
+  Node'da kurulmadığını sınar. `tests/search-internal-writes.test.mjs` bildirilecek yolların kuralını ve iç yazma dinleyicisini sınar.
+  Yeni Electron E2E `scripts/electron-search-new-note-e2e.mjs` (`test:e2e`'de): "Yeni not" ile oluşan not dizine delta ile girer,
+  Explorer'dan adı verilip içeriği yazılıp kapatılınca başlığı ve içeriği arama penceresinden bulunur, silinince sonuçlardan çıkar
+  (düzeltme olmadan düşer).
+- Yeni bulgu: `pisi-error.md` §5r (Linux'ta not yeniden adlandırılınca izleyici yan klasörü dış değişiklik sanıyor, dizin gereksiz
+  yere baştan kuruluyor).
+
 ## 11-12-2026 — Masaüstü: Proje bütünlüğü raporu sade Türkçe; belgeler güncel duruma getirildi
 
 - Düzeltme (`pisi-error.md` §5a'nın kalanı): Ayarlar → Proje bütünlüğü raporundaki ilişki, belge, harita, özellik, Çöp Kutusu

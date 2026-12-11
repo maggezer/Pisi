@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import * as fs from 'node:fs';
 import * as fsPromises from 'node:fs/promises';
 import { modules, registerMainModule } from '../module-registry.js';
-import { createPisiProjectWatcher, shouldUsePisiRecursiveWatch } from './project-watcher-core.js';
+import { createPisiProjectWatcher, selectPisiWrittenDocumentPaths, shouldUsePisiRecursiveWatch } from './project-watcher-core.js';
 
 function findParentMapPathForNode(nodePath, nodeInfo = null) {
     const nodeDir = path.dirname(nodePath);
@@ -516,6 +516,33 @@ function handlePisiProjectWatchEvent(eventType, changedPath, directoryPath) {
     if (!isInternalChange) notifyProjectChanged(eventType || 'filesystem', changedPath);
 }
 
+// Pisi's own writes of notes and maps go to the renderer on their own channel, so the
+// search index can update just those documents (the watcher above drops them).
+const PISI_INTERNAL_WRITE_NOTIFY_MS = 250;
+const pendingPisiInternalWrites = new Set();
+let pisiInternalWriteTimer = null;
+let pisiInternalWriteSubscribed = false;
+
+function queuePisiInternalWrites(filePaths) {
+    const written = selectPisiWrittenDocumentPaths(activeProjectFolder, filePaths, { isExcludedFolder: isPisiManagedDiaryFolder });
+    if (!written.length || !mainWindow || mainWindow.isDestroyed()) return;
+    written.forEach((filePath) => pendingPisiInternalWrites.add(filePath));
+    if (pisiInternalWriteTimer) return;
+    pisiInternalWriteTimer = setTimeout(() => {
+        pisiInternalWriteTimer = null;
+        const changedPaths = Array.from(pendingPisiInternalWrites);
+        pendingPisiInternalWrites.clear();
+        if (!changedPaths.length || !mainWindow || mainWindow.isDestroyed()) return;
+        mainWindow.webContents.send('project:internal-files-changed', { folderPath: activeProjectFolder, changedPaths });
+    }, PISI_INTERNAL_WRITE_NOTIFY_MS);
+}
+
+function subscribePisiInternalWrites() {
+    if (pisiInternalWriteSubscribed) return;
+    pisiInternalWriteSubscribed = true;
+    onPisiInternalFileChange(queuePisiInternalWrites);
+}
+
 /**
  * Starts watching the project: one recursive watcher on macOS and Windows, one
  * per directory on Linux (set up asynchronously; rescans limited to the
@@ -523,6 +550,7 @@ function handlePisiProjectWatchEvent(eventType, changedPath, directoryPath) {
  */
 async function syncProjectWatchers(folderPath) {
     if (!folderPath || !fs.existsSync(folderPath)) return null;
+    subscribePisiInternalWrites();
     activePisiProjectWatcher?.close();
     const watcher = createPisiProjectWatcher({
         root: folderPath,

@@ -243,52 +243,18 @@ test('watcher PISI kaydını dış değişiklikten dosya imzasıyla ayırır', (
         fs.rmSync(folder, { recursive: true, force: true });
     });
 
-    const functionNames = [
-        'normalizePathForCompare',
-        'isSameOrInsidePath',
-        'getInternalFileChangeSignature',
-        'pruneExpiredInternalFileChanges',
-        'markInternalDirectoryChange',
-        'hasRecentInternalDirectoryChange',
-        'markInternalFileChange',
-        'sealInternalFileChange',
-        'isRecentInternalFileChange',
-        'hasRecentInternalFileChangeInside'
-    ];
-    const source = `
-        const recentInternalFileChanges = new Map();
-        const recentInternalDirectoryChanges = new Map();
-        const PISI_INTERNAL_CHANGE_TTL_MS = 6000;
-        const PISI_INTERNAL_DIRECTORY_GRACE_MS = 1200;
-        ${functionNames.map((name) => extractFunction(mainSource, name)).join('\n')}
-        globalThis.watcherApi = {
-            markInternalFileChange,
-            sealInternalFileChange,
-            isRecentInternalFileChange,
-            hasRecentInternalFileChangeInside,
-            hasRecentInternalDirectoryChange
-        };
-    `;
-    const context = {
-        Date,
-        fs,
-        Map,
-        path,
-        process
-    };
-    vm.createContext(context);
-    vm.runInContext(source, context);
+    const watcherApi = mainModules['main.pathSecurity'];
 
-    context.watcherApi.markInternalFileChange(filePath);
+    watcherApi.markInternalFileChange(filePath);
     fs.writeFileSync(filePath, 'PISI kaydı', 'utf8');
-    context.watcherApi.sealInternalFileChange(filePath);
+    watcherApi.sealInternalFileChange(filePath);
 
-    assert.equal(context.watcherApi.isRecentInternalFileChange(filePath), true);
-    assert.equal(context.watcherApi.hasRecentInternalFileChangeInside(folder), true);
-    assert.equal(context.watcherApi.hasRecentInternalDirectoryChange(folder), true);
+    assert.equal(watcherApi.isRecentInternalFileChange(filePath), true);
+    assert.equal(watcherApi.hasRecentInternalFileChangeInside(folder), true);
+    assert.equal(watcherApi.hasRecentInternalDirectoryChange(folder), true);
 
     fs.writeFileSync(filePath, 'PISI dışındaki daha yeni ve farklı kayıt', 'utf8');
 
-    assert.equal(context.watcherApi.isRecentInternalFileChange(filePath), false);
-    assert.equal(context.watcherApi.hasRecentInternalFileChangeInside(folder), false);
+    assert.equal(watcherApi.isRecentInternalFileChange(filePath), false);
+    assert.equal(watcherApi.hasRecentInternalFileChangeInside(folder), false);
 });

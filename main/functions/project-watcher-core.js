@@ -24,6 +24,34 @@ export function shouldUsePisiRecursiveWatch(platform = process.platform) {
     return platform === 'darwin' || platform === 'win32';
 }
 
+/**
+ * The notes and maps among the paths Pisi itself wrote, for the renderer's search index
+ * (the watcher drops Pisi's own writes, so without this a new or saved note is not searchable
+ * until the index is rebuilt; pisi-error.md §5h). Paths outside the project, in hidden folders
+ * (history, trash, journals) and temporary files are left out, as are folders `isExcludedFolder(absolutePath)`
+ * names (the managed diary folder: the search, like the Explorer, does not list it).
+ */
+export function selectPisiWrittenDocumentPaths(root, filePaths = [], { isExcludedFolder = () => false } = {}) {
+    if (!root) return [];
+    const base = path.resolve(String(root));
+    const output = [];
+    const seen = new Set();
+    for (const value of Array.isArray(filePaths) ? filePaths : []) {
+        if (!value) continue;
+        const absolute = path.resolve(String(value));
+        if (!/\.(?:node|map)$/i.test(absolute) || seen.has(absolute)) continue;
+        const relative = path.relative(base, absolute);
+        if (!relative || path.isAbsolute(relative)) continue;
+        const parts = relative.split(/[\\/]+/).filter(Boolean);
+        if (parts.some((part) => part.startsWith('.')) || isPisiWatchIgnoredPath(relative)) continue;
+        const folders = parts.slice(0, -1).map((_part, index) => path.join(base, ...parts.slice(0, index + 1)));
+        if (folders.some((folder) => isExcludedFolder(folder))) continue;
+        seen.add(absolute);
+        output.push(absolute);
+    }
+    return output;
+}
+
 const PISI_WATCH_BATCH = 200;
 const yieldToEventLoop = () => new Promise((resolve) => globalThis.setImmediate(resolve));
 

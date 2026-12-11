@@ -88,6 +88,14 @@ function handlePisiProcessFailure(kind, error) {
     if (kind === 'uncaughtException') modules['main.crashHandling']?.handlePisiFatalError?.(error);
 }
 
+// Only the real Electron main process takes over uncaught errors. Under plain
+// Node (the unit tests load main modules with a stubbed `electron`) the handlers
+// would swallow an import-time crash: the process would exit 0 and `node --test`
+// would count a file whose tests never ran as passed (pisi-error.md §5g).
+function shouldInstallPisiProcessHandlers(versions = process.versions) {
+    return typeof versions?.electron === 'string' && versions.electron.length > 0;
+}
+
 function installPisiProcessHandlers() {
     process.on('uncaughtException', (error) => handlePisiProcessFailure('uncaughtException', error));
     process.on('unhandledRejection', (reason) => handlePisiProcessFailure('unhandledRejection', reason));
@@ -95,7 +103,7 @@ function installPisiProcessHandlers() {
 
 function installPisiLogger() {
     installPisiConsoleForwarding();
-    installPisiProcessHandlers();
+    if (shouldInstallPisiProcessHandlers()) installPisiProcessHandlers();
     ipcMain.on(PISI_RENDERER_REPORT_CHANNEL, handlePisiRendererReport);
     logPisiEvent('info', 'app', `Pisi ${app.getVersion()} başladı`, null, {
         electron: process.versions.electron || '',
@@ -108,10 +116,11 @@ const moduleApi = {
     logPisiEvent,
     getPisiLogDirectory,
     handlePisiRendererReport,
+    installPisiProcessHandlers,
     installPisiLogger
 };
 
 registerMainModule('main.logger', moduleApi);
 installPisiLogger();
 
-export { getPisiLogDirectory, logPisiEvent };
+export { getPisiLogDirectory, installPisiProcessHandlers, logPisiEvent, shouldInstallPisiProcessHandlers };

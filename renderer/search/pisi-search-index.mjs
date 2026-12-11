@@ -423,6 +423,11 @@ function cachePisiSearchDocument(rawNode, documentRecord) {
     });
 }
 
+function isPisiInternalSearchFolder(item) {
+    const name = String(item?.name || getPisiSearchFileName(item?.fullPath)).toLowerCase();
+    return name === '.pisi' || name === '.pisi-history';
+}
+
 async function scanPisiSearchFolder(folderPath, context) {
     const result = await window.pisiProject?.listFolder?.(folderPath);
     if (!result?.ok || !Array.isArray(result.items)) {
@@ -434,6 +439,8 @@ async function scanPisiSearchFolder(folderPath, context) {
     for (const item of result.items) {
         if (context.generation !== pisiSearchIndexGeneration) return;
         if (item?.isDirectory) {
+            // Pisi's own folders (trash, journals, history) are not notes: the Explorer hides them too.
+            if (isPisiInternalSearchFolder(item)) continue;
             await scanPisiSearchFolder(item.fullPath, context);
             continue;
         }
@@ -728,23 +735,39 @@ function getPisiSearchCacheStats() {
     };
 }
 
+/**
+ * Brings the index up to date with changed project paths: only the named notes and maps
+ * are read again (a scoped delta) when the index is built, otherwise it is rebuilt.
+ * `internal` paths are Pisi's own writes (a new, saved, renamed or deleted note); an index
+ * that was never built has nothing to update then (pisi-error.md §5h).
+ */
+function handlePisiSearchChangedPaths(paths, options = {}) {
+    const internal = options.internal === true;
+    const classification = classifyPisiSearchChangedPaths(Array.isArray(paths) ? paths.filter(Boolean) : []);
+    if (classification.mode === 'ignore') return null;
+    if (internal && !pisiSearchIndexCache && !pisiSearchBuildPromise) return null;
+    const reason = internal ? 'internal' : 'filesystem';
+    if (classification.mode === 'rebuild') {
+        invalidatePisiSearchIndex(reason, classification.uniquePaths);
+        return null;
+    }
+    if (!pisiSearchIndexCache || pisiSearchBuildPromise) {
+        invalidatePisiSearchIndex(`${reason}-base-not-ready`, classification.uniquePaths);
+        return null;
+    }
+    return pisiSearchFilesystemDeltaController.queue(classification);
+}
+
 function bindPisiSearchIndexInvalidation() {
     if (pisiSearchFileSystemUnsubscribe) return;
     pisiSearchFileSystemUnsubscribe =
         window.pisiProject?.onFileSystemChanged?.((payload = {}) => {
-            const paths = Array.isArray(payload.changedPaths) ? payload.changedPaths.filter(Boolean) : [];
-            const classification = classifyPisiSearchChangedPaths(paths);
-            if (classification.mode === 'ignore') return;
-            if (classification.mode === 'rebuild') {
-                invalidatePisiSearchIndex('filesystem', classification.uniquePaths);
-                return;
-            }
-            if (!pisiSearchIndexCache || pisiSearchBuildPromise) {
-                invalidatePisiSearchIndex('filesystem-base-not-ready', classification.uniquePaths);
-                return;
-            }
-            void pisiSearchFilesystemDeltaController.queue(classification);
+            void handlePisiSearchChangedPaths(payload.changedPaths);
         }) || null;
+    window.pisiProject?.onInternalFilesChanged?.((payload = {}) => {
+        if (payload.folderPath && pisiSearchPathKey(payload.folderPath) !== pisiSearchPathKey(window.currentProjectFolder)) return;
+        void handlePisiSearchChangedPaths(payload.changedPaths, { internal: true });
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
