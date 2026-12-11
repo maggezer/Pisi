@@ -1,5 +1,14 @@
 # PISI Güncelleme Takip Dosyası
 
+## 11-12-2026 — Masaüstü: Haritada uzaklaştırınca notlar arası bağlantı yeniden kurulabiliyor
+
+- Düzeltme: Harita %60'ın altına uzaklaştırılınca ya da "Yalnız başlıklar" görünümü açıkken bir notun bağlantı portundan sürüklenen
+  bağlantı öteki notta port göstermiyor, bağlantı kurulamıyordu: bu kartlarda portlar yalnız kart odaktayken görünüyordu. Artık fare
+  üstüne gelen kartın portları her yakınlaştırmada görünür; bağlantı kartın gövdesine bırakılınca da kurulur ve bırakılan noktaya en yakın
+  port seçilir (uzaklaştırınca port birkaç piksel kalıyordu).
+- Test: `scripts/electron-map-editing-e2e.mjs` başlık kartlarında fareyle porttan porta ve kart gövdesine sürüklenen iki bağlantıyı
+  sınar (düzeltme olmadan düşer).
+
 ## 10-12-2026 — Sürüm 0.76.8 hazırlığı
 
 - Sürüm 0.76.8: `package.json`, `mobile/package.json` ve iki `package-lock.json`; sürüm notları `docs/releases/v0.76.8.md`.

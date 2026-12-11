@@ -541,7 +541,9 @@
 
 /* Zoom tiers (pisi-map-viewport-core.mjs): from 0.6 down to 0.3, or with
    "titles only", cards keep only their title; below 0.3 the far layer canvas
-   draws the map (pisi-map-far-layer.mjs). */
+   draws the map (pisi-map-far-layer.mjs). Ports stay hidden only on cards
+   that are neither focused nor under the pointer, so a connection can still
+   be dragged from one card to another. */
 #map-far-layer {
     position: absolute;
     left: 0;
@@ -556,7 +558,7 @@
 
 #map-canvas[data-zoom-tier='title'] .map-node-box .map-node-preview,
 #map-canvas[data-zoom-tier='title'] .map-node-box .map-node-btn,
-#map-canvas[data-zoom-tier='title'] .map-node-box:not(:focus-within) .map-port {
+#map-canvas[data-zoom-tier='title'] .map-node-box:not(:focus-within):not(:hover) .map-port {
     display: none;
 }
 
