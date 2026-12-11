@@ -19,7 +19,8 @@ const PISI_E2E_CHROMIUM_FLAGS = [
 // them with Mod+Enter; arrow keys move focus to the neighbour with a spoken
 // label; Mod+C / Mod+V into another map adds references without creating
 // notes; Mod+Alt+V adds exactly one copied note; pinch zoom and long press
-// work through touch events.
+// work through touch events; zoomed out to title cards, a connection dragged
+// with the mouse reaches the other card's port or its body.
 
 const require = createRequire(import.meta.url);
 const electronPath = /** @type {string} */ (require('electron'));
@@ -359,9 +360,64 @@ try {
     await waitUntil('long press menu', () => cdp.evaluate("Boolean(document.getElementById('pisi-map-context-menu'))"));
     await cdp.request('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
     void secondMap;
+    await shortcut(cdp, 'Escape', 'Escape', 27, 0);
+
+    // 7. Zoomed out (title cards), a connection is dragged with the mouse: the
+    // target card shows its ports under the pointer, and dropping on a card's
+    // body connects to its nearest port.
+    await createMap(cdp);
+    const nodeC = await dblclickCanvas(cdp, 160, 140);
+    const nodeD = await dblclickCanvas(cdp, 560, 380);
+    const nodeE = await dblclickCanvas(cdp, 160, 520);
+    await sleep(400);
+    await cdp.evaluate('document.activeElement?.blur?.()');
+    await cdp.evaluate(
+        "(() => { const r = document.getElementById('map-canvas').getBoundingClientRect(); for (let i = 0; i < 8; i += 1) window.zoomMapAtClientPoint(r.left, r.top, -1); })()"
+    );
+    await waitUntil('title zoom tier', () => cdp.evaluate("document.getElementById('map-canvas').dataset.zoomTier === 'title'"));
+    const mouse = (type, point, buttons = 1) =>
+        cdp.request('Input.dispatchMouseEvent', {
+            type,
+            x: point.x,
+            y: point.y,
+            button: buttons ? 'left' : 'none',
+            buttons,
+            clickCount: type === 'mouseMoved' ? 0 : 1
+        });
+    const center = (id) =>
+        cdp.evaluate(
+            `(() => { const r = document.querySelector('.map-node-box[data-node-id="${id}"]').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`
+        );
+    const port = (id, side) =>
+        cdp.evaluate(
+            `(() => { const el = document.querySelector('.map-node-box[data-node-id="${id}"] .map-port.${side}'); const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, shown: getComputedStyle(el).display !== 'none' && r.width > 0 }; })()`
+        );
+    async function dragConnection(sourceId, to) {
+        await mouse('mouseMoved', await center(sourceId), 0);
+        const from = await waitUntil('source port shown on hover', () => port(sourceId, 'right').then((point) => (point.shown ? point : null)));
+        await mouse('mouseMoved', from, 0);
+        await mouse('mousePressed', from);
+        const target = await to();
+        for (let step = 1; step <= 8; step += 1) {
+            await mouse('mouseMoved', { x: from.x + ((target.x - from.x) * step) / 8, y: from.y + ((target.y - from.y) * step) / 8 });
+        }
+        return target;
+    }
+    await dragConnection(nodeC, () => center(nodeD));
+    const targetPort = await waitUntil('target port shown while dragging', () => port(nodeD, 'left').then((point) => (point.shown ? point : null)));
+    await mouse('mouseMoved', targetPort);
+    await mouse('mouseReleased', targetPort);
+    await waitUntil('dragged connection to a port', () =>
+        cdp.evaluate(`(window.activeMapEdges || []).some((edge) => edge.sourceId === '${nodeC}' && edge.targetId === '${nodeD}' && edge.targetPort === 'left')`)
+    );
+    const bodyTarget = await dragConnection(nodeC, () => center(nodeE));
+    await mouse('mouseReleased', bodyTarget);
+    await waitUntil('dropped connection on a card body', () =>
+        cdp.evaluate(`(window.activeMapEdges || []).some((edge) => edge.sourceId === '${nodeC}' && edge.targetId === '${nodeE}' && edge.targetPort)`)
+    );
 
     console.log(
-        '[E2E] Map editing passed: align is one step and persists after reopening, Mod+Enter connect, arrow focus with label, Mod+V adds references without new notes, Mod+Alt+V adds one copy and undoes in one step, pinch zoom and long press.'
+        '[E2E] Map editing passed: align is one step and persists after reopening, Mod+Enter connect, arrow focus with label, Mod+V adds references without new notes, Mod+Alt+V adds one copy and undoes in one step, pinch zoom and long press, mouse-dragged connections on title cards.'
     );
 } finally {
     await stop(cdp);

@@ -59,11 +59,28 @@ window.addEventListener('mousemove', (event) => {
     }
 });
 
+// Dropping a connection on a card's body picks its nearest port: when the map
+// is zoomed out a port is only a few pixels wide.
+function getNearestMapPortOfBox(box, event) {
+    if (!box || box === currentConnectionDrag?.sourceBox) return null;
+    const point = getMousePointInCanvas(event);
+    let nearest = null;
+    let nearestDistance = Infinity;
+    box.querySelectorAll('.map-port[data-port]').forEach((portEl) => {
+        const distance = getDistance(getPortPoint(box, portEl.dataset.port), point);
+        if (distance < nearestDistance) {
+            nearest = portEl;
+            nearestDistance = distance;
+        }
+    });
+    return nearest;
+}
+
 // From renderer/pisi-map-connections.js:924
 window.addEventListener('mouseup', async (event) => {
     if (!currentConnectionDrag) return;
 
-    const targetPortEl = event.target.closest?.('.map-port');
+    const targetPortEl = event.target.closest?.('.map-port') || getNearestMapPortOfBox(event.target.closest?.('.map-node-box'), event);
     const sourcePortEl = currentConnectionDrag.sourceBox.querySelector(`.map-port.${currentConnectionDrag.sourcePort}`);
 
     sourcePortEl?.classList.remove('connecting-source');
