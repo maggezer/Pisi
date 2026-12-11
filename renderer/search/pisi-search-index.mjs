@@ -7,6 +7,8 @@ let pisiSearchIndexCache = null;
 let pisiSearchBuildPromise = null;
 let pisiSearchIndexGeneration = 0;
 let pisiSearchFileSystemUnsubscribe = null;
+// Notes and maps Pisi itself wrote since the index was built; read again only when the index is asked for.
+const pisiSearchPendingWrites = new Set();
 const pisiSearchDocumentCache = new Map();
 
 function getPisiSearchMetadataSignature(rawNode = {}) {
@@ -607,6 +609,9 @@ async function ensurePisiSearchIndex(options = {}) {
     if (!projectFolder) return null;
     const projectKey = pisiSearchPathKey(projectFolder);
 
+    if (!options.force && pisiSearchIndexCache?.projectKey === projectKey && pisiSearchPendingWrites.size) {
+        await applyPisiSearchPendingWrites();
+    }
     if (!options.force && pisiSearchIndexCache?.projectKey === projectKey) {
         return pisiSearchIndexCache;
     }
@@ -647,6 +652,7 @@ function invalidatePisiSearchIndex(reason = 'filesystem', changedPaths = []) {
             }
         }
     }
+    pisiSearchPendingWrites.clear();
     pisiSearchIndexGeneration += 1;
     pisiSearchIndexCache = null;
     pisiSearchBuildPromise = null;
@@ -738,15 +744,10 @@ function getPisiSearchCacheStats() {
 /**
  * Brings the index up to date with changed project paths: only the named notes and maps
  * are read again (a scoped delta) when the index is built, otherwise it is rebuilt.
- * `internal` paths are Pisi's own writes (a new, saved, renamed or deleted note); an index
- * that was never built has nothing to update then (pisi-error.md §5h).
  */
-function handlePisiSearchChangedPaths(paths, options = {}) {
-    const internal = options.internal === true;
+function handlePisiSearchChangedPaths(paths, reason = 'filesystem') {
     const classification = classifyPisiSearchChangedPaths(Array.isArray(paths) ? paths.filter(Boolean) : []);
     if (classification.mode === 'ignore') return null;
-    if (internal && !pisiSearchIndexCache && !pisiSearchBuildPromise) return null;
-    const reason = internal ? 'internal' : 'filesystem';
     if (classification.mode === 'rebuild') {
         invalidatePisiSearchIndex(reason, classification.uniquePaths);
         return null;
@@ -758,6 +759,27 @@ function handlePisiSearchChangedPaths(paths, options = {}) {
     return pisiSearchFilesystemDeltaController.queue(classification);
 }
 
+/**
+ * Pisi's own writes (a new, saved, renamed or deleted note; pisi-error.md §5h) are only noted
+ * here and read when the index is next asked for, so saving while typing reads nothing.
+ * An index that was never built has nothing to update; one being built starts again.
+ */
+function notePisiSearchInternalWrites(paths) {
+    if (classifyPisiSearchChangedPaths(Array.isArray(paths) ? paths.filter(Boolean) : []).mode === 'ignore') return;
+    if (pisiSearchBuildPromise) {
+        invalidatePisiSearchIndex('internal-base-not-ready', paths);
+        return;
+    }
+    if (!pisiSearchIndexCache) return;
+    paths.filter(Boolean).forEach((value) => pisiSearchPendingWrites.add(String(value)));
+}
+
+function applyPisiSearchPendingWrites() {
+    const paths = Array.from(pisiSearchPendingWrites);
+    pisiSearchPendingWrites.clear();
+    return handlePisiSearchChangedPaths(paths, 'internal');
+}
+
 function bindPisiSearchIndexInvalidation() {
     if (pisiSearchFileSystemUnsubscribe) return;
     pisiSearchFileSystemUnsubscribe =
@@ -766,7 +788,7 @@ function bindPisiSearchIndexInvalidation() {
         }) || null;
     window.pisiProject?.onInternalFilesChanged?.((payload = {}) => {
         if (payload.folderPath && pisiSearchPathKey(payload.folderPath) !== pisiSearchPathKey(window.currentProjectFolder)) return;
-        void handlePisiSearchChangedPaths(payload.changedPaths, { internal: true });
+        notePisiSearchInternalWrites(Array.isArray(payload.changedPaths) ? payload.changedPaths : []);
     });
 }
 

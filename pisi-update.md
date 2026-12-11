@@ -7,7 +7,9 @@
   kaydettiği, yeniden adlandırdığı ya da sildiği hiçbir not arama dizinine ulaşmıyordu (kapanmış notun yeni içeriği de
   bulunmuyordu). Artık ana süreç kendi yazdığı notları ve haritaları ayrı bir kanalla bildirir (`project:internal-files-changed`;
   `path-security.js` `onPisiInternalFileChange`, süzgeç `project-watcher-core.js` `selectPisiWrittenDocumentPaths`: proje
-  dışı, gizli klasörler, Çöp Kutusu, geçici dosyalar ve aramanın zaten taramadığı günlük klasörü gitmez); arama dizini yalnız o belgeleri yeniden okur (baştan kurmaz).
+  dışı, gizli klasörler, Çöp Kutusu, geçici dosyalar ve aramanın zaten taramadığı günlük klasörü gitmez);
+  arama dizini bu yolları not eder ve yalnız o belgeleri, dizin bir sonraki
+  istendiğinde yeniden okur (baştan kurmaz; kayıt sırasında arka planda okuma olmaz, görev başlığı yazmak yine hiçbir notu okumaz).
   Dizin henüz kurulmamışsa hiçbir şey yapılmaz.
 - Düzeltme: arama dizini baştan kurulurken `.pisi` klasörüne de iniyordu; silinen notlar Çöp Kutusu'ndaki kopyalarıyla aramada
   çıkıyordu. Tarama artık Explorer gibi `.pisi` ve `.pisi-history` klasörlerini atlar.

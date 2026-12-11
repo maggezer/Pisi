@@ -30,6 +30,10 @@ export function shouldUsePisiRecursiveWatch(platform = process.platform) {
  * until the index is rebuilt; pisi-error.md §5h). Paths outside the project, in hidden folders
  * (history, trash, journals) and temporary files are left out, as are folders `isExcludedFolder(absolutePath)`
  * names (the managed diary folder: the search, like the Explorer, does not list it).
+ * @param {string | null | undefined} root
+ * @param {unknown[]} [filePaths]
+ * @param {{ isExcludedFolder?: (folderPath: string) => boolean }} [options]
+ * @returns {string[]}
  */
 export function selectPisiWrittenDocumentPaths(root, filePaths = [], { isExcludedFolder = () => false } = {}) {
     if (!root) return [];
