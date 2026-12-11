@@ -114,7 +114,7 @@ Telefonda Pisi'nin şu an tuttuğu veriler §4'te "kenara konacak". Telefonda ö
 
 Cihaz: · Android sürümü: · APK sürüm kodu: · Masaüstü işletim sistemi: · Masaüstü commit: · Sunucu PHP / MariaDB: · Tarih:
 
-**Sonuç:** henüz uygulanmadı.
+**Sonuç:** kısmen uygulandı. 11-12-2026'da 92 maddenin 36'sı işaretli: §2 (sunucu), §3 (alan açma), §4 (QR ile eşleştirme, bir madde açık), §5 (ilk indirme) ve §6–§7'nin bir kısmı. §8–§15 (açık not, çakışma kopyası, silme ve yeniden adlandırma, ekler, arka plan, cihaz iptali, kapanış denetimi, pil ve veri) uygulanmadı.
 
 ## 2. Sunucu
 

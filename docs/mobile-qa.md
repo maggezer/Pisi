@@ -87,6 +87,8 @@ Cihaz: bildirilmedi · Android sürümü: bildirilmedi · APK sürüm kodu (Ayar
 
 **Sonuç:** liste 16-11-2026'da kullanıcının telefonunda uygulandı ve bütün maddeler geçti. M10 ve MVP (M0–M10) kabul edildi (`docs/mobile-plan.md` M10).
 
+MVP kabulünden sonra eklenen maddeler işaretsizdir ve ayrıca uygulanacaktır (11-12-2026'da 32 madde): Tezhip ekranları (TM1–TM5), gün cetveli ve Pisi'nin köşesi, Türkçe klavye, gezinme düğmeleri ve ikon, telefonda eşleştirme ve senkron (S5, PB4) ve hatırlatma bildirimleri.
+
 ### Açılış ve sekmeler
 
 - [x] Uygulamayı son uygulamalardan kapatıp yeniden açın: Pisi ekranı bugünün tarihiyle gelir.

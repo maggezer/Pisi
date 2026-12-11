@@ -37,33 +37,32 @@ Production için dışarıdan sağlanması gerekenler ihtiyaca göre şunlardır
 - Linux checksum signature kullanıcıya güven zinciri olarak sunulacaksa public
   OpenPGP verification key.
 
-Bu değerlerin GitHub Secrets/Variables tarafında gerçekten tanımlı olup olmadığı
-kaynak kodundan güvenilir biçimde çıkarılamaz; doküman bunları “kod eksik”
-olarak değil, **production environment bağımlılığı** olarak sınıflandırır.
+Bunlar “kod eksik” değil, **production environment bağımlılığı**dır. Son
+yayının (`v0.76.8`, 10-12-2026) iş günlükleri hiçbirinin tanımlı olmadığını
+gösteriyor: Windows EXE'leri imzasız ("No Windows code-signing identity
+configured"), macOS DMG imzasız ve notarize edilmemiş (`mac.identity=null`),
+güncelleme adresi yok ("No update feed configured"; doğrudan güncelleyici
+`direct-unconfigured` kalır), Store paketi (`store-package`) atlanıyor.
 
 ## 2. Tagged release / Store hattının end-to-end kanıtı
 
-**[Orta · release validation]** Cross-platform Packaging Smoke son
-package-related `main` çalışmasında Windows, macOS ve Linux paket setlerini
-başarıyla doğrulamıştır. Windows smoke gerçek `windows-latest` runner’da
-NSIS x64/ARM64 ve Portable x64/ARM64 olmak üzere dört EXE üretmiş; dosyaların
-varlığı, boyutu ve PE `MZ` imzası doğrulanmıştır.
+**[Orta · release validation · kısmen kanıtlandı (11-12-2026)]** Etiketli yayın
+hattı uçtan uca çalışıyor: `v0.71.7`, `v0.73.0` ve `v0.76.8` etiketleri
+`release.yml`'i başarıyla çalıştırdı; GitHub'da bugün `v0.73.0` ve `v0.76.8`
+**ön sürüm** (prerelease) olarak durur (eski `v0.11.0` yayını artık yok). Yayın sayfasında Setup x64, Portable x64, universal DMG,
+x64 AppImage ve Android APK vardır (`scripts/release-assets.mjs`); öteki
+dosyalar ve `latest.json` çalışmanın `pisi-extra-files` artifact'ındadır.
 
-GitHub'da 20 Ağustos 2026 tarihli **v0.11.0 Beta** yayını vardır; dört Windows
-EXE ve checksum dosyası içerir. Bu eski yayın, güncel cross-platform release ve
-Store workflow'larının uçtan uca çalıştığını kanıtlamaz. “Hiç release yok”
-şeklindeki önceki ifade yanlıştı.
+Açık kalanlar:
 
-Güncel kod için **0.11.1** sürümü ve `docs/releases/v0.11.1.md` hazırlanmıştır.
-P2.2 şu iki sonuç gözlenene kadar açık kalır:
+1. Paketler imzasızdır ve güncelleme adresi yoktur (§1). Kimlikler
+   tanımlanınca ilk imzalı yayın ve imzalı `latest.json` ayrıca gözlenmelidir.
+2. Microsoft Store: `store-msix.yml` her etikette çalışır ama Partner Center
+   kimliği olmadığı için `store-package` işi atlanır; atlanmış iş başarı kanıtı
+   sayılmaz. Gerçek kimlikle MSIX bundle/upload ve Store submission
+   gözlenene kadar bu madde açık kalır.
 
-1. `v0.11.1` tag → güncel Windows/macOS/Linux paketleri ve `latest.json` →
-   GitHub beta release; artifact/checksum sonucu doğrulanmış olmalı,
-2. gerçek Partner Center identity → MSIX bundle/upload → Store submission;
-   atlanmış Store job'ı başarı kanıtı sayılmaz.
-
-Eski `v0.11.0` tag'i taşınmamalı ve yayımlanmış dosyalar değiştirilmemelidir.
-Store kimlikleri ve yayın credentials'ının varlığı kaynak kodundan belirlenemez.
+Yayımlanmış etiketler taşınmamalı ve yayımlanmış dosyalar değiştirilmemelidir.
 
 ## 3. Bilinçli update davranışları
 
@@ -76,60 +75,6 @@ Bunlar bug değil, dağıtım kanalına göre kasıtlı sınırlardır:
   durumunda pasiftir.
 - Portable build self-update yapmaz.
 - Development ve diğer distribution modlarında direct updater devre dışıdır.
-
-## 4. Pisi Sync proje yeniden yüklemesiyle açık notu kapatıyor ve metin kaybettiriyordu
-
-**[Yüksek · sync/editor · çözüldü; eski kod kaldırıldı (S7, 18-11-2026)]** Eski klasör
-tabanlı senkron (`renderer/sync/pisi-sync-settings.mjs`) her senkrondan sonra
-`window.loadProject()` çağırıyordu. `loadProject` bekleyen 800 ms'lik autosave
-zamanlayıcısını iptal edip açık notu, sekmeleri, modalı ve haritayı kapatıyordu: not
-yazımdan ~7 sn sonra kapanıyor, 60 sn'lik tetikleyici yazmanın ilk 800 ms'ine denk gelirse
-metin kayboluyordu.
-
-**Çözüm:**
-
-- 05-11-2026: eski senkron `PISI_LEGACY_SYNC_ENABLED = false` ile kapatıldı. `loadProject`,
-  yüzeyleri kapatmadan önce `flushPisiPendingSaves()` ile bekleyen kayıtları yazar; aynı proje
-  yeniden yüklenirken sekmeler, aktif not ve imleç korunur (`renderer/tree/pisi-project-reload.mjs`).
-  Bu davranışın E2E'si artık `scripts/electron-project-reload-e2e.mjs`'tir.
-- 17-11-2026 (S3): yeni eşleştirme sistemi senkron turunda `loadProject` çağırmaz; açık notta
-  yalnız değişen bloklar yerinde değişir, imleç, kaydırma ve sekmeler korunur, kaydedilmemiş
-  değişikliği olan belge o turda ertelenir (`scripts/electron-sync-client-e2e.mjs`).
-- 18-11-2026 (S7): eski kod (`sync-core.js`, `sync-domain.js`, `sync-project-adapter.js`,
-  `pisi-sync-settings.mjs`, `window.pisiSync`, `pisi-sync:*` IPC) kaldırıldı. Aynı kural iki
-  cihazla da sınanır: senaryo matrisinin 14. senaryosunda telefonun değişikliği gelirken
-  masaüstünde yazılan metin, imleç, kaydırma ve sekmeler yerinde kalır, `loadProject` sayısı
-  0'dır (`scripts/sync-e2e-matrix.mjs`). Eski projelerdeki `.pisi-sync/` ve
-  `.pisi/sync-state.json` silinmez ve senkron edilmez (SV7).
-
-## 5. Editörde fareyle blok sürükle-bırak çalışmıyor
-
-**[Düşük · editor · çözüldü (10-12-2026)]** Bloğun üstüne gelince sağ kenarda bir tutamak belirir
-(`renderer/editor/pisi-block-drag.mjs`; sol kenarda başlık katlama oku, madde işareti ve görev kutusu durduğu için sağda); sürükleme
-`movePisiBlockSectionTo` ile Alt+Shift+↑/↓'nın bölüm kuralını kullanır, bırakılacak yeri çizgi gösterir, günlüğün görev bölümü son kalır.
-E2E `scripts/electron-editor-block-drag-e2e.mjs`. Eski kayıt: `renderer/editor/pisi-block-editor.mjs`
-içindeki `handlePisiBlockDrop`, sürüklenen bloğu
-`pisiBlocksEditorState.draggedBlockId` üzerinden bulur. Ancak bu alan kaynakta
-hiçbir yerde atanmıyor (yalnız `null` yapılıyor) ve bloklar için bir `dragstart`
-işleyicisi yok. Bu yüzden hiçbir blok türü fareyle sürüklenerek taşınamıyor.
-Bloklar `Alt+Shift+↑/↓` komutlarıyla taşınabiliyor; görsel blokları da bu
-komutlarla taşınıyor (`scripts/electron-image-blocks-e2e.mjs`). Fareyle
-sürükleme ayrı bir işte ele alınmalı.
-
-## 5a. Türkçe arayüzde "node" ve "map" terimleri hâlâ karışık
-
-**[Düşük · i18n · çözüldü (10-12-2026)]** TR değerleri (`locales/lang-tr.json`, `ui-translations.json` `tr`) ve yalnız TR
-gösterilen kaynak metinler "not"/"harita"ya geçti; anahtarlar ve ENG değişmedi, yeni dosyalar "Yeni Not"/"Yeni Harita" adını alır.
-Kalan: Project Integrity bulgularının teknik açıklamaları (`main/functions/project-integrity-*.js`, `renderer/.../pisi-project-integrity.mjs`)
-ve `[PISI]` günlük iletileri "node"/"map" içerebilir; bunlar zaten İngilizce teknik terimlerle (payload, schema, relationshipViews)
-yazılmıştır ve ayrı bir metin temizliğinde ele alınmalıdır. Eski kayıt: Bildirim ve onay metinleri
-"not" ve "harita" terimlerine geçirildi (ENG arayüz zaten "note" ve "map"
-kullanıyor). Düğme etiketleri, araç ipuçları ve menüler hâlâ "node"/"map"
-diyor (ör. "Yeni Node", "Node sil", "Map referansını kaldır"); yeni dosyaların
-varsayılan adı da "Yeni Node". Main süreçten gelen bazı hata metinleri de
-"node" içeriyor. Bu etiketler ve varsayılan dosya adı ayrı bir terim
-geçişinde ele alınmalı; dosya adı değişikliği mevcut projeleri etkilemez,
-yalnız yeni dosyaların adını değiştirir.
 
 ## 5f. Mobilde bazı masaüstü paragrafları salt okunur kart olarak görünüyor
 
@@ -194,20 +139,6 @@ Kalanlar (parantez içi kapatacak faz):
   okunur. Çözüm önerisi: etiket dizinini arama dizini gibi proje okuma işçisinden ve değişiklik deltasıyla kurmak.
   (etiketler, faz dışı)
 
-## 5i. Görev satırının üstüne gelince boş çipler görünüp başlığı kaydırıyor
-
-**[Düşük · tasks · çözüldü (10-12-2026)]** Boş çipler artık üstüne gelince görünmez; satırın sonundaki "+" (`[data-pisi-task-chips-more]`,
-yeri her zaman ayrılmış, yalnız soluklaşır) satıra `pisi-task-chips-open` sınıfını verir ve boş çipleri açar; fare satırdan çıkınca kapanır
-(`renderer/tasks/pisi-task-view.mjs`, `pisi-task-block.mjs`). `scripts/electron-tasks-editor-e2e.mjs` üstüne gelmenin başlığı
-oynatmadığını ve "+"nın çipleri açıp kapadığını sınar. Eski kayıt:
-Not bloğundaki ve günlük satırındaki boş çipler (Öncelik, Tekrar, Tarih, Etiket) yalnız `:hover` ya da
-`:focus-within` iken `display: inline` olur (`renderer/tasks/pisi-tasks.css` `.pisi-task-chip-empty`). Görünür
-olunca satırdaki başlık daralır; dar pencerede (ör. 1024 px ve açık sağ panel) başlık kaydırılır ve fare
-altındaki metin yer değiştirir: kullanıcının üstüne geldiği `[[Not]]` bağlantısı alt satıra iner, tıklama
-çipe düşer. `scripts/electron-tasks-links-e2e.mjs` Windows CI'da (pencere 1024 × 720) bu yüzden düşüyordu;
-test artık önce fareyi satıra getirip yerleşim durulduktan sonra ölçüyor. Çözüm önerisi: boş çiplerin yerini
-her zaman ayırmak (`visibility`/`opacity`) ya da çipleri başlığın akışından çıkarmak.
-
 ## 5j. `tar` 8 zorlaması node-gyp'in başlık indirmesini bozar (yerel bağımlılık eklenirse)
 
 **[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
@@ -246,64 +177,32 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 ürettiği için bugün etkisizdir. Çözüm: `electron-builder` asar 4'e ve `temp`'siz ya da `glob` 7'siz bir
 `electron-winstaller`'a geçince iki `overrides` girdisi kaldırılır (`electron-builder` 27 asar 4 kullanıyor).
 
-## 5n. Açık temada Bases-lite'taki not bağlantıları okunmuyor
+## 5q. İngilizce arayüzde Project Integrity bulguları Türkçe görünüyor
 
-**[Düşük · arayüz / erişilebilirlik · çözüldü (TD9, 10-12-2026)]** TD9 Açık temada not bağlantılarını `#155799`, `.pisi-sync-muted`'ı
-`--pisi-theme-muted` ile çizer; `scripts/electron-tezhip-panels-e2e.mjs` ikisini 4.5:1'le sınar. Eski kayıt:
-Bases-lite sonuç tablosundaki not bağlantıları (`.pisi-base-open`) bütün temalarda `#bfd0ff` renginde çizilir. Koyu temada okunur, Açık temada
-beyaz zemin üstünde kontrastı yaklaşık 1.5:1'dir. Tezhip'te TD7 bağlantıları lacivert yapar; Açık tema TV7 gereği (Koyu ve Açık değişmez)
-o PR'da değiştirilmedi. Çözüm: açık tema için `html[data-pisi-theme='light'] .pisi-base-open { color: var(--pisi-theme-accent) }` ya da
-benzeri; Bases'in Tezhip işiyle (TD9) birlikte ele alınabilir. Aynı yerde, senkron bölümündeki açıklamalar (`.pisi-sync-muted`) var olmayan
-`--pisi-theme-text-muted` değişkenini okuyup `#9a9a9a`'ya düşer (Açık'ta beyaz üstünde yaklaşık 2.8:1).
-
-## 5o. Açık temada Sheet sütun menüsünde koyu ikon kutuları ve soluk etiketler
-
-**[Düşük · arayüz / erişilebilirlik · çözüldü (10-12-2026)]** Açık temaya özel kurallar (`styles/90-themes.css`,
-`html[data-pisi-theme='light']:not([data-pisi-skin='tezhip'])`) tür kutusunu ve "İkon" alanını beyaza alır, etiketleri `#5d6570`
-(4.5:1 üstü), alan kenarlarını `#80878f` (3:1 üstü) ile çizer; ölü `td[data-formula]` kuralları silindi. `scripts/electron-tezhip-sheet-e2e.mjs`
-Açık temada sütun menüsünü ve görünüm kurallarını 4.5:1 yazı ve 3:1 kenarla sınar. Rollup penceresinin etiketleri gerçekte 5:1'in üstündedir
-(ölçüm yardımcısı gradyan zemini okuyamaz); başlık simgesi koyu turuncu oldu. Eski kayıt:
-Açık temada Sheet'in sütun menüsünde tür ikonu kutusu (`.pisi-sheet-column-type-icon`) ve "İkon" alanı (`.pisi-sheet-column-icon-input`)
-koyu temanın `#1f2023` zemininde kalır; alan etiketleri (`.pisi-sheet-column-property-label`, `#aeb0b5`) beyaz üstünde yaklaşık 2.2:1'dir;
-görünüm kuralları penceresindeki seçim kutularının kenarı (`#cfcfcf`) 3:1'in altındadır. TD8 Açık temada yalnız görünmeyen öğeleri (koşullu
-renkler, blok başlığı, menü eylemleri) düzeltti; bunlar TV7 gereği bırakıldı. Tezhip'te hepsi düzgündür. Ayrıca açık temanın
-`.pisi-sheet-table td[data-formula]` kuralı ölüdür: Sheet artık hücreye `data-formula` yazmıyor.
-
-## 5p. Açık temada panellerdeki alan kenarları ve birkaç küçük yazı zayıf
-
-**[Düşük · arayüz / erişilebilirlik · çözüldü (10-12-2026)]** Alan kenarları Açık temada `#80878f` (görev seçicileri
-`renderer/tasks/pisi-task-panel.css`'te), küçük yazılar `#5d6570`, simgeler `#8a5100`'dür; Koyu ve Tezhip değişmez.
-`scripts/electron-tezhip-panels-e2e.mjs` Açık temada Bases, özellik düzenleyicisi ve görev listesinin alan kenarlarını 3:1, sözdizimi
-satırını, sonuç türü rozetini ve Bağlantılar sayısını 4.5:1'le sınar. Eski kayıt:
-TD9'un ölçümü Açık temada (Tezhip'te değil) şunları buldu: görev panelinin süzgeç ve durum seçicileri (`.pisi-task-filter`,
-`.pisi-task-card-status`) kenarı yaklaşık 1.4:1, Bases-lite'ın sorgu alanı ve kayıtlı filtre seçicisi ile özellik satırlarının alanları
-yaklaşık 1.6:1'dir (3:1 gerekir). Arama sekmesindeki sözdizimi satırı (`.pisi-right-search-syntax`, 3.4:1), sonuç türü rozetleri (4.4:1) ve
-Bağlantılar'daki sayılar ve rozetler (4.3:1) 4.5:1'in biraz altındadır; arama kutusunun simgesi ve sonuç simgeleri turuncudur. TD9 Açık temada
-yalnız okunmayan öğeleri düzeltti; bunlar TV7 gereği bırakıldı. Tezhip'te hepsi düzgündür.
+**[Düşük · i18n · doğrulandı, çözülmedi]**
+Project Integrity bulgularının iletileri ve onarım açıklamaları ana süreçte Türkçe yazılır
+(`main/functions/project-integrity-*.js`, `task-repair.js`) ve Ayarlar → Proje bütünlüğü raporunda,
+proje ekleme penceresinde ve dışa aktarma panelinde olduğu gibi gösterilir (`renderer/portability/pisi-project-integrity.mjs`
+`issue.message`, `pisi-project-merge.mjs`, `pisi-portability-panel.mjs`). İngilizce arayüzde de bu metinler Türkçe
+çıkar; bölüm başlıkları ve düğmeler çevrilir. 11-12-2026'da metinler sade Türkçeye ("not", "harita", "özellik",
+"Çöp Kutusu") geçirildi. Çözüm önerisi: bulgunun `code`'una göre renderer'da TR/ENG metin seçmek (ana süreç
+yalnız kodu ve değişkenleri verir); senkron matrisi ek bulgusunun iletinin dosya adıyla bitmesine dayanır
+(`scripts/sync-e2e-matrix.mjs` `phoneAudit`).
 
 ## 6. Güncel doğrulama snapshot’ı
 
-6 Ekim 2026 current `main` kontrolü:
+11 Aralık 2026, `main` (`e6c0c85`) üstünde yerel kontrol:
 
-- package version: **0.11.0**,
+- package version: **0.76.8** (masaüstü ve mobil),
 - CI runtime: **Node.js 24**,
-- runtime ve full dependency audit: **moderate+ temiz** (5 Kasım 2026 itibarıyla istisna yok),
-- Electron E2E: **başarılı**; startup/smoke, gerçek node+map persistence akışı
-  ve kritik task/Sheet/Canvas restart regresyonları geçti,
-- Cross-platform Packaging Smoke: Windows + macOS + Linux job’ları
-  **başarılı**; Windows NSIS/Portable x64+ARM64 gerçek paket üretimi doğrulandı.
+- `npm run validate`: **başarılı**: Prettier, sözdizimi (**878 JavaScript/ES module dosyası**), mimari
+  (**166 modül / 1460 binding**, 32 saf `shared/` modülü), marka, i18n (**1614 anahtar / 229 renderer modülü**),
+  checkJs (**1258 runtime-owned identifier**, 0 hata), ESLint ve Node testleri (**1333/1333**),
+- Electron E2E (`xvfb-run -a npm run test:e2e`): **başarılı**,
+- son etiketli yayın: **v0.76.8** (10-12-2026), `release.yml`'in bütün işleri başarılı (§2).
 
-6 Ekim snapshot’ındaki eski audit blocker bilgisi artık tarihsel referanstır. Güncel audit guard runtime ve full ağacı istisnasız doğrular. Source-validation metrikleri yeni CI koşusuyla yeniden doğrulanmalıdır:
-
-- repository Prettier check: **başarılı**,
-- syntax check: **372 JavaScript/ES module dosyası**,
-- architecture ownership: **121 module / 1275 binding**,
-- i18n doğrulaması: **990 key / 149 renderer module**,
-- checkJs global üretimi: **1033 runtime-owned identifier**,
-- TypeScript `checkJs`: **başarılı / 0 hata**,
-- Node regresyon testleri: **664/664 başarılı**.
-
-Bu metriklerin güncel sayıları CI her çalıştığında yeniden üretilir; audit politikası artık yeni veya kapsamı genişleyen bulguları fail-closed biçimde engeller.
+Bu sayılar CI her çalıştığında yeniden üretilir; buradaki snapshot yalnız tarihli bir referanstır. Audit politikası
+yeni veya kapsamı genişleyen bulguları fail-closed biçimde engeller (runtime ve tam ağaç, istisnasız).
 
 ## 7. Tamamlanmış olup açık sayılmaması gereken maddeler
 
@@ -325,6 +224,12 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
 - gerçek kullanıcı akışını kapsayan Electron E2E,
 - eski §5l: Sheet hücresinin yazı rengi, vurgulu metnin yazısı ve eski notlardaki satır içi renk temaya uyar
   (06-12-2026, `pisi-update.md`).
+- eski §4: senkron sonrası proje yeniden yüklemesinin açık notu kapatması (eski senkron S7'de kaldırıldı, 18-11-2026),
+- eski §5: editörde fareyle blok sürükle-bırak (10-12-2026),
+- eski §5a: Türkçe arayüzde "node"/"map" terimleri; kalan Project Integrity metinleri ve `[PISI]` günlükleri 11-12-2026'da
+  geçti (İngilizce arayüzde bulguların Türkçe kalması ayrı madde: §5q),
+- eski §5i: görev satırının üstüne gelince başlığın kayması (10-12-2026),
+- eski §5n, §5o, §5p: Açık temada Bases-lite bağlantıları, Sheet sütun menüsü ve panel kontrastı (TD9, 10-12-2026).
 
 Yeni bir kaynak-kod açığı doğrulandığında bu dosyaya ayrı başlık olarak
 eklenmelidir; tarihsel tamamlanmış maddeler yeniden “current issue” gibi
