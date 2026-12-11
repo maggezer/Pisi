@@ -27,12 +27,12 @@ function auditPropertyDefinitionSet(context, schema) {
                     severity: 'error',
                     code: 'property-schema-definition-invalid',
                     entityId: raw?.id,
-                    message: 'Project property schema içinde geçersiz definition var.'
+                    message: 'Proje özellik şemasında geçersiz bir tanım var.'
                 },
                 {
                     safety: 'review',
                     action: 'repair-property-schema-definition',
-                    description: 'Geçersiz definition kimliğini, adını ve türünü kullanıcı verisini kaybetmeden inceleyin.'
+                    description: 'Geçersiz tanımın kimliğini, adını ve türünü veriyi kaybetmeden inceleyin.'
                 }
             );
             continue;
@@ -44,12 +44,12 @@ function auditPropertyDefinitionSet(context, schema) {
                     severity: 'critical',
                     code: 'property-schema-duplicate-id',
                     entityId: definition.id,
-                    message: `Aynı property ID birden fazla definition tarafından kullanılıyor: ${definition.id}`
+                    message: `Aynı özellik kimliğini birden fazla tanım kullanıyor: ${definition.id}`
                 },
                 {
                     safety: 'manual',
                     action: 'resolve-property-schema-duplicate-id',
-                    description: 'Property değerlerini hangi definitionın sahip olduğunu belirlemeden ID değiştirmeyin.'
+                    description: 'Değerlerin hangi tanıma ait olduğunu belirlemeden kimliği değiştirmeyin.'
                 }
             );
         } else {
@@ -63,12 +63,12 @@ function auditPropertyDefinitionSet(context, schema) {
                     severity: 'error',
                     code: 'property-schema-duplicate-name',
                     entityId: definition.id,
-                    message: `Aynı property adı farklı ID'lerle kullanılıyor: ${definition.name}`
+                    message: `Aynı özellik adı farklı kimliklerle kullanılıyor: ${definition.name}`
                 },
                 {
                     safety: 'review',
                     action: 'merge-property-schema-names',
-                    description: 'Tür ve değer uyumluluğu doğrulanırsa definitionları tek stable ID altında birleştirin.'
+                    description: 'Türler ve değerler uyuşuyorsa tanımları tek bir kalıcı kimlikte birleştirin.'
                 }
             );
         } else {
@@ -83,12 +83,12 @@ function auditPropertyDefinitionSet(context, schema) {
                 code: `property-schema-conflict-${String(conflict?.code || 'conflict')}`,
                 path: conflict?.path,
                 entityId: conflict?.propertyId || conflict?.ownerId,
-                message: `Property schema çakışması çözülmemiş: ${String(conflict?.code || 'conflict')}`
+                message: `Özellik şemasında çözülmemiş bir çakışma var: ${String(conflict?.code || 'conflict')}`
             },
             {
                 safety: 'review',
                 action: 'resolve-property-schema-conflict',
-                description: 'Çakışan property kimliği, türü veya değerini canonical schema kurallarına göre inceleyip çözün.'
+                description: 'Çakışan özelliğin kimliğini, türünü ya da değerini proje şemasına göre inceleyip çözün.'
             }
         );
     }
@@ -113,12 +113,12 @@ function auditNodePropertyAgainstSchema(context, doc, indexes) {
                     code: 'node-property-id-invalid',
                     path: doc.storedPath,
                     entityId: doc.metadata?.id,
-                    message: `Node property stable ID taşımıyor: ${String(property.name || rawKey)}`
+                    message: `Nottaki özelliğin kalıcı kimliği yok: ${String(property.name || rawKey)}`
                 },
                 {
                     safety: 'review',
                     action: 'resolve-node-property-id',
-                    description: 'Project schema eşleşmesini doğrulayıp canonical stable ID belirleyin; ad benzerliği tek başına yeterli değil.'
+                    description: 'Proje şemasındaki karşılığını doğrulayıp kalıcı kimliği belirleyin; ad benzerliği tek başına yetmez.'
                 }
             );
             continue;
@@ -131,12 +131,12 @@ function auditNodePropertyAgainstSchema(context, doc, indexes) {
                     code: 'node-property-duplicate-id',
                     path: doc.storedPath,
                     entityId: id,
-                    message: `Aynı property ID node içinde birden fazla kez kullanılıyor: ${id}`
+                    message: `Aynı özellik kimliği notta birden fazla kez geçiyor: ${id}`
                 },
                 {
                     safety: 'review',
                     action: 'dedupe-node-property',
-                    description: 'Değerlerden hangisinin korunacağını incelemeden duplicate property silmeyin.'
+                    description: 'Hangi değerin kalacağını incelemeden yinelenen özelliği silmeyin.'
                 }
             );
         }
@@ -151,12 +151,12 @@ function auditNodePropertyAgainstSchema(context, doc, indexes) {
                     code: 'node-property-schema-orphan',
                     path: doc.storedPath,
                     entityId: id,
-                    message: `Node property ID project schema içinde tanımlı değil: ${id}`
+                    message: `Nottaki özellik kimliği proje şemasında tanımlı değil: ${id}`
                 },
                 {
                     safety: 'review',
                     action: 'register-or-remap-property-definition',
-                    description: 'Propertyyi yeni definition olarak kaydetmeden önce aynı anlamdaki mevcut IDleri kontrol edin.'
+                    description: 'Özelliği yeni tanım olarak kaydetmeden önce aynı anlamdaki mevcut kimlikleri kontrol edin.'
                 }
             );
         } else {
@@ -168,12 +168,12 @@ function auditNodePropertyAgainstSchema(context, doc, indexes) {
                         code: 'node-property-name-drift',
                         path: doc.storedPath,
                         entityId: id,
-                        message: `Node property adı canonical schema ile uyuşmuyor: ${String(property.name || '')} → ${definition.name}`
+                        message: `Nottaki özelliğin adı proje şemasındakiyle uyuşmuyor: ${String(property.name || '')} → ${definition.name}`
                     },
                     {
                         safety: 'review',
                         action: 'sync-property-definition-copy',
-                        description: 'Stable ID değişmeden node üzerindeki redundant ad kopyasını project schema ile eşitle.'
+                        description: 'Kalıcı kimliği değiştirmeden nottaki ad kopyasını proje şemasıyla eşitle.'
                     }
                 );
             }
@@ -185,12 +185,12 @@ function auditNodePropertyAgainstSchema(context, doc, indexes) {
                         code: 'node-property-type-drift',
                         path: doc.storedPath,
                         entityId: id,
-                        message: `Node property türü canonical schema ile uyuşmuyor: ${rawType || '?'} → ${definition.type}`
+                        message: `Nottaki özelliğin türü proje şemasındakiyle uyuşmuyor: ${rawType || '?'} → ${definition.type}`
                     },
                     {
                         safety: 'review',
                         action: 'resolve-property-type-drift',
-                        description: 'Canonical tür ile mevcut değerlerin uyumunu tüm project kullanımlarında doğrulamadan türü değiştirmeyin.'
+                        description: 'Şemadaki türün projedeki bütün değerlerle uyumunu doğrulamadan türü değiştirmeyin.'
                     }
                 );
             }
@@ -204,12 +204,12 @@ function auditNodePropertyAgainstSchema(context, doc, indexes) {
                     code: 'node-property-type-invalid',
                     path: doc.storedPath,
                     entityId: id,
-                    message: `Desteklenmeyen property türü: ${rawType || '?'}`
+                    message: `Desteklenmeyen özellik türü: ${rawType || '?'}`
                 },
                 {
                     safety: 'manual',
                     action: 'resolve-invalid-property-type',
-                    description: 'Bilinmeyen type sessizce text türüne dönüştürülmez; canonical tür kullanıcı tarafından açıkça belirlenmelidir.'
+                    description: 'Bilinmeyen tür kendiliğinden metne çevrilmez; doğru türü sizin seçmeniz gerekir.'
                 }
             );
         }
@@ -223,12 +223,12 @@ function auditNodePropertyAgainstSchema(context, doc, indexes) {
                     code: 'node-property-value-invalid',
                     path: doc.storedPath,
                     entityId: id,
-                    message: `Property değeri ${type} türüyle uyumlu değil: ${String(property.name || id)}`
+                    message: `Özellik değeri ${type} türüyle uyumlu değil: ${String(property.name || id)}`
                 },
                 {
                     safety: 'review',
                     action: 'repair-property-value',
-                    description: 'Değeri değiştirmeden önce kullanıcı niyetini ve hedef property türünü doğrulayın.'
+                    description: 'Değeri değiştirmeden önce ne kastedildiğini ve özelliğin türünü doğrulayın.'
                 }
             );
         }
@@ -257,13 +257,12 @@ function auditTemplateProperties(projectFolder, context, indexes) {
                         code: 'template-property-schema-orphan',
                         path: '.pisi-templates.json',
                         entityId: id || template.id,
-                        message: `Template property project schema içinde tanımlı değil: ${String(property.name || rawKey)}`
+                        message: `Şablondaki özellik proje şemasında tanımlı değil: ${String(property.name || rawKey)}`
                     },
                     {
                         safety: 'review',
                         action: 'register-or-remap-template-property',
-                        description:
-                            'Template property kimliğini mevcut canonical project schema definitionı ile eşleştirin veya yeni definition olarak kaydedin.'
+                        description: 'Şablondaki özelliği proje şemasındaki bir tanımla eşleştirin ya da yeni tanım olarak kaydedin.'
                     }
                 );
                 continue;
@@ -276,12 +275,12 @@ function auditTemplateProperties(projectFolder, context, indexes) {
                         code: 'template-property-schema-drift',
                         path: '.pisi-templates.json',
                         entityId: id,
-                        message: `Template property canonical definition ile uyuşmuyor: ${definition.name}`
+                        message: `Şablondaki özellik proje şemasındaki tanımla uyuşmuyor: ${definition.name}`
                     },
                     {
                         safety: 'review',
                         action: 'sync-template-property-schema',
-                        description: 'Stable ID korunarak template üzerindeki ad/type kopyasını canonical schema ile eşitle.'
+                        description: 'Kalıcı kimliği koruyarak şablondaki ad ve tür kopyasını proje şemasıyla eşitle.'
                     }
                 );
             }
@@ -301,12 +300,12 @@ function auditPisiPropertySchema(projectFolder, context, inventory) {
                 severity: 'critical',
                 code: read.code || 'property-schema-unreadable',
                 path: schemaStore.PISI_PROPERTY_SCHEMA_RELATIVE_PATH,
-                message: read.error || 'Project property schema okunamıyor.'
+                message: read.error || 'Proje özellik şeması okunamıyor.'
             },
             {
                 safety: 'manual',
                 action: 'recover-property-schema',
-                description: 'Schema authority dosyasını yedek/Version History üzerinden kurtarın; node değerlerinden körlemesine overwrite etmeyin.'
+                description: 'Şema dosyasını yedekten ya da geçmişten geri getirin; notlardaki değerlerden körlemesine yeniden yazmayın.'
             }
         );
         return { definitions: [], exists: read.exists, valid: false };
@@ -319,13 +318,13 @@ function auditPisiPropertySchema(projectFolder, context, inventory) {
                     severity: 'critical',
                     code: 'property-schema-authority-missing',
                     path: schemaStore.PISI_PROPERTY_SCHEMA_RELATIVE_PATH,
-                    message: 'Node property verisi var ancak canonical project-level property schema bulunmuyor.'
+                    message: 'Notlarda özellik verisi var ama proje özellik şeması yok.'
                 },
                 {
                     safety: 'review',
                     action: 'recover-property-schema-authority',
                     description:
-                        'Canonical schema dosyasını yedek/Version History üzerinden kurtarın veya property verisini açıkça yeniden tanımlayın; node verisinden otomatik schema üretmeyin.'
+                        'Şema dosyasını yedekten ya da geçmişten geri getirin veya özellikleri açıkça yeniden tanımlayın; notlardaki veriden kendiliğinden şema üretmeyin.'
                 }
             );
         }

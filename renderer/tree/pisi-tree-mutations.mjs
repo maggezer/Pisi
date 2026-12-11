@@ -52,14 +52,14 @@ export async function refreshActiveMapTreeBranch() {
     const mapTreeNode = findTreeNodeByPath(activeMapPath);
 
     if (!mapTreeNode) {
-        console.warn('[PISI] Aktif map sol ağaçta bulunamadı.');
+        console.warn('[PISI] Açık harita Gezgin ağacında bulunamadı.');
         return;
     }
 
     const children = getDirectTreeChildrenContainer(mapTreeNode);
 
     if (!children) {
-        console.warn('[PISI] Aktif map için tree-children bulunamadı.');
+        console.warn('[PISI] Açık haritanın Gezgin alt listesi (tree-children) bulunamadı.');
         return;
     }
 

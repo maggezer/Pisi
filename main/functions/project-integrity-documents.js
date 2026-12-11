@@ -39,7 +39,7 @@ function collectDocumentInventory(projectFolder, context, prefetched = null) {
                 {
                     safety: 'manual',
                     action: 'restore-document',
-                    description: 'Belgeyi Version History, atomik yedek veya Trash üzerinden kurtarın.'
+                    description: 'Belgeyi not geçmişinden, yedekten ya da Çöp Kutusu’ndan geri getirin.'
                 }
             );
             continue;
@@ -55,7 +55,7 @@ function collectDocumentInventory(projectFolder, context, prefetched = null) {
                     code: 'document-metadata-missing',
                     domain: 'documents',
                     path: storedPath,
-                    message: 'Pisi metadata alanı eksik.'
+                    message: 'Belgenin Pisi bilgisi (metadata) eksik.'
                 },
                 {
                     safety: 'manual',
@@ -78,7 +78,7 @@ function collectDocumentInventory(projectFolder, context, prefetched = null) {
                     domain: 'documents',
                     path: storedPath,
                     entityId: id,
-                    message: `${type} kimliği eksik veya geçersiz.`
+                    message: `${type === 'map' ? 'Harita' : 'Not'} kimliği eksik veya geçersiz.`
                 },
                 {
                     safety: 'manual',
@@ -97,7 +97,7 @@ function collectDocumentInventory(projectFolder, context, prefetched = null) {
                         domain: 'documents',
                         path: storedPath,
                         entityId: id,
-                        message: `Aynı ${type} kimliği başka belgede de kullanılıyor: ${index.get(id).storedPath}`
+                        message: `Aynı ${type === 'map' ? 'harita' : 'not'} kimliği başka belgede de kullanılıyor: ${index.get(id).storedPath}`
                     },
                     {
                         safety: 'manual',
@@ -119,13 +119,13 @@ function collectDocumentInventory(projectFolder, context, prefetched = null) {
                     domain: 'documents',
                     path: storedPath,
                     entityId: id,
-                    message: `Dosya uzantısı ${type}, metadata türü ${String(metadata.type || 'boş')}.`
+                    message: `Dosya uzantısı .${type}, kayıtlı tür ${String(metadata.type || 'boş')}.`
                 },
                 idValid
                     ? {
                           safety: 'safe',
                           action: 'normalize-document-metadata',
-                          description: 'Dosya uzantısını authority kabul ederek metadata türünü ve türetilmiş alanları normalize et.',
+                          description: 'Dosya uzantısını esas alıp kayıtlı türü ve ondan türeyen alanları düzelt.',
                           payload: { path: storedPath }
                       }
                     : null
@@ -170,12 +170,12 @@ function collectDocumentInventory(projectFolder, context, prefetched = null) {
                     domain: 'maps',
                     path: storedPath,
                     entityId: id,
-                    message: 'Map state nesnesi eksik veya bozuk.'
+                    message: 'Haritanın içeriği (map) eksik ya da bozuk.'
                 },
                 {
                     safety: 'review',
                     action: 'rebuild-map-state',
-                    description: 'Map state’i yeniden oluşturmadan önce mevcut payload ve referansları inceleyin.'
+                    description: 'Haritanın içeriğini yeniden kurmadan önce dosyadaki veriyi ve referansları inceleyin.'
                 }
             );
         }
@@ -196,12 +196,12 @@ function auditNodeProperties(context, doc) {
                 domain: 'properties',
                 path: doc.storedPath,
                 entityId: doc.metadata?.id,
-                message: 'Node properties nesnesi geçersiz.'
+                message: 'Notun özellikleri (properties) geçersiz.'
             },
             {
                 safety: 'review',
                 action: 'normalize-node-properties',
-                description: 'Geçersiz property payloadını desteklenen property şemasına normalize et.'
+                description: 'Geçersiz özellik verisini desteklenen özellik biçimine çevir.'
             }
         );
         return;
@@ -224,13 +224,12 @@ function auditNodeProperties(context, doc) {
                 domain: 'properties',
                 path: doc.storedPath,
                 entityId: doc.metadata?.id,
-                message: 'Node içinde geçersiz veya eski property tipleri/değerleri bulundu.'
+                message: 'Notta geçersiz ya da eski biçimde özellik türü veya değeri var.'
             },
             {
                 safety: 'review',
                 action: 'normalize-node-properties',
-                description:
-                    'Property verisini güncel text/number/tags/relation/rollup şemasına normalize et; kullanıcı değerleri değişebileceği için önce incele.'
+                description: 'Özellik verisini güncel biçime (metin, sayı, etiket, ilişki, rollup) çevir; değerler değişebileceği için önce incele.'
             }
         );
     }
@@ -263,7 +262,7 @@ function auditAttachments(projectFolder, context, doc) {
                 {
                     safety: 'manual',
                     action: 'recover-attachment',
-                    description: 'Eksik eki yedek/Trash üzerinden kurtarın veya belge bağlantısını bilinçli kaldırın.'
+                    description: 'Eksik eki yedekten ya da Çöp Kutusu’ndan geri getirin veya belgedeki bağlantısını bilerek kaldırın.'
                 }
             );
         }
@@ -304,12 +303,12 @@ function collectMapMemberIds(projectFolder, doc, context, prefetched = null) {
                 domain: 'maps',
                 path: doc.storedPath,
                 entityId: doc.metadata?.id,
-                message: 'Map references alanı dizi değil.'
+                message: 'Haritanın not referansları listesi (references) bozuk.'
             },
             {
                 safety: 'review',
                 action: 'repair-map-references',
-                description: 'Map üyelik referanslarını payload üzerinden inceleyip yeniden oluşturun.'
+                description: 'Haritanın not referanslarını dosyadaki veriye bakarak yeniden kurun.'
             }
         );
     }
@@ -325,12 +324,12 @@ function collectMapMemberIds(projectFolder, doc, context, prefetched = null) {
                     domain: 'maps',
                     path: doc.storedPath,
                     entityId: ref?.id,
-                    message: `Map node referansı çözümlenemedi: ${String(ref?.path || '?')}`
+                    message: `Haritadaki not referansı bulunamadı: ${String(ref?.path || '?')}`
                 },
                 {
                     safety: 'review',
                     action: 'detach-broken-map-reference',
-                    description: 'Hedef gerçekten kayıpsa map üyeliğinden ayır; restore ihtimali varsa önce hedefi kurtar.'
+                    description: 'Not gerçekten kayıpsa haritadan çıkar; geri getirilebilecekse önce notu kurtar.'
                 }
             );
             continue;
@@ -345,12 +344,12 @@ function collectMapMemberIds(projectFolder, doc, context, prefetched = null) {
                     domain: 'maps',
                     path: doc.storedPath,
                     entityId: resolved.id,
-                    message: `Aynı node map references içinde birden fazla kez geçiyor: ${resolved.id}`
+                    message: `Aynı not haritanın referanslarında birden fazla kez geçiyor: ${resolved.id}`
                 },
                 {
                     safety: 'review',
                     action: 'dedupe-map-references',
-                    description: 'Aynı node kimliğine ait yinelenen map üyelik referanslarını tekilleştir.'
+                    description: 'Aynı nota ait yinelenen harita referanslarını teke indir.'
                 }
             );
         }
@@ -371,12 +370,12 @@ function auditMapLayout(context, doc, known) {
                 domain: 'maps',
                 path: doc.storedPath,
                 entityId: doc.metadata?.id,
-                message: 'Map nodes/layout alanı dizi değil.'
+                message: 'Haritanın yerleşim listesi (nodes) bozuk.'
             },
             {
                 safety: 'review',
                 action: 'rebuild-map-layout',
-                description: 'Map üyeliğinden yeni layout oluşturmadan önce mevcut bozuk layout verisini inceleyin.'
+                description: 'Haritanın notlarından yeni yerleşim kurmadan önce bozuk yerleşim verisini inceleyin.'
             }
         );
     }
@@ -392,12 +391,12 @@ function auditMapLayout(context, doc, known) {
                     domain: 'maps',
                     path: doc.storedPath,
                     entityId: nodeId,
-                    message: `Layout kaydı map üyeliğinde olmayan node'a ait: ${nodeId || '?'}`
+                    message: `Yerleşim kaydı haritada olmayan bir nota ait: ${nodeId || '?'}`
                 },
                 {
                     safety: 'review',
                     action: 'remove-orphan-layout',
-                    description: 'Node gerçekten kayıpsa orphan layout kaydını kaldır; restore edilecekse layoutu koru.'
+                    description: 'Not gerçekten kayıpsa sahipsiz yerleşim kaydını kaldır; geri getirilecekse yerleşimi koru.'
                 }
             );
         }
@@ -410,12 +409,12 @@ function auditMapLayout(context, doc, known) {
                     domain: 'maps',
                     path: doc.storedPath,
                     entityId: nodeId,
-                    message: `Aynı node için birden fazla layout kaydı var: ${nodeId}`
+                    message: `Aynı not için birden fazla yerleşim kaydı var: ${nodeId}`
                 },
                 {
                     safety: 'review',
                     action: 'dedupe-map-layout',
-                    description: 'Hangi yerleşimin korunacağını seçerek duplicate layout kayıtlarını tekilleştir.'
+                    description: 'Hangi yerleşimin kalacağını seçerek yinelenen yerleşim kayıtlarını teke indir.'
                 }
             );
         }
@@ -436,12 +435,12 @@ function auditMapViews(context, doc, known, relationshipsById) {
                 domain: 'maps',
                 path: doc.storedPath,
                 entityId: doc.metadata?.id,
-                message: 'Relationship view kayıtlarında geçersiz veya duplicate presentation girdileri var.'
+                message: 'Haritanın bağlantı görünümü kayıtlarında geçersiz ya da yinelenen girdiler var.'
             },
             {
                 safety: 'review',
                 action: 'normalize-relationship-views',
-                description: 'Semantic authority değiştirmeden relationship view presentation kayıtlarını normalize et.'
+                description: 'İlişki kaydına dokunmadan haritanın bağlantı görünümü kayıtlarını düzelt.'
             }
         );
     }
@@ -456,12 +455,12 @@ function auditMapViews(context, doc, known, relationshipsById) {
                     domain: 'maps',
                     path: doc.storedPath,
                     entityId: view.relationshipId,
-                    message: `Presentation kaydının canonical semantic ilişkisi yok: ${view.relationshipId}`
+                    message: `Bağlantı görünümünün ilişki kaydı yok: ${view.relationshipId}`
                 },
                 {
                     safety: 'review',
                     action: 'remove-orphan-relationship-view',
-                    description: 'İlişki gerçekten silindiyse presentation kaydını kaldır; restore edilecekse görünümü koru.'
+                    description: 'İlişki gerçekten silindiyse bağlantı görünümünü kaldır; geri getirilecekse görünümü koru.'
                 }
             );
         } else if (!known.has(relationship.sourceId) || !known.has(relationship.targetId)) {
@@ -473,12 +472,12 @@ function auditMapViews(context, doc, known, relationshipsById) {
                     domain: 'maps',
                     path: doc.storedPath,
                     entityId: view.relationshipId,
-                    message: 'Relationship view map içinde ancak semantic ilişkinin iki endpointi de map üyeliğinde değil.'
+                    message: 'Bağlantı görünümü haritada duruyor ama ilişkinin iki ucundan en az biri haritada değil.'
                 },
                 {
                     safety: 'review',
                     action: 'review-relationship-view-membership',
-                    description: 'Map üyeliğini veya presentation view kaydını kullanıcı niyetine göre düzelt.'
+                    description: 'Eksik notu haritaya ekleyin ya da bağlantı görünümünü kaldırın.'
                 }
             );
         }
@@ -503,12 +502,12 @@ function auditMaps(projectFolder, context, inventory, relationshipsById) {
                         domain: 'maps',
                         path: doc.storedPath,
                         entityId: doc.metadata?.id,
-                        message: 'Map operational state güncel şemaya göre normalize değil.'
+                        message: 'Haritanın süzgeç ve kapsam ayarları güncel biçimde değil.'
                     },
                     {
                         safety: 'safe',
                         action: 'normalize-map-operational-state',
-                        description: 'Yalnız map-local filtre/scope/layout projection state’ini güncel operational şemaya normalize et.',
+                        description: 'Yalnız haritanın kendi süzgeç, kapsam ve yerleşim ayarlarını güncel biçime çevir.',
                         payload: { path: doc.storedPath }
                     }
                 );
@@ -529,12 +528,12 @@ function auditNodeParentMap(context, inventory) {
                     domain: 'documents',
                     path: doc.storedPath,
                     entityId: nodeId,
-                    message: `Node parentMap kimliği mevcut bir map'e ait değil: ${parentMap}`
+                    message: `Notun bağlı olduğu harita (parentMap) bulunamadı: ${parentMap}`
                 },
                 {
                     safety: 'manual',
                     action: 'repair-node-parent-map',
-                    description: 'Node’un gerçek parent map’ini fiziksel sidecar/map üyeliği ve semantic yapı üzerinden belirleyin.'
+                    description: 'Notun asıl haritasını notun durduğu klasöre, harita üyeliğine ve ilişkilere bakarak belirleyin.'
                 }
             );
         }
@@ -548,12 +547,12 @@ function auditNodeParentMap(context, inventory) {
                     domain: 'documents',
                     path: doc.storedPath,
                     entityId: nodeId,
-                    message: `Node fiziksel olarak ${owner.id} sidecarında ancak parentMap=${parentMap}.`
+                    message: `Not ${owner.id} haritasının klasöründe duruyor ama bağlı olduğu harita (parentMap) ${parentMap}.`
                 },
                 {
                     safety: 'review',
                     action: 'align-node-parent-map',
-                    description: 'Fiziksel map sidecar sahipliği doğruysa node parentMap metadata’sını map kimliğiyle hizala.'
+                    description: 'Notun durduğu harita klasörü doğruysa notun parentMap bilgisini o haritanın kimliğine eşitle.'
                 }
             );
         }

@@ -249,7 +249,7 @@ export async function loadMapTreeChildren(mapPath, containerEl, level) {
         containerEl.replaceChildren(fragment);
     } catch (error) {
         if (!isCurrent()) return;
-        console.error('[PISI] Map tree yüklenirken hata:', error);
+        console.error('[PISI] Harita ağacı yüklenirken hata:', error);
 
         const fragment = document.createDocumentFragment();
         const errorRow = document.createElement('div');

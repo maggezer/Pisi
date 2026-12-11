@@ -17,12 +17,13 @@ function auditRelationships(projectFolder, context, inventory) {
                 code: 'relationship-store-invalid',
                 domain: 'relationships',
                 path: shared.relativePath(projectFolder, storePath),
-                message: `Canonical relationship store okunamıyor: ${read.error || 'relationships dizisi yok.'}`
+                message: `İlişki kaydı (.pisi/relationships.json) okunamıyor: ${read.error || 'relationships dizisi yok.'}`
             },
             {
                 safety: 'manual',
                 action: 'recover-relationship-store',
-                description: 'relationships.json authority dosyasını yedek/recovery kaynaklarından kurtarın; map presentation verisini authority kabul etmeyin.'
+                description:
+                    'relationships.json dosyasını yedekten ya da kurtarma kaynaklarından geri getirin; haritalardaki bağlantı görünümlerini ilişkilerin asıl kaydı saymayın.'
             }
         );
         return { relationships: [], byId: new Map() };
@@ -44,12 +45,12 @@ function auditRelationships(projectFolder, context, inventory) {
                     domain: 'relationships',
                     path: '.pisi/relationships.json',
                     entityId: relationshipId,
-                    message: `Semantic relationship ID geçersiz: ${relationshipId || '?'}`
+                    message: `İlişki kimliği geçersiz: ${relationshipId || '?'}`
                 },
                 {
                     safety: 'manual',
                     action: 'recover-relationship-id',
-                    description: 'Relationship presentation view referanslarını bozmadan ID’yi manuel kurtarın.'
+                    description: 'Haritalardaki bağlantı görünümlerini koparmadan kimliği elle düzeltin.'
                 }
             );
         } else if (byId.has(relationshipId)) {
@@ -61,12 +62,12 @@ function auditRelationships(projectFolder, context, inventory) {
                     domain: 'relationships',
                     path: '.pisi/relationships.json',
                     entityId: relationshipId,
-                    message: `Canonical relationship store içinde duplicate ID: ${relationshipId}`
+                    message: `İlişki kaydında aynı kimlik birden fazla kez geçiyor: ${relationshipId}`
                 },
                 {
                     safety: 'manual',
                     action: 'resolve-duplicate-relationship-id',
-                    description: 'Relationship ID ve map relationshipViews referanslarını birlikte düzeltin.'
+                    description: 'İlişki kimliğini ve haritalardaki bağlantı görünümlerini (relationshipViews) birlikte düzeltin.'
                 }
             );
         } else {
@@ -84,13 +85,13 @@ function auditRelationships(projectFolder, context, inventory) {
                         domain: 'relationships',
                         path: '.pisi/relationships.json',
                         entityId: relationshipId,
-                        message: `Semantic ilişkinin ${endpoint} node'u bulunamadı: ${nodeId || '?'}`
+                        message: `İlişkinin ${endpoint === 'sourceId' ? 'kaynak' : 'hedef'} notu bulunamadı: ${nodeId || '?'}`
                     },
                     {
                         safety: 'manual',
                         action: 'repair-relationship-endpoint',
                         description:
-                            'Endpoint node’u Trash/yedekten kurtarın veya ilişkinin gerçekten orphan olduğuna karar verdikten sonra semantic store’dan kaldırın.'
+                            'Eksik notu Çöp Kutusu’ndan ya da yedekten geri getirin; notun gerçekten gittiğine karar verdiyseniz ilişkiyi ilişki kaydından kaldırın.'
                     }
                 );
             }
@@ -106,12 +107,12 @@ function auditRelationships(projectFolder, context, inventory) {
                     domain: 'relationships',
                     path: '.pisi/relationships.json',
                     entityId: relationshipId,
-                    message: `Aynı semantic ilişki farklı ID ile tekrar edilmiş: ${semanticKeys.get(semanticKey)}`
+                    message: `Aynı ilişki farklı bir kimlikle yeniden kaydedilmiş: ${semanticKeys.get(semanticKey)}`
                 },
                 {
                     safety: 'manual',
                     action: 'merge-semantic-duplicates',
-                    description: 'Canonical relationship kaydını seçip tüm map relationshipViews kimliklerini birlikte remap edin.'
+                    description: 'Kalacak ilişki kaydını seçin ve haritalardaki bütün bağlantı görünümlerini (relationshipViews) ona bağlayın.'
                 }
             );
         } else if (semanticKey) {
@@ -130,12 +131,12 @@ function auditRelationships(projectFolder, context, inventory) {
                     domain: 'relationships',
                     path: '.pisi/relationships.json',
                     entityId: relationshipId,
-                    message: `Node birden fazla semantic parent'a sahip: ${child}`
+                    message: `Notun birden fazla üst notu var: ${child}`
                 },
                 {
                     safety: 'manual',
                     action: 'resolve-second-parent',
-                    description: 'Hangi ilişkinin hierarchy, hangisinin stream olması gerektiğini kullanıcı niyetiyle belirleyin.'
+                    description: 'Hangi bağlantının hiyerarşi, hangisinin akış olacağına siz karar verin.'
                 }
             );
             continue;
@@ -149,12 +150,12 @@ function auditRelationships(projectFolder, context, inventory) {
                     domain: 'relationships',
                     path: '.pisi/relationships.json',
                     entityId: relationshipId,
-                    message: `Semantic hierarchy cycle tespit edildi: ${parent} → ${child}`
+                    message: `Not hiyerarşisinde döngü var: ${parent} → ${child}`
                 },
                 {
                     safety: 'manual',
                     action: 'resolve-hierarchy-cycle',
-                    description: 'Döngüyü oluşturan ilişkinin hierarchy/stream anlamını manuel olarak düzeltin.'
+                    description: 'Döngüyü oluşturan bağlantının hiyerarşi ya da akış olduğunu elle düzeltin.'
                 }
             );
         }

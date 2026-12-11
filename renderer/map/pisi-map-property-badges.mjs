@@ -112,7 +112,7 @@ function savePisiMapPropertyBadgeSelections(selections, mapPath = window.activeM
     try {
         localStorage.setItem(PISI_MAP_PROPERTY_BADGES_STORAGE_KEY, JSON.stringify(store));
     } catch (error) {
-        console.warn('[PISI] Map badge tercihleri kaydedilemedi:', error);
+        console.warn('[PISI] Harita rozeti tercihleri kaydedilemedi:', error);
     }
     syncPisiMapPropertyBadges();
     refreshPisiPropertyBadgePreferences();
@@ -221,7 +221,7 @@ async function getPisiBadgePropertyDefinitions() {
             return PISI_MAP_PROPERTY_BADGE_TYPES.has(String(definition?.type || ''));
         });
     } catch (error) {
-        console.warn('[PISI] Badge property listesi okunamadı:', error);
+        console.warn('[PISI] Rozet özellik listesi okunamadı:', error);
         return [];
     }
 }

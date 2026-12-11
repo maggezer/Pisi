@@ -90,7 +90,7 @@ function enforceSingleParentForTarget(edge, edges = []) {
     }
 
     if (targetAlreadyHasUpHub(edge.targetId, edges, edge.sourceId)) {
-        console.warn('[PISI] Hedef node zaten bir up-hub bağlantısına sahip. Yeni bağlantı stream olarak kaydedildi.');
+        console.warn('[PISI] Hedef notun zaten bir üst bağlantısı var. Yeni bağlantı akış olarak kaydedildi.');
 
         return convertEdgeToStream(edge);
     }

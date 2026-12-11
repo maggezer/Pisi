@@ -94,9 +94,7 @@ test('safe repairs are bounded and explained before mutation', () => {
 });
 
 test('atomic journal findings do not trigger nested recovery inside integrity repair', () => {
-    assert.match(recovery, /atomic-recovery-pending/);
-    assert.match(recovery, /safety: 'review'/);
-    assert.match(recovery, /startup\/domain recovery gate/);
+    // The finding itself (code, review class, explanation) is a behaviour test: tests/project-integrity-recovery.test.mjs.
     assert.doesNotMatch(repairs, /recoverPisiAtomicMutations/);
 });
 

@@ -556,7 +556,7 @@ async function saveCurrentMapLayout() {
 
         return Boolean(result?.ok);
     } catch (error) {
-        console.error('[PISI] Map yerleşimi kaydedilemedi:', error);
+        console.error('[PISI] Harita yerleşimi kaydedilemedi:', error);
         return false;
     }
 }
@@ -666,7 +666,7 @@ async function startMapNodeTitleEdit(box, node) {
                 animateMapBox(box);
             }
         } catch (error) {
-            console.error('[PISI] Map node rename hatası:', error);
+            console.error('[PISI] Haritadaki not yeniden adlandırılamadı:', error);
             pisiNotifyError('Not adı değiştirilemedi.', { detail: error?.message });
 
             restoreTitle(oldTitle);

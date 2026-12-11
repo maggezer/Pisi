@@ -156,7 +156,7 @@ async function refreshPisiMapNodePreviewFromDisk(box) {
         }
         refreshPisiMapNodeCanvasPreview(box, content);
     } catch (error) {
-        console.warn('[PISI] Node küçük önizlemesi yenilenemedi:', error);
+        console.warn('[PISI] Notun küçük önizlemesi yenilenemedi:', error);
     }
 }
 
@@ -294,7 +294,7 @@ async function showPisiNodeHoverPreview(box) {
             refreshPisiMapNodeCanvasPreview(box, content);
         }
     } catch (error) {
-        console.warn('[PISI] Node önizlemesi yüklenemedi:', error);
+        console.warn('[PISI] Not önizlemesi yüklenemedi:', error);
     }
 
     if (requestId !== pisiNodePreviewRequest || !box.matches(':hover')) return;
