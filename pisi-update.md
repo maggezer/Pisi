@@ -1,5 +1,16 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Masaüstü: İlk açılış tanıtımı açık pencereyi kapatmıyor
+
+- **Hata:** Tanıtım henüz görülmemişse proje açıldıktan sonra kendiliğinden başlıyordu (yarım saniyelik bir sayaçla). Başlarken
+  Ayarlar/Tercihler penceresini kapatıyordu (`startPisiTutorial` → `closePisiCommandCenter`). Proje açılırken Ayarlar'ı açan
+  kullanıcı, pencerenin birkaç saniye sonra kendiliğinden kapandığını görüyordu. Quick Add gibi öteki pencereler de açık kalıyor,
+  tanıtım onların üstüne açılıyordu.
+- **Düzeltme:** `renderer/shell/pisi-tutorial.mjs` ilk açılış başlangıcını, görünür bir pencere (`aria-modal="true"`; tanıtımın kendi
+  kartı sayılmaz) varken erteler; pencere kapanınca başlar. Tanıtımı Tercihler'den elle başlatmak değişmedi.
+- **Test:** yeni `scripts/electron-tutorial-e2e.mjs` (`test:e2e` zincirinde): proje açılırken açılan Ayarlar ve Quick Add açık kalır,
+  tanıtım onlar kapanınca başlar, görülen tanıtım yeniden açılışta gelmez. Düzeltme olmadan Ayarlar adımında düşüyor.
+
 ## 12-12-2026 — Belgeler: eskimiş dosya ve bölümler temizlendi
 
 Yalnız `docs/` değişti; uygulama, test ve dosya biçimi değişmedi.
