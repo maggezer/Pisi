@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Masaüstü: Haritadaki not penceresi senkron turunda kapanmıyor
+
+- **Hata:** Haritada bir notun önizlemesine çift tıklayınca açılan küçük düzenleme penceresi birkaç saniye sonra kendiliğinden
+  kapanıyordu (senkron eşleşmiş projede). Tıklama harita düzenini kaydediyor, senkron her yazmadan 3 sn sonra tur başlatıyor ve
+  turdan önce renderer'dan bekleyen kayıtları istiyordu (SV4). Bu istek `flushPisiPendingSaves()` ile pencereyi kaydedip kapatıyordu.
+- **Düzeltme:** `flushPisiPendingSaves({ keepModal })`; senkronun isteği (`renderer/sync/pisi-sync-live.mjs`
+  `handlePisiSyncFlushRequest`) pencereye dokunmaz. Penceredeki kaydedilmemiş düzenleme kirli dosya olarak bildirilir (tur o dosyayı
+  yazmaz), pencere kapanınca kaydedilir ve sonraki turla gider. Öteki çağıranlar (yeniden adlandırma, taşıma, yedek, proje ekleme)
+  pencereyi eskisi gibi kaydedip kapatır.
+- **Test:** yeni `scripts/electron-map-node-modal-sync-e2e.mjs` (`test:e2e` zincirinde): gerçek çift tıklamayla açılan pencereye
+  turun gönderdiği istek gönderilir; dokunulmamış ve yazılmış pencere açık kalır, yazılan not kirli bildirilir ve diske yazılmaz,
+  pencere kapanınca kaydedilir. Düzeltme olmadan ilk istekte düşüyor.
+
 ## 12-12-2026 — Masaüstü: İlk açılış tanıtımı açık pencereyi kapatmıyor
 
 - **Hata:** Tanıtım henüz görülmemişse proje açıldıktan sonra kendiliğinden başlıyordu (yarım saniyelik bir sayaçla). Başlarken

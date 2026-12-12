@@ -874,7 +874,7 @@ function clearCenterNodeEditor(preserveNavigation = false) {
     closePisiTagMenu();
 }
 
-async function flushPisiPendingSaves() {
+async function flushPisiPendingSaves({ keepModal = false } = {}) {
     if (isPisiEditorRestorePending()) return false;
     clearTimeout(centerNodeSaveTimer);
     clearTimeout(mapSaveTimer);
@@ -883,7 +883,7 @@ async function flushPisiPendingSaves() {
     mapSaveTimer = null;
     mapCameraSaveTimer = null;
 
-    if (activeModalNode) {
+    if (activeModalNode && !keepModal) {
         const modalSaved = await closeNodeModalAndSave();
         if (!modalSaved) return false;
     }

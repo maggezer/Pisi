@@ -59,10 +59,13 @@ function rememberPisiSyncFlushedContent() {
     if (center?.path && editor && !center.dirty) pisiSyncLiveState.flushed.set(normalizePisiSyncLivePath(center.path), window.getPisiEditorContent(editor));
 }
 
-/** Answer to main's flush request: write pending saves, report what is still dirty. */
+/**
+ * Answer to main's flush request: write pending saves, report what is still dirty. The open
+ * node window stays open; its unsaved edits are reported dirty and saved when it closes.
+ */
 async function handlePisiSyncFlushRequest() {
     let ok = true;
-    if (typeof window.flushPisiPendingSaves === 'function') ok = (await window.flushPisiPendingSaves()) !== false;
+    if (typeof window.flushPisiPendingSaves === 'function') ok = (await window.flushPisiPendingSaves({ keepModal: true })) !== false;
     // Task titles typed but not written yet go to tasks.json before the turn (SV4).
     await window.flushPisiTaskTitles?.();
     rememberPisiSyncFlushedContent();
