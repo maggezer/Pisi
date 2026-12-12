@@ -1,5 +1,27 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Mobil not editörü: satır içi kod, yapıştırılan biçim, yeni alıntı/kod blokları; bağımlılık düzeltmesi
+
+- Mobil (`pisi-error.md` eski §5f'nin kalanı): masaüstünün bir notta tuttuğu satır içi `code`, `sub`, `sup` ve yapıştırılmış
+  metnin span ve font'u (yalnız biçim, başlık, dil ya da Pisi'nin olmayan bir sınıf taşıyorsa) artık bloğu korumalı yapmaz:
+  telefonda düzenlenir, etiketleri dosyada karakter karakter kalır, font'un rengi ekranda görünür (`shared/note-blocks.mjs`
+  `isPisiKeptInlineTag`, `data/note-inline.mjs` `makeKeptNode`). `pisi-` sınıfı ya da yönetilen özniteliği olan span (ör. eski
+  görev etiketi) salt okunur kalır.
+- Mobil: araç çubuğunda **Alıntı** ve **Kod** düğmeleri vardır; blok alıntı ya da kod olur, yeniden basınca paragrafa döner
+  (masaüstünün `blockquote`/`pre` biçimi, `note-patch.mjs` `retypeOpenTag`). Lucide `text-quote` ve `code` ikonları eklendi.
+- Bağımlılık (`pisi-error.md` §5j): `tar` 8 zorlaması node-gyp 12'nin Node/Electron başlıklarını indirmesini bozuyordu
+  ("extract needs input or file"). `package.json` `overrides` ile `node-gyp` 13.2'ye (tar 8 için yazılmış sürüm) zorlandı; başlık
+  indirme ve `@electron/rebuild` ile küçük bir yerel modülün derlenmesi yerelde sınandı. Mobilde `@capacitor/cli`, `core` ve `android`
+  8.7.1'e geçti; `@capacitor/cli` 8.7.1 kendisi tar 8 istediği için mobil `tar` zorlaması kalktı (`cap sync` Android projesinde
+  bir şey değiştirmedi). Kilit dosyaları CI'nin npm 11'iyle yazıldı (npm 10 kapsamlı `overrides`'ı yanlış çözüp `@electron/asar`'ı
+  3.4.1'e indiriyordu).
+- `pisi-error.md` §5m yeniden doğrulandı (yukarı akışta değişiklik yok, açık kalır); §6 doğrulama görüntüsü yenilendi.
+- Test: `mobile/tests/note-formats.test.mjs` (satır içi kod/sub/sup/font/yapıştırılan span, Alıntı ve Kod düğmeleri), mobil E2E
+  `e2e/notes.spec.mjs` "satır içi kod, yapıştırılan span ve Alıntı/Kod düğmeleri" (ekran görüntüsü 99), kökte
+  `tests/shared-html-tokens.test.mjs` (tutulan etiket kuralı), `tests/mobile-desktop-compat.test.mjs` "Notlar (pisi-error §5f
+  kalanı)" (masaüstü Integrity yeni bulgu vermez, korumalı blok bayt bayt kalır) ve `tests/dependency-audit-policy.test.js`
+  (node-gyp ≥ 13.2, iki pakette güvenlik bildirimli tar yok).
+
 ## 12-12-2026 — Mobil: görev etiketleri ve başlıktaki not bağlantıları telefonda
 
 - Mobil (`pisi-error.md` §5h, son madde): telefon görevin etiketlerini gösterir ve düzenler. Görev satırının sonunda ilk üç etiket

@@ -169,6 +169,18 @@ const SHAPES = Object.freeze({
         ['path', { d: 'M21 19H11' }],
         ['path', { d: 'm7 8-4 4 4 4' }]
     ],
+    // lucide: text-quote
+    quote: [
+        ['path', { d: 'M17 5H3' }],
+        ['path', { d: 'M21 12H8' }],
+        ['path', { d: 'M21 19H8' }],
+        ['path', { d: 'M3 12v7' }]
+    ],
+    // lucide: code
+    code: [
+        ['path', { d: 'm16 18 6-6-6-6' }],
+        ['path', { d: 'm8 6-6 6 6 6' }]
+    ],
     // lucide: minus
     minus: [['path', { d: 'M5 12h14' }]],
     // lucide: scan (fit to screen)

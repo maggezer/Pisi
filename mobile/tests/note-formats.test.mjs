@@ -48,8 +48,8 @@ const press = (element, inputType) => element.dispatchEvent(new InputEvent('befo
 const input = (element) => element.dispatchEvent(new Event('input', { bubbles: true }));
 const tool = (id) => $(`[data-tool="${id}"]`);
 
-async function start() {
-    const memory = createMemoryProject(FILES);
+async function start(files = FILES) {
+    const memory = createMemoryProject(files);
     const fileOpener = createFileOpener({ native: false });
     app = createApp({
         root,
@@ -285,5 +285,80 @@ describe('Not ekranı: masaüstü biçimleri (pisi-error §5f)', () => {
             null,
             null
         ]);
+    });
+});
+
+// Inline tags the desktop keeps from pasted text (sanitizePisiEditorHtml) and blocks the phone makes into quotes or code.
+const INLINE_CODE = 'Çağır: <code>b()</code> ve H<sub>2</sub>O, x<sup>2</sup>';
+const FONT = '<font color="#ff0000" face="Arial">kırmızı</font>';
+const PASTED = '<span class="MsoNormal" lang="en" style="font-style: italic;">yapıştırılan</span>';
+const TAG = '<span data-pisi-tag="iş" class="pisi-tag">#iş</span>';
+const MORE = [
+    paragraph('blk_i', INLINE_CODE),
+    paragraph('blk_f', `${FONT} ve ${PASTED}`),
+    paragraph('blk_t', `Görev ${TAG}`),
+    paragraph('blk_p', 'Düz yazı')
+].join('');
+const MORE_FILES = { 'Biçim.node': noteFile({ id: 'node_f', title: 'Biçim', content: MORE }) };
+
+describe('Not ekranı: satır içi kod, yapıştırılan span ve yeni alıntı/kod blokları (pisi-error §5f kalanı)', () => {
+    it('code, sub, sup, font ve yapıştırılan span düzenlenir ve etiketleri karakter karakter kalır; Pisi’nin etiketi salt okunur kalır', async () => {
+        const { driver } = await start(MORE_FILES);
+        expect(blocks().map((element) => element.dataset.type)).toEqual(['paragraph', 'paragraph', 'paragraph']);
+        expect(all('.pisi-note-protected')).toHaveLength(1);
+        expect($('.pisi-note-block code').textContent).toBe('b()');
+        const [fontSpan, pastedSpan] = all('.pisi-note-span');
+        expect(fontSpan.style.color).toMatch(/^(#ff0000|rgb\(255, 0, 0\))$/);
+        expect(pastedSpan.style.fontStyle).toBe('italic');
+
+        const first = blocks()[0];
+        first.lastChild.textContent = '3';
+        input(first);
+        const font = $('.pisi-note-span').firstChild;
+        font.nodeValue = 'koyu kırmızı';
+        input(blocks()[1]);
+        await afterSave();
+        expect(stored(driver)).toBe(
+            [
+                paragraph('blk_i', INLINE_CODE.replace('x<sup>2</sup>', 'x<sup>3</sup>')),
+                paragraph('blk_f', `${FONT.replace('>kırmızı<', '>koyu kırmızı<')} ve ${PASTED}`),
+                paragraph('blk_t', `Görev ${TAG}`),
+                paragraph('blk_p', 'Düz yazı')
+            ].join('')
+        );
+    });
+
+    it('Alıntı ve Kod düğmeleri bloğu alıntı ya da kod yapar, yeniden basınca paragraf olur; masaüstü biçiminde yazılır', async () => {
+        const { driver } = await start(MORE_FILES);
+        const plain = blocks()[2];
+        caretAt(plain);
+        expect([tool('quote').getAttribute('aria-label'), tool('code').getAttribute('aria-label')]).toEqual(['Alıntı', 'Kod']);
+        expect(tool('quote').getAttribute('aria-pressed')).toBe('false');
+        tool('quote').click();
+        expect(blocks()[2].dataset.type).toBe('quote');
+        expect(tool('quote').getAttribute('aria-pressed')).toBe('true');
+        await afterSave();
+        expect(stored(driver)).toContain(
+            '<blockquote class="pisi-editor-block" data-pisi-block-id="blk_p" data-pisi-block-type="quote" data-pisi-section-level="0">Düz yazı</blockquote>'
+        );
+
+        tool('code').click();
+        expect(blocks()[2].dataset.type).toBe('code');
+        expect([tool('code').getAttribute('aria-pressed'), tool('quote').getAttribute('aria-pressed'), tool('bold').disabled]).toEqual(['true', 'false', true]);
+        // Enter in the new code block adds a line to it.
+        caretAt(blocks()[2]);
+        press(blocks()[2], 'insertParagraph');
+        expect(blocks()).toHaveLength(3);
+        await afterSave();
+        expect(stored(driver)).toContain(
+            '<pre class="pisi-editor-block" data-pisi-block-id="blk_p" data-pisi-block-type="code" data-pisi-section-level="0">Düz yazı<br>'
+        );
+
+        tool('code').click();
+        expect(blocks()[2].dataset.type).toBe('paragraph');
+        await afterSave();
+        expect(stored(driver)).toContain(
+            '<div class="pisi-editor-block" data-pisi-block-id="blk_p" data-pisi-block-type="paragraph" data-pisi-section-level="0">Düz yazı'
+        );
     });
 });

@@ -368,11 +368,13 @@ describe('Not ekranı: düzenleme ve kayıt', () => {
             'Başlık',
             'Madde listesi',
             'Numaralı liste',
+            'Alıntı',
+            'Kod',
             'Maddeyi dışarı al',
             'Maddeyi içeri al',
             'Göreve çevir'
         ]);
-        expect(all('.pisi-note-tool svg')).toHaveLength(8);
+        expect(all('.pisi-note-tool svg')).toHaveLength(10);
         // The level buttons are there only in a bulleted list.
         expect([tool('outdent').hidden, tool('indent').hidden]).toEqual([true, true]);
 

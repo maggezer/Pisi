@@ -64,7 +64,7 @@ describe('not blokları', () => {
             ['bölüm çizgisi', '<div class="pisi-editor-block pisi-section-break" data-pisi-block-type="paragraph" data-pisi-block-id="blk_hr"><hr></div>'],
             ['başka sınıflı span', paragraph('blk_s', 'Bak: <span class="pisi-user-tag" style="color:red">kırmızı</span>')],
             ['başka öznitelikli span', paragraph('blk_s', 'Bak: <span style="color:red" data-pisi-tag="x">kırmızı</span>')],
-            ['satır içi kod', paragraph('blk_s', 'Bak: <code>x</code>')],
+            ['öznitelikli satır içi kod', paragraph('blk_s', 'Bak: <code class="x">x</code>')],
             ['öznitelikli kalın', paragraph('blk_s', '<b class="x">kalın</b>')],
             ['içinde etiket olan link', paragraph('blk_s', '<a href="https://pisi.app"><b>Pisi</b></a>')],
             ['bilinmeyen entity', paragraph('blk_s', 'caf&eacutex;')],

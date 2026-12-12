@@ -1,14 +1,16 @@
 // The inside of a text block as a small tree, so that the editor can show it
 // and write it back without the browser's own serializer deciding what goes
 // to disk (rule V2). A tree holds text, line breaks, formatting (bold, italic,
-// underline, strike), the desktop's styled spans and links. A link keeps the
-// exact HTML it was read with and a styled span its exact opening tag: mobile
-// shows them and moves them around but never rewrites them.
+// underline, strike, code, sub, sup), kept spans and fonts and links. A link
+// keeps the exact HTML it was read with and a kept span or font its exact
+// opening tag: mobile shows them and moves them around but never rewrites them.
 
 import { decodeEntities, parseTagAttributes, walkTags } from '../../../shared/html-tokens.mjs';
-import { isPisiStyledSpanTag } from '../../../shared/note-blocks.mjs';
+import { isPisiKeptInlineTag } from '../../../shared/note-blocks.mjs';
 
-export const PISI_INLINE_FORMAT_TAGS = Object.freeze(['b', 'em', 'i', 's', 'strong', 'u']);
+export const PISI_INLINE_FORMAT_TAGS = Object.freeze(['b', 'em', 'i', 's', 'strong', 'u', 'code', 'sub', 'sup']);
+// Tags kept with their exact opening tag (shared/note-blocks.mjs isPisiKeptInlineTag).
+const KEPT_TAGS = Object.freeze(['span', 'font']);
 
 /** Text as the browser would show it. Unlike `decodeEntities`' default, a no-break space stays a no-break space. */
 export const decodeInlineText = (text) => decodeEntities(text, { nbsp: '\u00a0' });
@@ -21,8 +23,9 @@ export function escapeInlineText(text) {
 /**
  * Reads inline HTML into nodes:
  * `{ type: 'text', text }`, `{ type: 'br' }`, `{ type: 'format', tag, children }`,
- * `{ type: 'span', open, style, children }` (a styled span: `open` is its opening tag as read,
- * `style` its `style` attribute) and `{ type: 'link', html, text, attributes }`.
+ * `{ type: 'span', tag, open, style, children }` (a kept span or font: `tag` is `span` or `font`,
+ * `open` its opening tag as read, `style` what it shows: its `style` attribute, for a font its
+ * colour) and `{ type: 'link', html, text, attributes }`.
  * Tags it does not know are dropped and what they hold is kept, so the text of
  * any block can be shown; only blocks shared/note-blocks.mjs calls editable are written back.
  */
@@ -64,13 +67,13 @@ export function parseInlineHtml(html) {
                 stack.at(-1).children.push(node);
                 stack.push(node);
             } else if (stack.at(-1).tag === token.name) stack.pop();
-        } else if (token.name === 'span') {
+        } else if (KEPT_TAGS.includes(token.name)) {
             const open = source.slice(token.start, token.end);
-            if (!token.closing && !token.selfClosing && isPisiStyledSpanTag(open)) {
-                const node = { type: 'span', tag: 'span', open, style: parseTagAttributes(open).style ?? '', children: [] };
+            const node = !token.closing && !token.selfClosing ? makeKeptNode(open) : null;
+            if (node) {
                 stack.at(-1).children.push(node);
                 stack.push(node);
-            } else if (token.closing && stack.at(-1).tag === 'span') stack.pop();
+            } else if (token.closing && stack.at(-1).tag === token.name) stack.pop();
         }
     });
     // A link that never closes is shown as its text.
@@ -78,6 +81,21 @@ export function parseInlineHtml(html) {
     stack.length = Math.max(stack.length, 1);
     if (cursor < source.length) stack.at(-1).children.push({ type: 'text', text: decodeInlineText(source.slice(cursor).replace(/<[^>]*>/g, '')) });
     return root;
+}
+
+/** The node of a kept span or font for its opening tag (with no children yet), or null when the tag is not kept. */
+export function makeKeptNode(open) {
+    if (!isPisiKeptInlineTag(open)) return null;
+    const tag = /^<([a-z]+)/i.exec(open)[1].toLowerCase();
+    return { type: 'span', tag, open, style: shownStyle(tag, open), children: [] };
+}
+
+/** The style a kept tag shows: a span's `style`; a font's colour (its `size` and `face` are not shown on the phone). */
+function shownStyle(tag, open) {
+    const attributes = parseTagAttributes(open);
+    if (tag !== 'font') return attributes.style ?? '';
+    const color = /^#?[0-9a-z]{1,20}$/i.test(attributes.color ?? '') ? `color: ${attributes.color};` : '';
+    return `${color}${attributes.style ?? ''}`;
 }
 
 function write(nodes) {
@@ -88,7 +106,7 @@ function write(nodes) {
             if (node.type === 'link') return node.html;
             if (node.type === 'span') {
                 const inner = write(node.children);
-                return inner ? `${node.open}${inner}</span>` : '';
+                return inner ? `${node.open}${inner}</${node.tag}>` : '';
             }
             const inner = PISI_INLINE_FORMAT_TAGS.includes(node.tag) ? write(node.children) : '';
             return inner ? `<${node.tag}>${inner}</${node.tag}>` : '';

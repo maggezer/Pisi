@@ -76,19 +76,6 @@ Bunlar bug değil, dağıtım kanalına göre kasıtlı sınırlardır:
 - Portable build self-update yapmaz.
 - Development ve diğer distribution modlarında direct updater devre dışıdır.
 
-## 5j. `tar` 8 zorlaması node-gyp'in başlık indirmesini bozar (yerel bağımlılık eklenirse)
-
-**[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
-04-12-2026'da `tar` 7.x'in tamamını kapsayan güvenlik bildirimleri yayımlandı; ilk temiz sürüm 8.0.2. `electron-builder`
-(`app-builder-lib` 26.18), `node-gyp` 13.1 ve `@capacitor/cli` 9.0 hâlâ `tar ^7` istediği için `package.json` ve
-`mobile/package.json` `overrides` ile `tar`'ı 8'e zorlar. tar 8 baştan yazılmış bir sürümdür: dosyadan `extract`/`create`
-(electron-builder, Capacitor şablonları, node-gyp'in yerel arşivden açması) çalışır, ama dosyasız `tar.extract({...})`
-artık akış değil Promise döndürür ve "extract needs input or file" hatası verir. node-gyp Node/Electron başlıklarını
-indirirken bu akışı kullanır (`node-gyp/lib/install.js`). Bu yol yalnız `electron-builder` yerel (native) bir çalışma
-zamanı bağımlılığını yeniden derlerken çalışır; Pisi'nin çalışma zamanı bağımlılığı yoktur, bu yüzden bugün
-etkisizdir. Yerel modüllü bir bağımlılık eklenirse paketleme bu noktada düşer. Çözüm: `electron-builder`/`node-gyp`
-ve `@capacitor/cli` tar 8'e geçince iki `overrides` girdisi kaldırılır.
-
 ## 5m. `rimraf` 6 zorlaması `temp`'in eşzamansız temizliğini bozar (Squirrel hedefi kullanılırsa)
 
 **[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
@@ -100,17 +87,22 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 `electron-winstaller` yalnız Windows Squirrel hedefinde yüklenir ve `cleanup(callback)` çağırmaz; Pisi NSIS ve Portable
 ürettiği için bugün etkisizdir. Çözüm: `electron-builder` asar 4'e ve `temp`'siz ya da `glob` 7'siz bir
 `electron-winstaller`'a geçince iki `overrides` girdisi kaldırılır (`electron-builder` 27 asar 4 kullanıyor).
+12-12-2026'da yeniden doğrulandı: `electron-winstaller` 5.4.4 ve `temp` 0.9.4 hâlâ son sürümdür, `temp.cleanup(callback)`
+yine "rimraf is not a function" verir; rimraf'ın geri çağırmalı sürümleri (2.x–3.x) güvenlik bildirimli `glob` 7'yi
+getirdiği için Pisi tarafında başka bir zorlama çözüm değildir.
 
 ## 6. Güncel doğrulama snapshot’ı
 
-11 Aralık 2026, `main` (`e6c0c85`) üstünde yerel kontrol:
+12 Aralık 2026, `main` (`63ecebe`) + `maggezer/Pisi#259` + bu değişiklik üstünde yerel kontrol:
 
 - package version: **0.76.8** (masaüstü ve mobil),
 - CI runtime: **Node.js 24**,
-- `npm run validate`: **başarılı**: Prettier, sözdizimi (**878 JavaScript/ES module dosyası**), mimari
-  (**166 modül / 1460 binding**, 32 saf `shared/` modülü), marka, i18n (**1614 anahtar / 229 renderer modülü**),
-  checkJs (**1258 runtime-owned identifier**, 0 hata), ESLint ve Node testleri (**1333/1333**),
+- `npm run validate`: **başarılı**: Prettier, sözdizimi (**892 JavaScript/ES module dosyası**), mimari
+  (**166 modül / 1464 binding**, 33 saf `shared/` modülü), marka, i18n (**1750 anahtar / 230 renderer modülü**),
+  checkJs (**1262 runtime-owned identifier**, 0 hata), ESLint ve Node testleri (**1361/1361**),
+- `npm --prefix mobile run validate`: **başarılı** (vitest **552/552**, derleme), `npm --prefix mobile run e2e`: **başarılı**,
 - Electron E2E (`xvfb-run -a npm run test:e2e`): **başarılı**,
+- `npm run audit` ve `npm --prefix mobile run audit`: moderate+ **temiz**,
 - son etiketli yayın: **v0.76.8** (10-12-2026), `release.yml`'in bütün işleri başarılı (§2).
 
 Bu sayılar CI her çalıştığında yeniden üretilir; buradaki snapshot yalnız tarihli bir referanstır. Audit politikası
@@ -152,6 +144,9 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
   değişir, web bağlantıları açılır, Sheet hücreleri salt okunur tablo olarak görünür (12-12-2026),
 - eski §5h: görev sistemi bulguları (G2–G8); son madde olan telefonda görev etiketleri ve başlıktaki `[[Not]]` bağlantısı
   12-12-2026'da kapandı (satırda görünür, ayrıntıda etiket düzenlenir ve bağlantılı not açılır),
+- eski §5j: `tar` 8 zorlaması node-gyp'in başlık indirmesini bozuyordu; `node-gyp` 13.2'ye zorlandı (tar 8 için yazılmış
+  sürüm, yerel modül `@electron/rebuild` ile derlenerek sınandı), mobilde `@capacitor/cli` 8.7.1 tar 8 istediği için zorlama
+  kalktı (12-12-2026),
 - eski §5k: bir cihazın gördüğü gün, görevi öbür cihaz ilerletmiş olsa da açık kalır (cihaz içi kayıt, 12-12-2026),
 - eski §5q: İngilizce arayüzde Project Integrity bulguları İngilizce görünür (12-12-2026),
 - eski §5r: Linux'ta not yeniden adlandırılınca yan klasörün kendi olayı iç değişiklik sayılır (12-12-2026).

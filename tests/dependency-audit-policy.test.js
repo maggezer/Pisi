@@ -102,12 +102,12 @@ test('vulnerable minimatch 7.4.0-11.0.7 is overridden to a patched release', () 
     }
 });
 
-test('vulnerable tar before 8.0.2 is overridden in the desktop and mobile packages', () => {
+test('vulnerable tar before 8.0.2 is locked in neither package; the desktop still needs its override', () => {
+    // electron-builder (app-builder-lib) still asks for tar ^7; @capacitor/cli 8.7.1 asks for ^8.0.2 itself (pisi-error eski §5j).
+    assert.equal(readJson('package.json').overrides?.['tar@<8.0.2'], '^8.0.2');
+    assert.equal(readJson(path.join('mobile', 'package.json')).overrides?.['tar@<8.0.2'], undefined);
     for (const dir of ['.', 'mobile']) {
-        const packageJson = readJson(path.join(dir, 'package.json'));
         const packageLock = readJson(path.join(dir, 'package-lock.json'));
-        assert.equal(packageJson.overrides?.['tar@<8.0.2'], '^8.0.2', dir);
-
         const locked = lockedVersions(packageLock, 'tar');
         assert.ok(locked.length > 0, dir + ' locks tar');
         for (const [node, [major, minor, patch]] of locked) {
@@ -115,4 +115,12 @@ test('vulnerable tar before 8.0.2 is overridden in the desktop and mobile packag
             assert.equal(vulnerable, false, dir + ' ' + node + '@' + [major, minor, patch].join('.'));
         }
     }
+});
+
+test('node-gyp is a release written for tar 8, so a native rebuild can download headers (pisi-error eski §5j)', () => {
+    // node-gyp before 13.2 calls tar.extract() without a file, which tar 8 refuses ("extract needs input or file").
+    assert.equal(readJson('package.json').overrides?.['node-gyp@<13.2.0'], '^13.2.0');
+    const locked = lockedVersions(readJson('package-lock.json'), 'node-gyp');
+    assert.ok(locked.length > 0, 'electron-builder locks node-gyp');
+    for (const [node, [major, minor]] of locked) assert.ok(major > 13 || (major === 13 && minor >= 2), node + '@' + major + '.' + minor);
 });
