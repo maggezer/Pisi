@@ -51,9 +51,14 @@ export const PISI_EDITABLE_BLOCK_TYPES = Object.freeze([
 // State classes the desktop keeps on a list item; they do not stop mobile from editing its text. The
 // desktop works them out again from the items' indents whenever it opens the note (syncPisiBulletCollapse).
 const LIST_STATE_CLASSES = new Set(['pisi-bullet-has-children', 'pisi-bullet-collapsed', 'pisi-bullet-hidden']);
-// What a styled span of the desktop editor carries (pisi-editor-command-authority.mjs, pasted text).
+// Inline tags the desktop editor keeps in a note (sanitizePisiEditorHtml) that mobile keeps as they are:
+// a span or font with only inert attributes, and `code`, `sub` and `sup` without any.
+const KEPT_TAGS = new Set(['span', 'font']);
+const BARE_KEPT_TAGS = new Set(['code', 'sub', 'sup']);
+const KEPT_ATTRIBUTES = new Set(['class', 'style', 'title', 'lang', 'dir', 'data-pisi-authority-typing', 'data-pisi-authority-signature']);
+const FONT_ATTRIBUTES = new Set(['color', 'face', 'size']);
+// The desktop editor's own classes a kept span may carry; any other `pisi-` class belongs to something it manages.
 const SPAN_CLASSES = new Set(['pisi-inline-command-style', 'pisi-typing-style']);
-const SPAN_ATTRIBUTES = new Set(['class', 'style', 'data-pisi-authority-typing', 'data-pisi-authority-signature']);
 const MANAGED_START = 'PISI_DIARY_MANAGED_START';
 const MANAGED_END = 'PISI_DIARY_MANAGED_END';
 export function htmlToText(html) {
@@ -79,27 +84,31 @@ function readBlockType(tag, attributes) {
 }
 
 /**
- * Whether an opening `<span …>` is one of the desktop editor's styled spans
- * (bold, italic, colour and the like set from its toolbar or kept from pasted
- * text): only a style, the editor's own classes and its typing marks. Mobile
- * keeps such a span's opening tag as it is.
+ * Whether an opening `<span …>` or `<font …>` is one mobile keeps as it is
+ * around editable text: the desktop editor's styled spans (bold, italic,
+ * colour and the like from its toolbar or kept from pasted text) and pasted
+ * spans and fonts with only inert attributes (a style, a title, a language,
+ * a class that is not one of Pisi's own). A span with any other attribute or
+ * a `pisi-` class (a task tag, a link the desktop manages) is not.
  */
-export function isPisiStyledSpanTag(openTag) {
-    if (!/^<span[\s>]/i.test(openTag) || !openTag.endsWith('>')) return false;
+export function isPisiKeptInlineTag(openTag) {
+    const name = /^<([a-z]+)[\s>]/i.exec(openTag)?.[1]?.toLowerCase();
+    if (!KEPT_TAGS.has(name) || !openTag.endsWith('>') || openTag.endsWith('/>')) return false;
     const attributes = parseTagAttributes(openTag);
-    return Object.entries(attributes).every(([name, value]) => {
-        if (!SPAN_ATTRIBUTES.has(name)) return false;
-        return name !== 'class' || value.split(/\s+/).every((item) => !item || SPAN_CLASSES.has(item));
+    return Object.entries(attributes).every(([attribute, value]) => {
+        if (name === 'font' && FONT_ATTRIBUTES.has(attribute)) return true;
+        if (!KEPT_ATTRIBUTES.has(attribute)) return false;
+        return attribute !== 'class' || value.split(/\s+/).every((item) => !item.startsWith('pisi-') || SPAN_CLASSES.has(item));
     });
 }
 
 /**
  * Whether the inside of a text block is something mobile can edit and write
- * back: text, line breaks, bold/italic/underline/strike tags without
- * attributes, styled spans and links. A link (`<a>`, a wiki link or a web
- * link) is kept as it is, so it may carry any attribute but only text inside.
- * A task tag, a span with other attributes or anything else the desktop
- * manages keeps the block protected.
+ * back: text, line breaks, bold/italic/underline/strike and code/sub/sup tags
+ * without attributes, kept spans and fonts (isPisiKeptInlineTag) and links. A
+ * link (`<a>`, a wiki link or a web link) is kept as it is, so it may carry
+ * any attribute but only text inside. A task tag, a span with a managed
+ * attribute or anything else the desktop manages keeps the block protected.
  */
 function isPlainInline(inner) {
     if (!hasOnlyKnownEntities(inner)) return false;
@@ -113,8 +122,8 @@ function isPlainInline(inner) {
             inLink = !token.closing;
         } else if (inLink) plain = false;
         else if (token.name === 'br') plain = !token.closing;
-        else if (token.name === 'span') plain = !token.selfClosing && (token.closing || isPisiStyledSpanTag(inner.slice(token.start, token.end)));
-        else if (!FORMAT_TAGS.has(token.name)) plain = false;
+        else if (KEPT_TAGS.has(token.name)) plain = !token.selfClosing && (token.closing || isPisiKeptInlineTag(inner.slice(token.start, token.end)));
+        else if (!FORMAT_TAGS.has(token.name) && !BARE_KEPT_TAGS.has(token.name)) plain = false;
         else if (!token.closing && token.end - token.start !== token.name.length + 2) plain = false;
     });
     return plain && followed && !inLink;

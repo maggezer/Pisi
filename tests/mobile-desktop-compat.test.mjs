@@ -19,7 +19,18 @@ import { makeBlockHtml } from '../mobile/src/data/note-patch.mjs';
 import { createProject } from '../mobile/src/data/project-repo.mjs';
 import { getCalendarMarks } from '../mobile/src/screens/calendar/calendar-model.mjs';
 import { parseTaskDraft } from '../mobile/src/screens/pisi/day-model.mjs';
-import { getTaskChoicePatch, getTaskDatePatch, getTaskReminderPatch, getTaskTimePatch } from '../mobile/src/screens/tasks/task-edit.mjs';
+import {
+    getTaskChoicePatch,
+    getTaskDatePatch,
+    getTaskReminderPatch,
+    getTaskTagAddition,
+    getTaskTagRemoval,
+    getTaskTimePatch,
+    getTaskTitlePatch
+} from '../mobile/src/screens/tasks/task-edit.mjs';
+import { findLinkedNote, getTaskTitleLinks } from '../mobile/src/screens/tasks/task-links.mjs';
+import { getPisiTagPanelModel, listPisiTaggedTasks } from '../renderer/tags/pisi-tag-panel-core.mjs';
+import { resolvePisiLegacyWikiTitle } from '../shared/wiki-link-core.mjs';
 import { buildTaskLists } from '../mobile/src/screens/tasks/view-model.mjs';
 import { getCalendarTaskSummaryByDate } from '../renderer/calendar/pisi-calendar-ui.mjs';
 import { collectPisiCollapsedHubNodeIds, isPisiMapEdgeHiddenByCollapsedHub } from '../shared/map-view.mjs';
@@ -461,6 +472,73 @@ test('Görevler sekmesi (M6, G8): hızlı eklenen ve detayda düzenlenen görevl
     assert.deepEqual(mobileView('undated'), ['25.12 yıl sonu raporu', 'Okuma listesini düzenle']);
 });
 
+test('Görev etiketleri ve başlık bağlantıları (pisi-error §5h): telefonun yazdığı etiket masaüstünün kaydıdır; bağlantı aynı nota çözülür', async (t) => {
+    const root = copyFixture(t);
+    const baseline = issueKeys(desktopAudit(root));
+    const before = snapshot(root);
+    const storeBefore = readJson(root, '.pisi/tasks.json');
+    const project = openMobile(root);
+    await project.open();
+    await project.index.build();
+    const stored = async (id) => (await project.tasks.list()).tasks.find((task) => task.id === id);
+    const edit = async (id, patchOf) => {
+        const patch = patchOf(await stored(id));
+        return patch ? project.tasks.update(id, patch) : { ok: true, changed: false };
+    };
+
+    const target = storeBefore.tasks.find((task) => task.title === 'Raporu gönder');
+    const other = storeBefore.tasks.find((task) => task.title === 'Egzersiz');
+    await edit(target.id, (task) => getTaskTagAddition(task, '#Proje.Mobil').patch);
+    await edit(target.id, (task) => getTaskTagAddition(task, 'ev').patch);
+    // The same tag in another spelling is not written again (V4).
+    const same = await edit(target.id, (task) => getTaskTagAddition(task, 'proje.mobil').patch);
+    await edit(target.id, (task) => getTaskTagRemoval(task, 'EV'));
+    await edit(other.id, (task) => getTaskTagAddition(task, 'Proje.Mobil').patch);
+    await edit(target.id, (task) => getTaskTitlePatch(task, 'Raporu gönder, [[Toplantı Notları]]'));
+    await project.flush();
+
+    assert.equal(same.changed, false);
+    // Tags and a title live only in tasks.json: no note, no diary is written (GV5).
+    assert.deepEqual(changedFiles(before, snapshot(root)), ['.pisi/tasks.json']);
+    assert.deepEqual(
+        issueKeys(desktopAudit(root)).filter((key) => !baseline.includes(key)),
+        []
+    );
+
+    const storeAfter = readJson(root, '.pisi/tasks.json');
+    const find = (id) => storeAfter.tasks.find((task) => task.id === id);
+    assert.deepEqual(find(target.id).tags, ['Proje.Mobil']);
+    assert.deepEqual(find(other.id).tags, ['Proje.Mobil']);
+    // The desktop task service reads the phone's records as they are; its Tags panel counts both tasks under the tag.
+    const desktopList = desktopTasks.listPisiTasks(root);
+    for (const id of [target.id, other.id])
+        assert.deepEqual(
+            desktopList.tasks.find((task) => task.id === id),
+            find(id)
+        );
+    const model = getPisiTagPanelModel([], desktopList.tasks);
+    assert.deepEqual(model.tags, ['Proje.Mobil']);
+    assert.equal(model.counts.get('Proje.Mobil'), 2);
+    assert.deepEqual(
+        listPisiTaggedTasks(desktopList.tasks, 'Proje.Mobil').map((task) => task.title),
+        ['Egzersiz', 'Raporu gönder, [[Toplantı Notları]]']
+    );
+
+    // The link resolves to the same note on both sides (title identity of shared/wiki-link-core.mjs).
+    const [link] = getTaskTitleLinks(find(target.id).title);
+    const notes = project.index.getNotes();
+    const phoneNote = findLinkedNote(notes, link.title);
+    const desktopNotes = resolvePisiLegacyWikiTitle(
+        notes.map((note) => ({ id: note.id, title: note.title, path: note.key })),
+        link.title
+    );
+    assert.equal(phoneNote.key, 'Toplantı Notları.node');
+    assert.deepEqual(
+        desktopNotes.map((note) => note.path),
+        [phoneNote.key]
+    );
+});
+
 /** Every diary's content, by file name. */
 function diaryContents(root) {
     const folder = path.join(root, 'diary');
@@ -801,6 +879,76 @@ test('Notlar (pisi-error §5f): masaüstünün biçimli span, başlık 4–5, al
         splitNoteBlocks(after)
             .filter((block) => block.blockId?.startsWith('blk_f'))
             .every((block) => block.editable)
+    );
+});
+
+test('Notlar (pisi-error §5f kalanı): satır içi kod, sub/sup, font ve yapıştırılan span düzenlenir; paragraf alıntı ya da kod olur; masaüstü biçimi korunur', async (t) => {
+    const root = copyFixture(t);
+    const key = 'Proje Planı.node';
+    const file = path.join(root, key);
+    const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // What the desktop keeps of pasted text (sanitizePisiEditorHtml) and its inline Markdown (`code`).
+    const font = '<font color="#dc2626" face="Arial">kırmızı</font>';
+    const pasted = '<span class="MsoNormal" lang="en" style="font-style: italic;">pasted</span>';
+    const tag = '<span data-pisi-tag="iş" class="pisi-tag">#iş</span>';
+    const formats = [
+        '<div class="pisi-editor-block" data-pisi-block-id="blk_g1" data-pisi-block-type="paragraph">Çağır <code>b()</code>, H<sub>2</sub>O, x<sup>2</sup></div>',
+        `<div class="pisi-editor-block" data-pisi-block-id="blk_g2" data-pisi-block-type="paragraph">${font} ve ${pasted}</div>`,
+        `<div class="pisi-editor-block" data-pisi-block-id="blk_g3" data-pisi-block-type="paragraph">Görev ${tag}</div>`,
+        '<div class="pisi-editor-block" data-pisi-block-id="blk_g4" data-pisi-block-type="paragraph">Söz uçar</div>',
+        '<div class="pisi-editor-block" data-pisi-block-id="blk_g5" data-pisi-block-type="paragraph">a = 1;</div>'
+    ];
+    plan.content += formats.join('');
+    fs.writeFileSync(file, JSON.stringify(plan, null, 2));
+    const baseline = issueKeys(desktopAudit(root));
+    const before = snapshot(root);
+
+    const project = openMobile(root);
+    await project.open();
+    await project.index.build();
+    const note = await project.notes.read(key);
+    const at = (id) => note.blocks.findIndex((block) => block.blockId === id);
+    assert.deepEqual(
+        ['blk_g1', 'blk_g2', 'blk_g3', 'blk_g4', 'blk_g5'].map((id) => note.blocks[at(id)].editable),
+        [true, true, false, true, true]
+    );
+    const codeNodes = parseInlineHtml(note.blocks[at('blk_g1')].inner);
+    codeNodes.push({ type: 'text', text: ' tamam' });
+    const fontNodes = parseInlineHtml(note.blocks[at('blk_g2')].inner);
+    fontNodes[0].children[0].text = 'koyu kırmızı';
+    await project.notes.updateContent(
+        key,
+        [
+            { op: 'replace', index: at('blk_g1'), blockId: 'blk_g1', html: inlineToHtml(codeNodes) },
+            { op: 'replace', index: at('blk_g2'), blockId: 'blk_g2', html: inlineToHtml(fontNodes) },
+            { op: 'replace', index: at('blk_g4'), blockId: 'blk_g4', type: 'quote' },
+            { op: 'replace', index: at('blk_g5'), blockId: 'blk_g5', type: 'code', html: 'a = 1;<br>b = 2;' }
+        ],
+        { expectedContent: note.data.content }
+    );
+    await project.flush();
+
+    assert.deepEqual(
+        issueKeys(desktopAudit(root)).filter((issue) => !baseline.includes(issue)),
+        []
+    );
+    assert.deepEqual(changedFiles(before, snapshot(root)), [key]);
+    const after = readJson(root, key).content;
+    assert.equal(
+        after,
+        plan.content
+            .replace('x<sup>2</sup></div>', 'x<sup>2</sup> tamam</div>')
+            .replace(font, font.replace('>kırmızı<', '>koyu kırmızı<'))
+            .replace(formats[3], '<blockquote class="pisi-editor-block" data-pisi-block-id="blk_g4" data-pisi-block-type="quote">Söz uçar</blockquote>')
+            .replace(formats[4], '<pre class="pisi-editor-block" data-pisi-block-id="blk_g5" data-pisi-block-type="code">a = 1;<br>b = 2;</pre>')
+    );
+    // The block with Pisi's own tag was not touched (V8); the desktop reads the new blocks with its own types.
+    assert.ok(after.includes(formats[2]));
+    assert.deepEqual(
+        splitNoteBlocks(after)
+            .filter((block) => block.blockId?.startsWith('blk_g'))
+            .map((block) => block.blockType),
+        ['paragraph', 'paragraph', 'paragraph', 'quote', 'code']
     );
 });
 

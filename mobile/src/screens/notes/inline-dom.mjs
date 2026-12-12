@@ -1,20 +1,31 @@
 // The inside of a text block on screen. The tree of data/note-inline.mjs is
 // turned into DOM nodes for the editor, and what the user leaves in the block
 // is read back into a tree. Reading keeps only what a note may hold: text,
-// line breaks, bold/italic/underline/strike, the desktop's styled spans and
-// the links that were there. A styled span on screen keeps the opening tag it
-// was read with in `data-pisi-open` (a span the browser splits keeps it in
-// both halves); only what it looks like is shown, never written.
+// line breaks, bold/italic/underline/strike/code/sub/sup, kept spans and fonts
+// and the links that were there. A kept span or font is a span on screen that
+// keeps the opening tag it was read with in `data-pisi-open` (a span the
+// browser splits keeps it in both halves); only what it looks like is shown,
+// never written.
 // Whatever else the browser or the keyboard put in is dropped, so nothing of
 // the screen's own markup can reach the file (rule V2).
 
-import { parseTagAttributes } from '../../../../shared/html-tokens.mjs';
-import { isPisiStyledSpanTag } from '../../../../shared/note-blocks.mjs';
-import { PISI_INLINE_FORMAT_TAGS } from '../../data/note-inline.mjs';
+import { PISI_INLINE_FORMAT_TAGS, makeKeptNode } from '../../data/note-inline.mjs';
 
 // A link element on screen and the link node it was built from.
 const links = new WeakMap();
-const FORMAT_OF_TAG = Object.freeze({ B: 'b', STRONG: 'strong', I: 'i', EM: 'em', U: 'u', S: 's', STRIKE: 's', DEL: 's' });
+const FORMAT_OF_TAG = Object.freeze({
+    B: 'b',
+    STRONG: 'strong',
+    I: 'i',
+    EM: 'em',
+    U: 'u',
+    S: 's',
+    STRIKE: 's',
+    DEL: 's',
+    CODE: 'code',
+    SUB: 'sub',
+    SUP: 'sup'
+});
 const LINE_TAGS = new Set(['DIV', 'P', 'LI', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'BLOCKQUOTE', 'PRE']);
 
 // What of a styled span's look is shown on the phone: its colours and the weight, slant and lines of its text.
@@ -79,9 +90,8 @@ function readChildren(parent, out) {
         const link = links.get(child);
         if (link) out.push(link);
         else if (child.tagName === 'BR') out.push({ type: 'br' });
-        else if (child.tagName === 'SPAN' && isPisiStyledSpanTag(child.dataset.pisiOpen ?? '')) {
-            const open = child.dataset.pisiOpen;
-            const node = { type: 'span', tag: 'span', open, style: parseTagAttributes(open).style ?? '', children: [] };
+        else if (child.tagName === 'SPAN' && makeKeptNode(child.dataset.pisiOpen ?? '')) {
+            const node = makeKeptNode(child.dataset.pisiOpen);
             readChildren(child, node.children);
             if (node.children.length) out.push(node);
         } else if (FORMAT_OF_TAG[child.tagName]) {

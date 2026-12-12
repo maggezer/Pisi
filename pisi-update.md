@@ -1,5 +1,61 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Mobil not editörü: satır içi kod, yapıştırılan biçim, yeni alıntı/kod blokları; bağımlılık düzeltmesi
+
+- Mobil (`pisi-error.md` eski §5f'nin kalanı): masaüstünün bir notta tuttuğu satır içi `code`, `sub`, `sup` ve yapıştırılmış
+  metnin span ve font'u (yalnız biçim, başlık, dil ya da Pisi'nin olmayan bir sınıf taşıyorsa) artık bloğu korumalı yapmaz:
+  telefonda düzenlenir, etiketleri dosyada karakter karakter kalır, font'un rengi ekranda görünür (`shared/note-blocks.mjs`
+  `isPisiKeptInlineTag`, `data/note-inline.mjs` `makeKeptNode`). `pisi-` sınıfı ya da yönetilen özniteliği olan span (ör. eski
+  görev etiketi) salt okunur kalır.
+- Mobil: araç çubuğunda **Alıntı** ve **Kod** düğmeleri vardır; blok alıntı ya da kod olur, yeniden basınca paragrafa döner
+  (masaüstünün `blockquote`/`pre` biçimi, `note-patch.mjs` `retypeOpenTag`). Lucide `text-quote` ve `code` ikonları eklendi.
+- Bağımlılık (`pisi-error.md` §5j): `tar` 8 zorlaması node-gyp 12'nin Node/Electron başlıklarını indirmesini bozuyordu
+  ("extract needs input or file"). `package.json` `overrides` ile `node-gyp` 13.2'ye (tar 8 için yazılmış sürüm) zorlandı; başlık
+  indirme ve `@electron/rebuild` ile küçük bir yerel modülün derlenmesi yerelde sınandı. Mobilde `@capacitor/cli`, `core` ve `android`
+  8.7.1'e geçti; `@capacitor/cli` 8.7.1 kendisi tar 8 istediği için mobil `tar` zorlaması kalktı (`cap sync` Android projesinde
+  bir şey değiştirmedi). Kilit dosyaları CI'nin npm 11'iyle yazıldı (npm 10 kapsamlı `overrides`'ı yanlış çözüp `@electron/asar`'ı
+  3.4.1'e indiriyordu).
+- `pisi-error.md` §5m yeniden doğrulandı (yukarı akışta değişiklik yok, açık kalır); §6 doğrulama görüntüsü yenilendi.
+- Test: `mobile/tests/note-formats.test.mjs` (satır içi kod/sub/sup/font/yapıştırılan span, Alıntı ve Kod düğmeleri), mobil E2E
+  `e2e/notes.spec.mjs` "satır içi kod, yapıştırılan span ve Alıntı/Kod düğmeleri" (ekran görüntüsü 99), kökte
+  `tests/shared-html-tokens.test.mjs` (tutulan etiket kuralı), `tests/mobile-desktop-compat.test.mjs` "Notlar (pisi-error §5f
+  kalanı)" (masaüstü Integrity yeni bulgu vermez, korumalı blok bayt bayt kalır) ve `tests/dependency-audit-policy.test.js`
+  (node-gyp ≥ 13.2, iki pakette güvenlik bildirimli tar yok).
+
+## 12-12-2026 — Kararsız E2E: "Promise was collected" (yeniden, test altyapısı)
+
+Windows'ta Electron E2E'nin `electron-tasks-scale-e2e.mjs` adımı bir kez
+`Error: Promise was collected` ile düştü (PR #259). Uygulama kodu değişmedi.
+
+- **Neden:** 16-11-2026'daki düzeltme (`keepPagePromise`) sözü sayfada
+  tutuyor, ama söz kendi `then`'inde bırakılıyordu. Bu tepki CDP'nin
+  tepkisinden önce çalışır; Electron 43'ün V8'i (15.0) toplanan sözü GC
+  sırasında hemen "toplandı" diye bildirir. İki tepki arasına giren bir GC
+  çözülmüş sözü bile düşürüyordu (büyük ölçek projesinde bellek baskısı
+  yüksek).
+- **Düzeltme:** `scripts/e2e-cdp.mjs` sözü çözüldükten bir görev sonra
+  (`setTimeout(…, 0)`) bırakır; CDP'nin tepkisi o zamana kadar çalışmış olur.
+- **Test:** `tests/e2e-cdp-keep-promise.test.mjs` yeni durumu sınar
+  (sonradan eklenen tepki çalışırken söz hâlâ tutulur); eski yardımcıyla
+  düşüyor. `electron-tasks-scale-e2e.mjs` yerelde art arda 6 kez geçti.
+
+## 12-12-2026 — Mobil: görev etiketleri ve başlıktaki not bağlantıları telefonda
+
+- Mobil (`pisi-error.md` §5h, son madde): telefon görevin etiketlerini gösterir ve düzenler. Görev satırının sonunda ilk üç etiket
+  `#etiket` olarak (fazlası `+n`) görünür; ayrıntıdaki **Etiketler** satırı etiket sheet'ini açar (`screens/tasks/task-tags.mjs`):
+  yazılan etiket masaüstünün etiket kuralıyla eklenir (`#` atılır, en çok 20; geçersiz etiket söylenir), öbür görevlerin
+  etiketlerinden seçilir ya da çarpıyla kaldırılır. Aynı etiket başka yazımla yeniden yazılmaz (V4); her değişiklik yalnız
+  `tasks.json`'ı yazar (`task-edit.mjs` `getTaskTagAddition`, `getTaskTagRemoval`, `getTaskTagSuggestions`).
+- Mobil: başlıktaki `[[Not]]` bağlantısı satırda notun adıyla, altı çizili okunur (`ui/task-row.mjs` `renderTaskTitle`); ayrıntıda
+  her bağlantılı not bir **Bağlantılı not** satırıdır ve notu masaüstünün başlık kimliğiyle bulup açar (`task-links.mjs`; aynı
+  başlıkta birden fazla not varsa en son değişen). Not bulunamazsa "Bağlantının gösterdiği not bulunamadı." görünür. Başlık alanı
+  yazılan metni (`[[…]]` dahil) olduğu gibi gösterir.
+- Test: `mobile/tests/task-tags-links.test.mjs` (satır, ayrıntı, etiket sheet'i, yeniden çizimde yazılan metin, kurallar), mobil E2E
+  `e2e/tasks.spec.mjs` "görev etiketleri ve başlıktaki [[Not]] bağlantısı" (ekran görüntüleri 97, 98), kökte
+  `tests/mobile-desktop-compat.test.mjs` "Görev etiketleri ve başlık bağlantıları (pisi-error §5h)": telefonun yazdığı etiket
+  masaüstü görev servisinin kaydıdır, Etiketler panelinde sayılır ve Integrity yeni bulgu vermez; bağlantı iki tarafta aynı nota
+  çözülür. Elle kabul: `docs/task-qa.md` §12'ye iki madde eklendi.
+
 ## 12-12-2026 — Masaüstü ve mobil: Etiket dizini hızlandı, Integrity bulguları İngilizce, gün devri iki cihazda doğru, mobil not editörü masaüstü biçimlerini düzenler
 
 - Düzeltme (`pisi-error.md` §5r): Linux'ta not yeniden adlandırılınca yan klasörün (`inv_…`) kendi içinden gelen izleyici olayı

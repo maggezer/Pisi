@@ -1,6 +1,6 @@
 // The formatting bar of the note editor (docs/mobile-plan.md M7, G10): bold,
-// italic, heading, bulleted list, numbered list, a list item's level out and
-// in (shown only in a bulleted list, pisi-error §5f), and "task", which turns the
+// italic, heading, bulleted list, numbered list, quote, code, a list item's
+// level out and in (shown only in a bulleted list, pisi-error §5f), and "task", which turns the
 // block into a task (docs/task-plan.md G8; not in a diary, whose tasks live in
 // its task section). It sits at the bottom of the
 // note screen, which is right above the keyboard while one is open. The
@@ -16,6 +16,8 @@ const BUTTONS = Object.freeze([
     { id: 'heading', icon: 'heading' },
     { id: 'bullet', icon: 'list-bullet' },
     { id: 'number', icon: 'list-number' },
+    { id: 'quote', icon: 'quote' },
+    { id: 'code', icon: 'code' },
     { id: 'outdent', icon: 'outdent' },
     { id: 'indent', icon: 'indent' },
     { id: 'task', icon: 'tasks' }
@@ -60,7 +62,9 @@ export function createNoteToolbar({ t, onCommand, withTask = true }) {
                 italic: state.italic,
                 heading: Boolean(level),
                 bullet: state.type === 'bullet',
-                number: state.type === 'number'
+                number: state.type === 'number',
+                quote: state.type === 'quote',
+                code: state.type === 'code'
             };
             for (const [id, button] of Object.entries(buttons)) if (!PLAIN.has(id)) button.setAttribute('aria-pressed', pressed[id] ? 'true' : 'false');
             buttons.bold.disabled = !state.canBold;

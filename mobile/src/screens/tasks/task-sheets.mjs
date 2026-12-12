@@ -9,6 +9,7 @@ import { renderDatePicker } from '../../ui/date-picker.mjs';
 import { formatDayTitle, shiftMonth } from '../../ui/dates.mjs';
 import { renderChoiceSheet } from '../../ui/overlay.mjs';
 import { createTaskDetail } from './task-detail.mjs';
+import { createTaskTagsSheet } from './task-tags.mjs';
 import {
     PISI_TASK_PRIORITY_VALUES,
     PISI_TASK_REMINDER_MODES,
@@ -17,6 +18,9 @@ import {
     getTaskChoicePatch,
     getTaskDatePatch,
     getTaskReminderPatch,
+    getTaskTagAddition,
+    getTaskTagRemoval,
+    getTaskTagSuggestions,
     getTaskTimePatch,
     getTaskTitlePatch
 } from './task-edit.mjs';
@@ -36,11 +40,14 @@ export const getTaskOverlay = (taskId) => `${TASK_PREFIX}${taskId}`;
  * `tasks` is the task controller; `getContext()` returns `{ t, locale, today }`.
  * The app owns navigation: `onOpenOverlay` / `onCloseOverlay` for the sheets,
  * `onOpenNote({ path, title })` for the note a task lives in and
- * `onOpenDay(isoDate)` for the diary day it lives in (the Pisi tab).
+ * `onOpenDay(isoDate)` for the diary day it lives in (the Pisi tab);
+ * `onMessage(text)` says that a linked note is not in the project.
  */
-export function createTaskSheets({ tasks, getContext, onOpenOverlay, onCloseOverlay, onOpenNote, onOpenDay }) {
+export function createTaskSheets({ tasks, getContext, onOpenOverlay, onCloseOverlay, onOpenNote, onOpenDay, onMessage = () => {} }) {
     let detail = null;
     let detailT = null;
+    let tagsSheet = null;
+    let tagsT = null;
     let pickerMonth = null;
 
     const openTaskId = (overlays) => overlays.findLast((overlay) => overlay.startsWith(TASK_PREFIX))?.slice(TASK_PREFIX.length) ?? null;
@@ -60,6 +67,35 @@ export function createTaskSheets({ tasks, getContext, onOpenOverlay, onCloseOver
         else if (place?.key) onOpenNote({ path: place.key, title: place.title });
     }
 
+    /** A `[[Başlık]]` of the title opens the note with that title (docs/task-plan.md G6). */
+    function openLink(title) {
+        const note = tasks.findLinkedNote(title);
+        if (note) onOpenNote({ path: note.key, title: note.title });
+        else onMessage(getContext().t('note.linkMissing'));
+    }
+
+    function renderTags(task) {
+        const { t } = getContext();
+        if (!tagsSheet || tagsSheet.taskId !== task.id || tagsT !== t) {
+            const current = () => tasks.find(task.id) ?? task;
+            tagsT = t;
+            tagsSheet = createTaskTagsSheet({
+                t,
+                task,
+                onClose: onCloseOverlay,
+                async onAdd(text) {
+                    const { patch, error } = getTaskTagAddition(current(), text);
+                    if (error) return { error };
+                    if (patch) await tasks.update(task.id, patch);
+                    return { ok: true };
+                },
+                onRemove: (tag) => void change(current(), getTaskTagRemoval(current(), tag))
+            });
+        }
+        tagsSheet.update({ task, offered: getTaskTagSuggestions(task, tasks.getTasks()) });
+        return tagsSheet.element;
+    }
+
     function renderDetail(task) {
         const { t, locale, today } = getContext();
         if (!detail || detail.taskId !== task.id || detailT !== t) {
@@ -77,6 +113,7 @@ export function createTaskSheets({ tasks, getContext, onOpenOverlay, onCloseOver
                 onTime: (value) => void change(current(), getTaskTimePatch(current(), value)),
                 onReminderAt: (value) => void change(current(), getTaskReminderPatch(current(), value)),
                 onOpenPlace: () => openPlace(current()),
+                onOpenLink: openLink,
                 describePlace
             });
         }
@@ -87,6 +124,7 @@ export function createTaskSheets({ tasks, getContext, onOpenOverlay, onCloseOver
     function renderField(field, task, redraw) {
         const { t, locale, today } = getContext();
         const id = `task-${field}`;
+        if (field === 'tags') return renderTags(task);
         if (field === 'date') {
             const day = normalizePisiTaskDay(task.dueDate);
             const month = pickerMonth ?? (day ?? today).slice(0, 7);
@@ -143,6 +181,7 @@ export function createTaskSheets({ tasks, getContext, onOpenOverlay, onCloseOver
         renderOverlay(id, overlays, redraw) {
             const taskId = openTaskId(overlays);
             if (!taskId) detail = null;
+            if (!overlays.includes(`${FIELD_PREFIX}tags`)) tagsSheet = null;
             const task = taskId ? tasks.find(taskId) : null;
             if (!task || !id) return null;
             if (id.startsWith(TASK_PREFIX)) return renderDetail(task);
