@@ -1,5 +1,22 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Mobil: görev etiketleri ve başlıktaki not bağlantıları telefonda
+
+- Mobil (`pisi-error.md` §5h, son madde): telefon görevin etiketlerini gösterir ve düzenler. Görev satırının sonunda ilk üç etiket
+  `#etiket` olarak (fazlası `+n`) görünür; ayrıntıdaki **Etiketler** satırı etiket sheet'ini açar (`screens/tasks/task-tags.mjs`):
+  yazılan etiket masaüstünün etiket kuralıyla eklenir (`#` atılır, en çok 20; geçersiz etiket söylenir), öbür görevlerin
+  etiketlerinden seçilir ya da çarpıyla kaldırılır. Aynı etiket başka yazımla yeniden yazılmaz (V4); her değişiklik yalnız
+  `tasks.json`'ı yazar (`task-edit.mjs` `getTaskTagAddition`, `getTaskTagRemoval`, `getTaskTagSuggestions`).
+- Mobil: başlıktaki `[[Not]]` bağlantısı satırda notun adıyla, altı çizili okunur (`ui/task-row.mjs` `renderTaskTitle`); ayrıntıda
+  her bağlantılı not bir **Bağlantılı not** satırıdır ve notu masaüstünün başlık kimliğiyle bulup açar (`task-links.mjs`; aynı
+  başlıkta birden fazla not varsa en son değişen). Not bulunamazsa "Bağlantının gösterdiği not bulunamadı." görünür. Başlık alanı
+  yazılan metni (`[[…]]` dahil) olduğu gibi gösterir.
+- Test: `mobile/tests/task-tags-links.test.mjs` (satır, ayrıntı, etiket sheet'i, yeniden çizimde yazılan metin, kurallar), mobil E2E
+  `e2e/tasks.spec.mjs` "görev etiketleri ve başlıktaki [[Not]] bağlantısı" (ekran görüntüleri 97, 98), kökte
+  `tests/mobile-desktop-compat.test.mjs` "Görev etiketleri ve başlık bağlantıları (pisi-error §5h)": telefonun yazdığı etiket
+  masaüstü görev servisinin kaydıdır, Etiketler panelinde sayılır ve Integrity yeni bulgu vermez; bağlantı iki tarafta aynı nota
+  çözülür. Elle kabul: `docs/task-qa.md` §12'ye iki madde eklendi.
+
 ## 12-12-2026 — Masaüstü ve mobil: Etiket dizini hızlandı, Integrity bulguları İngilizce, gün devri iki cihazda doğru, mobil not editörü masaüstü biçimlerini düzenler
 
 - Düzeltme (`pisi-error.md` §5r): Linux'ta not yeniden adlandırılınca yan klasörün (`inv_…`) kendi içinden gelen izleyici olayı

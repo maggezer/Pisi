@@ -205,6 +205,57 @@ test('görev detayı: alanlar düzenlenir, yalnız değişen yazılır ve yenide
     expect((await storedTask(page, 'Market ve manav')).dueTime).toBe(null);
 });
 
+test('görev etiketleri ve başlıktaki [[Not]] bağlantısı: satırda görünür, detayda düzenlenir ve not açılır (pisi-error §5h)', async ({ page }) => {
+    await openTasks(page);
+    await page.locator('.pisi-task-body', { hasText: 'Market alışverişi' }).tap();
+    const detail = page.getByRole('dialog', { name: 'Görev' });
+    await detail.getByRole('textbox', { name: 'Başlık' }).fill('[[Toplantı Notları]] için market');
+    await detail.getByRole('textbox', { name: 'Başlık' }).press('Enter');
+    await expect.poll(async () => (await storedTask(page, '[[Toplantı Notları]] için market'))?.title).toBeTruthy();
+    await expect(detail.locator('[data-task-field="tags"] .pisi-row-value')).toHaveText('Etiket yok');
+
+    await detail.locator('[data-task-field="tags"]').tap();
+    const sheet = page.getByRole('dialog', { name: 'Etiketler' });
+    const tagInput = sheet.getByRole('textbox', { name: 'Etiket ekle' });
+    await tagInput.fill('iki kelime');
+    await tagInput.press('Enter');
+    await expect(sheet.getByRole('alert')).toHaveText('Etiket yalnız harf, rakam, _ ve - içerir; düzeyler nokta ile ayrılır.');
+    await tagInput.fill('#alışveriş');
+    await tagInput.press('Enter');
+    await expect(sheet.locator('.pisi-task-tags-name')).toHaveText(['#alışveriş']);
+    await tagInput.fill('ev.mutfak');
+    await sheet.getByRole('button', { name: 'Ekle', exact: true }).tap();
+    await expect(sheet.locator('.pisi-task-tags-name')).toHaveText(['#alışveriş', '#ev.mutfak']);
+    await expect.poll(async () => (await storedTask(page, '[[Toplantı Notları]] için market')).tags).toEqual(['alışveriş', 'ev.mutfak']);
+    expect(await smallTargets(page)).toEqual([]);
+    await shot(page, '97-task-tags');
+    await sheet.getByRole('button', { name: 'Etiketi kaldır: alışveriş' }).tap();
+    await expect(sheet.locator('.pisi-task-tags-name')).toHaveText(['#ev.mutfak']);
+    await back(page);
+    await expect(detail.locator('[data-task-field="tags"] .pisi-row-value')).toHaveText('#ev.mutfak');
+    await back(page);
+
+    // The row reads the link as the note's title and shows the tag.
+    const row = page.locator('[data-screen="tasks"] .pisi-task', { hasText: 'için market' });
+    await expect(row.locator('.pisi-task-title')).toHaveText('Toplantı Notları için market');
+    await expect(row.locator('.pisi-task-title-link')).toHaveText('Toplantı Notları');
+    await expect(row.locator('.pisi-task-meta-tag')).toHaveText(['#ev.mutfak']);
+    expect(await overflowsSideways(page)).toBe(false);
+    await shot(page, '98-task-tag-link-row');
+
+    // The detail sheet opens the linked note.
+    await row.locator('.pisi-task-body').tap();
+    await detail.getByRole('button', { name: 'Bağlantılı notu aç: Toplantı Notları' }).tap();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await expect(page.locator('.pisi-header-title')).toHaveText('Toplantı Notları');
+    await back(page);
+    await expect(screen(page)).toHaveAttribute('data-screen', 'tasks');
+
+    await page.reload();
+    await openFromMenu(page, 'tasks');
+    await expect(page.locator('[data-screen="tasks"] .pisi-task', { hasText: 'için market' }).locator('.pisi-task-meta-tag')).toHaveText(['#ev.mutfak']);
+});
+
 test('tamamlama ve tekrar: onay kutusu tamamlar; "Tamamlandı" tekrarı yeni kayıt açmadan ertesi güne ilerletir; geri al geri getirir', async ({ page }) => {
     await openTasks(page);
     await page.getByRole('checkbox', { name: 'Tamamla: Market alışverişi' }).tap();
@@ -256,6 +307,7 @@ test('İngilizcede Görevler ve görev detayı çevrilir', async ({ page }) => {
     await expect(detail.locator('.pisi-list-item:not([hidden]) .pisi-row-title')).toHaveText([
         'Status',
         'Priority',
+        'Tags',
         'Date',
         'Time',
         'Repeat',
@@ -264,5 +316,6 @@ test('İngilizcede Görevler ve görev detayı çevrilir', async ({ page }) => {
         'Place'
     ]);
     await expect(detail.locator('[data-task-field="place"] .pisi-row-value')).toHaveText('Diary · Saturday, 14 November');
+    await expect(detail.locator('[data-task-field="tags"] .pisi-row-value')).toHaveText('No tags');
     await shot(page, '31-task-detail-english');
 });
