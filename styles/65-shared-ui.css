@@ -2478,10 +2478,14 @@ html[data-pisi-theme='light'] .pisi-canvas-block {
 
 :root[data-pisi-skin='tezhip'] body .pisi-sheet-table td {
     background: var(--pisi-theme-surface);
+}
+
+/* The ink only where the user chose no text color and no fill: theirs is drawn readable by 40-editor.css (THEME-READABLE TEXT COLORS). */
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td:not([style*='--pisi-sheet-text-color'], [data-pisi-hl-tone]) {
     color: var(--pisi-theme-text);
 }
 
-:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td[data-formula] {
+:root[data-pisi-skin='tezhip'] body .pisi-sheet-table td[data-formula]:not([style*='--pisi-sheet-text-color'], [data-pisi-hl-tone]) {
     color: var(--pisi-theme-accent);
 }
 

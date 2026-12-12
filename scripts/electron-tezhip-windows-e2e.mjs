@@ -11,11 +11,11 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // Settings, Preferences, Bases-lite, history, export, project merge, sync pairing):
 // - has the gold double rule along its top edge and a Garamond title;
 // - draws only from the theme's colours: no saturated colour outside the palette (the
-//   Koyu and Açık preview swatches in Preferences are the only exception);
+//   appearance preview swatches in Preferences are the only exception);
 // - reads (TV3): text at 4.5:1 on what is under it, control edges at 3:1;
 // - shows the primary button as the ink pill (lapis at night, §3.1);
 // - does not scroll sideways (the task detail used to, for a long "Yer" option).
-// Preferences shows the editor command rows in Turkish. Koyu keeps its windows (TV7).
+// Preferences shows the editor command rows in Turkish.
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-tezhip-windows-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -135,14 +135,6 @@ try {
     await waitUntil('tasks loaded', () => run('(window.getPisiTasks?.() || []).length > 0'));
     taskId = await run('window.getPisiTasks()[0].id');
 
-    // Koyu keeps its windows (TV7), and no window scrolls sideways there either.
-    for (const window of WINDOWS.slice(0, 2)) {
-        await openWindow(window);
-        const state = await measure(window.root, window.title);
-        assert(state.border !== 'double' && !/EB Garamond/.test(state.titleFont), 'Koyu keeps its ' + window.name + ' frame', state);
-        assert(state.overflow.length === 0, 'Under Koyu the ' + window.name + ' does not scroll sideways', state.overflow);
-    }
-
     for (const appearance of ['tezhip', 'tezhip-night']) {
         await choose(appearance);
         for (const window of WINDOWS) {
@@ -194,7 +186,7 @@ try {
     await run(closeAll);
 
     await assertIntegrityClean(app, 'Tezhip windows');
-    console.log('Tezhip windows E2E passed: ' + WINDOWS.length + ' windows under Tezhip and Tezhip gece, Koyu unchanged.');
+    console.log('Tezhip windows E2E passed: ' + WINDOWS.length + ' windows under Tezhip and Tezhip gece.');
 } finally {
     await pisi.stop();
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

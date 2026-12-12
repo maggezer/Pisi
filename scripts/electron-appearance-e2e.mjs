@@ -15,23 +15,24 @@ const PISI_E2E_CHROMIUM_FLAGS = [
     '--disable-features=CalculateNativeWinOcclusion'
 ];
 
-// Appearance end to end (docs/design-plan.md TD1, §1.4): Preferences offers four
-// appearances (Koyu, Açık, Tezhip, Tezhip gece); Tezhip sets the light theme and
-// `data-pisi-skin`, its variables are applied and read (text, muted text and the
-// accent on the paper), EB Garamond loads, the toolbar keeps the light icon set,
-// the choice survives a restart, and going back to Koyu or Açık removes the skin.
+// Appearance end to end (docs/design-plan.md TD1, docs/theme-removal-plan.md TK1):
+// only Tezhip is left. Preferences offers two appearances (Tezhip, Tezhip gece); a
+// fresh device opens Tezhip, the skin is on the page before any script runs, an old
+// Koyu or Açık choice opens its Tezhip side (dark → Tezhip gece, light → Tezhip).
+// Tezhip sets the light theme and `data-pisi-skin`, its variables are applied and
+// read (text, muted text and the accent on the paper), EB Garamond loads, the
+// toolbar keeps the light icon set, and the choice survives a restart.
 // The window frame (TD2): under Tezhip the title bar is paper with a gold double
 // rule, shows the project name and a search box that opens the global search;
 // the selected tab has a gold double rule, a diary day's tab is italic; the
 // selected Explorer row is lapis with an almond; the right panel's selected tab
 // is lapis; the task panel has a Garamond title with its open-task count; the
-// calendar's today is lapis with a gold ring. Under Koyu and Açık none of it shows.
+// calendar's today is lapis with a gold ring.
 // The editor (TD3): under Tezhip the note heading (small caps label, the title in
 // EB Garamond, a gold double rule with an almond) follows a rename and scrolls
 // away with the text while the toolbar stays; headings are EB Garamond in the
 // text color; links are lapis with a gold underline; the task checkbox is round;
-// the toolbar has no boxes. Under Koyu and Açık the heading is not drawn and
-// headings keep the theme's orange.
+// the toolbar has no boxes.
 // Set PISI_APPEARANCE_SCREENSHOTS=<dir> to save one screenshot per appearance.
 
 const require = createRequire(import.meta.url);
@@ -184,8 +185,7 @@ const STATE = `(() => {
         accentAlias: variable('--accent-color'),
         display: variable('--pisi-font-display'),
         bodyBackground: getComputedStyle(document.body).backgroundColor,
-        storedTheme: localStorage.getItem('pisi.theme.v1'),
-        storedSkin: localStorage.getItem('pisi.skin.v1')
+        storedTheme: localStorage.getItem('pisi.theme.v1')
     };
 })()`;
 
@@ -242,14 +242,6 @@ const FRAME = `(() => {
         todayRing: today?.boxShadow || ''
     };
 })()`;
-
-// Under Koyu and Açık the Tezhip-only parts of the frame are not drawn (TV7).
-async function assertNoTezhipFrame(cdp, label) {
-    const frame = await cdp.evaluate(FRAME);
-    assert(frame.searchDisplay === 'none' && frame.projectDisplay === 'none', `${label}: no title search box and no project name`, frame);
-    assert(frame.headingDisplay === 'none', `${label}: no task panel heading`, frame);
-    assert(frame.activeTabRule === '' || frame.activeTabRule.startsWith('none'), `${label}: no gold rule under the tab`, frame);
-}
 
 async function assertTezhipFrame(cdp, label) {
     const frame = await waitUntil(`${label} frame`, async () => {
@@ -337,20 +329,6 @@ const EDITOR = `(() => {
 const removeEditorSample = (cdp) =>
     cdp.evaluate("document.querySelectorAll('#center-node-editor-content [data-pisi-e2e-sample]').forEach((block) => block.remove()); true");
 
-// Under Koyu and Açık the editor is as before: no note heading, headings in the theme's orange (TV7).
-async function assertNoTezhipEditor(cdp, label, headerColor) {
-    const editor = await cdp.evaluate(EDITOR);
-    await removeEditorSample(cdp);
-    assert(editor.headingDisplay === 'none', `${label}: no note heading`, editor);
-    assert(!editor.h1Font.includes('EB Garamond') && editor.h1Color === headerColor, `${label}: headings keep their font and orange`, editor);
-    assert(
-        editor.checks.every((box) => !box.startsWith('50%')),
-        `${label}: the task checkbox keeps its glyph`,
-        editor
-    );
-    assert(editor.editorOverflow !== 'auto', `${label}: the text scrolls inside the editor as before`, editor);
-}
-
 async function assertTezhipEditor(cdp, label) {
     const editor = await waitUntil(`${label} editor`, async () => {
         const value = await cdp.evaluate(EDITOR);
@@ -429,7 +407,7 @@ async function openPreferences(cdp) {
     return waitUntil('appearance cards', () =>
         cdp.evaluate(`(() => {
             const cards = Array.from(document.querySelectorAll('.pisi-theme-option'));
-            if (cards.length < 4) return null;
+            if (cards.length < 2) return null;
             return cards.map((card) => ({
                 id: card.dataset.theme,
                 pressed: card.getAttribute('aria-pressed'),
@@ -438,6 +416,22 @@ async function openPreferences(cdp) {
                 preview: card.querySelector('.pisi-theme-preview')?.className || ''
             }));
         })()`)
+    );
+}
+
+/** Writes (or removes, for null) the stored appearance keys and reloads the window. */
+async function reloadWithStorage(cdp, stored) {
+    await cdp.evaluate(`(() => {
+        for (const [key, value] of Object.entries(${JSON.stringify(stored)})) {
+            if (value === null) localStorage.removeItem(key);
+            else localStorage.setItem(key, value);
+        }
+        window.__pisiE2EOldPage = true;
+        return true;
+    })()`);
+    await cdp.request('Page.reload', { ignoreCache: true });
+    await waitUntil('the reloaded page with the project', () =>
+        cdp.evaluate(`document.readyState === 'complete' && !window.__pisiE2EOldPage && window.currentProjectFolder === ${JSON.stringify(projectPath)}`)
     );
 }
 
@@ -514,46 +508,29 @@ try {
     await openNote(cdp);
     await map.create();
 
-    // 1. A fresh device: dark, no skin; Preferences lists the four appearances in order.
+    // 1. A fresh device: Tezhip (light theme + skin); Preferences lists the two appearances.
     const fresh = await cdp.evaluate(STATE);
-    assert(fresh.theme === 'dark' && fresh.skin === '' && fresh.lightHelper === false, 'a fresh device starts dark without a skin', fresh);
-    const darkBackground = fresh.bodyBackground;
+    assert(fresh.storedTheme === null, 'a fresh device has no stored appearance', fresh);
     const cards = await openPreferences(cdp);
-    assert(JSON.stringify(cards.map((card) => card.id)) === JSON.stringify(['dark', 'light', 'tezhip', 'tezhip-night']), 'four appearance cards', cards);
-    assert(cards[0].pressed === 'true' && cards.slice(1).every((card) => card.pressed === 'false'), 'Koyu is the pressed card', cards);
-    assert(cards[2].title === 'Tezhip' && cards[3].title === 'Tezhip gece', 'Tezhip titles', cards);
+    assert(JSON.stringify(cards.map((card) => card.id)) === JSON.stringify(['tezhip', 'tezhip-night']), 'two appearance cards', cards);
+    assert(cards[0].pressed === 'true' && cards[1].pressed === 'false', 'Tezhip is the pressed card', cards);
+    assert(cards[0].title === 'Tezhip' && cards[1].title === 'Tezhip gece', 'Tezhip titles', cards);
     assert(
-        cards.slice(2).every((card) => card.description && !/Geliştiriliyor/.test(card.description)),
+        cards.every((card) => card.description && !/Geliştiriliyor/.test(card.description)),
         'the Tezhip cards no longer say they are in progress (TD9)',
         cards
     );
-    assert(cards[2].preview.includes('tezhip') && cards[3].preview.includes('tezhip-night'), 'Tezhip previews', cards);
-    if (screenshotDir) await screenshot(cdp, 'preferences-dark');
+    assert(cards[0].preview.includes('tezhip') && cards[1].preview.includes('tezhip-night'), 'Tezhip previews', cards);
+    if (screenshotDir) await screenshot(cdp, 'preferences-tezhip');
     await cdp.evaluate('window.closePisiCommandCenter()');
-    await assertNoTezhipFrame(cdp, 'Koyu');
-    await assertNoTezhipEditor(cdp, 'Koyu', 'rgb(245, 176, 65)');
-    await map.assertNoTezhipMap('Koyu');
-    if (screenshotDir) await screenshot(cdp, 'app-dark');
 
-    // 2. Açık: the light theme as before, no skin.
-    await choose(cdp, 'light');
-    const light = await cdp.evaluate(STATE);
-    assert(light.theme === 'light' && light.skin === '' && light.lightHelper, 'Açık is the light theme without a skin', light);
-    assert(light.bg === '#e7e9ec' && light.accent === '#f39c12', 'the light theme keeps its palette (TV7)', light);
-    await assertNoTezhipFrame(cdp, 'Açık');
-    await assertNoTezhipEditor(cdp, 'Açık', 'rgb(168, 90, 0)');
-    await map.assertNoTezhipMap('Açık');
-    if (screenshotDir) await screenshot(cdp, 'app-light');
-
-    // 3. Tezhip: light theme + skin, the §3.2 paper values, readable pairs, the light icon set.
-    await choose(cdp, 'tezhip');
-    const tezhip = await cdp.evaluate(STATE);
+    // Tezhip: light theme + skin, the §3.2 paper values, readable pairs, the light icon set.
+    const tezhip = fresh;
     assert(tezhip.theme === 'light' && tezhip.skin === 'tezhip' && tezhip.lightHelper, 'Tezhip is the light theme with the skin', tezhip);
     assert(tezhip.bg === '#f6f2e9' && tezhip.surface === '#fbf8f1' && tezhip.text === '#1e1a16', 'Tezhip paper, surface and ink', tezhip);
     assert(tezhip.accent === '#1f3d7a' && tezhip.accentAlias === '#1f3d7a' && tezhip.ornament === '#b8902f', 'lapis accent and gold ornament', tezhip);
     assert(tezhip.panel === '#fbf8f1', 'the legacy aliases follow', tezhip);
     assert(tezhip.bodyBackground === 'rgb(246, 242, 233)', 'the window is drawn on the paper', tezhip);
-    assert(tezhip.storedTheme === 'light' && tezhip.storedSkin === 'tezhip', 'the choice is stored on the device', tezhip);
     await assertReadable(cdp, tezhip, 'Tezhip');
     const icons = await toolbarIconSources(cdp);
     assert(icons.length > 0 && icons.every((src) => src.includes('/light/')), 'Tezhip uses the light toolbar icons', icons);
@@ -584,23 +561,12 @@ try {
     await map.assertTezhipMap('Tezhip');
     if (screenshotDir) await screenshot(cdp, 'app-tezhip');
 
-    // 4. The choice survives a restart.
-    await stop(cdp);
-    cdp = await launch();
-    await cdp.request('Page.enable');
-    await waitUntil('note in the tree after the restart', () => cdp.evaluate("Boolean(document.querySelector('.tree-node[data-path$=\\'.node\\']'))"));
-    await openNote(cdp);
-    const restarted = await cdp.evaluate(STATE);
-    assert(restarted.theme === 'light' && restarted.skin === 'tezhip' && restarted.bg === '#f6f2e9', 'Tezhip is back after a restart', restarted);
-    const restartedCards = await openPreferences(cdp);
-    assert(restartedCards.find((card) => card.pressed === 'true')?.id === 'tezhip', 'the Tezhip card is pressed after a restart', restartedCards);
-    await cdp.evaluate('window.closePisiCommandCenter()');
-
-    // 5. Tezhip gece: dark theme + skin, the night values, readable pairs.
+    // 2. Tezhip gece: dark theme + skin, the night values, readable pairs.
     await choose(cdp, 'tezhip-night');
     const night = await cdp.evaluate(STATE);
     assert(night.theme === 'dark' && night.skin === 'tezhip' && night.lightHelper === false, 'Tezhip gece is the dark theme with the skin', night);
     assert(night.bg === '#16130f' && night.text === '#efe6d6' && night.accent === '#8fa9dc' && night.ornament === '#c9a04a', 'night values', night);
+    assert(night.storedTheme === 'dark', 'the choice is stored on the device', night);
     await assertReadable(cdp, night, 'Tezhip gece');
     await assertTezhipFrame(cdp, 'Tezhip gece');
     await assertTezhipEditor(cdp, 'Tezhip gece');
@@ -609,17 +575,48 @@ try {
     assert(darkIcons.length > 0 && darkIcons.every((src) => !src.includes('/light/')), 'Tezhip gece uses the dark toolbar icons', darkIcons);
     if (screenshotDir) await screenshot(cdp, 'app-tezhip-night');
 
-    // 6. Back to Koyu: the skin is gone and the dark theme is drawn as before (TV7).
-    await choose(cdp, 'dark');
-    const back = await cdp.evaluate(STATE);
-    assert(back.theme === 'dark' && back.skin === '' && back.storedSkin === null, 'Koyu removes the skin', back);
-    assert(back.bodyBackground === darkBackground && back.bg === fresh.bg && back.accent === fresh.accent, 'the dark theme is unchanged', { back, fresh });
-    await assertNoTezhipFrame(cdp, 'Koyu again');
-    await assertNoTezhipEditor(cdp, 'Koyu again', 'rgb(245, 176, 65)');
-    await map.assertNoTezhipMap('Koyu again');
+    // 3. The choice survives a restart.
+    await stop(cdp);
+    cdp = await launch();
+    await cdp.request('Page.enable');
+    await waitUntil('note in the tree after the restart', () => cdp.evaluate("Boolean(document.querySelector('.tree-node[data-path$=\\'.node\\']'))"));
+    await openNote(cdp);
+    const restarted = await cdp.evaluate(STATE);
+    assert(restarted.theme === 'dark' && restarted.skin === 'tezhip' && restarted.bg === '#16130f', 'Tezhip gece is back after a restart', restarted);
+    const restartedCards = await openPreferences(cdp);
+    assert(restartedCards.find((card) => card.pressed === 'true')?.id === 'tezhip-night', 'the Tezhip gece card is pressed after a restart', restartedCards);
+    await cdp.evaluate('window.closePisiCommandCenter()');
+
+    // 4. An old Koyu or Açık choice (or an unknown one) opens its Tezhip side, the skin is there before any script (R2, R4).
+    await cdp.request('Page.addScriptToEvaluateOnNewDocument', {
+        source: `document.addEventListener('readystatechange', () => {
+            if (document.readyState !== 'interactive' || window.__pisiE2EBeforeScripts) return;
+            window.__pisiE2EBeforeScripts = { skin: document.documentElement.dataset.pisiSkin || '', theme: document.documentElement.dataset.pisiTheme || '' };
+        });`
+    });
+    for (const [stored, appearance, theme] of [
+        [{ 'pisi.theme.v1': 'light', 'pisi.skin.v1': null }, 'tezhip', 'light'],
+        [{ 'pisi.theme.v1': 'dark', 'pisi.skin.v1': null }, 'tezhip-night', 'dark'],
+        [{ 'pisi.theme.v1': 'mor', 'pisi.skin.v1': 'gotik' }, 'tezhip', 'light'],
+        [{ 'pisi.theme.v1': null, 'pisi.skin.v1': null }, 'tezhip', 'light']
+    ]) {
+        await reloadWithStorage(cdp, stored);
+        const reopened = await cdp.evaluate(`({ ...${STATE}, beforeScripts: window.__pisiE2EBeforeScripts })`);
+        assert(reopened.beforeScripts?.skin === 'tezhip', 'the skin is on the page before any script runs', reopened);
+        assert(reopened.theme === theme && reopened.skin === 'tezhip', `an old stored choice opens ${appearance}: ${JSON.stringify(stored)}`, reopened);
+        const paper = theme === 'dark' ? '#16130f' : '#f6f2e9';
+        assert(reopened.bg === paper, `${appearance} has its paper after the reload`, reopened);
+        const reopenedCards = await openPreferences(cdp);
+        assert(
+            reopenedCards.length === 2 && reopenedCards.find((card) => card.pressed === 'true')?.id === appearance,
+            `the ${appearance} card is pressed`,
+            reopenedCards
+        );
+        await cdp.evaluate('window.closePisiCommandCenter()');
+    }
 
     console.log(
-        '[E2E] Appearance passed: four cards, Tezhip applies the light theme with the skin and its variables (readable, EB Garamond, light icons), survives a restart, Tezhip gece is dark with the skin, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), the Tezhip map (paper, cards, hub ring, almond, solid/dashed/dotted lines, key, zoom level, export), Koyu and Açık are unchanged.'
+        '[E2E] Appearance passed: two cards, a fresh device opens Tezhip (the light theme with the skin and its variables: readable, EB Garamond, light icons), Tezhip gece is dark with the skin and survives a restart, old Koyu/Açık/unknown choices open their Tezhip side with the skin before any script, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), the Tezhip map (paper, cards, hub ring, almond, solid/dashed/dotted lines, key, zoom level, export).'
     );
 } finally {
     await stop(cdp);

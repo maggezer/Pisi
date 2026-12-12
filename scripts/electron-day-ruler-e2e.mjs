@@ -5,14 +5,15 @@ import { getPisiTodayIsoDate } from '../shared/task-model.mjs';
 import { assert, assertIntegrityClean, createPisiTasksE2E } from './e2e-tasks-app.mjs';
 
 // The day ruler (docs/design-plan.md TD5) in the real app over CDP:
-// - under Koyu it is off and takes no space (TV7); with Tezhip it is along
+// - on a fresh device (Tezhip, docs/theme-removal-plan.md R5) it is along
 //   the bottom of the window, two weeks from this week's Monday, today marked;
 // - a click on a day opens that day's diary, and the day shows as selected;
 // - a new task marks its day in place (the day buttons are not rebuilt), a
 //   late open task marks its day late;
 // - the previous/next week, "Today" and "Open calendar" (the task
 //   workspace's calendar view);
-// - Preferences turn it off (no space) and on again under Koyu too.
+// - Preferences turn it off (no space); the choice holds under Tezhip gece and
+//   after a restart, and it comes back when turned on again.
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-day-ruler-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -94,13 +95,7 @@ try {
     app = await pisi.launch(projectPath);
     const today = await run('window.getPisiTaskToday()');
 
-    // 1. Koyu: no ruler, the layout as before (TV7).
-    await waitUntil('the ruler set up', () => run("Boolean(document.getElementById('pisi-day-ruler'))"));
-    assertNoSpace(await ruler(), 'Koyu');
-
-    // 2. Tezhip: two weeks from this week's Monday, today marked, under a gold double rule.
-    await choose('tezhip');
-    await run('window.closePisiCommandCenter()');
+    // 1-2. A fresh device opens Tezhip with the ruler: two weeks from this week's Monday, today marked, under a gold double rule.
     let state = await waitUntil('the ruler under Tezhip', () => ruler().then((value) => (value.shown ? value : null)));
     assertShown(state, 'Tezhip');
     assert(state.border === 'double', 'Tezhip: a double rule over the ruler', state);
@@ -159,34 +154,40 @@ try {
     );
     await run('window.closePisiTaskWorkspace()');
 
-    // 7. Preferences turn it off (no space), and on again under Koyu.
+    // 7. Preferences turn it off (no space); off stays off under Tezhip gece and after a restart.
     await run("window.openPisiCommandCenter('preferences')");
     await waitUntil('the day ruler preference', () => run("Boolean(document.querySelector('#pisi-preference-day-ruler button'))"));
     assert(
         await run("document.querySelector('#pisi-preference-day-ruler button').getAttribute('aria-pressed') === 'true'"),
-        'the preference shows the ruler on with Tezhip'
+        'the preference shows the ruler on'
     );
     await click('#pisi-preference-day-ruler button');
     await waitUntil('the ruler off', () => ruler().then((value) => !value.shown));
     assertNoSpace(await ruler(), 'turned off');
     assert((await run("localStorage.getItem('pisi.dayRuler.v1')")) === 'off', 'the choice is stored on the device');
-    await choose('dark');
-    assert(await run("document.querySelector('#pisi-preference-day-ruler button').getAttribute('aria-pressed') === 'false'"), 'still off under Koyu');
-    await click('#pisi-preference-day-ruler button');
+    await choose('tezhip-night');
+    assert(await run("document.querySelector('#pisi-preference-day-ruler button').getAttribute('aria-pressed') === 'false'"), 'still off under Tezhip gece');
     await run('window.closePisiCommandCenter()');
-    state = await waitUntil('the ruler under Koyu', () => ruler().then((value) => (value.shown ? value : null)));
-    assertShown(state, 'Koyu, turned on');
-    assert(state.border !== 'double' && state.background === 'rgb(37, 37, 38)', 'under Koyu it takes the dark panel', state);
+    assertNoSpace(await ruler(), 'Tezhip gece, turned off');
 
     // A restart keeps the choice (closed like a user would, so the device preference reaches the disk).
     await pisi.stop({ graceful: true });
     app = await pisi.launch(projectPath, { keepSettings: true });
-    state = await waitUntil('the ruler after a restart', () => ruler().then((value) => (value.shown ? value : null)));
-    assertShown(state, 'after a restart');
+    await waitUntil('the ruler set up after a restart', () => run("Boolean(document.getElementById('pisi-day-ruler'))"));
+    assertNoSpace(await ruler(), 'after a restart, turned off');
+
+    // Turned on again, it is back under Tezhip gece with its double rule.
+    await run("window.openPisiCommandCenter('preferences')");
+    await waitUntil('the day ruler preference again', () => run("Boolean(document.querySelector('#pisi-preference-day-ruler button'))"));
+    await click('#pisi-preference-day-ruler button');
+    await run('window.closePisiCommandCenter()');
+    state = await waitUntil('the ruler turned on again', () => ruler().then((value) => (value.shown ? value : null)));
+    assertShown(state, 'Tezhip gece, turned on');
+    assert(state.border === 'double', 'Tezhip gece: a double rule over the ruler', state);
 
     await assertIntegrityClean(app, 'day ruler');
     console.log(
-        '[E2E] Day ruler passed: off under Koyu with no space, two weeks under Tezhip, a day opens its diary and shows selected, a task marks its day in place, a late day, weeks and Today, Open calendar, Preferences off and on under Koyu, kept after a restart.'
+        '[E2E] Day ruler passed: on a fresh device two weeks under Tezhip, a day opens its diary and shows selected, a task marks its day in place, a late day, weeks and Today, Open calendar, Preferences off (no space) under Tezhip gece and after a restart, on again.'
     );
 } finally {
     await pisi.stop();

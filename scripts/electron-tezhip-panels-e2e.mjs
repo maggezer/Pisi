@@ -12,9 +12,6 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // tabs (mind map, tags, links, search) and every task workspace view use only the theme
 // colours, text reads at 4.5:1 and field edges at 3:1, nothing scrolls sideways, the headings
 // are Garamond and the records sit on the page between thin lines (no filled cards).
-// Koyu keeps its look (TV7); Açık now shows the Bases "Aç" link and the muted sync text at
-// 4.5:1 (pisi-error.md §5n), and its field edges reach 3:1 and the small search and Links
-// labels 4.5:1 (§5p).
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-tezhip-panels-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -245,58 +242,6 @@ const RECORDS = (root, records) => `(() => {
     return record ? { record: getComputedStyle(record).backgroundColor, page: backgroundOf(record.parentElement) } : null;
 })()`;
 
-// What was unreadable on the light paper before TD9 (pisi-error.md §5n): the surface that shows it, the element
-// and its colour under Koyu, which stays (TV7).
-const LIGHT_FIXES = [
-    { surface: 'Bases table', selector: '.pisi-bases-dialog .pisi-base-open', dark: 'rgb(191, 208, 255)' },
-    { surface: 'properties editor', selector: '#center-node-editor .pisi-property-remove', dark: 'rgb(255, 176, 176)' },
-    { surface: 'property template menu', selector: '.pisi-property-template-option > small', dark: 'rgb(255, 199, 102)' },
-    { surface: 'tags tab', selector: '#right-tab-tags .pisi-tag-result-node', dark: 'rgb(243, 156, 18)' },
-    { surface: 'tags tab', selector: '#right-tab-tags .pisi-tag-results-heading', dark: 'rgb(154, 154, 154)' },
-    { surface: 'links tab', selector: '#right-tab-links .pisi-links-empty', dark: 'rgb(136, 141, 149)' },
-    { surface: 'task list', selector: '#pisi-task-workspace .pisi-task-toolbar-primary', dark: 'rgb(243, 156, 18)' },
-    { surface: 'task list', selector: '#pisi-task-workspace .pisi-task-card-tags', dark: 'rgb(243, 156, 18)' },
-    { surface: 'sync pairing', selector: '.pisi-sync-dialog .pisi-sync-muted', dark: 'rgb(154, 154, 154)' },
-    // pisi-error.md §5p: the small search and Links labels.
-    { surface: 'search tab', selector: '#right-tab-search .pisi-right-search-syntax', dark: 'rgb(118, 125, 135)' },
-    { surface: 'search tab', selector: '#right-tab-search .pisi-right-search-result-kind', dark: 'rgb(196, 200, 206)' },
-    { surface: 'links tab', selector: '#right-tab-links .pisi-links-count', dark: 'rgb(191, 195, 202)' }
-];
-
-// The colour of `selector` and its contrast on the first opaque background under it.
-const READABLE = (selector) => `(() => {
-    const element = document.querySelector(${json(selector)});
-    if (!element) return null;
-    const parse = (value) => String(value).match(/rgba?\\(([^)]+)\\)/)?.[1].split(/[ ,/]+/).filter(Boolean).map(Number) || null;
-    const luminance = ([r, g, b]) => [r, g, b].map((value) => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
-    let back = null;
-    for (let node = element; node && !back; node = node.parentElement) {
-        const color = parse(getComputedStyle(node).backgroundColor);
-        if (color && (color[3] ?? 1) > 0.5) back = color;
-    }
-    back ||= [255, 255, 255];
-    const color = getComputedStyle(element).color;
-    const [high, low] = [luminance(parse(color)), luminance(back)].sort((a, b) => b - a);
-    return { color, contrast: Math.round(((high + 0.05) / (low + 0.05)) * 100) / 100 };
-})()`;
-
-const SYNC_PAIRING = {
-    name: 'sync pairing',
-    open: async () => run('void window.openPisiSyncPairingDialog(), true'),
-    root: '.pisi-sync-dialog'
-};
-
-async function readFixes() {
-    const found = [];
-    for (const fix of LIGHT_FIXES) {
-        await openSurface(fix.surface === SYNC_PAIRING.name ? SYNC_PAIRING : SURFACES.find((surface) => surface.name === fix.surface));
-        await waitUntil(fix.selector, () => run(`Boolean(document.querySelector(${json(fix.selector)}))`));
-        found.push({ ...fix, ...(await run(READABLE(fix.selector))) });
-    }
-    await run(closeAll);
-    return found;
-}
-
 const failures = [];
 const check = (condition, message, detail) => {
     if (!condition) failures.push(message + (detail === undefined ? '' : ': ' + JSON.stringify(detail)));
@@ -335,22 +280,6 @@ try {
     assert(saved.saved && saved.template && saved.tagged > 0, 'The note gets properties and a template', saved);
     await openFile(notePath);
 
-    // Koyu keeps its colours (TV7); Açık now reads them at 4.5:1.
-    for (const fix of await readFixes()) assert(fix.color === fix.dark, 'Koyu keeps ' + fix.selector, fix);
-    await choose('light');
-    for (const fix of await readFixes()) assert(fix.contrast >= 4.5, 'Açık shows ' + fix.selector + ' at 4.5:1', fix);
-    // One chevron in the property type select (the light background shorthand repeated it across the field).
-    await openSurface(SURFACES.find((surface) => surface.name === 'properties editor'));
-    const chevron = await run("getComputedStyle(document.querySelector('#center-node-editor .pisi-property-row select')).backgroundRepeat");
-    assert(chevron === 'no-repeat', 'Açık draws one chevron in the property type select', chevron);
-    // Field edges reach 3:1 on the light paper (pisi-error.md §5p).
-    for (const surface of SURFACES.filter((item) => ['Bases table', 'properties editor', 'task list'].includes(item.name))) {
-        await openSurface(surface);
-        const state = await measure(surface.root, surface.title || '');
-        assert(state && state.lowEdges.length === 0, 'Açık ' + surface.name + ' field edges reach 3:1', state?.lowEdges);
-    }
-    await run(closeAll);
-
     for (const appearance of ['tezhip', 'tezhip-night']) {
         await choose(appearance);
         for (const surface of SURFACES) {
@@ -377,9 +306,8 @@ try {
     await run(closeAll);
     if (failures.length) throw new Error('Tezhip panels:\n- ' + failures.join('\n- '));
 
-    await choose('dark');
     await assertIntegrityClean(app, 'Tezhip panels');
-    console.log('Tezhip panels E2E passed: ' + SURFACES.length + ' surfaces under Tezhip and Tezhip gece, Koyu unchanged, Açık fixed.');
+    console.log('Tezhip panels E2E passed: ' + SURFACES.length + ' surfaces under Tezhip and Tezhip gece.');
 } finally {
     await pisi.stop();
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

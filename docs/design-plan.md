@@ -111,7 +111,7 @@ vurgu, ince altın çift cetvel, tek bir badem süsü, gecikmişte zencefre kır
 | TV4    | Hiçbir davranış kaybolmaz: tarih seçici, bugüne dönüş, menü, görev ekleme ve gün değiştirme bugünkü kadar (en çok 3 dokunuş) ulaşılabilir kalır; her kontrolün erişilebilir adı vardır (sweep testi).    |
 | TV5    | Hareket: `prefers-reduced-motion`'da pet tek karede durur, cetvel geçişsiz kayar. Pet sekme/pencere görünmezken ve uygulama arka plandayken oynamaz.                                                     |
 | TV6    | Pisi'nin köşesi hiçbir içeriği örtmez: kaydırılan içerik köşenin altına girmez (alt boşluk), klavye açıkken köşe ve cetvel gizlenir, %130 yazıda ve yatay ekranda kontroller üst üste binmez.            |
-| TV7    | Masaüstünde bugünkü koyu ve açık tema aynı görünür; Tezhip kapalıyken hiçbir görüntü değişmez (TD fazlarında önce/sonra görüntüsüyle gösterilir).                                                        |
+| TV7    | ~~Masaüstünde bugünkü koyu ve açık tema aynı görünür.~~ Kalktı (12-12-2026): düz Koyu ve Açık görünümler kaldırıldı; yerini `docs/theme-removal-plan.md` TV10 aldı.                                      |
 | TV8    | Yazı tipleri ve pet görselleri paketin içindedir (çevrimdışı, `font-src 'self'`); lisansları `mobile/THIRD-PARTY-LICENSES.md` ve `assets/fonts/` altında durur.                                          |
 | TV9    | Pet görselleri kare dizisi sözleşmesine (§3.5) uyduğu sürece kod değişmeden değiştirilebilir.                                                                                                            |
 

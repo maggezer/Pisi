@@ -98,54 +98,51 @@ globalThis.__pisiThemeTest = {
     };
 }
 
-test('tema tercihi proje bağımsız saklanır ve document köküne uygulanır', () => {
-    const customizations = read('renderer/shell/pisi-customizations.mjs');
-
-    assert.match(customizations, /PISI_THEME_STORAGE_KEY = 'pisi\.theme\.v1'/);
-    assert.match(customizations, /new Set\(\['dark', 'light'\]\)/);
-    assert.match(customizations, /root\.dataset\.pisiTheme = normalized/);
-    assert.match(customizations, /root\.style\.colorScheme = normalized/);
-    assert.match(customizations, /localStorage\.setItem\(PISI_THEME_STORAGE_KEY, normalized\)/);
-    assert.match(customizations, /pisi:theme-changed/);
-    assert.match(customizations, /applyPisiTheme\(getPisiThemePreference\(\)\)/);
-});
-
-test('Tezhip görünümü teması ve süsü birlikte saklar, açılışta ikisini de uygular', () => {
+test('görünüm yalnız Tezhip: açılışta süs konur, kayıt yoksa gündüz Tezhip açılır', () => {
     const runtime = loadCustomizationRuntime();
-    assert.equal(runtime.api.getPisiAppearancePreference(), 'dark');
-    assert.equal(runtime.documentElement.dataset.pisiSkin, undefined);
-
-    assert.equal(runtime.api.setPisiAppearancePreference('tezhip'), 'tezhip');
-    assert.equal(runtime.documentElement.dataset.pisiTheme, 'light');
     assert.equal(runtime.documentElement.dataset.pisiSkin, 'tezhip');
-    assert.equal(runtime.storage.get('pisi.theme.v1'), 'light');
-    assert.equal(runtime.storage.get('pisi.skin.v1'), 'tezhip');
+    assert.equal(runtime.documentElement.dataset.pisiTheme, 'light');
+    assert.equal(runtime.documentElement.style.colorScheme, 'light');
+    assert.equal(runtime.api.getPisiAppearancePreference(), 'tezhip');
     assert.equal(runtime.api.isPisiLightTheme(), true);
     // Tezhip draws the note headings in its own text color (TD3): the theme's orange is not set on the root.
     assert.equal(runtime.cssVariables.has('--pisi-node-header-color'), false);
+
+    assert.equal(runtime.api.setPisiAppearancePreference('tezhip-night'), 'tezhip-night');
+    assert.equal(runtime.documentElement.dataset.pisiTheme, 'dark');
+    assert.equal(runtime.documentElement.dataset.pisiSkin, 'tezhip');
+    assert.equal(runtime.storage.get('pisi.theme.v1'), 'dark');
+    assert.equal(runtime.api.isPisiLightTheme(), false);
     const changed = runtime.events.filter((event) => event.type === 'pisi:theme-changed').at(-1);
-    assert.deepEqual({ ...changed.detail }, { theme: 'light', skin: 'tezhip' });
+    assert.deepEqual({ ...changed.detail }, { theme: 'dark', skin: 'tezhip' });
 
     const reopened = loadCustomizationRuntime(Object.fromEntries(runtime.storage));
     assert.equal(reopened.documentElement.dataset.pisiSkin, 'tezhip');
-    assert.equal(reopened.documentElement.dataset.pisiTheme, 'light');
-    assert.equal(reopened.api.getPisiAppearancePreference(), 'tezhip');
-
-    assert.equal(reopened.api.setPisiAppearancePreference('tezhip-night'), 'tezhip-night');
     assert.equal(reopened.documentElement.dataset.pisiTheme, 'dark');
-    assert.equal(reopened.api.isPisiLightTheme(), false);
+    assert.equal(reopened.api.getPisiAppearancePreference(), 'tezhip-night');
 
-    assert.equal(reopened.api.setPisiAppearancePreference('light'), 'light');
-    assert.equal(reopened.documentElement.dataset.pisiSkin, undefined);
-    assert.equal(reopened.cssVariables.get('--pisi-node-header-color'), '#a85a00');
-    assert.equal(reopened.storage.has('pisi.skin.v1'), false);
-    assert.equal(reopened.api.getPisiAppearancePreference(), 'light');
+    assert.equal(reopened.api.setPisiAppearancePreference('tezhip'), 'tezhip');
+    assert.equal(reopened.storage.get('pisi.theme.v1'), 'light');
+    assert.equal(reopened.api.getPisiAppearancePreference(), 'tezhip');
 });
 
-test('bilinmeyen süs saklıysa görünüm yalnız temadır', () => {
-    const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': 'light', 'pisi.skin.v1': 'gotik' });
-    assert.equal(runtime.documentElement.dataset.pisiSkin, undefined);
-    assert.equal(runtime.api.getPisiAppearancePreference(), 'light');
+test('eski Koyu ve Açık ayarı kendi Tezhip tarafında açılır; eski süs ayarı okunmaz (R2)', () => {
+    const cases = [
+        [{ 'pisi.theme.v1': 'dark' }, 'tezhip-night', 'dark'],
+        [{ 'pisi.theme.v1': 'light' }, 'tezhip', 'light'],
+        [{ 'pisi.theme.v1': 'light', 'pisi.skin.v1': 'tezhip' }, 'tezhip', 'light'],
+        [{ 'pisi.theme.v1': 'dark', 'pisi.skin.v1': 'tezhip' }, 'tezhip-night', 'dark'],
+        [{ 'pisi.theme.v1': 'mor', 'pisi.skin.v1': 'gotik' }, 'tezhip', 'light']
+    ];
+    for (const [storage, appearance, theme] of cases) {
+        const runtime = loadCustomizationRuntime(storage);
+        assert.equal(runtime.api.getPisiAppearancePreference(), appearance, JSON.stringify(storage));
+        assert.equal(runtime.documentElement.dataset.pisiTheme, theme, JSON.stringify(storage));
+        assert.equal(runtime.documentElement.dataset.pisiSkin, 'tezhip', JSON.stringify(storage));
+    }
+    const removed = loadCustomizationRuntime({ 'pisi.theme.v1': 'light' });
+    assert.equal(removed.api.setPisiAppearancePreference('dark'), 'tezhip-night');
+    assert.equal(removed.api.setPisiAppearancePreference('light'), 'tezhip');
 });
 
 test('light palette son CSS katmanında ana Pisi yüzeylerini kapsar', () => {
@@ -158,42 +155,35 @@ test('light palette son CSS katmanında ana Pisi yüzeylerini kapsar', () => {
     assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] \.pisi-command-center-dialog/);
 });
 
-test('map node varsayılanı iki yönde tema ile değişir, açık kullanıcı rengi korunur', () => {
-    const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': 'dark' });
-    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#252526');
-
-    runtime.api.setPisiThemePreference('light');
-    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#ffffff');
-    runtime.api.setPisiThemePreference('dark');
-    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#252526');
+test('Tezhip varsayılan kart ve başlık rengini kendisi çizer; kullanıcının açıkça seçtiği renk gündüz ve gecede kalır', () => {
+    for (const theme of ['light', 'dark']) {
+        const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': theme });
+        assert.equal(runtime.cssVariables.has('--pisi-map-node-box-color'), false, theme);
+        assert.equal(runtime.cssVariables.has('--pisi-node-header-color'), false, theme);
+    }
 
     const chosen = loadCustomizationRuntime({
         'pisi.theme.v1': 'dark',
         'pisi.customization.v1': JSON.stringify({ mapNodeBoxColor: '#ffffff', _explicitThemeColorKeys: ['mapNodeBoxColor'] })
     });
     assert.equal(chosen.cssVariables.get('--pisi-map-node-box-color'), '#ffffff');
-    chosen.api.setPisiThemePreference('light');
+    chosen.api.setPisiAppearancePreference('tezhip');
     assert.equal(chosen.cssVariables.get('--pisi-map-node-box-color'), '#ffffff');
-});
 
-test('not başlıkları koyu temada açık, açık temada koyu turuncudur; eski varsayılan turuncu temayı izler', () => {
-    const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': 'dark' });
-    assert.equal(runtime.cssVariables.get('--pisi-node-header-color'), '#f5b041');
-    runtime.api.setPisiThemePreference('light');
-    assert.equal(runtime.cssVariables.get('--pisi-node-header-color'), '#a85a00');
-
+    // An old stored theme default (light theme's white card, the former orange heading) is not the user's choice.
     const legacy = loadCustomizationRuntime({
         'pisi.theme.v1': 'light',
-        'pisi.customization.v1': JSON.stringify({ nodeHeaderColor: '#f39c12', _explicitThemeColorKeys: [] })
+        'pisi.customization.v1': JSON.stringify({ mapNodeBoxColor: '#ffffff', nodeHeaderColor: '#f39c12' })
     });
-    assert.equal(legacy.cssVariables.get('--pisi-node-header-color'), '#a85a00');
+    assert.equal(legacy.cssVariables.has('--pisi-map-node-box-color'), false);
+    assert.equal(legacy.cssVariables.has('--pisi-node-header-color'), false);
 
     const custom = loadCustomizationRuntime({
         'pisi.theme.v1': 'light',
         'pisi.customization.v1': JSON.stringify({ nodeHeaderColor: '#3366cc', _explicitThemeColorKeys: [] })
     });
     assert.equal(custom.cssVariables.get('--pisi-node-header-color'), '#3366cc');
-    custom.api.setPisiThemePreference('dark');
+    custom.api.setPisiAppearancePreference('tezhip-night');
     assert.equal(custom.cssVariables.get('--pisi-node-header-color'), '#3366cc');
 });
 
@@ -233,22 +223,6 @@ test('node kartı tipografi seçicisi okunaklı varsayılan ve iki tema stili su
         assert.equal(typeof tr[key], 'string', key);
         assert.equal(typeof eng[key], 'string', key);
     }
-});
-
-test('eski açık tema rengi koyu temaya geçerken yenilenir', () => {
-    const runtime = loadCustomizationRuntime({
-        'pisi.theme.v1': 'light',
-        'pisi.customization.v1': JSON.stringify({
-            mapNodeBoxColor: '#ffffff'
-        })
-    });
-
-    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#ffffff');
-
-    runtime.api.setPisiThemePreference('dark');
-
-    assert.equal(runtime.documentElement.dataset.pisiTheme, 'dark');
-    assert.equal(runtime.cssVariables.get('--pisi-map-node-box-color'), '#252526');
 });
 
 test('açıkça seçilen global ve node özel renkleri tema varsayılanını ezer', () => {

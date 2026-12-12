@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 
 // Theme colors in the note editor (styles/40-editor.css, renderer/editor/pisi-editor-ink.mjs):
-// - headings are light orange on the dark theme and dark orange on the light one;
+// - headings take Tezhip's ink: cream at night, near black by day (TD3);
+// - 'dark' and 'light' below are Tezhip gece and Tezhip (docs/theme-removal-plan.md TK1);
 // - a text color keeps its hue and its lightness is mirrored like Word's dark
 //   mode: black is drawn near white on the dark editor, white near black on the
 //   light one, darker colors stay darker among the moved ones; every color of
@@ -80,13 +81,15 @@ const PROBE = (body) => `(() => {
     ${body}
 })()`;
 
-// Picks a theme the way the user does: Settings → Preferences → theme option.
+// Picks a theme the way the user does: Settings → Preferences → appearance card
+// (the dark theme is Tezhip gece, the light one Tezhip).
 async function selectTheme(cdp, theme) {
+    const appearance = theme === 'dark' ? 'tezhip-night' : 'tezhip';
     const selected = await cdp.evaluate(`(async () => {
         await window.openPisiCommandCenter('preferences');
         let option = null;
         for (let attempt = 0; attempt < 100 && !option; attempt += 1) {
-            option = document.querySelector('.pisi-theme-option[data-theme="${theme}"]');
+            option = document.querySelector('.pisi-theme-option[data-theme="${appearance}"]');
             if (!option) await new Promise((resolve) => setTimeout(resolve, 50));
         }
         option?.click();
@@ -126,7 +129,7 @@ async function testMirroredTextColors(cdp) {
         ['gri', '#737373']
     ]);
     const dark = await cdp.evaluate(PROBE(`return { heading: rgb(getComputedStyle(editor.querySelector('h2')).color), fonts };`));
-    assert.deepEqual(dark.heading, [245, 176, 65], 'dark theme headings are light orange');
+    assert.deepEqual(dark.heading, [239, 230, 214], 'Tezhip gece headings are its cream ink');
     for (const [word, color] of [
         ['siyah', '#000000'],
         ['koyugri', '#404040'],
@@ -151,7 +154,7 @@ async function testMirroredTextColors(cdp) {
 
     await selectTheme(cdp, 'light');
     const light = await cdp.evaluate(PROBE(`return { heading: rgb(getComputedStyle(editor.querySelector('h2')).color), fonts };`));
-    assert.deepEqual(light.heading, [168, 90, 0], 'light theme headings are dark orange');
+    assert.deepEqual(light.heading, [30, 26, 22], 'Tezhip headings are its ink');
     for (const word of ['siyah', 'koyugri', 'gri', 'lacivert', 'kırmızı']) {
         assert.equal(light.fonts[word].stored, dark.fonts[word].stored, 'switching the theme does not change the stored color');
         assert.ok(light.fonts[word].contrast >= 4.5, `${word} stays readable on the light editor: ` + JSON.stringify(light.fonts[word]));

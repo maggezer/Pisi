@@ -6,7 +6,7 @@ import path from 'node:path';
 // relationship; under Tezhip the paper canvas, thin cards with the Garamond
 // title, the gold ring of the hub, the selected card's almond, the three lines
 // in the K7 colours (solid, dashed, dotted), the key, the zoom level and the
-// export on paper; under Koyu and Açık none of it (TV7).
+// export on paper.
 
 const MAP = `(() => {
     const root = getComputedStyle(document.documentElement);
@@ -178,23 +178,6 @@ export function createAppearanceMapChecks({ cdp: getCdp, projectPath, assert, wa
         await waitUntil('the note tab again', () => evaluate(`Boolean(document.querySelector('.center-tab.active[data-pisi-tab-kind="node"]'))`));
     }
 
-    async function assertNoTezhipMap(label) {
-        await show();
-        const map = await evaluate(MAP);
-        assert(map.keyDisplay === 'none' && map.levelDisplay === 'none', `${label}: no map key and no zoom level`, map);
-        assert(map.controlsDirection === 'column' && map.controlsOpacity === '0.45', `${label}: the zoom buttons stay a column`, map);
-        assert(map.plain.radius === '10px' && map.plain.strip === 'block', `${label}: the card keeps its round corners and its strip`, map);
-        assert(map.selected.almond === 'none', `${label}: no almond on the selected card`, map);
-        assert(map.edges.downHub.stroke === 'rgb(243, 156, 18)', `${label}: hierarchy keeps its orange`, map);
-        assert(map.edges.stream.stroke === 'rgb(46, 204, 113)' && map.edges.stream.dash === 'none', `${label}: flow stays a solid green line`, map);
-        assert(map.edges.coLevel.stroke === 'rgb(52, 172, 224)' && map.edges.coLevel.dash === 'none', `${label}: peer stays a solid blue line`, map);
-        const shown = await evaluate("getPisiCustomizationShownColor('mapDownHubColor')");
-        assert(shown === '#f39c12', `${label}: the colour control shows the default hierarchy colour`, { shown });
-        const svg = await evaluate('buildPisiMapExportSvg().svg');
-        assert(!/stroke-dasharray/.test(svg) && /pisi-export-card-shadow\)/.test(svg), `${label}: the export draws solid lines and shadowed cards`);
-        await backToNote();
-    }
-
     async function assertTezhipMap(label) {
         await show();
         const map = await evaluate(MAP);
@@ -244,5 +227,5 @@ export function createAppearanceMapChecks({ cdp: getCdp, projectPath, assert, wa
         await backToNote();
     }
 
-    return { create, assertNoTezhipMap, assertTezhipMap };
+    return { create, assertTezhipMap };
 }
