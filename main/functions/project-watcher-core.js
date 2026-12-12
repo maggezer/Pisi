@@ -56,6 +56,22 @@ export function selectPisiWrittenDocumentPaths(root, filePaths = [], { isExclude
     return output;
 }
 
+/**
+ * Whether a watcher event comes from Pisi's own write. `checks` are path-security's records:
+ * `isRecentFile(path)`, `hasRecentDirectory(directory)` and `hasRecentFileInside(directory)`.
+ * A per-directory watcher (Linux) on a folder Pisi renamed (a note's side folder) reports the
+ * folder's own name inside it (`…/inv_X/inv_X`): that event is Pisi's when the folder itself is a
+ * recent internal change (pisi-error.md §5r).
+ * @param {string} changedPath
+ * @param {string} directoryPath
+ * @param {{ isRecentFile: (p: string) => boolean, hasRecentDirectory: (p: string) => boolean, hasRecentFileInside: (p: string) => boolean }} checks
+ */
+export function isPisiInternalWatchEvent(changedPath, directoryPath, checks) {
+    if (changedPath === directoryPath) return checks.hasRecentDirectory(directoryPath) || checks.hasRecentFileInside(directoryPath);
+    if (checks.isRecentFile(changedPath) || checks.hasRecentDirectory(directoryPath)) return true;
+    return path.basename(changedPath) === path.basename(directoryPath) && checks.isRecentFile(directoryPath);
+}
+
 const PISI_WATCH_BATCH = 200;
 const yieldToEventLoop = () => new Promise((resolve) => globalThis.setImmediate(resolve));
 

@@ -3,7 +3,7 @@ import * as path from 'node:path';
 import * as fs from 'node:fs';
 import * as fsPromises from 'node:fs/promises';
 import { modules, registerMainModule } from '../module-registry.js';
-import { createPisiProjectWatcher, selectPisiWrittenDocumentPaths, shouldUsePisiRecursiveWatch } from './project-watcher-core.js';
+import { createPisiProjectWatcher, isPisiInternalWatchEvent, selectPisiWrittenDocumentPaths, shouldUsePisiRecursiveWatch } from './project-watcher-core.js';
 
 function findParentMapPathForNode(nodePath, nodeInfo = null) {
     const nodeDir = path.dirname(nodePath);
@@ -509,10 +509,11 @@ function notifyProjectChanged(reason = 'changed', changedPath = null) {
 
 function handlePisiProjectWatchEvent(eventType, changedPath, directoryPath) {
     // Pisi's own writes are marked by path-security; only outside changes reach the renderer.
-    const isInternalChange =
-        changedPath !== directoryPath
-            ? isRecentInternalFileChange(changedPath) || hasRecentInternalDirectoryChange(directoryPath)
-            : hasRecentInternalDirectoryChange(directoryPath) || hasRecentInternalFileChangeInside(directoryPath);
+    const isInternalChange = isPisiInternalWatchEvent(changedPath, directoryPath, {
+        isRecentFile: isRecentInternalFileChange,
+        hasRecentDirectory: hasRecentInternalDirectoryChange,
+        hasRecentFileInside: hasRecentInternalFileChangeInside
+    });
     if (!isInternalChange) notifyProjectChanged(eventType || 'filesystem', changedPath);
 }
 
