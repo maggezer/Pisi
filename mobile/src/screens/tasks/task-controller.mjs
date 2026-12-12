@@ -7,6 +7,7 @@
 
 import { getPisiTaskLocation } from '../../../../shared/task-model.mjs';
 import { getPisiTaskStateOnDay } from '../../../../shared/task-diary.mjs';
+import { findLinkedNote } from './task-links.mjs';
 
 /**
  * `project` is the data layer (null in a bare shell); `snackbar` the app's
@@ -120,6 +121,9 @@ export function createTaskController({ project = null, platform, snackbar, getT,
             const note = project?.index.findNoteById(place.noteId) ?? null;
             return { ...place, key: note?.key ?? null, title: note?.title ?? null };
         },
+
+        /** The note a `[[title]]` link in a task title opens (`{ key, title, ... }` from the project index), or null. */
+        findLinkedNote: (title) => (project ? findLinkedNote(project.index.getNotes(), title) : null),
 
         /** `listener()` runs after the task list changed. Returns the function that stops it. */
         subscribe(listener) {

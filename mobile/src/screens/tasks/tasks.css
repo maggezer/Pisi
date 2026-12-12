@@ -72,3 +72,79 @@
     color: var(--pisi-muted);
     font-size: var(--pisi-text-sm);
 }
+
+/* ===== Task tags (docs/task-plan.md G6) ===== */
+
+.pisi-task-tags {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pisi-task-tags-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--pisi-space-2);
+    border-bottom: 1px solid var(--pisi-border);
+}
+
+.pisi-task-tags-name {
+    min-width: 0;
+    color: var(--pisi-accent-text);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.pisi-task-tags-empty {
+    margin: var(--pisi-space-2) var(--pisi-space-1);
+    color: var(--pisi-muted);
+}
+
+.pisi-task-tags-form {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--pisi-space-2);
+    margin-top: var(--pisi-space-3);
+}
+
+.pisi-task-tags-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.pisi-task-tags-error {
+    margin-top: var(--pisi-space-2);
+}
+
+.pisi-task-tags-heading {
+    margin: var(--pisi-space-4) 0 var(--pisi-space-1);
+    color: var(--pisi-muted);
+    font-size: var(--pisi-text-sm);
+    font-weight: 600;
+}
+
+.pisi-task-tags-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--pisi-space-2);
+}
+
+.pisi-task-tags-suggestion {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pisi-space-1);
+    min-height: var(--pisi-touch);
+    padding: 0 var(--pisi-space-2);
+    border: 0;
+    background: transparent;
+    color: var(--pisi-accent-text);
+    font: inherit;
+}
+
+.pisi-task-tags-suggestion .pisi-icon {
+    width: 1rem;
+    height: 1rem;
+}

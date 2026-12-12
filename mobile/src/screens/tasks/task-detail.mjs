@@ -5,23 +5,26 @@
 // reminder instant are native inputs in the row. Nothing has a "save" button:
 // a field is written when it changes, and only when it changes (rule V4).
 
-import { normalizePisiTaskDay } from '../../../../shared/task-model.mjs';
+import { normalizePisiTaskDay, normalizePisiTaskTags } from '../../../../shared/task-model.mjs';
 import { formatDayTitle } from '../../ui/dates.mjs';
 import { h } from '../../ui/dom.mjs';
 import { icon } from '../../ui/icons.mjs';
 import { renderSheet } from '../../ui/overlay.mjs';
 import { getTaskTime } from '../pisi/day-model.mjs';
+import { getTaskTitleLinks } from './task-links.mjs';
 
-const ROWS = Object.freeze(['status', 'priority', 'date', 'time', 'repeat', 'reminderMode', 'reminderAt', 'place']);
+const ROWS = Object.freeze(['status', 'priority', 'tags', 'date', 'time', 'repeat', 'reminderMode', 'reminderAt', 'place']);
 const INPUT_TYPES = Object.freeze({ time: 'time', reminderAt: 'datetime-local' });
 
 /**
  * `onField(field)` opens the sheet of a choice field; `onTitle`, `onTime` and
  * `onReminderAt` receive what was typed or picked; `onOpenPlace` opens where
  * the task lives (its note, or its diary day on the Pisi tab);
- * `describePlace(task)` names that place.
+ * `describePlace(task)` names that place. Each note the title links to
+ * (`[[Başlık]]`, docs/task-plan.md G6) gets a row under the place that
+ * calls `onOpenLink(title)`.
  */
-export function createTaskDetail({ t, task: firstTask, onClose, onField, onTitle, onTime, onReminderAt, onOpenPlace, describePlace }) {
+export function createTaskDetail({ t, task: firstTask, onClose, onField, onTitle, onTime, onReminderAt, onOpenPlace, onOpenLink, describePlace }) {
     const isFocused = (control) => control.ownerDocument.activeElement === control;
     let task = firstTask;
 
@@ -72,21 +75,50 @@ export function createTaskDetail({ t, task: firstTask, onClose, onField, onTitle
 
     const rows = Object.fromEntries(ROWS.map((field) => [field, buildRow(field)]));
     const items = Object.fromEntries(ROWS.map((field) => [field, h('li', { class: 'pisi-list-item' }, rows[field].element)]));
+    const list = h(
+        'ul',
+        { class: 'pisi-list', 'aria-label': t('task.detail') },
+        ROWS.map((field) => items[field])
+    );
+    let linkItems = [];
+    let linkSignature = '';
+
+    /** The rows of the linked notes, drawn again only when the links of the title change. */
+    function showLinks(title) {
+        const links = getTaskTitleLinks(title);
+        const signature = links.map((link) => link.title).join('\n');
+        if (signature === linkSignature) return;
+        linkSignature = signature;
+        for (const item of linkItems) item.remove();
+        linkItems = links.map((link) =>
+            h(
+                'li',
+                { class: 'pisi-list-item' },
+                h(
+                    'button',
+                    {
+                        type: 'button',
+                        class: 'pisi-row pisi-row-action',
+                        'aria-label': t('task.openLink', { title: link.title }),
+                        dataset: { taskLink: link.title },
+                        onClick: () => onOpenLink(link.title)
+                    },
+                    h('span', { class: 'pisi-row-text' }, h('span', { class: 'pisi-row-title' }, t('task.link'))),
+                    h('span', { class: 'pisi-row-value' }, link.title),
+                    icon('chevron-right')
+                )
+            )
+        );
+        list.append(...linkItems);
+    }
+
     const note = h('p', { class: 'pisi-task-detail-note', dataset: { taskNote: 'reminder' } }, t('task.reminderNote'));
     const element = renderSheet({
         id: 'task',
         title: t('task.detail'),
         closeLabel: t('action.close'),
         onClose,
-        children: [
-            title,
-            h(
-                'ul',
-                { class: 'pisi-list', 'aria-label': t('task.detail') },
-                ROWS.map((field) => items[field])
-            ),
-            note
-        ]
+        children: [title, list, note]
     });
     function show(field, text) {
         const row = rows[field];
@@ -112,6 +144,8 @@ export function createTaskDetail({ t, task: firstTask, onClose, onField, onTitle
             if (!isFocused(title)) title.value = task.title;
             show('status', t(`status.${task.status}`));
             show('priority', t(`priority.${task.priority}`));
+            const tags = normalizePisiTaskTags(task.tags);
+            show('tags', tags.length ? tags.map((tag) => `#${tag}`).join(' ') : t('task.noTags'));
             show('date', day ? formatDayTitle(day, locale, today) : t('task.noDate'));
             show('time', time);
             show('repeat', t(`repeat.${task.repeat && task.repeat !== 'none' ? task.repeat : 'none'}`));
@@ -123,6 +157,7 @@ export function createTaskDetail({ t, task: firstTask, onClose, onField, onTitle
             rows.time.input.disabled = !day;
             rows.reminderMode.element.disabled = !day;
             items.place.hidden = !place;
+            showLinks(task.title);
         }
     };
 }

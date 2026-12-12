@@ -113,7 +113,8 @@ export function createApp({
         onOpenOverlay: (overlay) => router.openOverlay(overlay),
         onCloseOverlay: () => closeOverlay(),
         onOpenNote: (note) => openNote(note),
-        onOpenDay: (isoDate) => navigate(() => router.openDay(isoDate))
+        onOpenDay: (isoDate) => navigate(() => router.openDay(isoDate)),
+        onMessage: (message) => snackbar.show({ message })
     });
 
     // The start screen and the Tasks tab are built once and updated in place.

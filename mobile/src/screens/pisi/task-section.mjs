@@ -8,12 +8,23 @@ import { formatShortDay } from '../../ui/dates.mjs';
 import { h } from '../../ui/dom.mjs';
 import { icon } from '../../ui/icons.mjs';
 import { renderTaskRow } from '../../ui/task-row.mjs';
+import { normalizePisiTaskTags } from '../../../../shared/task-model.mjs';
 import { getTaskTime } from './day-model.mjs';
+
+const ROW_TAGS = 3;
+
+/** The tag items of a row: the first three tags, then `+n` for the rest. */
+function getTagMeta(task) {
+    const tags = normalizePisiTaskTags(task.tags);
+    const shown = tags.slice(0, ROW_TAGS).map((tag) => ({ kind: 'tag', text: `#${tag}` }));
+    return tags.length > ROW_TAGS ? [...shown, { kind: 'tag', text: `+${tags.length - ROW_TAGS}` }] : shown;
+}
 
 /**
  * The meta line of a task row. `showDate`: the task's own day is shown (a
  * task living in a diary of another day). `placeTitle`: the
- * note the task lives in, when the row is not in that note.
+ * note the task lives in, when the row is not in that note. The task's tags
+ * come last (docs/task-plan.md G6).
  */
 export function getTaskRowMeta({ task, day }, { t, locale, today, showDate = false, placeTitle = null }) {
     const time = getTaskTime(task);
@@ -22,7 +33,8 @@ export function getTaskRowMeta({ task, day }, { t, locale, today, showDate = fal
         time ? { kind: 'time', text: time } : null,
         { kind: 'priority', level: task.priority, text: t(`priority.${task.priority}`) },
         task.repeat && task.repeat !== 'none' ? { kind: 'repeat', text: t(`repeat.${task.repeat}`) } : null,
-        placeTitle ? { kind: 'source', text: placeTitle } : null
+        placeTitle ? { kind: 'source', text: placeTitle } : null,
+        ...getTagMeta(task)
     ].filter(Boolean);
 }
 

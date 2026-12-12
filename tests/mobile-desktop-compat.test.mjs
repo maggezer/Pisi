@@ -19,7 +19,18 @@ import { makeBlockHtml } from '../mobile/src/data/note-patch.mjs';
 import { createProject } from '../mobile/src/data/project-repo.mjs';
 import { getCalendarMarks } from '../mobile/src/screens/calendar/calendar-model.mjs';
 import { parseTaskDraft } from '../mobile/src/screens/pisi/day-model.mjs';
-import { getTaskChoicePatch, getTaskDatePatch, getTaskReminderPatch, getTaskTimePatch } from '../mobile/src/screens/tasks/task-edit.mjs';
+import {
+    getTaskChoicePatch,
+    getTaskDatePatch,
+    getTaskReminderPatch,
+    getTaskTagAddition,
+    getTaskTagRemoval,
+    getTaskTimePatch,
+    getTaskTitlePatch
+} from '../mobile/src/screens/tasks/task-edit.mjs';
+import { findLinkedNote, getTaskTitleLinks } from '../mobile/src/screens/tasks/task-links.mjs';
+import { getPisiTagPanelModel, listPisiTaggedTasks } from '../renderer/tags/pisi-tag-panel-core.mjs';
+import { resolvePisiLegacyWikiTitle } from '../shared/wiki-link-core.mjs';
 import { buildTaskLists } from '../mobile/src/screens/tasks/view-model.mjs';
 import { getCalendarTaskSummaryByDate } from '../renderer/calendar/pisi-calendar-ui.mjs';
 import { collectPisiCollapsedHubNodeIds, isPisiMapEdgeHiddenByCollapsedHub } from '../shared/map-view.mjs';
@@ -459,6 +470,73 @@ test('Görevler sekmesi (M6, G8): hızlı eklenen ve detayda düzenlenen görevl
     // The note task moved to 2026-12-01 above, so it is later, not this week.
     assert.deepEqual(mobileView('week'), ['her pazartesi 14:00 haftalık rapor', 'yarın 9.30 diş hekimi']);
     assert.deepEqual(mobileView('undated'), ['25.12 yıl sonu raporu', 'Okuma listesini düzenle']);
+});
+
+test('Görev etiketleri ve başlık bağlantıları (pisi-error §5h): telefonun yazdığı etiket masaüstünün kaydıdır; bağlantı aynı nota çözülür', async (t) => {
+    const root = copyFixture(t);
+    const baseline = issueKeys(desktopAudit(root));
+    const before = snapshot(root);
+    const storeBefore = readJson(root, '.pisi/tasks.json');
+    const project = openMobile(root);
+    await project.open();
+    await project.index.build();
+    const stored = async (id) => (await project.tasks.list()).tasks.find((task) => task.id === id);
+    const edit = async (id, patchOf) => {
+        const patch = patchOf(await stored(id));
+        return patch ? project.tasks.update(id, patch) : { ok: true, changed: false };
+    };
+
+    const target = storeBefore.tasks.find((task) => task.title === 'Raporu gönder');
+    const other = storeBefore.tasks.find((task) => task.title === 'Egzersiz');
+    await edit(target.id, (task) => getTaskTagAddition(task, '#Proje.Mobil').patch);
+    await edit(target.id, (task) => getTaskTagAddition(task, 'ev').patch);
+    // The same tag in another spelling is not written again (V4).
+    const same = await edit(target.id, (task) => getTaskTagAddition(task, 'proje.mobil').patch);
+    await edit(target.id, (task) => getTaskTagRemoval(task, 'EV'));
+    await edit(other.id, (task) => getTaskTagAddition(task, 'Proje.Mobil').patch);
+    await edit(target.id, (task) => getTaskTitlePatch(task, 'Raporu gönder, [[Toplantı Notları]]'));
+    await project.flush();
+
+    assert.equal(same.changed, false);
+    // Tags and a title live only in tasks.json: no note, no diary is written (GV5).
+    assert.deepEqual(changedFiles(before, snapshot(root)), ['.pisi/tasks.json']);
+    assert.deepEqual(
+        issueKeys(desktopAudit(root)).filter((key) => !baseline.includes(key)),
+        []
+    );
+
+    const storeAfter = readJson(root, '.pisi/tasks.json');
+    const find = (id) => storeAfter.tasks.find((task) => task.id === id);
+    assert.deepEqual(find(target.id).tags, ['Proje.Mobil']);
+    assert.deepEqual(find(other.id).tags, ['Proje.Mobil']);
+    // The desktop task service reads the phone's records as they are; its Tags panel counts both tasks under the tag.
+    const desktopList = desktopTasks.listPisiTasks(root);
+    for (const id of [target.id, other.id])
+        assert.deepEqual(
+            desktopList.tasks.find((task) => task.id === id),
+            find(id)
+        );
+    const model = getPisiTagPanelModel([], desktopList.tasks);
+    assert.deepEqual(model.tags, ['Proje.Mobil']);
+    assert.equal(model.counts.get('Proje.Mobil'), 2);
+    assert.deepEqual(
+        listPisiTaggedTasks(desktopList.tasks, 'Proje.Mobil').map((task) => task.title),
+        ['Egzersiz', 'Raporu gönder, [[Toplantı Notları]]']
+    );
+
+    // The link resolves to the same note on both sides (title identity of shared/wiki-link-core.mjs).
+    const [link] = getTaskTitleLinks(find(target.id).title);
+    const notes = project.index.getNotes();
+    const phoneNote = findLinkedNote(notes, link.title);
+    const desktopNotes = resolvePisiLegacyWikiTitle(
+        notes.map((note) => ({ id: note.id, title: note.title, path: note.key })),
+        link.title
+    );
+    assert.equal(phoneNote.key, 'Toplantı Notları.node');
+    assert.deepEqual(
+        desktopNotes.map((note) => note.path),
+        [phoneNote.key]
+    );
 });
 
 /** Every diary's content, by file name. */

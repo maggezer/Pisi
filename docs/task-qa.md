@@ -227,6 +227,8 @@ Telefonda Pisi'yi son uygulamalardan kapatıp yeniden açın.
 - [ ] Notlar sekmesinde Not A'yı açın: görev blokları masaüstündeki başlık ve durumla görünür. Bir görevin onay kutusuna dokunup tamamlayın.
 - [ ] Not A'daki bir göreve dokunun: ayrıntıda başlık, durum, öncelik, tarih, saat, tekrar ve hatırlatma **düzenlenebilir** ("Masaüstünde nottan düzenlenir" yazmaz). Önceliği değiştirin.
 - [ ] Not A'da bir paragrafa "Telefon not görevi" yazın ve araç çubuğundan **Göreve çevir**: paragraf görev olur.
+- [ ] §4'te `qa` etiketi verilen görev telefonda satırının sonunda `#qa` ile görünür. Ayrıntısında **Etiketler** satırına dokunun: `telefon` yazıp **Ekle**; `qa`'yı çarpıyla kaldırın. Eşitleyince masaüstünde görevin etiketi `#telefon` olur ve Etiketler panelinde `telefon` altında listelenir.
+- [ ] §4'te başlığına `[[Not B]]` yazılan görev telefonda "Not B" altı çizili olarak görünür (köşeli parantez görünmez). Ayrıntısında **Bağlantılı not** satırına dokunun: Not B açılır; geri tuşu görev listesine döner.
 - [ ] Telefonda hiçbir ekranda görev silme düğmesi yoktur.
 - [ ] Takvim sekmesinde bugün ve yarın görev noktası taşır; hepsi biten gün ayrı görünür. Güne dokunmak Pisi sekmesini o günle açar.
 - [ ] Ayarlar → Proje → Bütünlük "Sorun yok" yazar.

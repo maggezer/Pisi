@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { keepPagePromise } from '../scripts/e2e-cdp.mjs';
 
 function createPage() {
-    const context = vm.createContext({});
+    const context = vm.createContext({ setTimeout });
     return {
         context,
         run: (expression) => vm.runInContext(keepPagePromise(expression), context),
@@ -21,15 +21,27 @@ test('E2E: sayfadaki söz çözülene kadar sayfada tutulur, sonra bırakılır'
     assert.equal(page.pending(), 1, 'bekleyen söz güçlü referansla tutulmalı');
     vm.runInContext("globalThis.finish('tamam')", page.context);
     assert.equal(await value, 'tamam', 'CDP aynı sözün sonucunu almalı');
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(page.pending(), 0, 'çözülen söz bırakılmalı');
+});
+
+test('E2E: çözülen söz, sonradan eklenen (CDP) tepkisi çalışana dek tutulur', async () => {
+    const page = createPage();
+    page.run('globalThis.finish = null');
+    const value = page.run('new Promise((resolve) => { globalThis.finish = resolve; })');
+    // CDP attaches its own reaction after the expression returns, so it runs after the helper's.
+    const heldWhenCdpSeesIt = new Promise((resolve) => value.then(() => resolve(page.pending())));
+    vm.runInContext("globalThis.finish('tamam')", page.context);
+    assert.equal(await heldWhenCdpSeesIt, 1, 'CDP sonucu alırken söz hâlâ tutulmalı (araya giren GC onu toplamasın)');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(page.pending(), 0);
 });
 
 test('E2E: reddedilen söz de bırakılır ve hata CDP’ye aynen ulaşır', async () => {
     const page = createPage();
     const value = page.run("Promise.reject(new Error('düştü'))");
     await assert.rejects(value, /düştü/);
-    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setTimeout(resolve, 0));
     assert.equal(page.pending(), 0);
 });
 

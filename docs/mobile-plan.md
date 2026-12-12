@@ -427,8 +427,9 @@ Her faz: amaç → yapılacaklar → kabul kriterleri. Madde kimlikleri PR'larda
 **Oku:** masaüstündeki görev görünümleri (`renderer/tags/pisi-todo-*`), `renderer/productivity/pisi-quick-capture.mjs`, `pisi-definition.md` § "Görevler ve Calendar / Diary".
 
 1. **Görünümler:** Bugün (**varsayılan**), Yaklaşan, Gecikmiş, Gelen kutusu (tarihsiz), Tamamlanan. Sayılar çiplerde gösterilir. Çipler ekrana sığmazsa yatay kaydırılır ve kenarda bir solma efektiyle bunun ipucu verilir (G14).
-2. **Görev satırı:** M5'teki bileşen kullanılır.
+2. **Görev satırı:** M5'teki bileşen kullanılır. 12-12-2026'dan beri (`pisi-error.md` eski §5h) başlıktaki `[[Not]]` bağlantısı notun adıyla, altı çizili okunur (satırın içinde ayrı bir düğme değildir) ve görevin etiketleri satırın sonunda `#etiket` olarak görünür (ilk üçü, sonra `+n`).
 3. **Görev detayı (bottom sheet):** başlık, durum (5 durum), öncelik (1–5), `dueDate`, `scheduledAt` (saat), `reminderAt` ve `reminderMode` (MVP'de yalnız değer olarak saklanıyordu; 27-11-2026'dan beri telefonda bildirim olarak gelir, aşağıdaki "Hatırlatma bildirimleri"), tekrar ve kaynak not bağlantısı (dokununca not açılır).
+    - 12-12-2026'dan beri **Etiketler** satırı etiketleri gösterir ve kendi sheet'ini açar (`screens/tasks/task-tags.mjs`): etiket yazılıp eklenir (masaüstünün etiket kuralı, `#` atılır, en çok 20), öbür görevlerin etiketlerinden seçilir ve çarpıyla kaldırılır; her değişiklik yalnız `tasks.json`'ı yazar. Başlıktaki her bağlantılı not **Bağlantılı not** satırıdır ve notu başlıkla bulup açar (`task-links.mjs`; aynı başlıkta birden fazla not varsa en son değişen); bulunamazsa söylenir.
 4. **Hızlı ekle:**
     - Üstte bir giriş alanı bulunur.
     - Masaüstüyle aynı ayrıştırıcı kullanılır.
