@@ -1,5 +1,10 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Plan: Koyu ve Açık temanın kaldırılması (TK0)
+
+Yalnız belge eklendi; kod değişmedi. `docs/theme-removal-plan.md`: masaüstünde düz Koyu ve Açık görünümler kalkar, Tezhip ve Tezhip
+gece kalır. Fazlar: TK1 seçimin kalkması ve kayıtlı ayarın geçişi, TK2 ölü kod, TK3 CSS'in görünüm parmak iziyle katlanması, TK4 belgeler.
+
 ## 12-12-2026 — Masaüstü: Haritadaki not penceresi senkron turunda kapanmıyor
 
 - **Hata:** Haritada bir notun önizlemesine çift tıklayınca açılan küçük düzenleme penceresi birkaç saniye sonra kendiliğinden
