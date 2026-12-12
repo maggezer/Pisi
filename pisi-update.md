@@ -22,6 +22,23 @@
   kalanı)" (masaüstü Integrity yeni bulgu vermez, korumalı blok bayt bayt kalır) ve `tests/dependency-audit-policy.test.js`
   (node-gyp ≥ 13.2, iki pakette güvenlik bildirimli tar yok).
 
+## 12-12-2026 — Kararsız E2E: "Promise was collected" (yeniden, test altyapısı)
+
+Windows'ta Electron E2E'nin `electron-tasks-scale-e2e.mjs` adımı bir kez
+`Error: Promise was collected` ile düştü (PR #259). Uygulama kodu değişmedi.
+
+- **Neden:** 16-11-2026'daki düzeltme (`keepPagePromise`) sözü sayfada
+  tutuyor, ama söz kendi `then`'inde bırakılıyordu. Bu tepki CDP'nin
+  tepkisinden önce çalışır; Electron 43'ün V8'i (15.0) toplanan sözü GC
+  sırasında hemen "toplandı" diye bildirir. İki tepki arasına giren bir GC
+  çözülmüş sözü bile düşürüyordu (büyük ölçek projesinde bellek baskısı
+  yüksek).
+- **Düzeltme:** `scripts/e2e-cdp.mjs` sözü çözüldükten bir görev sonra
+  (`setTimeout(…, 0)`) bırakır; CDP'nin tepkisi o zamana kadar çalışmış olur.
+- **Test:** `tests/e2e-cdp-keep-promise.test.mjs` yeni durumu sınar
+  (sonradan eklenen tepki çalışırken söz hâlâ tutulur); eski yardımcıyla
+  düşüyor. `electron-tasks-scale-e2e.mjs` yerelde art arda 6 kez geçti.
+
 ## 12-12-2026 — Mobil: görev etiketleri ve başlıktaki not bağlantıları telefonda
 
 - Mobil (`pisi-error.md` §5h, son madde): telefon görevin etiketlerini gösterir ve düzenler. Görev satırının sonunda ilk üç etiket
