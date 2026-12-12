@@ -5,7 +5,7 @@
 The icons in `src/ui/icons.mjs` are copied from [Lucide](https://lucide.dev) (`lucide-static` 1.73.0):
 `cat`, `list-todo`, `file-text`, `calendar-days`, `waypoints`, `settings`, `arrow-left`, `x`, `plus`, `check`,
 `chevron-right`, `search`, `undo-2`, `inbox`, `menu`, `chevron-down`, `chevron-left`, `repeat`, `clock`, `bold`, `italic`,
-`heading`, `list`, `list-ordered`, `monitor`, `minus` and `scan`.
+`heading`, `list`, `list-ordered`, `list-indent-increase`, `list-indent-decrease`, `monitor`, `minus` and `scan`.
 
 ```text
 ISC License

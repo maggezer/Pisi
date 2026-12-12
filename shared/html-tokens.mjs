@@ -2,6 +2,8 @@
 // use it to cut a note's content by position, so that whatever is not edited
 // can be copied back as the very same characters.
 
+import { getPisiHtmlNamedEntity } from './html-entities.mjs';
+
 const TAG_NAME = /^<\/?([A-Za-z][A-Za-z0-9-]*)/;
 
 /** End index (exclusive) of the tag that starts at `start`, honouring quoted attribute values; -1 when unterminated. */
@@ -20,14 +22,26 @@ export function findTagEnd(html, start) {
     return -1;
 }
 
-export function decodeEntities(value) {
-    return value
-        .replace(/&quot;/g, '"')
-        .replace(/&#39;|&apos;/g, "'")
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&nbsp;/g, ' ')
-        .replace(/&amp;/g, '&');
+const ENTITY = /&(#x[0-9a-f]+|#\d+|[a-z][a-z0-9]*);/gi;
+
+/** The character a named or numeric reference stands for, or null for one this code does not know. */
+function decodeReference(name, { nbsp }) {
+    if (name[0] === '#') {
+        const code = name[1].toLowerCase() === 'x' ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
+        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : null;
+    }
+    if (name === 'nbsp') return nbsp;
+    if (name === 'apos') return "'";
+    return getPisiHtmlNamedEntity(name);
+}
+
+/**
+ * Text for HTML text: every reference a browser knows (HTML 4 names, `&apos;`
+ * and numeric ones) becomes its character, an unknown one stays as it is.
+ * A no-break space becomes a plain space unless `nbsp` says otherwise.
+ */
+export function decodeEntities(value, { nbsp = ' ' } = {}) {
+    return String(value).replace(ENTITY, (entity, name) => decodeReference(name, { nbsp }) ?? entity);
 }
 
 /** Attributes of an opening tag as a plain object (values entity-decoded; valueless attributes are ''). */
@@ -73,8 +87,8 @@ export function walkTags(html, onTag) {
     return true;
 }
 
-// What the desktop editor's HTML holds: the entities a browser writes, and numeric ones.
-const UNKNOWN_ENTITY = /&(?!(?:amp|lt|gt|quot|apos|nbsp|#\d+|#x[0-9a-f]+);)[a-z][a-z0-9]*;/i;
-
-/** False when the text has a named entity this code would not write back the same way. */
-export const hasOnlyKnownEntities = (html) => !UNKNOWN_ENTITY.test(html);
+/** False when the text has a named reference this code does not know, so could not write back as the same text. */
+export function hasOnlyKnownEntities(html) {
+    for (const match of String(html).matchAll(ENTITY)) if (decodeReference(match[1], { nbsp: ' ' }) === null) return false;
+    return true;
+}

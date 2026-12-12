@@ -1,5 +1,6 @@
 // The formatting bar of the note editor (docs/mobile-plan.md M7, G10): bold,
-// italic, heading, bulleted list, numbered list, and "task", which turns the
+// italic, heading, bulleted list, numbered list, a list item's level out and
+// in (shown only in a bulleted list, pisi-error §5f), and "task", which turns the
 // block into a task (docs/task-plan.md G8; not in a diary, whose tasks live in
 // its task section). It sits at the bottom of the
 // note screen, which is right above the keyboard while one is open. The
@@ -15,8 +16,13 @@ const BUTTONS = Object.freeze([
     { id: 'heading', icon: 'heading' },
     { id: 'bullet', icon: 'list-bullet' },
     { id: 'number', icon: 'list-number' },
+    { id: 'outdent', icon: 'outdent' },
+    { id: 'indent', icon: 'indent' },
     { id: 'task', icon: 'tasks' }
 ]);
+
+// Buttons that do something rather than show a state.
+const PLAIN = new Set(['task', 'indent', 'outdent']);
 
 /** `onCommand(id)` runs a button; `update(state)` takes the editor's `getState()`. Without `withTask` there is no task button. */
 export function createNoteToolbar({ t, onCommand, withTask = true }) {
@@ -28,7 +34,7 @@ export function createNoteToolbar({ t, onCommand, withTask = true }) {
                     type: 'button',
                     class: 'pisi-note-tool',
                     'aria-label': t(`note.tool.${button.id}`),
-                    'aria-pressed': button.id === 'task' ? null : 'false',
+                    'aria-pressed': PLAIN.has(button.id) ? null : 'false',
                     dataset: { tool: button.id }
                 },
                 icon(button.icon),
@@ -48,7 +54,7 @@ export function createNoteToolbar({ t, onCommand, withTask = true }) {
         update(state) {
             element.hidden = !state;
             if (!state) return;
-            const level = /^heading([1-3])$/.exec(state.type)?.[1] ?? '';
+            const level = /^heading([1-5])$/.exec(state.type)?.[1] ?? '';
             const pressed = {
                 bold: state.bold,
                 italic: state.italic,
@@ -56,8 +62,13 @@ export function createNoteToolbar({ t, onCommand, withTask = true }) {
                 bullet: state.type === 'bullet',
                 number: state.type === 'number'
             };
-            for (const [id, button] of Object.entries(buttons)) if (id !== 'task') button.setAttribute('aria-pressed', pressed[id] ? 'true' : 'false');
+            for (const [id, button] of Object.entries(buttons)) if (!PLAIN.has(id)) button.setAttribute('aria-pressed', pressed[id] ? 'true' : 'false');
             buttons.bold.disabled = !state.canBold;
+            buttons.italic.disabled = state.canItalic === false;
+            // The level buttons belong to a bulleted list; elsewhere they are not there at all.
+            buttons.indent.hidden = buttons.outdent.hidden = state.type !== 'bullet';
+            buttons.indent.disabled = !state.canIndent;
+            buttons.outdent.disabled = !state.canOutdent;
             buttons.heading.querySelector('.pisi-note-tool-level').textContent = level;
             buttons.heading.setAttribute('aria-label', level ? t('note.tool.headingLevel', { level }) : t('note.tool.heading'));
         }

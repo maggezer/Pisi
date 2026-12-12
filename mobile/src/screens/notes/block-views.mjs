@@ -3,7 +3,8 @@
 // the desktop, with what can be shown of it: its text, its image, its file
 // name. A version 2 task block (docs/task-plan.md §3.2.1) is a task row and a
 // diary's task section (§3.2.2) the rows of its day, both drawn from
-// tasks.json. None of this is ever written back; the block's HTML stays as it
+// tasks.json. A Sheet block shows its cells as a read-only table
+// (sheet-view.mjs). None of this is ever written back; the block's HTML stays as it
 // was read. An old task block (todo tag) and the old managed diary section are
 // cards like any other block.
 
@@ -13,10 +14,11 @@ import { h } from '../../ui/dom.mjs';
 import { icon } from '../../ui/icons.mjs';
 import { mountImage, renderFileBody } from './attachment-views.mjs';
 import { buildInlineDom } from './inline-dom.mjs';
+import { renderSheetTable } from './sheet-view.mjs';
 
 // Block types that have a name of their own on the card; the rest are "block".
 const NAMED = new Set(['paragraph', 'bullet', 'number', 'quote', 'code', 'sheet', 'canvas', 'image', 'file', 'rollup', 'task']);
-const TEXT_TYPES = new Set(['paragraph', 'bullet', 'number', 'quote', 'code', 'heading4', 'heading5', 'rollup', 'task']);
+const TEXT_TYPES = new Set(['paragraph', 'bullet', 'number', 'quote', 'code', 'rollup', 'task']);
 
 /** The name a block type has on its card and for screen readers. */
 export const getBlockKind = (type) => (/^heading/.test(type) ? 'heading' : NAMED.has(type) ? type : 'unknown');
@@ -78,6 +80,6 @@ export function renderProtectedBlock(segment, { t, locale = 'tr-TR', document, l
         }
         return renderCard({ t, type, body: renderFileBody({ t, locale, segment, assets }) });
     }
-    if (type === 'sheet') return renderCard({ t, type });
+    if (type === 'sheet') return renderCard({ t, type, body: renderSheetTable(segment, { t, label: getBlockLabel(t, type) }) });
     return renderCard({ t, type, body: renderText(segment, document) });
 }

@@ -29,11 +29,14 @@ export const PISI_NOTE_SAVE_DELAY_MS = 600;
  * opens a task's sheet, `onOpenNote({ path, title })` another note.
  * `onSaved(key)` runs after a note was written. `attachments`
  * (sync/attachments.mjs) downloads and opens the images and files the phone
- * does not hold yet (docs/sync-plan.md S6).
+ * does not hold yet (docs/sync-plan.md S6). `openUrl(url)` opens a web link in
+ * the phone's browser and resolves with `{ ok }` (platform/file-opener.mjs;
+ * only http, https and mailto links open).
  */
 export function createNoteScreen({
     project = null,
     attachments = null,
+    openUrl = null,
     tasks,
     snackbar,
     setTimer,
@@ -135,7 +138,14 @@ export function createNoteScreen({
         const id = node.attributes['data-pisi-node-id'];
         const target = id ? project.index.findNoteById(id) : null;
         if (target) onOpenNote({ path: target.key, title: target.title });
-        else say(id ? context.t('note.linkMissing') : context.t('note.linkExternal'));
+        else if (id) say(context.t('note.linkMissing'));
+        else void openWebLink(node.attributes.href);
+    }
+
+    /** A web link opens in the phone's browser; one that is not http(s) or mailto, or that no app takes, is said so. */
+    async function openWebLink(href) {
+        const result = href && openUrl ? await openUrl(String(href)) : { ok: false };
+        if (!result?.ok) say(context.t('note.linkExternal'));
     }
 
     function runTool(id) {
@@ -143,6 +153,7 @@ export function createNoteScreen({
         if (id === 'task') return void addTaskHere();
         if (id === 'bold' || id === 'italic') editor.format(id);
         else if (id === 'heading') editor.cycleHeading();
+        else if (id === 'indent' || id === 'outdent') editor.indent(id === 'indent' ? 1 : -1);
         else editor.toggleList(id);
         toolbar.update(editor.getState());
     }

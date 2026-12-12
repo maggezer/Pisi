@@ -29,7 +29,12 @@ async function seedDesktopNote(page) {
             .readdirSync(path.join(fixture, sidecar, folder))
             .map((file) => [`${sidecar}/${folder}/${file}`, fs.readFileSync(path.join(fixture, sidecar, folder, file)).toString('base64')])
     );
-    // Test data only: written straight into the Filesystem plugin's web store, in the shape the plugin itself writes.
+    await seedFiles(page, [[name, note], ['.pisi/tasks.json', fs.readFileSync(path.join(fixture, '.pisi/tasks.json'), 'utf8')], ...assets]);
+    return note;
+}
+
+/** Test data only: `[key, content]` written straight into the Filesystem plugin's web store, in the shape the plugin itself writes. */
+async function seedFiles(page, files) {
     await page.evaluate(
         (files) =>
             new Promise((resolve, reject) => {
@@ -53,9 +58,8 @@ async function seedDesktopNote(page) {
                     transaction.onerror = () => reject(transaction.error);
                 };
             }),
-        [[name, note], ['.pisi/tasks.json', fs.readFileSync(path.join(fixture, '.pisi/tasks.json'), 'utf8')], ...assets]
+        files
     );
-    return note;
 }
 
 test('Notlar: liste, Türkçe arama ve filtre; satır sade ve bloklar arası boşluklu, günlük gününün adıyla (G7, G8, TM5)', async ({ page }) => {
@@ -202,6 +206,8 @@ test('masaüstü blokları salt okunur kart; görsel sidecar’dan gösterilir; 
     await expect(page.locator('[data-protected="canvas"] img')).toHaveAttribute('src', /^data:image\/png;base64,/);
     // The file block shows its name and size; without sync the phone cannot open a file it does not hold (S6).
     await expect(page.locator('[data-protected="file"] .pisi-note-file-name')).toHaveText('Rapor Özet.pdf');
+    // The Sheet block shows the cells the desktop wrote, as a read-only table (pisi-error §5f).
+    await expect(page.locator('[data-protected="sheet"] td')).toHaveText(['Kalem', 'Tutar', 'Sunucu', '120', 'Alan adı', '45']);
     await shot(page, '36-note-protected', { fullPage: true });
 
     await blocks(page).nth(1).tap();
@@ -213,4 +219,63 @@ test('masaüstü blokları salt okunur kart; görsel sidecar’dan gösterilir; 
     const after = await readProjectJson(page, 'Toplantı Notları.node');
     expect(after.content).toBe(before.content.replace('Kararlar bu paragrafta toplanır.', 'Kararlar bu paragrafta toplanır. Mobil onayladı.'));
     expect(after.content).not.toContain('blob:');
+});
+
+test('masaüstü biçimleri (pisi-error §5f): biçimli span, kod ve madde düzeyi düzenlenir, masaüstü biçimiyle yazılır; web bağlantısı açılır', async ({
+    page
+}) => {
+    await open(page);
+    const span = '<span class="pisi-inline-command-style" style="color: rgb(220, 38, 38); font-weight: 700;">kırmızı</span>';
+    const block = (tag, id, type, inner, extra = '') =>
+        `<${tag} class="pisi-editor-block" data-pisi-block-id="${id}" data-pisi-block-type="${type}"${extra}>${inner}</${tag}>`;
+    const content = [
+        block('div', 'blk_s', 'paragraph', `Renk: ${span} ve caf&eacute;`),
+        block('h4', 'blk_h', 'heading4', 'Alt başlık'),
+        block('blockquote', 'blk_q', 'quote', 'Söz uçar'),
+        block('pre', 'blk_k', 'code', 'a = 1;'),
+        block('div', 'blk_b', 'bullet', 'Madde'),
+        block('div', 'blk_w', 'paragraph', 'Site: <a href="https://example.com/yol">örnek</a>')
+    ].join('');
+    const note = JSON.parse(fs.readFileSync(path.join(fixture, 'Proje Planı.node'), 'utf8'));
+    note.content = content;
+    await seedFiles(page, [['Proje Planı.node', JSON.stringify(note, null, 2)]]);
+    await page.reload();
+    await openFromMenu(page, 'notes');
+    await page.locator('[data-note="Proje Planı.node"]').tap();
+    await expect(blocks(page)).toHaveText(['Renk: kırmızı ve café', 'Alt başlık', 'Söz uçar', 'a = 1;', 'Madde', 'Site: örnek']);
+    await expect(page.locator('.pisi-note-protected')).toHaveCount(0);
+    await expect(page.locator('.pisi-note-span')).toHaveCSS('color', 'rgb(220, 38, 38)');
+
+    // Typing in a block with a styled span keeps the span as the desktop wrote it; code takes a second line and
+    // Enter on its empty last line leaves it.
+    await page.locator('.pisi-note-span').tap();
+    await page.keyboard.press('End');
+    await page.keyboard.type('!');
+    const code = blocks(page).nth(3);
+    await code.tap();
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('b = 2;');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter');
+    await expect(blocks(page).nth(4)).toHaveAttribute('data-type', 'paragraph');
+    await expect(blocks(page).nth(3)).toHaveText('a = 1;b = 2;');
+    // A bulleted item goes one level in from the bar.
+    await blocks(page).nth(5).tap();
+    await page.locator('[data-tool="indent"]').tap();
+    await expect(blocks(page).nth(5)).toHaveCSS('--pisi-note-indent', '1');
+    await shot(page, '38-note-desktop-formats');
+    await back(page);
+    await expect.poll(async () => (await readProjectJson(page, 'Proje Planı.node')).content).toContain('data-pisi-bullet-indent="1"');
+    const stored = (await readProjectJson(page, 'Proje Planı.node')).content;
+    expect(stored).toContain(`Renk: ${span} ve café!</div>`);
+    expect(stored).toContain(block('pre', 'blk_k', 'code', 'a = 1;<br>b = 2;'));
+    expect(stored).toContain(block('div', 'blk_b', 'bullet', 'Madde', ' data-pisi-bullet-indent="1" style="--pisi-bullet-indent:1;"'));
+    expect(stored).toContain(block('blockquote', 'blk_q', 'quote', 'Söz uçar'));
+    expect(stored).not.toMatch(/pisi-note-|data-pisi-open|data-type|contenteditable/);
+
+    // A web link opens in the phone's browser (the browser build keeps the request).
+    await page.locator('[data-note="Proje Planı.node"]').tap();
+    await page.getByRole('link', { name: 'örnek' }).tap();
+    await expect.poll(() => page.evaluate(() => window.pisiDeveloper.openedUrls())).toEqual(['https://example.com/yol']);
 });

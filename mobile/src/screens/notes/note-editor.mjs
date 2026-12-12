@@ -1,7 +1,8 @@
 // The body of an open note (docs/mobile-plan.md M7). The note's content is a
 // row of segments (shared/note-blocks.mjs). Each editable block (paragraph,
-// heading 1–3, list item) is its own small editing field; every other block
-// is drawn by `renderProtected` and cannot be typed in, removed or moved.
+// heading 1–5, quote, code, list item) is its own small editing field; every
+// other block is drawn by `renderProtected` and cannot be typed in, removed or
+// moved. The caret helpers are in note-caret.mjs.
 //
 // Nothing here writes HTML of its own making to the note: a save is a list of
 // block operations (data/note-patch.mjs) that names only the blocks the user
@@ -12,14 +13,19 @@
 
 import { PISI_EDITABLE_BLOCK_TYPES, splitNoteBlocks } from '../../../../shared/note-blocks.mjs';
 import { inlineToHtml, parseInlineHtml } from '../../data/note-inline.mjs';
-import { makeBlockHtml } from '../../data/note-patch.mjs';
+import { PISI_MAX_BULLET_INDENT, makeBlockHtml } from '../../data/note-patch.mjs';
 import { h } from '../../ui/dom.mjs';
 import { buildInlineDom, getLinkNode, readInlineDom } from './inline-dom.mjs';
+import { createNoteCaret } from './note-caret.mjs';
 import { planNoteRebase } from './note-rebase.mjs';
 
-const HEADING_CYCLE = Object.freeze(['heading1', 'heading2', 'heading3']);
+// The heading button goes paragraph → H1 → H2 → H3 → paragraph; a desktop H4 goes on to H5, then paragraph.
+const NEXT_HEADING = Object.freeze({ paragraph: 'heading1', heading1: 'heading2', heading2: 'heading3', heading4: 'heading5' });
 const isList = (type) => type === 'bullet' || type === 'number';
-const isHeading = (type) => HEADING_CYCLE.includes(type);
+const isHeading = (type) => /^heading[1-5]$/.test(type);
+// In a quote or code block Enter is a line in the same block; Enter on an empty last line leaves it (as on the desktop).
+const hasSoftLines = (type) => type === 'quote' || type === 'code';
+const segmentIndent = (segment) => (segment.blockType === 'bullet' ? Number(segment.attributes['data-pisi-bullet-indent']) || 0 : 0);
 
 /**
  * `content` is the note's HTML; `newBlockId()` gives the id of a new block;
@@ -77,7 +83,7 @@ export function createNoteEditor({
     function fromSegment(segment, index) {
         const item = { segment, index, el: null, type: segment.blockType, indent: 0, dirty: false, saving: false, id: segment.blockId ?? null };
         if (segment.kind === 'element' && segment.editable) {
-            item.indent = segment.blockType === 'bullet' ? Number(segment.attributes['data-pisi-bullet-indent']) || 0 : 0;
+            item.indent = segmentIndent(segment);
             const nodes = parseInlineHtml(segment.inner);
             item.baseHtml = inlineToHtml(nodes);
             makeField(item, nodes);
@@ -112,27 +118,11 @@ export function createNoteEditor({
         return (el && byElement.get(el)) || null;
     };
     const isField = (item) => Boolean(item?.el && byElement.get(item.el) === item);
-
-    function caret() {
-        const selection = document.getSelection?.();
-        if (!selection?.rangeCount) return null;
-        const range = selection.getRangeAt(0);
-        const item = itemOf(range.startContainer);
-        return item && item.el.contains(range.endContainer) ? { selection, range, item } : null;
-    }
+    const caretTools = createNoteCaret({ document, itemOf, isEmpty });
+    const { caret, atStart, insertText } = caretTools;
 
     function placeCaret(item, atEnd = false) {
-        item.el.focus();
-        const selection = document.getSelection?.();
-        if (!selection) return;
-        const range = document.createRange();
-        range.selectNodeContents(item.el);
-        // After the last character, which is before the block's closing line break.
-        const last = item.el.lastChild;
-        if (atEnd && last?.nodeName === 'BR' && !isEmpty(item)) range.setEndBefore(last);
-        range.collapse(!atEnd || isEmpty(item));
-        selection.removeAllRanges();
-        selection.addRange(range);
+        caretTools.place(item, atEnd);
         current = item;
     }
 
@@ -176,14 +166,26 @@ export function createNoteEditor({
         changed(item);
     }
 
-    /** True when nothing a reader would see lies between the start of the block and the caret. */
-    function atStart({ range, item }) {
-        if (!range.collapsed) return false;
-        const before = document.createRange();
-        before.selectNodeContents(item.el);
-        before.setEnd(range.startContainer, range.startOffset);
-        const fragment = before.cloneContents();
-        return !fragment.textContent && !fragment.querySelector?.('br, a');
+    /** Enter in a quote or code block: a new line in it; on an empty last line (or in an empty block) the block ends. */
+    function softLine(at) {
+        const { item } = at;
+        if (isEmpty(item)) {
+            setType(item, 'paragraph');
+            return true;
+        }
+        if (!caretTools.onEmptyLastLine(at)) {
+            caretTools.insertBreak();
+            changed(item);
+            return true;
+        }
+        const nodes = readInlineDom(item.el);
+        while (nodes.at(-1)?.type === 'br') nodes.pop();
+        item.el.replaceChildren(buildInlineDom(nodes, document));
+        if (!item.el.firstChild) item.el.append(document.createElement('br'));
+        const next = addBlock(item, 'paragraph');
+        changed(item, next);
+        placeCaret(next);
+        return true;
     }
 
     /** Enter: the block is cut at the caret. An empty list item ends the list instead. */
@@ -191,6 +193,7 @@ export function createNoteEditor({
         const at = caret();
         if (!at) return false;
         const { range, item } = at;
+        if (hasSoftLines(item.type)) return softLine(at);
         if (isList(item.type) && isEmpty(item)) {
             setType(item, 'paragraph');
             return true;
@@ -237,22 +240,20 @@ export function createNoteEditor({
         if (!above.el.textContent && !above.el.querySelector('br, a')) above.el.append(document.createElement('br'));
         removeBlock(item);
         above.el.focus();
-        const selection = document.getSelection?.();
-        if (selection) {
-            const range = document.createRange();
-            range.setStartAfter(mark);
-            range.collapse(true);
-            selection.removeAllRanges();
-            selection.addRange(range);
-        }
+        caretTools.after(mark);
         mark.remove();
         current = above;
         changed(above);
         return true;
     }
 
-    /** Lines the browser itself put into a block (an Enter that could not be stopped) become blocks of their own. */
+    /**
+     * Lines the browser itself put into a block (an Enter that could not be
+     * stopped) become blocks of their own; in a quote or code block they are
+     * its lines, which reading the block already makes line breaks.
+     */
     function liftLines(item) {
+        if (hasSoftLines(item.type)) return;
         const lines = [...item.el.children].filter((child) => child.tagName === 'DIV' || child.tagName === 'P');
         if (!lines.length) return;
         let anchor = item;
@@ -265,25 +266,26 @@ export function createNoteEditor({
         placeCaret(anchor);
     }
 
-    function insertText(text) {
-        if (!text) return;
-        if (document.execCommand?.('insertText', false, text)) return;
-        // No editing commands (tests): the text goes in at the caret.
-        const at = caret();
-        if (!at) return;
-        at.range.deleteContents();
-        const node = document.createTextNode(text);
-        at.range.insertNode(node);
-        at.range.setStartAfter(node);
-        at.range.collapse(true);
-        at.selection.removeAllRanges();
-        at.selection.addRange(at.range);
-        if (isEmpty(at.item)) return;
-        for (const br of [...at.item.el.querySelectorAll('br')]) if (br === at.item.el.lastChild && br.previousSibling === node) br.remove();
-    }
-
-    /** Pasted text goes in as plain text; each further line becomes a block of its own. */
+    /**
+     * Pasted text goes in as plain text; each further line becomes a block of
+     * its own. In a quote or code block the lines stay in the block (code
+     * keeps its empty lines and indents).
+     */
     function pasteText(text) {
+        const inBlock = caret()?.item;
+        if (inBlock && hasSoftLines(inBlock.type)) {
+            const lines = String(text).replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n');
+            const kept = inBlock.type === 'code' ? lines : lines.map((line) => line.trim()).filter(Boolean);
+            kept.forEach((line, index) => {
+                if (index) caretTools.insertBreak();
+                insertText(line);
+            });
+            // A closing break after a line with text shows nothing; it is not kept.
+            const last = inBlock.el.lastChild;
+            if (last?.nodeName === 'BR' && last.previousSibling && last.previousSibling.nodeName !== 'BR') last.remove();
+            if (kept.length) changed(inBlock);
+            return;
+        }
         const lines = String(text)
             .replace(/\r\n?/g, '\n')
             .split('\n')
@@ -354,39 +356,18 @@ export function createNoteEditor({
         item.el.replaceChildren(buildInlineDom(nodes, document));
         if (!item.el.firstChild) item.el.append(document.createElement('br'));
         Object.assign(item, { segment, index, type: segment.blockType, dirty: false, baseHtml: inlineToHtml(nodes) });
-        item.indent = segment.blockType === 'bullet' ? Number(segment.attributes['data-pisi-bullet-indent']) || 0 : 0;
+        item.indent = segmentIndent(segment);
         applyType(item);
         return item;
-    }
-
-    /** Where the caret is, as nodes and offsets, so that it can be put back if its block had to move. */
-    function saveCaret() {
-        const at = caret();
-        if (!at) return null;
-        const { startContainer, startOffset, endContainer, endOffset } = at.range;
-        return { item: at.item, startContainer, startOffset, endContainer, endOffset };
-    }
-
-    function restoreCaret(saved) {
-        if (!saved?.item.el.isConnected || !saved.item.el.contains(saved.startContainer) || !saved.item.el.contains(saved.endContainer)) return;
-        if (document.activeElement !== saved.item.el) saved.item.el.focus();
-        const selection = document.getSelection?.();
-        if (!selection) return;
-        const range = document.createRange();
-        try {
-            range.setStart(saved.startContainer, saved.startOffset);
-            range.setEnd(saved.endContainer, saved.endOffset);
-        } catch {
-            return;
-        }
-        selection.removeAllRanges();
-        selection.addRange(range);
     }
 
     return {
         element,
 
-        /** The block the caret is in: `{ type, canFormat }`, or null when no editable block has the focus. */
+        /**
+         * The block the caret is in: `{ type, canBold, bold, canItalic, italic, canIndent, canOutdent }`,
+         * or null when no editable block has the focus.
+         */
         getState() {
             const item = active();
             if (!item || readOnly) return null;
@@ -397,25 +378,46 @@ export function createNoteEditor({
                     return false;
                 }
             };
-            // A heading is bold as a whole, so "bold" inside one has nothing to switch.
-            return { type: item.type, canBold: !isHeading(item.type), bold: !isHeading(item.type) && query('bold'), italic: query('italic') };
+            // A heading is bold as a whole, so "bold" inside one has nothing to switch; code has no formatting.
+            const canBold = !isHeading(item.type) && item.type !== 'code';
+            const canItalic = item.type !== 'code';
+            const bullet = item.type === 'bullet';
+            return {
+                type: item.type,
+                canBold,
+                bold: canBold && query('bold'),
+                canItalic,
+                italic: canItalic && query('italic'),
+                canIndent: bullet && item.indent < PISI_MAX_BULLET_INDENT,
+                canOutdent: bullet && item.indent > 0
+            };
         },
 
         /** Bold or italic on the selection. */
         format(command) {
             const item = active();
-            if (!item || readOnly || (command === 'bold' && isHeading(item.type))) return;
+            if (!item || readOnly || item.type === 'code' || (command === 'bold' && isHeading(item.type))) return;
             if (!caret()) placeCaret(item, true);
             document.execCommand?.(command);
             changed(item);
         },
 
-        /** Heading button: paragraph → H1 → H2 → H3 → paragraph. */
+        /** Heading button: paragraph → H1 → H2 → H3 → paragraph (H4 → H5 → paragraph); another block becomes H1. */
         cycleHeading() {
             const item = active();
             if (!item || readOnly) return;
-            const at = HEADING_CYCLE.indexOf(item.type);
-            setType(item, at < 0 ? HEADING_CYCLE[0] : (HEADING_CYCLE[at + 1] ?? 'paragraph'));
+            setType(item, NEXT_HEADING[item.type] ?? (isHeading(item.type) ? 'paragraph' : 'heading1'));
+        },
+
+        /** Indent buttons: a list item one level in (`1`) or out (`-1`), as far as the desktop goes. */
+        indent(delta) {
+            const item = active();
+            if (!item || readOnly || item.type !== 'bullet') return;
+            const level = Math.max(0, Math.min(PISI_MAX_BULLET_INDENT, item.indent + Math.sign(delta)));
+            if (level === item.indent) return;
+            item.indent = level;
+            applyType(item);
+            changed(item);
         },
 
         /** List buttons: the block becomes a list item of `type`, or a paragraph again. */
@@ -495,7 +497,8 @@ export function createNoteEditor({
                     const operation = { op: 'replace', index: item.index, blockId: item.segment.blockId };
                     if (html !== item.baseHtml) operation.html = html;
                     if (item.type !== item.segment.blockType && PISI_EDITABLE_BLOCK_TYPES.includes(item.type)) operation.type = item.type;
-                    if ('html' in operation || 'type' in operation) operations.push(operation);
+                    if (item.type === 'bullet' && item.indent !== segmentIndent(item.segment)) operation.indent = item.indent;
+                    if ('html' in operation || 'type' in operation || 'indent' in operation) operations.push(operation);
                 } else if (isField(item) && !item.blank) {
                     edited.push(item);
                     operations.push({ op: 'insert', afterIndex: anchor, html: makeBlockHtml(item.type, item.id, serialize(item), { indent: item.indent }) });
@@ -544,7 +547,7 @@ export function createNoteEditor({
          * the number of edits kept that way.
          */
         applyContent(nextContent) {
-            const saved = saveCaret();
+            const saved = caretTools.save();
             const plan = planNoteRebase({
                 items,
                 removed: removed.filter((item) => item.segment),
@@ -571,7 +574,7 @@ export function createNoteEditor({
                 else element.insertBefore(el, cursor);
             }
             if (current && !items.includes(current)) current = null;
-            if (saved && caret()?.item !== saved.item) restoreCaret(saved);
+            if (saved && caret()?.item !== saved.item) caretTools.restore(saved);
             onState();
             return { conflicts: plan.detached.length };
         },

@@ -16,7 +16,9 @@ const IMAGE =
     '<div class="pisi-editor-block pisi-image-block" data-pisi-block-id="blk_img" data-pisi-block-type="image" contenteditable="false"><img data-pisi-image-asset="image/cc.png" alt=""></div>';
 const FILE =
     '<div class="pisi-editor-block pisi-file-block" data-pisi-block-id="blk_file" data-pisi-block-type="file" data-pisi-file-name="Rapor.pdf" contenteditable="false"><span class="pisi-file-name">Rapor.pdf</span></div>';
-const QUOTE = '<blockquote class="pisi-editor-block" data-pisi-block-id="blk_q" data-pisi-block-type="quote">Söz uçar</blockquote>';
+// A rollup is still edited on the desktop only (quotes and code are edited on mobile since pisi-error §5f).
+const ROLLUP =
+    '<div class="pisi-editor-block pisi-rollup-block" data-pisi-block-id="blk_q" data-pisi-block-type="rollup" data-pisi-rollup-relation="" data-pisi-rollup-target="" data-pisi-rollup-aggregate="count" contenteditable="false"><div class="pisi-rollup-block-loading">Söz uçar</div></div>';
 // A version 2 task block holds only the task id (docs/task-plan.md §3.2.1); an old todo-tag block is an ordinary card.
 const TASK = makePisiTaskBlockHtml({ blockId: 'blk_task', taskId: 'task_source_1' });
 const OLD_TASK =
@@ -31,7 +33,7 @@ const CONTENT = [
     paragraph('blk_b', `Bak: ${LINK} ve <b>kalın</b>`),
     IMAGE,
     FILE,
-    QUOTE,
+    ROLLUP,
     TASK,
     OLD_TASK,
     HEADING,
@@ -146,13 +148,15 @@ describe('Not ekranı: görünüm', () => {
             ['sheet', 'Tablo · Masaüstünde düzenlenir'],
             ['image', 'Görsel · Masaüstünde düzenlenir'],
             ['file', 'Dosya · Masaüstünde düzenlenir'],
-            ['quote', 'Alıntı · Masaüstünde düzenlenir'],
+            ['rollup', 'Özet alanı · Masaüstünde düzenlenir'],
             ['task', 'Görev · Masaüstünde düzenlenir']
         ]);
         // The old todo-tag block is not a task any more (§3.2.1); its text is shown on the card.
         expect($('[data-protected="task"] .pisi-note-protected-text').textContent).toContain('Eski görev');
         expect($('[data-protected="file"] .pisi-note-protected-text').textContent).toBe('Rapor.pdf');
-        expect($('[data-protected="quote"] .pisi-note-protected-text').textContent).toBe('Söz uçar');
+        expect($('[data-protected="rollup"] .pisi-note-protected-text').textContent).toBe('Söz uçar');
+        // A Sheet block shows its cells as a read-only table (pisi-error §5f).
+        expect(all('[data-protected="sheet"] td').map((cell) => cell.textContent)).toEqual(['Kalem']);
         // Ekranın kendi işaretleri dosyaya ait değil; açmak hiçbir şey yazmaz (V4).
         await afterSave();
         expect(writes(driver)).toBe(0);
@@ -364,9 +368,13 @@ describe('Not ekranı: düzenleme ve kayıt', () => {
             'Başlık',
             'Madde listesi',
             'Numaralı liste',
+            'Maddeyi dışarı al',
+            'Maddeyi içeri al',
             'Göreve çevir'
         ]);
-        expect(all('.pisi-note-tool svg')).toHaveLength(6);
+        expect(all('.pisi-note-tool svg')).toHaveLength(8);
+        // The level buttons are there only in a bulleted list.
+        expect([tool('outdent').hidden, tool('indent').hidden]).toEqual([true, true]);
 
         tool('heading').click();
         expect(blocks()[0].dataset.type).toBe('heading1');

@@ -4,7 +4,7 @@ import { getNotePlainText, splitNoteBlocks } from '../../shared/note-blocks.mjs'
 import { makePisiTaskBlockHtml } from '../../shared/task-blocks.mjs';
 import { makePisiDiaryTaskSectionHtml } from '../../shared/task-diary.mjs';
 import { inlineToHtml, inlineToText, parseInlineHtml } from '../src/data/note-inline.mjs';
-import { applyBlockPatch, makeBlockHtml, makeParagraphBlockHtml, retypeOpenTag, textToBlockHtml } from '../src/data/note-patch.mjs';
+import { applyBlockPatch, makeBlockHtml, makeParagraphBlockHtml, reindentOpenTag, retypeOpenTag, textToBlockHtml } from '../src/data/note-patch.mjs';
 import { paragraph } from './data-helpers.mjs';
 
 // Shapes copied from notes the desktop app wrote (tests/fixtures/desktop-project).
@@ -59,15 +59,16 @@ describe('not blokları', () => {
 
     it('mobilin düzenleyemediği blokları korumalı sayar', () => {
         const protectedBlocks = [
-            ['başlık 4', '<h4 class="pisi-editor-block" data-pisi-block-id="blk_h" data-pisi-block-type="heading4">Alt başlık</h4>'],
-            ['alıntı', '<blockquote class="pisi-editor-block" data-pisi-block-id="blk_q" data-pisi-block-type="quote">Söz</blockquote>'],
+            ['etiketi türüne uymayan alıntı', '<div class="pisi-editor-block" data-pisi-block-id="blk_q" data-pisi-block-type="quote">Söz</div>'],
             ['başlık türü', '<div class="pisi-editor-block" data-pisi-block-id="blk_h" data-pisi-block-type="heading2">Başlık</div>'],
             ['bölüm çizgisi', '<div class="pisi-editor-block pisi-section-break" data-pisi-block-type="paragraph" data-pisi-block-id="blk_hr"><hr></div>'],
-            ['biçimli span', paragraph('blk_s', 'Bak: <span style="color:red">kırmızı</span>')],
+            ['başka sınıflı span', paragraph('blk_s', 'Bak: <span class="pisi-user-tag" style="color:red">kırmızı</span>')],
+            ['başka öznitelikli span', paragraph('blk_s', 'Bak: <span style="color:red" data-pisi-tag="x">kırmızı</span>')],
+            ['satır içi kod', paragraph('blk_s', 'Bak: <code>x</code>')],
             ['öznitelikli kalın', paragraph('blk_s', '<b class="x">kalın</b>')],
             ['içinde etiket olan link', paragraph('blk_s', '<a href="https://pisi.app"><b>Pisi</b></a>')],
-            ['bilinmeyen entity', paragraph('blk_s', 'caf&eacute;')],
-            ['kapalı madde', '<div class="pisi-editor-block pisi-bullet-collapsed" data-pisi-block-id="blk_c" data-pisi-block-type="bullet">Madde</div>'],
+            ['bilinmeyen entity', paragraph('blk_s', 'caf&eacutex;')],
+            ['kapalı paragraf', '<div class="pisi-editor-block pisi-bullet-collapsed" data-pisi-block-id="blk_c" data-pisi-block-type="paragraph">Metin</div>'],
             ['bilinmeyen tür', '<div class="pisi-editor-block" data-pisi-block-id="blk_c" data-pisi-block-type="callout">Not</div>'],
             ['kimliksiz', '<div class="pisi-editor-block">metin</div>'],
             ['bilinmeyen öğe', '<section data-future="1">yeni blok türü</section>'],
@@ -100,6 +101,72 @@ describe('not blokları', () => {
             ]
         ];
         for (const [type, html] of editable) expect(splitNoteBlocks(html)[0], html).toMatchObject({ editable: true, blockType: type });
+    });
+
+    it('başlık 4–5, alıntı, kod, biçimli span, HTML varlıkları ve kapalı maddeler de düzenlenebilir (pisi-error §5f)', () => {
+        const editable = [
+            ['heading4', '<h4 class="pisi-editor-block" data-pisi-block-id="blk_h" data-pisi-block-type="heading4">Alt başlık</h4>'],
+            ['heading5', '<h5 class="pisi-editor-block" data-pisi-block-id="blk_h">Türü etiketten</h5>'],
+            ['quote', '<blockquote class="pisi-editor-block" data-pisi-block-id="blk_q" data-pisi-block-type="quote">Söz<br>ikinci satır</blockquote>'],
+            ['code', '<pre class="pisi-editor-block" data-pisi-block-id="blk_k" data-pisi-block-type="code">if (a &lt; b) {\n    go();\n}</pre>'],
+            ['paragraph', paragraph('blk_s', 'Bak: <span class="pisi-inline-command-style" style="color: rgb(220, 38, 38);">kırmızı</span>')],
+            [
+                'paragraph',
+                paragraph(
+                    'blk_t',
+                    '<span class="pisi-typing-style pisi-inline-command-style" data-pisi-authority-typing="1" data-pisi-authority-signature="font-weight:700" style="font-weight: 700;">yazarken kalın</span>'
+                )
+            ],
+            ['paragraph', paragraph('blk_p', '<span style="font-style: italic;">yapıştırılan</span> metin')],
+            ['paragraph', paragraph('blk_e', 'caf&eacute; &mdash; &copy; &#233; &#xE9;')],
+            [
+                'bullet',
+                '<div class="pisi-editor-block pisi-bullet-has-children pisi-bullet-collapsed" data-pisi-block-id="blk_c" data-pisi-block-type="bullet" data-pisi-bullet-collapsed="true" data-pisi-bullet-has-children="true">Kapalı</div>'
+            ],
+            [
+                'bullet',
+                '<div class="pisi-editor-block pisi-bullet-hidden" data-pisi-block-id="blk_d" data-pisi-block-type="bullet" data-pisi-bullet-indent="1" style="--pisi-bullet-indent:1;">Gizli alt madde</div>'
+            ]
+        ];
+        for (const [type, html] of editable) expect(splitNoteBlocks(html)[0], html).toMatchObject({ editable: true, blockType: type });
+        expect(getNotePlainText(paragraph('blk_e', 'caf&eacute; &mdash; &copy;'))).toBe('café — ©');
+    });
+
+    it('biçimli span açılış etiketiyle aynen geri yazılır; HTML varlığı masaüstü tarayıcısı gibi karakter olur', () => {
+        const span = '<span class="pisi-inline-command-style" style="color: rgb(220, 38, 38); font-weight: 700;">kırmızı <b>kalın</b></span>';
+        const nodes = parseInlineHtml(`Bak: ${span} son`);
+        expect(nodes[1]).toMatchObject({ type: 'span', open: span.slice(0, span.indexOf('>') + 1), style: 'color: rgb(220, 38, 38); font-weight: 700;' });
+        expect(inlineToHtml(nodes)).toBe(`Bak: ${span} son`);
+        expect(inlineToText(nodes)).toBe('Bak: kırmızı kalın son');
+        // Boş kalan span yazılmaz.
+        expect(
+            inlineToHtml([
+                { ...nodes[1], children: [] },
+                { type: 'text', text: 'x' }
+            ])
+        ).toBe('x');
+        // Masaüstü (innerHTML) é yazar; mobil de öyle yazar, &nbsp; ise korunur.
+        expect(inlineToHtml(parseInlineHtml('caf&eacute;&nbsp;&lt;&amp;'))).toBe('café&nbsp;&lt;&amp;');
+        // Kodun satırları ve boşlukları olduğu gibi kalır.
+        expect(inlineToHtml(parseInlineHtml('if (a &lt; b) {\n    go();\n}'))).toBe('if (a &lt; b) {\n    go();\n}');
+    });
+
+    it('madde girintisi masaüstünün yazdığı gibi değişir; başka öznitelik ve stil bildirimleri kalır', () => {
+        const item = '<div class="pisi-editor-block" data-pisi-block-id="blk_i" data-pisi-block-type="bullet" style="color: red;">Madde</div>';
+        const deeper = applyBlockPatch(item, [{ op: 'replace', blockId: 'blk_i', indent: 2 }]);
+        expect(deeper).toBe(
+            '<div class="pisi-editor-block" data-pisi-block-id="blk_i" data-pisi-block-type="bullet" data-pisi-bullet-indent="2" style="--pisi-bullet-indent:2; color: red;">Madde</div>'
+        );
+        expect(splitNoteBlocks(deeper)[0]).toMatchObject({ editable: true, attributes: { 'data-pisi-bullet-indent': '2' } });
+        expect(applyBlockPatch(deeper, [{ op: 'replace', blockId: 'blk_i', indent: 0 }])).toBe(item);
+        // En çok 6 düzey (masaüstü setPisiBulletIndent).
+        expect(reindentOpenTag(splitNoteBlocks(item)[0].openTag, 9)).toContain('data-pisi-bullet-indent="6" style="--pisi-bullet-indent:6; color: red;"');
+        expect(makeBlockHtml('bullet', 'blk_n', 'x', { indent: 1 })).toBe(
+            '<div class="pisi-editor-block" data-pisi-block-id="blk_n" data-pisi-block-type="bullet" data-pisi-bullet-indent="1" style="--pisi-bullet-indent:1;">x</div>'
+        );
+        // Madde olmayan bloğun girintisi değişmez.
+        const plain = paragraph('blk_p', 'Metin');
+        expect(applyBlockPatch(plain, [{ op: 'replace', blockId: 'blk_p', indent: 2 }])).toBe(plain);
     });
 
     it('görsel, çizim, ayırıcı ve günlük görev bölümü kendi türüyle tanınır', () => {
@@ -200,7 +267,7 @@ describe('not blokları', () => {
         );
         expect(() => applyBlockPatch(NOTE, [{ op: 'replace', index: sheetAt, html: 'x' }])).toThrow(expect.objectContaining({ code: 'BLOCK_PROTECTED' }));
         expect(() => applyBlockPatch(NOTE, [{ op: 'remove', index: 99 }])).toThrow(expect.objectContaining({ code: 'BLOCK_NOT_FOUND' }));
-        expect(() => makeBlockHtml('quote', 'blk_q', 'x')).toThrow(expect.objectContaining({ code: 'UNKNOWN_BLOCK_TYPE' }));
+        expect(() => makeBlockHtml('rollup', 'blk_q', 'x')).toThrow(expect.objectContaining({ code: 'UNKNOWN_BLOCK_TYPE' }));
     });
 
     it('tür değişince etiket ve tür özniteliği masaüstü biçimine geçer; kimlik ve diğer öznitelikler kalır', () => {
@@ -223,7 +290,7 @@ describe('not blokları', () => {
         expect(retypeOpenTag('<h3 class="pisi-editor-block" data-pisi-block-id="blk_3" title="a > b">', 'bullet')).toBe(
             '<div class="pisi-editor-block" data-pisi-block-id="blk_3" data-pisi-block-type="bullet" title="a > b">'
         );
-        expect(() => applyBlockPatch(NOTE, [{ op: 'replace', blockId: 'blk_a', type: 'code' }])).toThrow(
+        expect(() => applyBlockPatch(NOTE, [{ op: 'replace', blockId: 'blk_a', type: 'image' }])).toThrow(
             expect.objectContaining({ code: 'UNKNOWN_BLOCK_TYPE' })
         );
     });
