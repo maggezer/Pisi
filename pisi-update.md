@@ -22,6 +22,10 @@
   Yeni Electron E2E `scripts/electron-search-new-note-e2e.mjs` (`test:e2e`'de): "Yeni not" ile oluşan not dizine delta ile girer,
   Explorer'dan adı verilip içeriği yazılıp kapatılınca başlığı ve içeriği arama penceresinden bulunur, silinince sonuçlardan çıkar
   (düzeltme olmadan düşer).
+- Test düzeltmesi: `scripts/electron-tasks-scale-e2e.mjs`'in `waitForQuiet`'i artık etiket dizininin yenilenmesinin bitmesini de bekler
+  (`isPisiTagsPanelRefreshIdle`, `renderer/tags/pisi-tag-index.mjs`). Yenileme bir editör değişikliğinden 1 sn sonra başlar ve önce
+  `.node` okumaz; yavaş Windows makinesinde test bu boşluğu sessizlik sayıyor, etiket dizininin günlük okumaları görev tamamlamanın
+  ölçümüne giriyordu (CI'da `completeClosedNote: only the diaries of its days are read`).
 - Yeni bulgu: `pisi-error.md` §5r (Linux'ta not yeniden adlandırılınca izleyici yan klasörü dış değişiklik sanıyor, dizin gereksiz
   yere baştan kuruluyor).
 

@@ -72,15 +72,22 @@ async function measureMainCompletion(taskId) {
     })()`);
 }
 
-/** Waits until the main process reads and writes no .node for a second; returns how long that took. */
+/**
+ * Waits until no tag index refresh is waiting or running and the main process reads and writes no .node for a
+ * second; returns how long that took. The tag refresh starts a second after an editor change and reads no .node
+ * at first, so a quiet second alone can come before it (a slow Windows runner then saw its diary reads in a
+ * completion).
+ */
 async function waitForQuiet() {
     const started = Date.now();
     await run('window.ensurePisiSearchIndex?.().then(() => true)');
+    const tagsIdle = () => run('window.isPisiTagsPanelRefreshIdle() === true');
     await waitUntil(
         'no background .node reads',
         async () => {
+            if (!(await tagsIdle())) return false;
             const idle = await countNodeIo(app, () => sleep(1000));
-            return idle.io.reads.length === 0 && idle.io.writes.length === 0;
+            return idle.io.reads.length === 0 && idle.io.writes.length === 0 && (await tagsIdle());
         },
         180000
     );

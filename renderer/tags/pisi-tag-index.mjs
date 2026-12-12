@@ -73,7 +73,10 @@ function resetPisiTagsForProject() {
     renderPisiTagsPanel();
 }
 
+let pisiTagsPanelRefreshRuns = 0;
+
 async function refreshPisiTagsPanel() {
+    pisiTagsPanelRefreshRuns += 1;
     try {
         const index = await buildPisiTagBlockIndex();
 
@@ -81,7 +84,14 @@ async function refreshPisiTagsPanel() {
         renderPisiTagsPanel();
     } catch (error) {
         console.error('[PISI] Etiket paneli yenilenemedi:', error);
+    } finally {
+        pisiTagsPanelRefreshRuns -= 1;
     }
+}
+
+/** True when no tag index refresh is waiting or running (it reads every note and diary; measurements wait for it). */
+function isPisiTagsPanelRefreshIdle() {
+    return !pisiTagsPanelRefreshTimer && pisiTagsPanelRefreshRuns === 0;
 }
 
 function normalizeClientPathForTags(filePath) {
@@ -338,6 +348,12 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return extractPisiTagsFromBlock;
+        }
+    },
+    isPisiTagsPanelRefreshIdle: {
+        enumerable: true,
+        get() {
+            return isPisiTagsPanelRefreshIdle;
         }
     },
     refreshPisiTagsPanelSoon: {
