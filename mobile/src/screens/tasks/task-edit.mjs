@@ -5,7 +5,16 @@
 // note, so its title, day and the rest are changed in tasks.json like any
 // other (G8; pisi-error.md §5d).
 
-import { PISI_TASK_REMINDER_MODES, PISI_TASK_REPEATS, PISI_TASK_STATUSES, normalizePisiTaskDay } from '../../../../shared/task-model.mjs';
+import {
+    PISI_TASK_REMINDER_MODES,
+    PISI_TASK_REPEATS,
+    PISI_TASK_STATUSES,
+    PISI_TASK_TAG_LIMIT,
+    isSamePisiTaskTag,
+    normalizePisiTaskDay,
+    normalizePisiTaskTag,
+    normalizePisiTaskTags
+} from '../../../../shared/task-model.mjs';
 import { getTaskTime } from '../pisi/day-model.mjs';
 
 export const PISI_TASK_STATUS_VALUES = Object.freeze([...PISI_TASK_STATUSES]);
@@ -46,4 +55,49 @@ export function getTaskChoicePatch(task, field, value) {
     const next = field === 'priority' ? Number(value) : value;
     const current = field === 'reminderMode' ? task.reminderMode || 'none' : field === 'repeat' ? task.repeat || 'none' : task[field];
     return current === next ? null : { [field]: next };
+}
+
+/**
+ * Adds the tag typed in the tags sheet (docs/task-plan.md G6; the note tag
+ * rule, `#` dropped). `{ patch }` with the new list, `{ patch: null }` when the
+ * task already has the tag, or `{ error }`: `invalid` for text that is not a
+ * tag, `limit` when the task has PISI_TASK_TAG_LIMIT tags.
+ */
+export function getTaskTagAddition(task, text) {
+    const tag = normalizePisiTaskTag(String(text ?? ''));
+    if (!tag) return { error: 'invalid' };
+    const tags = normalizePisiTaskTags(task.tags);
+    if (tags.some((item) => isSamePisiTaskTag(item, tag))) return { patch: null };
+    if (tags.length >= PISI_TASK_TAG_LIMIT) return { error: 'limit' };
+    return { patch: { tags: [...tags, tag] } };
+}
+
+/** Takes `tag` off the task; null when it does not have it. */
+export function getTaskTagRemoval(task, tag) {
+    const tags = normalizePisiTaskTags(task.tags);
+    const next = tags.filter((item) => !isSamePisiTaskTag(item, tag));
+    return next.length === tags.length ? null : { tags: next };
+}
+
+/**
+ * The tags the sheet offers for `task`: the tags of the other tasks it does
+ * not have yet, the most used first (then alphabetical), at most `limit`.
+ */
+export function getTaskTagSuggestions(task, tasks, limit = 8) {
+    const own = normalizePisiTaskTags(task.tags);
+    const counts = new Map();
+    for (const other of tasks) {
+        if (other.id === task.id) continue;
+        for (const tag of normalizePisiTaskTags(other.tags)) {
+            if (own.some((item) => isSamePisiTaskTag(item, tag))) continue;
+            const key = tag.toLocaleLowerCase('tr-TR');
+            const entry = counts.get(key) ?? { tag, count: 0 };
+            entry.count += 1;
+            counts.set(key, entry);
+        }
+    }
+    return [...counts.values()]
+        .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag, 'tr'))
+        .slice(0, limit)
+        .map((entry) => entry.tag);
 }

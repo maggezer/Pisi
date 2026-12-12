@@ -374,10 +374,13 @@ export function mountGallery({ root, systemTheme }) {
                                 { kind: 'priority', level: 5, text: PRIORITIES[4] },
                                 { kind: 'source', text: 'Rapor planı' }
                             ]),
-                            fullTaskRow('row-2', 'Kira ödemesi', [
+                            // A [[Not]] link in the title and the task's tags (docs/task-plan.md G6).
+                            fullTaskRow('row-2', '[[Ev]] kira ödemesi', [
                                 { kind: 'date', text: '12 Kas' },
                                 { kind: 'priority', level: 4, text: PRIORITIES[3] },
-                                { kind: 'repeat', text: 'Her ay' }
+                                { kind: 'repeat', text: 'Her ay' },
+                                { kind: 'tag', text: '#ev' },
+                                { kind: 'tag', text: '#fatura' }
                             ]),
                             fullTaskRow('row-3', 'Kedi maması al', [{ kind: 'priority', level: 2, text: PRIORITIES[1] }]),
                             // A past completion of a repeating task that can no longer be taken back (docs/task-plan.md §3.2.3).

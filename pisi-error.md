@@ -76,22 +76,6 @@ Bunlar bug değil, dağıtım kanalına göre kasıtlı sınırlardır:
 - Portable build self-update yapmaz.
 - Development ve diğer distribution modlarında direct updater devre dışıdır.
 
-## 5h. Görev sistemi: kalan bulgular
-
-**[Orta · tasks · kısmen çözüldü (G2–G8)]** 21-11-2026 incelemesinin bulguları
-[`docs/task-plan.md`](docs/task-plan.md) Ek A'dadır. G2'de (`tasks.json` sürüm 2, görev servisi)
-GB1–GB9, GB12, GK4, GK5, GK11, GK12 ve GK14, G3'te (editörde görev bloğu) GB14 ve GK2, G4'te (görev paneli, çalışma
-alanı, Quick Add) GK6, GK7 ve GK8, G5'te (takvim, harita, arama, gezinme, dışa/içe aktarma, not kopyası, not
-geçmişi) GB11, GK3, GK9 ve GK10 kapandı; G6'da etiketler (`tags`) ve başlıktaki not bağlantıları kayıt üzerinden geri geldi;
-G7'de (bütünlük, onarım, ölçüm, temizlik) GK1, GK13 ve GK15, G8'de (mobil sürüm 2) GB5'in mobil tarafı ve §5d kapandı; not ve günlük
-artık yalnız görev kimliğini taşır, bütün görev yazmaları masaüstünde ana süreçteki görev servisinden, telefonda `TaskRepo`'dan geçer,
-hiçbir görev işlemi projeyi taramaz ve bütün yüzeyler görevi kayıttan çizer.
-Kalanlar (parantez içi kapatacak faz):
-
-- Telefon görev etiketlerini göstermiyor ve düzenleyemiyor; başlıktaki `[[Not]]` bağlantısı telefonda düz
-  metin olarak görünür. Telefon kaydı yazarken `tags` alanını korur. G8'in maddelerinde yoktu; ayrı bir
-  mobil işidir. (mobil, faz dışı)
-
 ## 5j. `tar` 8 zorlaması node-gyp'in başlık indirmesini bozar (yerel bağımlılık eklenirse)
 
 **[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
@@ -137,7 +121,7 @@ yeni veya kapsamı genişleyen bulguları fail-closed biçimde engeller (runtime
 Aşağıdakiler artık `pisi-error.md` için açık değildir:
 
 - migration/legacy compatibility temizliği,
-- canonical relationship / property authority ayrımı (görevler için bkz. §5h),
+- canonical relationship / property authority ayrımı ve görev sistemi bulguları (G2–G8 ve eski §5h; `docs/task-plan.md` Ek A),
 - generated Android/Capacitor ağacının desktop `main` içinden kaldırılması,
 - repository-wide Prettier ve zorunlu CI format gate,
 - CI/release dependency audit gate’in zorunlu hale getirilmesi,
@@ -166,6 +150,8 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
   değişen dosyaları yeniden okur (12-12-2026),
 - eski §5f: mobilde biçimli span, başlık 4–5, alıntı, kod, HTML varlıkları ve kapalı maddeler düzenlenir; madde girintisi
   değişir, web bağlantıları açılır, Sheet hücreleri salt okunur tablo olarak görünür (12-12-2026),
+- eski §5h: görev sistemi bulguları (G2–G8); son madde olan telefonda görev etiketleri ve başlıktaki `[[Not]]` bağlantısı
+  12-12-2026'da kapandı (satırda görünür, ayrıntıda etiket düzenlenir ve bağlantılı not açılır),
 - eski §5k: bir cihazın gördüğü gün, görevi öbür cihaz ilerletmiş olsa da açık kalır (cihaz içi kayıt, 12-12-2026),
 - eski §5q: İngilizce arayüzde Project Integrity bulguları İngilizce görünür (12-12-2026),
 - eski §5r: Linux'ta not yeniden adlandırılınca yan klasörün kendi olayı iç değişiklik sayılır (12-12-2026).

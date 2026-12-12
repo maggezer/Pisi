@@ -9,7 +9,11 @@
  * promise), a garbage collection can collect that promise even though the
  * function later finishes, and CDP then rejects with "Promise was collected".
  * Keeping the promise in a page-level set until it settles prevents that.
- * Values that are not promises are returned unchanged.
+ * It is let go one task after it settles, not in its own `then`: that
+ * reaction runs before the inspector's (attached after the expression
+ * returns), and in Electron's V8 a garbage collection between the two still
+ * reports the settled promise as collected. Values that are not promises are
+ * returned unchanged.
  *
  * The expression is placed on its own lines so a trailing `//` comment cannot
  * swallow the closing parenthesis. A statement list such as
@@ -28,7 +32,7 @@ export function keepPagePromise(expression) {
         "if (!value || typeof value.then !== 'function') return value;",
         'const keep = (globalThis.__pisiE2EPendingPromises ||= new Set());',
         'keep.add(value);',
-        'const release = () => keep.delete(value);',
+        'const release = () => setTimeout(() => keep.delete(value), 0);',
         'value.then(release, release);',
         'return value;',
         '})()'

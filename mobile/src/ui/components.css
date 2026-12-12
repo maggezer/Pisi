@@ -512,6 +512,23 @@
     text-decoration: line-through;
 }
 
+/* A [[Not]] link in a title reads as the note's title; the row opens the task, its sheet the note. */
+.pisi-task-title-link {
+    color: var(--pisi-accent-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+}
+
+.pisi-task-done .pisi-task-title-link {
+    color: inherit;
+    text-decoration: line-through;
+}
+
+.pisi-task-meta-tag {
+    color: var(--pisi-accent-text);
+}
+
 /* ===== Day dots (day ruler, date picker and Calendar tab) ===== */
 
 .pisi-day-dots {
