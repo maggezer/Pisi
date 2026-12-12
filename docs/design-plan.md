@@ -479,10 +479,3 @@ Açık'ta düzeltilen dokuz öğe 4.5:1. Masaüstü Tezhip fazları (TD1–TD9) 
 - Kalıcı pet görselleri (yer tutucu değişimi ayrı iş).
 - Masaüstünde TD2–TD9 dışında kalan yüzeyler değişkenleri aldıkları ölçüde uyar; kalan farklar `pisi-error.md`'ye yazılmaz, bu belgeye
   "sonraki iş" olarak eklenir. (Pencereler TD7, Sheet ve Paint TD8, Bases ve yapılandırılmış görünümler TD9 ile bu listeden çıktı.)
-
-## 6. Oturum başlatma metinleri
-
-```text
-docs/design-plan.md belgesindeki <FAZ> fazını uygula. Önce CLAUDE.md'yi, bu belgeyi (§0, §1.3, §2, §3 ve fazın kendisi) ve docs/design/tezhip/
-görüntülerini oku. Kısa bir uygulama planı yaz ve onayımı bekle. Sonra tek PR aç; açıklamanın sonuna oturum raporunu ekle.
-```

@@ -6,7 +6,7 @@ Pisi Global Search is a rebuildable navigation projection. It is not a new stora
 
 The base index continues to derive node, map, content, tag and table records from project files. The enhanced projection adds:
 
-- canonical tasks from the first-class task store, carrying stable `taskId`, source `nodePath`, `blockId` and map context;
+- tasks from `.pisi/tasks.json` (`renderer/search/pisi-search-task-records.mjs`), carrying the stable `taskId`, the task's place (`noteId` or `diaryDate`, with the note's path when known) and the note's map memberships; notes are not read for tasks;
 - bounded node property names and values as additional node search fields;
 - all known map memberships for a node instead of treating the first map as the only navigation context;
 - project-scoped recent-navigation metadata stored locally for quick switching.
@@ -59,9 +59,7 @@ The right Search panel uses the same query parser, ranking, canonical task proje
 
 ## Exact task navigation
 
-A canonical task result carries its stable `taskId`. Opening it delegates to the existing task navigation pipeline, which resolves canonical source identity, verifies the exact block, recovers stale source references when possible and highlights the target block.
-
-This means search no longer relies on similar task text as the primary identity for task navigation.
+A task result carries its stable `taskId`. Opening it calls `openPisiTaskLocation` (`renderer/tasks/pisi-task-actions.mjs`): a diary task opens its day's diary; a note task opens its note and the block with that task id is highlighted. A task whose note cannot be found opens the task detail window. Navigation never picks a block by similar text and never writes the task's place back.
 
 ## Multiple map memberships
 

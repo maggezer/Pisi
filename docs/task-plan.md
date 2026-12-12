@@ -699,30 +699,6 @@ senaryodan sonra iki tarafta Integrity yeni bulgu vermez.
 
 ---
 
-## 6. Oturum başlatma metinleri
-
-**Sonraki her oturum:**
-
-```text
-maggezer/Pisi reposunda çalışıyoruz. Önce CLAUDE.md ve docs/task-plan.md dosyalarını oku.
-Sıradaki faz: G<numara>. Belgenin §0'daki çalışma kurallarına uy. Bu faz birden fazla modüle dokunuyorsa
-önce uygulama planını yaz ve onayımı bekle. Bitince PR'ı oturum raporuyla aç ve dur.
-```
-
-**Mobil fazı (G8) için ek satır:**
-
-```text
-Bu faz mobil iştir: docs/mobile-plan.md §0, §2 ve §3.6'yı da oku ve uy.
-```
-
-**Senkron fazı (G9) için ek satır:**
-
-```text
-Bu faz senkron işidir: docs/sync-plan.md §0, §2 ve §3.10'u da oku ve uy.
-```
-
----
-
 ## Ek A. İnceleme bulguları (21-11-2026)
 
 **GB:** uygulamada (Electron, CDP) doğrulandı. **GK:** kodda görüldü, çalıştırılmadı.

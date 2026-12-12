@@ -3,7 +3,7 @@
 Sürüm: 1 · 12-11-2026 · Repo: `maggezer/Pisi` · Hedef: Android'de düzgün çalışan Pisi Mobil MVP
 
 Bu belge repoda `docs/mobile-plan.md` olarak durur. Pisi Mobil'in uygulama tarafını faz faz tanımlar.
-Cihazlar arası aktarım/senkron bu belgenin konusu değildir; ayrı bir planla gelecektir (bkz. §8).
+Cihazlar arası aktarım/senkron bu belgenin konusu değildir; ayrı plandadır: [`docs/sync-plan.md`](sync-plan.md) (bkz. §7).
 
 ---
 
@@ -570,7 +570,7 @@ Mobile5'in Pixel 7 görünümünde açık ve koyu temada alınan ekran görünt�
 
 Aşağıdakiler MVP'ye girmez. Her biri ayrı bir karar ve ayrı bir plan gerektirir.
 
-- Cihazlar arası aktarım ve senkron (ayrı plan, bkz. §8). Gerçek projeyi telefona getirmek de buna dahildir.
+- Cihazlar arası aktarım ve senkron (ayrı plan, bkz. §7). Gerçek projeyi telefona getirmek de buna dahildir.
 - Not, görev ve harita silme; not yeniden adlandırma (V9).
 - Sheet, Paint/canvas düzenleme; görsel ve dosya ekleme.
 - Harita düzenleme.
@@ -582,27 +582,7 @@ Aşağıdakiler MVP'ye girmez. Her biri ayrı bir karar ve ayrı bir plan gerekt
 
 ---
 
-## 7. Oturum başlatma metinleri
-
-**İlk oturum (M0):**
-
-```text
-maggezer/Pisi reposunda çalışıyoruz. Ekteki pisi-mobil-plan.md dosyasını docs/mobile-plan.md olarak ekle,
-CLAUDE.md'ye kısa bir "Mobile" bölümü yazıp bu belgeye bağla ve M0'ı bitir. Belgenin §0'daki çalışma
-kurallarına uy, PR'ı aç ve dur.
-```
-
-**Sonraki her oturum:**
-
-```text
-maggezer/Pisi reposunda çalışıyoruz. Önce CLAUDE.md ve docs/mobile-plan.md dosyalarını oku.
-Sıradaki faz: M<numara>. Belgenin §0'daki çalışma kurallarına uy. Bu faz birden fazla modüle dokunuyorsa
-önce uygulama planını yaz ve onayımı bekle. Bitince PR'ı oturum raporuyla aç ve dur.
-```
-
----
-
-## 8. Sonraki plan: aktarım
+## 7. Sonraki plan: aktarım
 
 Aktarım planı [`docs/sync-plan.md`](sync-plan.md) olarak yazıldı (fazlar S0–S8); tel biçimi [`docs/sync-protocol.md`](sync-protocol.md)'dedir. Bu belgede baştan konan sınırlar o planda korunur:
 
