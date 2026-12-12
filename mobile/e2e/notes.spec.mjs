@@ -279,3 +279,49 @@ test('masaüstü biçimleri (pisi-error §5f): biçimli span, kod ve madde düze
     await page.getByRole('link', { name: 'örnek' }).tap();
     await expect.poll(() => page.evaluate(() => window.pisiDeveloper.openedUrls())).toEqual(['https://example.com/yol']);
 });
+
+test('satır içi kod, yapıştırılan span ve Alıntı/Kod düğmeleri (pisi-error §5f kalanı): düzenlenir ve masaüstü biçiminde yazılır', async ({ page }) => {
+    await open(page);
+    const block = (tag, id, type, inner) => `<${tag} class="pisi-editor-block" data-pisi-block-id="${id}" data-pisi-block-type="${type}">${inner}</${tag}>`;
+    const font = '<font color="#dc2626">kırmızı</font>';
+    const content = [
+        block('div', 'blk_i', 'paragraph', 'Çağır: <code>b()</code> ve H<sub>2</sub>O'),
+        block('div', 'blk_f', 'paragraph', `Renk: ${font}`),
+        block('div', 'blk_q', 'paragraph', 'Söz uçar'),
+        block('div', 'blk_k', 'paragraph', 'a = 1;')
+    ].join('');
+    const note = JSON.parse(fs.readFileSync(path.join(fixture, 'Proje Planı.node'), 'utf8'));
+    note.content = content;
+    await seedFiles(page, [['Proje Planı.node', JSON.stringify(note, null, 2)]]);
+    await page.reload();
+    await openFromMenu(page, 'notes');
+    await page.locator('[data-note="Proje Planı.node"]').tap();
+    await expect(blocks(page)).toHaveText(['Çağır: b() ve H2O', 'Renk: kırmızı', 'Söz uçar', 'a = 1;']);
+    await expect(page.locator('.pisi-note-protected')).toHaveCount(0);
+    await expect(page.locator('.pisi-note-span')).toHaveCSS('color', 'rgb(220, 38, 38)');
+
+    // Text after the sub goes into the block; the code, sub and font tags stay as the desktop wrote them.
+    await blocks(page).nth(0).tap();
+    await page.keyboard.press('End');
+    await page.keyboard.type(' suyu');
+    await blocks(page).nth(2).tap();
+    await page.locator('[data-tool="quote"]').tap();
+    await expect(blocks(page).nth(2)).toHaveAttribute('data-type', 'quote');
+    await expect(page.locator('[data-tool="quote"]')).toHaveAttribute('aria-pressed', 'true');
+    await blocks(page).nth(3).tap();
+    await page.locator('[data-tool="code"]').tap();
+    await expect(blocks(page).nth(3)).toHaveAttribute('data-type', 'code');
+    await page.keyboard.press('End');
+    await page.keyboard.press('Enter');
+    await page.keyboard.type('b = 2;');
+    await expect(blocks(page)).toHaveCount(4);
+    expect(await smallTargets(page)).toEqual([]);
+    await shot(page, '99-note-quote-code');
+    await back(page);
+    await expect.poll(async () => (await readProjectJson(page, 'Proje Planı.node')).content).toContain('data-pisi-block-type="code">a = 1;<br>b = 2;</pre>');
+    const stored = (await readProjectJson(page, 'Proje Planı.node')).content;
+    expect(stored).toContain(block('div', 'blk_i', 'paragraph', 'Çağır: <code>b()</code> ve H<sub>2</sub>O suyu'));
+    expect(stored).toContain(block('div', 'blk_f', 'paragraph', `Renk: ${font}`));
+    expect(stored).toContain(block('blockquote', 'blk_q', 'quote', 'Söz uçar'));
+    expect(stored).not.toMatch(/pisi-note-|data-pisi-open|data-type|contenteditable/);
+});

@@ -882,6 +882,76 @@ test('Notlar (pisi-error §5f): masaüstünün biçimli span, başlık 4–5, al
     );
 });
 
+test('Notlar (pisi-error §5f kalanı): satır içi kod, sub/sup, font ve yapıştırılan span düzenlenir; paragraf alıntı ya da kod olur; masaüstü biçimi korunur', async (t) => {
+    const root = copyFixture(t);
+    const key = 'Proje Planı.node';
+    const file = path.join(root, key);
+    const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // What the desktop keeps of pasted text (sanitizePisiEditorHtml) and its inline Markdown (`code`).
+    const font = '<font color="#dc2626" face="Arial">kırmızı</font>';
+    const pasted = '<span class="MsoNormal" lang="en" style="font-style: italic;">pasted</span>';
+    const tag = '<span data-pisi-tag="iş" class="pisi-tag">#iş</span>';
+    const formats = [
+        '<div class="pisi-editor-block" data-pisi-block-id="blk_g1" data-pisi-block-type="paragraph">Çağır <code>b()</code>, H<sub>2</sub>O, x<sup>2</sup></div>',
+        `<div class="pisi-editor-block" data-pisi-block-id="blk_g2" data-pisi-block-type="paragraph">${font} ve ${pasted}</div>`,
+        `<div class="pisi-editor-block" data-pisi-block-id="blk_g3" data-pisi-block-type="paragraph">Görev ${tag}</div>`,
+        '<div class="pisi-editor-block" data-pisi-block-id="blk_g4" data-pisi-block-type="paragraph">Söz uçar</div>',
+        '<div class="pisi-editor-block" data-pisi-block-id="blk_g5" data-pisi-block-type="paragraph">a = 1;</div>'
+    ];
+    plan.content += formats.join('');
+    fs.writeFileSync(file, JSON.stringify(plan, null, 2));
+    const baseline = issueKeys(desktopAudit(root));
+    const before = snapshot(root);
+
+    const project = openMobile(root);
+    await project.open();
+    await project.index.build();
+    const note = await project.notes.read(key);
+    const at = (id) => note.blocks.findIndex((block) => block.blockId === id);
+    assert.deepEqual(
+        ['blk_g1', 'blk_g2', 'blk_g3', 'blk_g4', 'blk_g5'].map((id) => note.blocks[at(id)].editable),
+        [true, true, false, true, true]
+    );
+    const codeNodes = parseInlineHtml(note.blocks[at('blk_g1')].inner);
+    codeNodes.push({ type: 'text', text: ' tamam' });
+    const fontNodes = parseInlineHtml(note.blocks[at('blk_g2')].inner);
+    fontNodes[0].children[0].text = 'koyu kırmızı';
+    await project.notes.updateContent(
+        key,
+        [
+            { op: 'replace', index: at('blk_g1'), blockId: 'blk_g1', html: inlineToHtml(codeNodes) },
+            { op: 'replace', index: at('blk_g2'), blockId: 'blk_g2', html: inlineToHtml(fontNodes) },
+            { op: 'replace', index: at('blk_g4'), blockId: 'blk_g4', type: 'quote' },
+            { op: 'replace', index: at('blk_g5'), blockId: 'blk_g5', type: 'code', html: 'a = 1;<br>b = 2;' }
+        ],
+        { expectedContent: note.data.content }
+    );
+    await project.flush();
+
+    assert.deepEqual(
+        issueKeys(desktopAudit(root)).filter((issue) => !baseline.includes(issue)),
+        []
+    );
+    assert.deepEqual(changedFiles(before, snapshot(root)), [key]);
+    const after = readJson(root, key).content;
+    assert.equal(
+        after,
+        plan.content
+            .replace('x<sup>2</sup></div>', 'x<sup>2</sup> tamam</div>')
+            .replace(font, font.replace('>kırmızı<', '>koyu kırmızı<'))
+            .replace(formats[3], '<blockquote class="pisi-editor-block" data-pisi-block-id="blk_g4" data-pisi-block-type="quote">Söz uçar</blockquote>')
+            .replace(formats[4], '<pre class="pisi-editor-block" data-pisi-block-id="blk_g5" data-pisi-block-type="code">a = 1;<br>b = 2;</pre>')
+    );
+    // The block with Pisi's own tag was not touched (V8); the desktop reads the new blocks with its own types.
+    assert.ok(after.includes(formats[2]));
+    assert.deepEqual(
+        splitNoteBlocks(after)
+            .filter((block) => block.blockId?.startsWith('blk_g'))
+            .map((block) => block.blockType),
+        ['paragraph', 'paragraph', 'paragraph', 'quote', 'code']
+    );
+});
+
 /**
  * The marks of the desktop calendar for a project folder: its own task summary
  * (renderer/calendar/pisi-calendar-ui.mjs, over the tasks the desktop task

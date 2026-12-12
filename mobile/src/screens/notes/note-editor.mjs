@@ -420,10 +420,10 @@ export function createNoteEditor({
             changed(item);
         },
 
-        /** List buttons: the block becomes a list item of `type`, or a paragraph again. */
+        /** List, quote and code buttons: the block becomes a list item, quote or code block of `type`, or a paragraph again. */
         toggleList(type) {
             const item = active();
-            if (!item || readOnly || !isList(type)) return;
+            if (!item || readOnly || !(isList(type) || hasSoftLines(type))) return;
             setType(item, item.type === type ? 'paragraph' : type);
         },
 

@@ -190,6 +190,8 @@
     "note.tool.headingLevel": "Başlık {level}",
     "note.tool.bullet": "Madde listesi",
     "note.tool.number": "Numaralı liste",
+    "note.tool.quote": "Alıntı",
+    "note.tool.code": "Kod",
     "note.tool.outdent": "Maddeyi dışarı al",
     "note.tool.indent": "Maddeyi içeri al",
     "note.tool.task": "Göreve çevir",

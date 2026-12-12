@@ -190,6 +190,8 @@
     "note.tool.headingLevel": "Heading {level}",
     "note.tool.bullet": "Bulleted list",
     "note.tool.number": "Numbered list",
+    "note.tool.quote": "Quote",
+    "note.tool.code": "Code",
     "note.tool.outdent": "Outdent item",
     "note.tool.indent": "Indent item",
     "note.tool.task": "Turn into a task",
