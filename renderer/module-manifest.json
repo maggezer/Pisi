@@ -689,6 +689,7 @@
             "bindPisiTagPickerOutsideClose",
             "extractPisiTagsFromBlock",
             "refreshPisiTagsPanelSoon",
+            "isPisiTagsPanelRefreshIdle",
             "resetPisiTagsForProject",
             "refreshPisiTagsPanel",
             "normalizeClientPathForTags",

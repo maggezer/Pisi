@@ -96,24 +96,6 @@ hücreleri gösterilmez. Çözüm için önce bu biçimlerin güvenli okunup yaz
 `shared/note-blocks.mjs` ve `mobile/src/data/note-inline.mjs` içinde genişletilmeli,
 uyumluluk testi (`tests/mobile-desktop-compat.test.mjs`) buna göre büyütülmelidir.
 
-## 5g. Masaüstü modüllerini yükleyen bir test dosyası import sırasında çökerse `node --test` onu geçti sayıyor
-
-**[Orta · test altyapısı · doğrulandı, çözülmedi]**
-`main/functions/logger.js` yüklenince süreç düzeyinde `uncaughtException` ve
-`unhandledRejection` yakalayıcıları kurar. Masaüstü main modüllerini gerçekten
-yükleyen bir test dosyası (ör. `tests/mobile-desktop-compat.test.mjs`) daha
-testleri tanımlamadan import sırasında hata verirse hata bu yakalayıcıda
-kalır, süreç 0 ile çıkar ve `node --test` dosyayı tek bir geçen test olarak
-raporlar; içindeki testler hiç çalışmamış olur. M9 sırasında, eksik bir
-bağımlılıkla yüklenen `map-semantic-operation-hooks.js` bunu gösterdi (hata
-düzeltildi; davranış duruyor). G2'de silinen görev modüllerini (`task-capture.js`,
-`source-of-truth.js`, `task-reference-integrity.js`) yükleyen `mobile-desktop-compat`,
-`sync-client-apply`, `sync-merge-integrity` ve `sync-initial-transfer` testleri de böyle
-sessizce geçti; modül listeleri düzeltildi ve testlerin gerçekten çalıştığı test sayısıyla
-denetlendi. Çözüm önerisi: testlerde logger'ın süreç
-yakalayıcılarını kurmaması (ör. bir ortam bayrağı) ya da bu dosyaların test
-sayısını denetleyen bir koruma.
-
 ## 5h. Görev sistemi: kalan bulgular
 
 **[Orta · tasks · kısmen çözüldü (G2–G8)]** 21-11-2026 incelemesinin bulguları
@@ -126,10 +108,6 @@ artık yalnız görev kimliğini taşır, bütün görev yazmaları masaüstünd
 hiçbir görev işlemi projeyi taramaz ve bütün yüzeyler görevi kayıttan çizer.
 Kalanlar (parantez içi kapatacak faz):
 
-- Arama dizini, kurulduktan sonra "Yeni not" düğmesiyle oluşan notu görmüyor (dosya sistemi
-  yenilemesi bastırıldığı için dizine delta gelmiyor; G4 E2E'sinde doğrulandı). Görev tarafı G5'te
-  kapandı: görev kaydı notunu Explorer ağacından da bulur. Notun kendisi (başlığı, içeriği) dizin
-  yeniden kurulana kadar aranamıyor. (arama, faz dışı)
 - Telefon görev etiketlerini göstermiyor ve düzenleyemiyor; başlıktaki `[[Not]]` bağlantısı telefonda düz
   metin olarak görünür. Telefon kaydı yazarken `tags` alanını korur. G8'in maddelerinde yoktu; ayrı bir
   mobil işidir. (mobil, faz dışı)
@@ -189,6 +167,18 @@ proje ekleme penceresinde ve dışa aktarma panelinde olduğu gibi gösterilir (
 yalnız kodu ve değişkenleri verir); senkron matrisi ek bulgusunun iletinin dosya adıyla bitmesine dayanır
 (`scripts/sync-e2e-matrix.mjs` `phoneAudit`).
 
+## 5r. Linux'ta bir notu yeniden adlandırmak arama dizinini baştan kurduruyor
+
+**[Düşük · arama / izleyici · doğrulandı, çözülmedi]**
+Linux'ta proje izleyicisi klasör başına çalışır (`main/functions/project-watcher-core.js`). Not yeniden adlandırılınca
+yan klasörü (`inv_<ad>__node_<kimlik>`) de adını değiştirir; izleyici eski klasörün kendi içinden gelen olayı
+(`…/inv_…/inv_…`) Pisi'nin kendi yazması olarak tanımaz ve renderer'a dış değişiklik olarak gönderir. Uzantısız
+yol arama dizininde "belirsiz" sayıldığından dizin baştan kurulur. Sonuç doğrudur, yalnız gereksiz iştir: büyük
+projede yeniden adlandırmadan sonraki ilk arama dizin kurulana kadar bekler. 11-12-2026'da
+`scripts/electron-search-new-note-e2e.mjs` sırasında görüldü (macOS ve Windows'taki özyinelemeli izleyicide
+denenmedi). Çözüm önerisi: `handlePisiProjectWatchEvent` içinde değişen yolun üst klasörü yakın zamanda iç
+değişiklik olarak işaretlendiyse olayı da iç saymak.
+
 ## 6. Güncel doğrulama snapshot’ı
 
 11 Aralık 2026, `main` (`e6c0c85`) üstünde yerel kontrol:
@@ -230,6 +220,10 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
   geçti (İngilizce arayüzde bulguların Türkçe kalması ayrı madde: §5q),
 - eski §5i: görev satırının üstüne gelince başlığın kayması (10-12-2026),
 - eski §5n, §5o, §5p: Açık temada Bases-lite bağlantıları, Sheet sütun menüsü ve panel kontrastı (TD9, 10-12-2026).
+- eski §5g: import sırasında çöken test dosyasını `node --test`'in geçti sayması; logger süreç yakalayıcılarını yalnız
+  Electron'da kurar (11-12-2026),
+- eski §5h'nin arama maddesi: "Yeni not" ile oluşan, adı değişen, kaydedilen ya da silinen not dizin yeniden kurulmadan
+  aramaya yansır (11-12-2026).
 
 Yeni bir kaynak-kod açığı doğrulandığında bu dosyaya ayrı başlık olarak
 eklenmelidir; tarihsel tamamlanmış maddeler yeniden “current issue” gibi

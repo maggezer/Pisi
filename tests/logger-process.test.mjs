@@ -24,7 +24,15 @@ Module._load = function pisiLoggerTestElectronStub(request, parent, isMain) {
 const nativeError = console.error;
 const nativeWarn = console.warn;
 const before = { rejection: new Set(process.listeners('unhandledRejection')), exception: new Set(process.listeners('uncaughtException')) };
-await import('../main/functions/logger.js');
+const logger = await import('../main/functions/logger.js');
+// Under plain Node (no process.versions.electron) loading the logger must not take over
+// uncaught errors, or an import-time crash in a test file would exit 0 (pisi-error.md §5g).
+const addedOnImport = {
+    rejection: process.listeners('unhandledRejection').filter((listener) => !before.rejection.has(listener)).length,
+    exception: process.listeners('uncaughtException').filter((listener) => !before.exception.has(listener)).length
+};
+// What the Electron main process installs at startup.
+logger.installPisiProcessHandlers();
 // The test runner has its own process listeners; call only the ones logger.js added.
 const onRejection = process.listeners('unhandledRejection').find((listener) => !before.rejection.has(listener));
 const onException = process.listeners('uncaughtException').find((listener) => !before.exception.has(listener));
@@ -44,6 +52,12 @@ function lines() {
         .filter(Boolean)
         .map((line) => JSON.parse(line));
 }
+
+test('outside Electron the logger leaves uncaught errors to Node', () => {
+    assert.deepEqual(addedOnImport, { rejection: 0, exception: 0 });
+    assert.equal(logger.shouldInstallPisiProcessHandlers({ node: '24.0.0' }), false);
+    assert.equal(logger.shouldInstallPisiProcessHandlers({ node: '24.0.0', electron: '41.0.0' }), true);
+});
 
 test('startup, uncaught exceptions and unhandled rejections are logged', () => {
     assert.ok(lines().some((line) => line.module === 'app' && line.message === 'Pisi 9.9.9 başladı'));

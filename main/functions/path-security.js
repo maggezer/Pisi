@@ -91,6 +91,26 @@ function markInternalFileChange(...filePaths) {
     }
 }
 
+// Listeners told about Pisi's own finished writes (the watcher never reports them).
+const internalFileChangeListeners = new Set();
+
+/** Calls listener(filePaths) after each sealed internal write; returns an unsubscribe function. */
+function onPisiInternalFileChange(listener) {
+    if (typeof listener !== 'function') return () => {};
+    internalFileChangeListeners.add(listener);
+    return () => internalFileChangeListeners.delete(listener);
+}
+
+function notifyPisiInternalFileChange(filePaths) {
+    for (const listener of internalFileChangeListeners) {
+        try {
+            listener(filePaths);
+        } catch (error) {
+            console.warn('[PISI] İç değişiklik dinleyicisi hata verdi:', error?.message || error);
+        }
+    }
+}
+
 function sealInternalFileChange(...filePaths) {
     const expiresAt = Date.now() + PISI_INTERNAL_CHANGE_TTL_MS;
 
@@ -104,6 +124,7 @@ function sealInternalFileChange(...filePaths) {
         });
         markInternalDirectoryChange(filePath);
     }
+    notifyPisiInternalFileChange(filePaths.filter(Boolean));
 }
 
 function isRecentInternalFileChange(filePath) {
@@ -432,6 +453,12 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return sealInternalFileChange;
+        }
+    },
+    onPisiInternalFileChange: {
+        enumerable: true,
+        get() {
+            return onPisiInternalFileChange;
         }
     },
     isRecentInternalFileChange: {

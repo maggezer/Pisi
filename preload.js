@@ -156,6 +156,18 @@ contextBridge.exposeInMainWorld('pisiProject', {
         return () => {
             ipcRenderer.removeListener('project:filesystem-changed', listener);
         };
+    },
+
+    // Notes and maps Pisi itself wrote (created, saved, renamed, moved, deleted); only paths.
+    onInternalFilesChanged: (callback) => {
+        const listener = (_event, payload) => {
+            callback(payload);
+        };
+
+        ipcRenderer.on('project:internal-files-changed', listener);
+        return () => {
+            ipcRenderer.removeListener('project:internal-files-changed', listener);
+        };
     }
 });
 
