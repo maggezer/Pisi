@@ -14,8 +14,11 @@ Yalnız `docs/` değişti; uygulama, test ve dosya biçimi değişmedi.
   alınır.
 - **`docs/global-search-navigation.md`:** görev sonuçları sürüm 2 kurala göre anlatılıyor (kayıt `tasks.json`'dan, görevin yeri
   `noteId`/`diaryDate`, açma `openPisiTaskLocation`); G5'te kalkan "eski kaynağı onarma" anlatımı çıktı.
+- **Eski sürüm notları silindi:** `docs/releases/` altında yalnız GitHub'da yayın sayfası olan `v0.73.0` ve `v0.76.8` kaldı;
+  `v0.10.0`, `v0.11.0`–`v0.11.3`, `v0.70.0` ve `v0.71.7` notları çıktı (yayınları GitHub'da yok; `v0.71.7` etiketi duruyor).
+  `release.yml` yalnız etiketlenen sürümün notunu okur.
 - Planların bitmiş fazlarındaki "Oku" listeleri ve görev planının inceleme bulguları, o günkü kodu anlatan kayıt oldukları için
-  bırakıldı. `docs/releases/` altındaki eski sürüm notları da geçmiş olarak duruyor.
+  bırakıldı.
 
 ## 12-12-2026 — Mobil not editörü: satır içi kod, yapıştırılan biçim, yeni alıntı/kod blokları; bağımlılık düzeltmesi
 
