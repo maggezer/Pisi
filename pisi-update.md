@@ -1,5 +1,19 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Masaüstü: düz temaların kalan kodu silindi (TK2)
+
+- **Değişiklik (görüntü değişmez, TV10):** `docs/theme-removal-plan.md` TK2. Süsün seçenek mantığı (`PISI_SKINS`,
+  `normalizePisiSkin`), Koyu ve Açık'ın varsayılan renk takımı (`pisi-theme-colors-core.mjs`: `PISI_THEME_DEFAULT_COLORS`,
+  `resolvePisiThemeColor`; R6), `isPisiTezhipThemeColor`'ın süs dalı, kimsenin okumadığı `body.light-theme` sınıfı, yalnız düz Açık'ta
+  çalışan 28 korumalı CSS kuralı (`styles/90-themes.css`, `renderer/tasks/pisi-task-panel.css`) ve düz temaların önizleme kartları
+  kalktı. Eski temaların kayıtlı varsayılan renkleri hâlâ "kullanıcı seçimi değil" sayılır, kullanıcının seçtiği renk kalır.
+- **Geçiş (cihaz ayarı):** eski `pisi.skin.v1` kaydı açılışta silinir; okunmuyordu.
+- **Görünüm parmak izi (yeni araç):** `PISI_APPEARANCE_FINGERPRINT=<klasör>` verilince görünüm, Tezhip pencere, panel ve Sheet E2E'leri
+  her yüzeyin bütün öğelerinin hesaplanmış stillerini ve kutularını yazar (`scripts/e2e-appearance-fingerprint.mjs`);
+  `scripts/compare-appearance-fingerprint.mjs` iki ölçümü karşılaştırır (§3.3).
+- **Test:** TK1'de iki kez ölçülen parmak izi kendi içinde aynıydı; TK2'nin ölçümü onunla birebir aynıdır (4 dosya, 74 yüzey: gündüz ve
+  gece). `skin-core` ve `theme-colors-core` testleri kalan kurala göre yeniden yazıldı. `npm run validate` ve E2E'lerin hepsi geçti.
+
 ## 12-12-2026 — Masaüstü: Koyu ve Açık görünüm kaldırıldı, yalnız Tezhip (TK1)
 
 - **Değişiklik:** Tercihler → Görünüm'de yalnız **Tezhip** ve **Tezhip gece** kalır (`docs/theme-removal-plan.md` TK1). Tezhip süsü her

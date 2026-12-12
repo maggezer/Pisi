@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { keepPagePromise } from './e2e-cdp.mjs';
+import { createPisiAppearanceFingerprint } from './e2e-appearance-fingerprint.mjs';
 import { createAppearanceMapChecks } from './e2e-appearance-map.mjs';
 
 // A background or occluded test window must still run timers, animation frames and
@@ -502,6 +503,7 @@ const toolbarIconSources = (cdp) => cdp.evaluate("Array.from(document.querySelec
 
 let cdp = null;
 const map = createAppearanceMapChecks({ cdp: () => cdp, projectPath, assert, waitUntil, sleep });
+const fingerprint = createPisiAppearanceFingerprint((expression) => cdp.evaluate(expression), 'appearance');
 try {
     cdp = await launch();
     await cdp.request('Page.enable');
@@ -559,6 +561,7 @@ try {
     await assertTezhipEditorScroll(cdp);
     await renameNoteOnTab(cdp, 'Toplantı Notları');
     await map.assertTezhipMap('Tezhip');
+    await fingerprint.capture('window under tezhip');
     if (screenshotDir) await screenshot(cdp, 'app-tezhip');
 
     // 2. Tezhip gece: dark theme + skin, the night values, readable pairs.
@@ -571,6 +574,7 @@ try {
     await assertTezhipFrame(cdp, 'Tezhip gece');
     await assertTezhipEditor(cdp, 'Tezhip gece');
     await map.assertTezhipMap('Tezhip gece');
+    await fingerprint.capture('window under tezhip-night');
     const darkIcons = await toolbarIconSources(cdp);
     assert(darkIcons.length > 0 && darkIcons.every((src) => !src.includes('/light/')), 'Tezhip gece uses the dark toolbar icons', darkIcons);
     if (screenshotDir) await screenshot(cdp, 'app-tezhip-night');
@@ -615,6 +619,7 @@ try {
         await cdp.evaluate('window.closePisiCommandCenter()');
     }
 
+    await fingerprint.save();
     console.log(
         '[E2E] Appearance passed: two cards, a fresh device opens Tezhip (the light theme with the skin and its variables: readable, EB Garamond, light icons), Tezhip gece is dark with the skin and survives a restart, old Koyu/Açık/unknown choices open their Tezhip side with the skin before any script, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), the Tezhip map (paper, cards, hub ring, almond, solid/dashed/dotted lines, key, zoom level, export).'
     );

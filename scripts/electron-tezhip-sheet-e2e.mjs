@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { getPisiTodayIsoDate } from '../shared/task-model.mjs';
 import { assert, assertIntegrityClean, createPisiTasksE2E, sleep } from './e2e-tasks-app.mjs';
+import { createPisiAppearanceFingerprint } from './e2e-appearance-fingerprint.mjs';
 import { createPisiTezhipMeasure } from './e2e-tezhip-measure.mjs';
 import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 
@@ -26,6 +27,7 @@ let app = null;
 const run = (expression) => app.cdp.evaluate(expression);
 const json = (value) => JSON.stringify(value);
 const measure = createPisiTezhipMeasure(run);
+const fingerprint = createPisiAppearanceFingerprint(run, 'tezhip-sheet');
 
 const TABLE = "document.querySelector('#center-node-editor table[data-pisi-sheet]')";
 const USER_COLOURS = '[data-pisi-conditional-color], .pisi-sheet-option-chip, .pisi-sheet-option-dot, .pisi-office-color-swatch';
@@ -275,6 +277,7 @@ try {
             await openSurface(surface);
             const state = await measure(surface.root, surface.title || '', USER_COLOURS);
             const where = surface.name + ' under ' + appearance;
+            await fingerprint.capture(where, surface.root);
             assert(state, where + ' is open');
             if (surface.double) assert(state.border === 'double', where + ' has the gold double rule along its top', state.border);
             if (surface.title) assert(/EB Garamond/.test(state.titleFont), where + ' has a Garamond title', state.titleFont);
@@ -303,6 +306,7 @@ try {
     }
 
     await assertIntegrityClean(app, 'Tezhip sheet');
+    await fingerprint.save();
     console.log('Tezhip Sheet E2E passed: ' + SURFACES.length + ' surfaces under Tezhip and Tezhip gece.');
 } finally {
     await pisi.stop();

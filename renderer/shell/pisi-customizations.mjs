@@ -1,17 +1,17 @@
 import { registerModule } from '../core/module-registry.mjs';
 import {
-    PISI_THEME_DEFAULT_COLORS,
     inferPisiExplicitThemeColorKeys,
     isPisiTezhipThemeColor,
     isPisiThemeColorKey,
-    normalizePisiExplicitThemeColorKeys,
-    resolvePisiThemeColor
+    normalizePisiExplicitThemeColorKeys
 } from './pisi-theme-colors-core.mjs';
-import { PISI_SKIN, getPisiAppearance, normalizePisiSkin, normalizePisiThemeValue, resolvePisiAppearance } from './pisi-skin-core.mjs';
+import { PISI_SKIN, getPisiAppearance, normalizePisiThemeValue, resolvePisiAppearance } from './pisi-skin-core.mjs';
 
 const PISI_CUSTOMIZATION_STORAGE_KEY = 'pisi.customization.v1';
 // Tezhip by day (light) or by night (dark): a device preference, never the project's (TV1, docs/theme-removal-plan.md R2).
 const PISI_THEME_STORAGE_KEY = 'pisi.theme.v1';
+// The Tezhip skin's own preference before TK1; nothing reads it, it is removed from the device.
+const PISI_LEGACY_SKIN_STORAGE_KEY = 'pisi.skin.v1';
 const PISI_EXPLICIT_THEME_COLOR_KEYS = '_explicitThemeColorKeys';
 const PISI_LEGACY_MAP_NODE_DEFAULT_FONT = '"Segoe UI Variable Text", "Segoe UI", Arial, sans-serif';
 const PISI_MAP_NODE_FONT_OPTIONS = [
@@ -28,12 +28,12 @@ const PISI_DEFAULT_CUSTOMIZATION = {
     mapDownHubColor: '#f39c12',
     mapCoLevelColor: '#34ace0',
     mapStreamColor: '#2ecc71',
-    mapNodeBoxColor: PISI_THEME_DEFAULT_COLORS.mapNodeBoxColor.dark,
+    mapNodeBoxColor: '#252526',
     mapNodeTitleColor: '#f39c12',
     mapNodeFontFamily: PISI_MAP_NODE_FONT_OPTIONS[0][0],
     mapNodeTitleSize: 13,
     mapNodeTextSize: 12,
-    nodeHeaderColor: PISI_THEME_DEFAULT_COLORS.nodeHeaderColor.dark
+    nodeHeaderColor: '#f5b041'
 };
 
 const PISI_CUSTOMIZATION_CSS_VARIABLES = {
@@ -93,19 +93,15 @@ function applyPisiTheme(theme) {
     root.dataset.theme = normalized;
     root.style.colorScheme = normalized;
     if (typeof document !== 'undefined' && document.body?.classList) {
-        document.body.classList.toggle('light-theme', normalized === 'light');
         document.body.classList.toggle('pisi-light-theme', normalized === 'light');
     }
     return normalized;
 }
 
-/** Sets `data-pisi-skin` on the document root, or removes it for none. */
-function applyPisiSkin(skin) {
-    const normalized = normalizePisiSkin(skin);
-    const root = document.documentElement;
-    if (normalized) root.dataset.pisiSkin = normalized;
-    else delete root.dataset.pisiSkin;
-    return normalized;
+/** Sets the Tezhip skin on the document root (always on, docs/theme-removal-plan.md R4). */
+function applyPisiSkin() {
+    document.documentElement.dataset.pisiSkin = PISI_SKIN;
+    return PISI_SKIN;
 }
 
 /** True under the light theme, Tezhip included: code that picks light or dark assets asks this. */
@@ -121,7 +117,7 @@ function getPisiAppearancePreference() {
 /** Stores and applies an appearance: its skin, then its theme (which tells the rest of the app). */
 function setPisiAppearancePreference(id) {
     const appearance = resolvePisiAppearance(id);
-    applyPisiSkin(appearance.skin);
+    applyPisiSkin();
     setPisiThemePreference(appearance.theme);
     return appearance.id;
 }
@@ -142,7 +138,7 @@ function setPisiThemePreference(theme) {
     syncPisiCustomizationInputs(settings);
     document.dispatchEvent(
         new CustomEvent('pisi:theme-changed', {
-            detail: { theme: normalized, skin: normalizePisiSkin(document.documentElement.dataset.pisiSkin) }
+            detail: { theme: normalized, skin: PISI_SKIN }
         })
     );
     return normalized;
@@ -224,15 +220,7 @@ function resolvePisiCustomizationValue(key, settings = loadPisiCustomizationSett
         return normalizePisiSizeValue(settings?.[key], fallback, 8, 32);
     }
 
-    const value = isValidPisiHexColor(settings?.[key]) ? settings[key] : fallback;
-
-    if (isPisiThemeColorKey(key)) {
-        return resolvePisiThemeColor(key, value, {
-            theme: getPisiAppliedTheme(),
-            explicitKeys: settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS]
-        });
-    }
-    return value;
+    return isValidPisiHexColor(settings?.[key]) ? settings[key] : fallback;
 }
 
 /** The colour a control shows: under Tezhip a default the skin draws itself is read from the page (TD4). */
@@ -240,9 +228,8 @@ function getPisiCustomizationShownColor(key, settings = loadPisiCustomizationSet
     const value = resolvePisiCustomizationValue(key, settings);
     const root = document.documentElement;
     const cssVariable = PISI_CUSTOMIZATION_CSS_VARIABLES[key];
-    const skin = normalizePisiSkin(root.dataset.pisiSkin);
     const explicitKeys = settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS];
-    if (!cssVariable || !isPisiTezhipThemeColor(key, settings?.[key], { skin, explicitKeys, defaultValue: PISI_DEFAULT_CUSTOMIZATION[key] })) return value;
+    if (!cssVariable || !isPisiTezhipThemeColor(key, settings?.[key], { explicitKeys, defaultValue: PISI_DEFAULT_CUSTOMIZATION[key] })) return value;
     const shown = getComputedStyle(root).getPropertyValue(cssVariable).trim();
     return isValidPisiHexColor(shown) ? shown : value;
 }
@@ -250,12 +237,10 @@ function getPisiCustomizationShownColor(key, settings = loadPisiCustomizationSet
 function applyPisiCustomizationSettings(settings) {
     const root = document.documentElement;
 
-    const skin = normalizePisiSkin(root.dataset.pisiSkin);
-
     for (const [key, cssVariable] of Object.entries(PISI_CUSTOMIZATION_CSS_VARIABLES)) {
-        // Under Tezhip a default color is left to the skin's own variable (TD3 note headings, TD4 map colors).
+        // A default color is left to Tezhip's own variable (TD3 note headings, TD4 map colors).
         const explicitKeys = settings?.[PISI_EXPLICIT_THEME_COLOR_KEYS];
-        if (isPisiTezhipThemeColor(key, settings?.[key], { skin, explicitKeys, defaultValue: PISI_DEFAULT_CUSTOMIZATION[key] })) {
+        if (isPisiTezhipThemeColor(key, settings?.[key], { explicitKeys, defaultValue: PISI_DEFAULT_CUSTOMIZATION[key] })) {
             root.style.removeProperty(cssVariable);
             continue;
         }
@@ -744,7 +729,12 @@ function setupPisiCustomizations() {
 }
 
 // Only Tezhip is left (docs/theme-removal-plan.md TK1): the skin is always on and the stored theme picks day or night.
-applyPisiSkin(PISI_SKIN);
+applyPisiSkin();
+try {
+    localStorage.removeItem(PISI_LEGACY_SKIN_STORAGE_KEY);
+} catch {
+    // A device without storage has nothing to clean up.
+}
 applyPisiTheme(getPisiThemePreference());
 applyPisiCustomizationSettings(loadPisiCustomizationSettings());
 
