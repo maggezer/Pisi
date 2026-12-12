@@ -1,5 +1,29 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Masaüstü: Haritadaki not penceresi senkron turunda kapanmıyor
+
+- **Hata:** Haritada bir notun önizlemesine çift tıklayınca açılan küçük düzenleme penceresi birkaç saniye sonra kendiliğinden
+  kapanıyordu (senkron eşleşmiş projede). Tıklama harita düzenini kaydediyor, senkron her yazmadan 3 sn sonra tur başlatıyor ve
+  turdan önce renderer'dan bekleyen kayıtları istiyordu (SV4). Bu istek `flushPisiPendingSaves()` ile pencereyi kaydedip kapatıyordu.
+- **Düzeltme:** `flushPisiPendingSaves({ keepModal })`; senkronun isteği (`renderer/sync/pisi-sync-live.mjs`
+  `handlePisiSyncFlushRequest`) pencereye dokunmaz. Penceredeki kaydedilmemiş düzenleme kirli dosya olarak bildirilir (tur o dosyayı
+  yazmaz), pencere kapanınca kaydedilir ve sonraki turla gider. Öteki çağıranlar (yeniden adlandırma, taşıma, yedek, proje ekleme)
+  pencereyi eskisi gibi kaydedip kapatır.
+- **Test:** yeni `scripts/electron-map-node-modal-sync-e2e.mjs` (`test:e2e` zincirinde): gerçek çift tıklamayla açılan pencereye
+  turun gönderdiği istek gönderilir; dokunulmamış ve yazılmış pencere açık kalır, yazılan not kirli bildirilir ve diske yazılmaz,
+  pencere kapanınca kaydedilir. Düzeltme olmadan ilk istekte düşüyor.
+
+## 12-12-2026 — Masaüstü: İlk açılış tanıtımı açık pencereyi kapatmıyor
+
+- **Hata:** Tanıtım henüz görülmemişse proje açıldıktan sonra kendiliğinden başlıyordu (yarım saniyelik bir sayaçla). Başlarken
+  Ayarlar/Tercihler penceresini kapatıyordu (`startPisiTutorial` → `closePisiCommandCenter`). Proje açılırken Ayarlar'ı açan
+  kullanıcı, pencerenin birkaç saniye sonra kendiliğinden kapandığını görüyordu. Quick Add gibi öteki pencereler de açık kalıyor,
+  tanıtım onların üstüne açılıyordu.
+- **Düzeltme:** `renderer/shell/pisi-tutorial.mjs` ilk açılış başlangıcını, görünür bir pencere (`aria-modal="true"`; tanıtımın kendi
+  kartı sayılmaz) varken erteler; pencere kapanınca başlar. Tanıtımı Tercihler'den elle başlatmak değişmedi.
+- **Test:** yeni `scripts/electron-tutorial-e2e.mjs` (`test:e2e` zincirinde): proje açılırken açılan Ayarlar ve Quick Add açık kalır,
+  tanıtım onlar kapanınca başlar, görülen tanıtım yeniden açılışta gelmez. Düzeltme olmadan Ayarlar adımında düşüyor.
+
 ## 12-12-2026 — Belgeler: eskimiş dosya ve bölümler temizlendi
 
 Yalnız `docs/` değişti; uygulama, test ve dosya biçimi değişmedi.

@@ -380,6 +380,16 @@ function isPisiTutorialTypingTarget(element = document.activeElement) {
     return Boolean((element instanceof HTMLElement && element.isContentEditable) || element?.matches?.('input, textarea, select'));
 }
 
+// A window the user opened (Settings, Quick Add, a task, a note on the map, a
+// confirmation…) is never closed by the first-run tutorial: it waits until no
+// modal window is shown. Every Pisi window carries aria-modal; the tutorial's
+// own card is not counted.
+function isPisiModalWindowOpen(root = document) {
+    return Array.from(root.querySelectorAll('[aria-modal="true"]')).some(
+        (element) => !element.classList.contains('pisi-tutorial-card') && element.getClientRects().length > 0
+    );
+}
+
 function scheduleFirstRunTutorial() {
     if (isTutorialCompleted() || tutorialState.firstRunTimer) return;
     tutorialState.firstRunTimer = window.setInterval(() => {
@@ -388,7 +398,7 @@ function scheduleFirstRunTutorial() {
             tutorialState.firstRunTimer = null;
             return;
         }
-        if (!window.currentProjectFolder || isPisiTutorialTypingTarget()) return;
+        if (!window.currentProjectFolder || isPisiTutorialTypingTarget() || isPisiModalWindowOpen()) return;
         const projectModal = document.getElementById('project-modal');
         if (projectModal && getComputedStyle(projectModal).display !== 'none') return;
 
@@ -396,7 +406,7 @@ function scheduleFirstRunTutorial() {
         tutorialState.firstRunTimer = null;
         window.setTimeout(() => {
             if (isTutorialCompleted() || tutorialState.active) return;
-            if (isPisiTutorialTypingTarget()) {
+            if (isPisiTutorialTypingTarget() || isPisiModalWindowOpen()) {
                 scheduleFirstRunTutorial();
                 return;
             }
