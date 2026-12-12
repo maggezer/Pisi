@@ -452,11 +452,11 @@ Her faz: amaç → yapılacaklar → kabul kriterleri. Madde kimlikleri PR'larda
     - Sabitleme özelliği yoktur, çünkü masaüstünde karşılığı yok (G8).
 2. **Not görünümü ve düzenleme:**
     - Masaüstü blok HTML'i bloklara ayrılır.
-    - **Düzenlenebilen bloklar:** paragraf, başlık (H1–H3), madde listesi ve numaralı liste.
-    - **Salt okunur kart olarak gösterilen bloklar:** diğer tüm bloklar. Kart blok türünü ve "Masaüstünde düzenlenir" yazısını gösterir. HTML'leri bayt bayt korunur (V8).
+    - **Düzenlenebilen bloklar:** paragraf, başlık (H1–H3; 12-12-2026'dan beri masaüstünden gelen H4–H5 de), madde listesi ve numaralı liste; 12-12-2026'dan beri alıntı ve kod da (`pisi-error.md` eski §5f). Masaüstünün biçimli span'leri, HTML 4 varlıkları ve kapalı alt maddeler bloğu korumalı yapmaz; madde düzeyi araç çubuğundan değişir.
+    - **Salt okunur kart olarak gösterilen bloklar:** diğer tüm bloklar. Kart blok türünü ve "Masaüstünde düzenlenir" yazısını gösterir. HTML'leri bayt bayt korunur (V8). Sheet kartı hücreleri salt okunur tablo olarak gösterir.
     - **Görev blokları:** salt okunurdur. Durumları `tasks.json`'dan okunur. Dokununca görev detayı açılır ve değişiklik `TaskRepo` üzerinden yapılır.
     - **Görseller:** sidecar'dan okunup gösterilir. `blob:` URL'leri diske yazılmaz.
-    - **Wiki-link'ler:** dokununca hedef not açılır.
+    - **Wiki-link'ler:** dokununca hedef not açılır. Web bağlantıları (http, https, mailto) telefonun tarayıcısında açılır.
     - Yeni oluşturulan blokların HTML'i ve kimlikleri masaüstü biçimindedir.
     - Mobilin kendi özniteliği eklenmez (V2).
     - Kaydetme blok düzeyinde bir yamayla yapılır. Hiçbir şey değişmediyse dosyaya yazılmaz (V4).
