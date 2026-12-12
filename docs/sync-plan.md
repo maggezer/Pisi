@@ -4,7 +4,7 @@ Sürüm: 1 · 16-11-2026 · Repo: `maggezer/Pisi` · Hedef: masaüstü ile Pisi 
 
 Bu belge repoda `docs/sync-plan.md` olarak durur. Pisi'nin kendi eşleştirme ve senkron sistemini faz faz tanımlar (S0–S8).
 Tel üzerindeki biçim (uç noktalar, JSON'lar, hata kodları, şifreleme, tehdit modeli) ayrı belgededir: [`docs/sync-protocol.md`](sync-protocol.md).
-Pisi Mobil'in kendisi [`docs/mobile-plan.md`](mobile-plan.md) ile geliştirildi; bu belge onun §8'indeki "aktarım planı"dır.
+Pisi Mobil'in kendisi [`docs/mobile-plan.md`](mobile-plan.md) ile geliştirildi; bu belge onun §7'sindeki "aktarım planı"dır.
 
 ---
 
@@ -283,7 +283,7 @@ Her faz: amaç → okunacaklar → yapılacaklar → kabul kriterleri. Madde kim
 
 ### S0 · Planı ve protokolü repoya ekle
 
-- `docs/sync-plan.md` (bu belge) ve `docs/sync-protocol.md` eklenir; `CLAUDE.md`'ye kısa bir "Sync" bölümü yazılır; `docs/mobile-plan.md` §8 bu belgeye bağlanır.
+- `docs/sync-plan.md` (bu belge) ve `docs/sync-protocol.md` eklenir; `CLAUDE.md`'ye kısa bir "Sync" bölümü yazılır; `docs/mobile-plan.md` §7 (o zamanki §8) bu belgeye bağlanır.
 - **Kabul:** yalnız belge değişikliği olur; `npm run validate` geçer.
 
 ### S1 · Saf senkron çekirdeği: `shared/sync-*.mjs`
@@ -587,27 +587,3 @@ Aşağıdakiler bu planın ilk sürümüne girmez. Her biri ayrı bir karar ve p
 - iOS.
 - Telefonda kaydedilen eklerin temizlenmesi ve depolama yönetimi.
 - Mobilin görev bloğu işaretini güncellemesi (eski `pisi-error.md` §5d): artık gerekmez; görev planında çözüldü (not yalnız görev kimliğini taşır, G2; telefon sürüm 2 görevlerle çalışır, G8).
-
----
-
-## 6. Oturum başlatma metinleri
-
-**Sonraki her oturum:**
-
-```text
-maggezer/Pisi reposunda çalışıyoruz. Önce CLAUDE.md, docs/sync-plan.md ve docs/sync-protocol.md dosyalarını oku.
-Sıradaki faz: S<numara>. Belgenin §0'daki çalışma kurallarına uy. Bu faz birden fazla modüle dokunuyorsa
-önce uygulama planını yaz ve onayımı bekle. Bitince PR'ı oturum raporuyla aç ve dur.
-```
-
-**Mobil fazlar (S4, S5, S6) için ek satır:**
-
-```text
-Bu faz mobil iştir: docs/mobile-plan.md §0, §2 ve §3.6'yı da oku ve uy.
-```
-
-**Sunucu fazı (S2) için ek satır:**
-
-```text
-Gerçek sunucu adresimi ve kurulum anahtarımı repoya, test çıktısına ve PR'a yazma. cPanel rehberini ben uygulayacağım.
-```

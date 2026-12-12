@@ -1,5 +1,22 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Belgeler: eskimiş dosya ve bölümler temizlendi
+
+Yalnız `docs/` değişti; uygulama, test ve dosya biçimi değişmedi.
+
+- **Silindi:** `docs/mobile-screens/m3-before/` (eski `mobile5` dalının M3 öncesi 12 ekran görüntüsü; M3 ve Tezhip ile görünüm
+  baştan değişti, karşılaştırma işi bitti) ve `docs/formatting.md` (Prettier komutları; `CLAUDE.md` ve `package.json` ile aynıydı,
+  hiçbir yer ona bağlanmıyordu).
+- **Bitmiş planlardan çıkarıldı:** mobil, görev, senkron ve Tezhip planlarındaki "Oturum başlatma metinleri" (her faz bittiği için
+  kullanılmıyordu). Mobil planın "Sonraki plan: aktarım" bölümü §8'den §7'ye geçti; ona bağlanan yerler güncellendi.
+- **`docs/test-strategy.md`:** 13-11-2026 tarihli test envanteri (artık olmayan dosyaları da sayan tablolar ve o PR'ın geçmişi)
+  kaldırıldı; kurallar kaldı, güncel sayı (271 test dosyasının 116'sı kaynak okuyor) yazıldı, liste `scripts/list-source-tests.mjs`'ten
+  alınır.
+- **`docs/global-search-navigation.md`:** görev sonuçları sürüm 2 kurala göre anlatılıyor (kayıt `tasks.json`'dan, görevin yeri
+  `noteId`/`diaryDate`, açma `openPisiTaskLocation`); G5'te kalkan "eski kaynağı onarma" anlatımı çıktı.
+- Planların bitmiş fazlarındaki "Oku" listeleri ve görev planının inceleme bulguları, o günkü kodu anlatan kayıt oldukları için
+  bırakıldı. `docs/releases/` altındaki eski sürüm notları da geçmiş olarak duruyor.
+
 ## 12-12-2026 — Mobil not editörü: satır içi kod, yapıştırılan biçim, yeni alıntı/kod blokları; bağımlılık düzeltmesi
 
 - Mobil (`pisi-error.md` eski §5f'nin kalanı): masaüstünün bir notta tuttuğu satır içi `code`, `sub`, `sup` ve yapıştırılmış
