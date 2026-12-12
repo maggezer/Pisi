@@ -111,11 +111,10 @@ export function normalizePisiDayRulerPreference(value) {
 }
 
 /**
- * Whether the ruler is shown. Until the user chooses, it comes with Tezhip
- * and stays off under Koyu and Açık, so they look as before (TV7).
+ * Whether the ruler is shown: on until the user turns it off. Only Tezhip is
+ * left (docs/theme-removal-plan.md R5), so it no longer waits for the skin.
  */
-export function isPisiDayRulerShown(preference, skin) {
+export function isPisiDayRulerShown(preference) {
     const choice = normalizePisiDayRulerPreference(preference);
-    if (choice) return choice === 'on';
-    return skin === 'tezhip';
+    return choice ? choice === 'on' : true;
 }

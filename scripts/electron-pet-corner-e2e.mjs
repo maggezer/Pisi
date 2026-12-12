@@ -5,8 +5,8 @@ import { getPisiTodayIsoDate } from '../shared/task-model.mjs';
 import { assert, assertIntegrityClean, createPisiTasksE2E } from './e2e-tasks-app.mjs';
 
 // Pisi's corner (docs/design-plan.md TD6) in the real app over CDP:
-// - under Koyu (no day ruler) there is no corner and nothing changes (TV7);
-// - with Tezhip a 168 px quarter circle at the right end of the day ruler,
+// - on a fresh device (Tezhip, docs/theme-removal-plan.md R5) a 168 px
+//   quarter circle at the right end of the day ruler,
 //   the pet in it from the sprite sheet; the right panel (its list and the
 //   calendar), the ruler's controls and the center (map, editor) all end
 //   outside it;
@@ -14,7 +14,8 @@ import { assert, assertIntegrityClean, createPisiTasksE2E } from './e2e-tasks-ap
 // - completing a task plays `happy`; renaming one does not;
 // - reduced motion stands the frames still (TV5); a small window hides it;
 // - Preferences → "Show Pisi" turns it off (no room kept) and on again, and
-//   the choice survives a restart.
+//   the choice survives a restart;
+// - Tezhip gece keeps the corner; with the day ruler off there is no corner.
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-pet-corner-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -110,14 +111,8 @@ try {
     app = await pisi.launch(projectPath);
     await prepareWindow();
 
-    // 1. Koyu: no ruler, so no corner and no room kept.
-    let state = await waitForCorner('the corner set up', (value) => value.label);
-    assert(!state.shown && state.appMode === '' && state.panelPadding === '12px', 'Koyu: no corner, the right panel as before', state);
-
-    // 2. Tezhip: the corner at the right end of the day ruler, Pisi in it.
-    await choose('tezhip');
-    await run('window.closePisiCommandCenter()');
-    state = await waitForCorner('the corner under Tezhip', (value) => value.shown && value.state.playing);
+    // 1-2. A fresh device opens Tezhip: the corner at the right end of the day ruler, Pisi in it.
+    let state = await waitForCorner('the corner under Tezhip', (value) => value.shown && value.state.playing);
     assertCornerClear(state, 'Tezhip');
     assert(state.label === 'Pisi' && state.border === 'double', 'Tezhip: the corner is a button named Pisi with the double rule', state);
     assert(
@@ -184,15 +179,21 @@ try {
     state = await waitForCorner('the corner on again', (value) => value.shown && value.state.playing);
     assertCornerClear(state, 'on again');
 
-    // 8. Back to Koyu: the day ruler goes and the corner with it.
-    await choose('dark');
+    // 8. Tezhip gece keeps the corner; the day ruler turned off takes the corner with it.
+    await choose('tezhip-night');
     await run('window.closePisiCommandCenter()');
-    state = await waitForCorner('no corner under Koyu', (value) => !value.shown);
-    assert(state.appMode === '' && state.panelPadding === '12px', 'Koyu again: as before', state);
+    state = await waitForCorner('the corner under Tezhip gece', (value) => value.shown && value.state.playing);
+    assertCornerClear(state, 'Tezhip gece');
+    await run("window.openPisiCommandCenter('preferences')");
+    await waitUntil('the day ruler preference', () => run("Boolean(document.querySelector('#pisi-preference-day-ruler button'))"));
+    await click('#pisi-preference-day-ruler button');
+    await run('window.closePisiCommandCenter()');
+    state = await waitForCorner('no corner without the day ruler', (value) => !value.shown);
+    assert(state.appMode === '' && state.panelPadding === '12px', 'no ruler: no corner, the right panel takes its room back', state);
 
     await assertIntegrityClean(app, 'pet corner');
     console.log(
-        '[E2E] Pet corner passed: none under Koyu, the 168 px corner with Tezhip clear of the right panel, ruler and center, a click and a completed task play happy, reduced motion, a small window, Preferences off and on, kept after a restart.'
+        '[E2E] Pet corner passed: the 168 px corner on a fresh device (Tezhip) clear of the right panel, ruler and center, a click and a completed task play happy, reduced motion, a small window, Preferences off and on, kept after a restart, Tezhip gece keeps it, none without the day ruler.'
     );
 } finally {
     await pisi.stop();

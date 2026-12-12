@@ -16,9 +16,6 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // - the column menu, view rules and Rollup editor carry the gold double rule of TD7;
 // - the canvas keeps its white page;
 // - scrolled under the sticky editor toolbar, the sheet's search row stays under it.
-// Koyu keeps its orange sheet (TV7). Açık now shows the conditional colours, the block title
-// and the column menu actions, which were white on white before; its column menu and view
-// rules read at 4.5:1 with 3:1 field edges and no dark type box (pisi-error.md §5o).
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-tezhip-sheet-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -197,21 +194,6 @@ async function choose(id) {
     await sleep(150);
 }
 
-// Contrast of the text of `selector` on the first opaque background under it.
-const READABLE = (selector) => `(() => {
-    const element = document.querySelector(${json(selector)});
-    const parse = (value) => String(value).match(/rgba?\\(([^)]+)\\)/)?.[1].split(/[ ,/]+/).filter(Boolean).map(Number) || null;
-    const luminance = ([r, g, b]) => [r, g, b].map((value) => { const c = value / 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }).reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
-    let back = null;
-    for (let node = element; node && !back; node = node.parentElement) {
-        const color = parse(getComputedStyle(node).backgroundColor);
-        if (color && (color[3] ?? 1) > 0.5) back = color;
-    }
-    back ||= [255, 255, 255];
-    const [high, low] = [luminance(parse(getComputedStyle(element).color)), luminance(back)].sort((a, b) => b - a);
-    return Math.round(((high + 0.05) / (low + 0.05)) * 100) / 100;
-})()`;
-
 try {
     await generatePisiProjectFixture(projectPath, { notes: 4, perMap: 2, tasks: 2, taskModel: 2, relationships: false, today: getPisiTodayIsoDate() });
     const folder = (await fs.readdir(projectPath)).find((name) => name.startsWith('nd_'));
@@ -268,36 +250,6 @@ try {
     })()`);
     await openSurface(SURFACES[0]);
 
-    // Koyu keeps its sheet (TV7): orange letters, the orange active cell, the red row.
-    const dark = await run(SHEET_STATE);
-    assert(dark.headerColor === 'rgb(243, 156, 18)' && !/EB Garamond/.test(dark.headerFont), 'Koyu keeps its orange sheet headers', dark);
-    assert(/rgb\(243, 156, 18\)/.test(dark.activeShadow), 'Koyu keeps its orange active cell', dark);
-    assert(dark.redRow === 'rgba(239, 83, 80, 0.2)' && dark.canvas === 'rgb(255, 255, 255)', 'Koyu shows the red row and the white canvas', dark);
-
-    // Açık shows what was white on white: the conditional colours, the block title and the
-    // column menu actions.
-    await choose('light');
-    await openSurface(SURFACES[0]);
-    const light = await run(SHEET_STATE);
-    assert(light.redRow === 'rgba(239, 83, 80, 0.2)' && light.greenCell === 'rgba(102, 187, 106, 0.2)', 'Açık shows the conditional colours', light);
-    const lightTitle = await run(READABLE('#center-node-editor .pisi-sheet-section-title'));
-    assert(lightTitle >= 4.5, 'Açık shows the sheet title', lightTitle);
-    await openSurface(SURFACES[1]);
-    const lightAction = await run(READABLE('.pisi-sheet-column-menu [data-pisi-sheet-column-action="viewRules"]'));
-    assert(lightAction >= 4.5, 'Açık shows the column menu actions', lightAction);
-    // The column menu and the view rules read on the light paper (pisi-error.md §5o): labels at 4.5:1,
-    // field edges at 3:1 and no dark type box. Açık keeps its own orange and blue, so only these are checked.
-    for (const surface of SURFACES.filter((item) => ['column menu', 'view rules'].includes(item.name))) {
-        await openSurface(surface);
-        const state = await measure(surface.root, surface.title || '', USER_COLOURS);
-        assert(state.lowText.length === 0, 'Açık ' + surface.name + ' text reaches 4.5:1', state.lowText);
-        assert(state.lowEdges.length === 0, 'Açık ' + surface.name + ' field edges reach 3:1', state.lowEdges);
-    }
-    await openSurface(SURFACES[1]);
-    const typeBox = await run("getComputedStyle(document.querySelector('.pisi-sheet-column-menu .pisi-sheet-column-type-icon')).backgroundColor");
-    assert(typeBox === 'rgb(255, 255, 255)', 'Açık draws the column type box on the light paper', typeBox);
-    await run(closeMenus);
-
     for (const appearance of ['tezhip', 'tezhip-night']) {
         await choose(appearance);
         await openSurface(SURFACES[0]);
@@ -350,9 +302,8 @@ try {
         assert(covered.underToolbar && covered.onTop === 'toolbar', 'Under ' + appearance + ' the sheet search row passes under the toolbar', covered);
     }
 
-    await choose('dark');
     await assertIntegrityClean(app, 'Tezhip sheet');
-    console.log('Tezhip Sheet E2E passed: ' + SURFACES.length + ' surfaces under Tezhip and Tezhip gece, Koyu unchanged, Açık fixed.');
+    console.log('Tezhip Sheet E2E passed: ' + SURFACES.length + ' surfaces under Tezhip and Tezhip gece.');
 } finally {
     await pisi.stop();
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

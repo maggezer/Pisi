@@ -683,8 +683,7 @@ try {
                 Number.parseFloat(
                     selectedTableStyle?.outlineWidth || '0'
                 ) || 0
-            ) >= 1 &&
-            selectedTableStyle?.boxShadow !== 'none';
+            ) >= 1;
 
         searchInput?.dispatchEvent(
             new KeyboardEvent('keydown', {

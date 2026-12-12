@@ -1,5 +1,23 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Masaüstü: Koyu ve Açık görünüm kaldırıldı, yalnız Tezhip (TK1)
+
+- **Değişiklik:** Tercihler → Görünüm'de yalnız **Tezhip** ve **Tezhip gece** kalır (`docs/theme-removal-plan.md` TK1). Tezhip süsü her
+  zaman açıktır ve `index.html` kökünde baştan yazılıdır; düz tema ilk boyamada da görünmez.
+- **Geçiş (cihaz ayarı, projeye bir şey yazılmaz):** kayıtlı `light` (Açık ya da Tezhip) Tezhip'te, `dark` (Koyu ya da Tezhip gece)
+  Tezhip gece'de açılır. Kayıt yoksa ya da bilinmiyorsa Tezhip açılır (yeni kurulumun varsayılanı). Eski `pisi.skin.v1` okunmaz.
+- **Gün cetveli ve Pisi'nin köşesi** kullanıcı kapatmadıkça görünür; önceden "kapalı" seçen kullanıcının kararı korunur.
+- Kullanıcının seçtiği tema renkleri kalır. Düz temaların CSS'i TK2 ve TK3'e kadar kullanılmayan kod olarak durur.
+- **Test:** `skin-core`, `theme-preferences` ve `day-ruler-core` yeni kurala geçti. `electron-appearance-e2e.mjs` iki kartı, yeni cihazın
+  Tezhip açılışını, eski her ayarın kendi Tezhip tarafında açıldığını ve süsün sayfada betiklerden önce durduğunu sınar. Gün cetveli
+  ve köşe E2E'leri varsayılanı ve korunan "kapalı" kararını sınar. Tezhip pencere, panel ve Sheet E2E'lerinden Koyu ve Açık adımları
+  kalktı. Smoke E2E'sinde Sheet seçimi Tezhip'te parıltısız (yalnız çerçeve) olduğu için yalnız çerçeve denetlenir. Editör renk E2E'si
+  (`electron-editor-theme-colors-e2e.mjs`) Tezhip gece ve Tezhip'te çalışır.
+- **Hata (Tezhip'te önceden vardı, artık herkesi etkileyecekti):** Sheet hücresine verilen yazı rengi Tezhip'te görünmüyordu, hücre
+  mürekkep rengine dönüyordu; dolgulu hücrede yazı da dolguya göre okunur renge geçmiyordu. Tezhip'in hücre kuralı
+  (`styles/65-shared-ui.css`) editörün okunur renk kurallarını (`40-editor.css`) aynı özgüllükle eziyordu. Kural artık yalnız rengi
+  ve dolgusu olmayan hücreye uygulanır. Test: editör renk E2E'sinin Sheet adımı (önce düşüyordu).
+
 ## 12-12-2026 — Plan: Koyu ve Açık temanın kaldırılması (TK0)
 
 Yalnız belge eklendi; kod değişmedi. `docs/theme-removal-plan.md`: masaüstünde düz Koyu ve Açık görünümler kalkar, Tezhip ve Tezhip

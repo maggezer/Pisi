@@ -21,9 +21,8 @@ import {
 // calendar" (the task workspace's calendar). A click on a day opens that
 // day's diary (openPisiDiaryForDate). The marks are the calendar's
 // (getPisiTaskCalendarSummary and the diary days); a task change updates
-// only the marks. It is shown with Tezhip; under Koyu and Açık it is off
-// until the user turns it on in Preferences (TV7). It writes nothing to the
-// project (TV1).
+// only the marks. It is shown until the user turns it off in Preferences.
+// It writes nothing to the project (TV1).
 
 const pisiDayRulerState = { start: '', today: '', midnightTimer: 0 };
 
@@ -49,12 +48,12 @@ function readPisiDayRulerPreference() {
     }
 }
 
-/** Whether the ruler is shown now: the user's choice, else on with Tezhip only. */
+/** Whether the ruler is shown now: the user's choice, else on. */
 function getPisiDayRulerShown() {
-    return isPisiDayRulerShown(readPisiDayRulerPreference(), document.documentElement.dataset.pisiSkin || '');
+    return isPisiDayRulerShown(readPisiDayRulerPreference());
 }
 
-/** Stores the user's choice (true shows the ruler under every appearance, false hides it) and applies it. */
+/** Stores the user's choice (true shows the ruler, false hides it) and applies it. */
 function setPisiDayRulerPreference(shown) {
     try {
         localStorage.setItem(PISI_DAY_RULER_STORAGE_KEY, shown ? 'on' : 'off');

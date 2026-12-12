@@ -19,10 +19,6 @@ const PISI_APPLICATION_PAGE_LABELS = {
         preferencesDescription: 'Uygulama davranışını ve tüm içerikler için kullanılan varsayılan görünümü yönetin.',
         appearance: 'Görünüm',
         appearanceDescription: 'Pisi arayüzü için kullanmak istediğiniz renk paletini seçin.',
-        dark: 'Koyu',
-        darkDescription: 'Mevcut koyu Pisi paleti.',
-        light: 'Açık',
-        lightDescription: 'Açık yüzeyler ve koyu metinlerle aydınlık Pisi paleti.',
         tezhip: 'Tezhip',
         tezhipDescription: 'Kâğıt zemin, lacivert ve altın süs.',
         'tezhip-night': 'Tezhip gece',
@@ -35,10 +31,6 @@ const PISI_APPLICATION_PAGE_LABELS = {
         preferencesDescription: 'Manage application behavior and the default appearance used by all content.',
         appearance: 'Appearance',
         appearanceDescription: 'Choose the color palette used by the Pisi interface.',
-        dark: 'Dark',
-        darkDescription: 'The current dark Pisi palette.',
-        light: 'Light',
-        lightDescription: 'A bright Pisi palette with light surfaces and dark text.',
         tezhip: 'Tezhip',
         tezhipDescription: 'Paper ground with lapis and gold ornament.',
         'tezhip-night': 'Tezhip night',
@@ -204,7 +196,7 @@ function installPisiCommandCenterButton() {
     actions.prepend(button);
 }
 
-/** One appearance card in Preferences; `data-theme` is the appearance id (dark, light, tezhip, tezhip-night). */
+/** One appearance card in Preferences; `data-theme` is the appearance id (tezhip, tezhip-night). */
 function makePisiThemeOption(theme, label, description, activeTheme, onSelect) {
     const button = document.createElement('button');
     button.type = 'button';
@@ -229,12 +221,11 @@ function makePisiThemeOption(theme, label, description, activeTheme, onSelect) {
     return button;
 }
 
-/** The day ruler under the window (TD5): on with Tezhip until the user chooses; here it can be turned on or off under every appearance. */
+/** The day ruler under the window (TD5): on until the user turns it off here. */
 /**
  * A Preferences row that shows or hides a part of the window ("Shown" /
  * "Hidden"). `isShown` reads the state now, `setShown` stores the choice and
- * returns the new state; the row follows the appearance while it is open,
- * since Tezhip decides while the user has not chosen.
+ * returns the new state; the row follows the appearance while it is open.
  */
 function makePisiPreferenceToggleRow({ id, className, label: labelText, description: descriptionText, isShown, setShown }) {
     const row = document.createElement('div');

@@ -29,8 +29,8 @@ export function isPisiPetCornerWanted(preference) {
 
 /**
  * Whether the corner is on the window now. It sits at the right end of the
- * day ruler, so it is there only with the ruler (which keeps Koyu and Açık
- * as they were, TV7), and only in a window large enough for both.
+ * day ruler, so it is there only with the ruler, and only in a window
+ * large enough for both.
  */
 export function isPisiPetCornerShown({ preference = '', rulerShown = false, width = 0, height = 0 } = {}) {
     return isPisiPetCornerWanted(preference) && rulerShown === true && width >= PISI_PET_CORNER_MIN_WIDTH && height >= PISI_PET_CORNER_MIN_HEIGHT;

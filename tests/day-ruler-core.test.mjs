@@ -80,11 +80,11 @@ test('TD5: "Bugün" yalnız bugün cetvelde değilken gerekir', () => {
     assert.equal(isPisiDayRulerShowingDay(days, '2026-11-23'), false);
 });
 
-test('TD5: cetvel seçilmedikçe Tezhip ile gelir; seçim her görünümde geçerlidir (TV7)', () => {
-    assert.equal(isPisiDayRulerShown('', 'tezhip'), true);
-    assert.equal(isPisiDayRulerShown('', ''), false);
-    assert.equal(isPisiDayRulerShown(null, undefined), false);
-    assert.equal(isPisiDayRulerShown('on', ''), true);
-    assert.equal(isPisiDayRulerShown('off', 'tezhip'), false);
+test('TK1: cetvel kullanıcı kapatmadıkça görünür; kapalı kararı kalır (R5)', () => {
+    assert.equal(isPisiDayRulerShown(''), true);
+    assert.equal(isPisiDayRulerShown(null), true);
+    assert.equal(isPisiDayRulerShown('bilinmeyen'), true);
+    assert.equal(isPisiDayRulerShown('on'), true);
+    assert.equal(isPisiDayRulerShown('off'), false);
     assert.equal(normalizePisiDayRulerPreference('evet'), '');
 });
