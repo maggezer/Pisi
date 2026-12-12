@@ -1,0 +1,158 @@
+# Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
+
+Durum: plan (12-12-2026). Bu belge onaylanmadan kod değişmez (`CLAUDE.md` çalışma kuralı 5).
+
+Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
+`docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
+
+---
+
+## 0. Çalışma biçimi
+
+- Her faz ayrı bir PR'dır; PR başlığı Conventional Commits, açıklamada faz kimliği (ör. `TK1`) ve neyin nasıl sınandığı yazılır.
+- `npm run validate` ve `xvfb-run -a npm run test:e2e` geçer. TK3 fazlarında §3.3'teki görünüm parmak izi de değişmez.
+- Her faz `pisi-update.md`'ye tarihli girişle yazılır. Bulunan ama çözülmeyen hata `pisi-error.md`'ye girer.
+- Yeni ya da değişen kullanıcı metinleri TR ve ENG locale'lerine eklenir.
+
+## 1. Bağlam
+
+### 1.1 Bugünkü yapı
+
+- **Masaüstü:** görünüm = tema + süs (`renderer/shell/pisi-skin-core.mjs`, tercih `pisi-customizations.mjs`).
+    - Tema: `data-pisi-theme` (`dark` | `light`), cihaz ayarı `pisi.theme.v1`.
+    - Süs: `data-pisi-skin='tezhip'`, cihaz ayarı `pisi.skin.v1`.
+    - Tercihler'de dört seçenek vardır:
+
+        | Seçenek     | Tema    | Süs      |
+        | ----------- | ------- | -------- |
+        | Koyu        | `dark`  | —        |
+        | Açık        | `light` | —        |
+        | Tezhip      | `light` | `tezhip` |
+        | Tezhip gece | `dark`  | `tezhip` |
+
+    - Yeni kurulumun varsayılanı Koyu'dur.
+- **Tezhip düz temaların üstüne kuruludur:**
+    - Tezhip, Açık temanın kurallarını (`styles/` ve tembel CSS'te ~555 `data-pisi-theme='light'` seçicisi, 415'i
+      `styles/90-themes.css`'te) değişkenleri ezerek kullanır.
+    - Tezhip gece, koyu temanın temel kurallarını (seçicisiz kökler) kullanır.
+    - Tezhip'in kendi kuralları ~700 `data-pisi-skin='tezhip'` seçicisidir.
+    - Yalnız düz Açık'ta çalışan, `:not([data-pisi-skin='tezhip'])` korumalı 28 kural vardır (`90-themes.css` 24,
+      `renderer/tasks/pisi-task-panel.css` 4).
+- **Temaya bağlı başka kurallar:**
+    - Gün cetveli ve Pisi'nin köşesi, kullanıcı seçmedikçe yalnız Tezhip'te görünür (`isPisiDayRulerShown(preference, skin)`, TV7).
+    - Tezhip'in kendi tema rengi varsayılanları `PISI_TEZHIP_THEME_COLOR_KEYS`'tedir. Koyu ve Açık'ın varsayılanları
+      `PISI_THEME_DEFAULT_COLORS`'tadır.
+    - Temaya göre dallanan JS `isPisiLightTheme()` kullanır (ikon seti, harita dışa aktarma).
+- **Mobil:** zaten yalnız Tezhip'tir (TM1). Tema seçeneği Sistem / Açık / Koyu'dur ve üçü de Tezhip'in gündüz ve gece renkleridir. Bu
+  planda mobilde bir şey değişmez.
+
+### 1.2 Önemli sonuç
+
+Seçenekleri kaldırmak kolaydır, ama düz temaların CSS'ini silmek kolay değildir: Tezhip o kurallara dayanır. Bu yüzden iş ikiye ayrılır:
+
+1. Önce kullanıcıya görünen seçim kalkar. Kod olduğu gibi çalışır, yalnız iki görünüm seçilebilir.
+2. Sonra kod sadeleşir: önce ölü kod silinir, sonra Tezhip'in dayandığı kurallar Tezhip'in kendi kurallarına katlanır. Bu, görünümün
+   değişmediğini ölçen bir testle yapılır (§3.3).
+
+## 2. Kararlar (öneri; PR incelemesinde değiştirilebilir)
+
+| No  | Karar                                                                                                                                                                                                                                                                                                     |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R1  | İki görünüm kalır: **Tezhip** (gündüz) ve **Tezhip gece**. Adları değişmez.                                                                                                                                                                                                                               |
+| R2  | Geçiş cihaz ayarıdır, projeye hiçbir şey yazılmaz (TV1). Kayıtlı ayar şöyle eşlenir: `light` → Tezhip, `dark` → Tezhip gece, Tezhip seçenekleri aynen kalır. Böylece herkes kendi gündüz ya da gece tercihine en yakın görünümde açılır.                                                                  |
+| R3  | Yeni kurulumun varsayılanı **Tezhip**'tir (gündüz, kâğıt zemin).                                                                                                                                                                                                                                          |
+| R4  | `data-pisi-theme` adı ve değerleri (`light` / `dark`) kalır ve artık Tezhip'in gündüz/gece anahtarı olur. Adını değiştirmek ~560 seçiciye dokunur ve hiçbir şey kazandırmaz. `data-pisi-skin='tezhip'` her zaman konur. İlk boyamada düz temanın görünmemesi için `index.html` kökünde de baştan yazılır. |
+| R5  | Gün cetveli ve köşe artık her zaman Tezhip'tedir. Varsayılanları açıktır. "Gün cetveli" ve "Pisi'yi göster" tercihleri kalır ve kullanıcının önceden verdiği "kapalı" kararı korunur.                                                                                                                     |
+| R6  | Kullanıcının seçtiği tema renkleri (customizations) korunur. Koyu ve Açık'ın varsayılan renk takımları, Tezhip'in varsayılanlarına katlanır.                                                                                                                                                              |
+| R7  | TV7 ("Koyu ve Açık değişmez") kalkar. Yerine **TV10** gelir: TK2 ve TK3, Tezhip ve Tezhip gecenin görüntüsünü değiştirmez. Bu, §3.3'teki parmak iziyle gösterilir.                                                                                                                                        |
+| R8  | Masaüstüne "Sistem" seçeneği (işletim sisteminin gündüz/gece ayarını izlemek) bu planın kapsamında değildir. İstenirse TK1'e küçük bir ek olarak alınabilir: mobildeki gibi Sistem / Tezhip / Tezhip gece.                                                                                                |
+
+## 3. Fazlar
+
+### TK0 · Planı repoya ekle
+
+Bu belge. Kod değişmez.
+
+### TK1 · Seçim kalkar (davranış)
+
+- **Tercihler:** Görünüm satırında yalnız Tezhip ve Tezhip gece kalır (`PISI_APPEARANCES`). "Koyu" ve "Açık" etiketleri locale'lerden
+  çıkar.
+- **Açılış:** Kayıtlı ayar R2'ye göre okunur ve yeni biçimde yazılır. Bilinmeyen değer ve ilk açılış R3'e göre Tezhip olur.
+  `data-pisi-skin='tezhip'` `index.html`'de baştan durur (R4).
+- **Gün cetveli ve köşe:** `isPisiDayRulerShown` süsü artık sormaz, varsayılanı açıktır (R5).
+- **Testler:**
+    - `scripts/electron-appearance-e2e.mjs` yeniden yazılır. Eski her ayarın (`dark`, `light`, `tezhip`+`light`, `tezhip`+`dark`, yok,
+      bozuk) doğru görünümde açıldığını ve yeniden açılışta korunduğunu sınar. İlk boyamada `data-pisi-skin`'in yerinde olduğunu da sınar.
+    - `tests/skin-core.test.mjs` ve `tests/theme-preferences.test.js` yeni kurala geçer. Regex okuyan kısımları dokunulduğu için davranış
+      testine çevrilir (`CLAUDE.md` kural 3).
+    - Gün cetveli E2E'si (`electron-day-ruler-e2e.mjs`) varsayılanın açık olduğunu sınar.
+- **Sonuç:** Kullanıcı yalnız Tezhip görür. Düz temaların kuralları ölü kod olarak durur, zararsızdır.
+
+### TK2 · Ölü kod (JS ve korumalı CSS)
+
+- **Silinecekler:**
+    - Süsün ayrı tercihi (`pisi.skin.v1` okuma ve yazma; bir sürüm boyunca yalnız TK1'in geçişi için okunur), `normalizePisiSkin`'in
+      seçenek mantığı ve `isPisiTezhipThemeColor`'ın `skin` dalı.
+    - Yalnız düz Açık'ta çalışan, `:not([data-pisi-skin='tezhip'])` korumalı 28 kural.
+    - `body.light-theme` / `pisi-light-theme` sınıfları, onları okuyan bir kural kalmadıysa.
+    - Koyu ve Açık'ın varsayılan renk takımı (R6).
+- Yeni bir dışa aktarılan ad çıkar ya da adı değişirse `renderer/module-manifest.json` güncellenir.
+- **Sınama:** §3.3'teki parmak izi TK1 sonundaki parmak iziyle aynıdır (TV10).
+
+### TK3 · CSS katlama (bundle bundle)
+
+Amaç, Tezhip'in kurallarını tek katmana indirmektir. Bugün bir yüzeyin rengi üç kuralın yarışıyla belirlenir: koyu temel → Açık kuralı
+→ Tezhip kuralı. Hedefte tek kural kalır:
+
+- Gündüz ve gecenin ortak kuralı `data-pisi-theme` olmadan yazılır.
+- Gündüz ve gece arasında yalnız değişken farkı kalır (`styles/90-themes.css`'te iki değişken takımı).
+- Ezilen her eski kural silinir.
+
+Kurallar:
+
+- Her bundle ayrı bir PR'dır (sırayla `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`,
+  `58-workspaces-platform`, `65-shared-ui`, `92-compatibility`, `105-feature-polish`, sonra tembel CSS'ler).
+- Özgüllük değişeceği için her PR §3.3'teki parmak iziyle sınanır: görüntü değişmez (TV10).
+- `styles/README.md`'nin kuralları (`!important` yok, bundle'lar arası yinelenen kök seçici yok) geçerlidir.
+- CSS'i okuyan eski regex testleri dokunulan bölüm için davranış testine çevrilir ya da düz temaya ait olanlar silinir. Etkilenmesi
+  beklenen testler: `calendar-light-dock-visibility`, `light-map-node-selection`, `map-edge-menu`, `map-personalization`,
+  `mindmap-focus-menu`, `node-properties-surfaces`, `project-action-icons`, `property-templates-workspace`, `rollup-controls`,
+  `bases-lite-dialog`, `tutorial`.
+
+Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
+kullanıcıya görünen bir şey eksik kalmaz.
+
+### 3.3 Görünüm parmak izi (TK2 ve TK3'ün güvencesi)
+
+- Yeni E2E: `scripts/electron-appearance-fingerprint-e2e.mjs`.
+    - Tezhip'in E2E'lerindeki yüzey listelerini kullanır: `electron-tezhip-windows-e2e.mjs` `WINDOWS`, `electron-tezhip-panels-e2e.mjs`
+      `SURFACES`, `electron-tezhip-sheet-e2e.mjs` `SURFACES`, ayrıca harita, editör, gün cetveli ve köşe.
+    - Her yüzeyde, gündüz ve gecede, seçilmiş öğelerin hesaplanmış stillerini (renk, zemin, kenar, yazı, boyut, konum) bir JSON'a yazar
+      ve ekran görüntüsü alır.
+- TK1 bittiğinde temel çıktı `docs/design/theme-fingerprint.json` olarak kaydedilir. TK2 ve her TK3 PR'ı bu dosyayla birebir aynı
+  sonucu vermelidir.
+- Bilerek yapılan bir görüntü değişikliği (örneğin artık gereksiz bir geçiş) dosyayı aynı PR'da yeniler ve açıklamada gerekçesiyle yazılır.
+- Ölçüm yardımcısı `scripts/e2e-tezhip-measure.mjs`'tir.
+
+### TK4 · Belgeler
+
+- `docs/design-plan.md`: §1.4'ün görünüm maddesi ve TV7 güncellenir. TD fazlarındaki "Koyu ve Açık değişmez" notlarının yerine bu
+  plana bağlantı konur.
+- `CLAUDE.md`'nin "Tasarım (Tezhip)" bölümü: dört seçenek, "kullanıcı seçmedikçe yalnız Tezhip'te", Açık temaya özel kural koruması
+  (`:not([data-pisi-skin='tezhip'])`) gibi artık geçersiz cümleler düzeltilir.
+- `styles/README.md` ve kabul listelerindeki tema adımları güncellenir.
+- Bu iş her fazın kendi PR'ında, dokunduğu yer için yapılır. TK4 kalanları toplar.
+
+## 4. Riskler
+
+- **Gece görünümünün ince farkları:** Tezhip gece, koyu temanın sabit renkli kurallarına Tezhip'ten daha çok dayanır. TK3'te en çok değişiklik
+  orada çıkar; parmak izi gece için ayrı tutulur.
+- **Tembel CSS katmansızdır** ve `pisi` katmanındaki kuralı her zaman geçer. Katlama sırasında bir kural bundle'a taşınırsa kazanan
+  değişebilir. Parmak izi bunu yakalar; kural yine sahibi olan dosyada kalır.
+- **Kullanıcının alışkanlığı:** Koyu'yu kullanan biri Tezhip gece'de açılır. Renkler değişir ama düzen aynıdır. Sürüm notunda yazılır.
+
+## 5. Kapsam dışı
+
+- Mobil (zaten yalnız Tezhip).
+- Takvim sekmesinin kaldırılması. Ayrı bir plan olacak; bu plandan sonra ele alınması önerilir.
+- Yeni renk, yazı ya da yüzey tasarımı.
