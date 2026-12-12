@@ -697,6 +697,7 @@
             "getPisiTagsActiveMapPath",
             "getPisiTagsActiveMapNodes",
             "collectPisiDiaryTagNodeItems",
+            "getPisiTagDocumentCacheStats",
             "extractPisiTagBlocksForNodeItem",
             "buildPisiTagBlockIndex",
             "extractPisiTagBlocksFromHtmlDetailed",

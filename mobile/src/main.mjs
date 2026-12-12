@@ -46,10 +46,11 @@ if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('gall
     const notifier = createNotifier() ?? (developer ? createMemoryNotifier() : null);
     if (developer) {
         void import('./data/external-source.mjs').then(({ createExternalSource }) => {
-            // `openedFiles()`: the attachments a browser build was asked to open (nothing opens there, S6).
+            // `openedFiles()`, `openedUrls()`: the attachments and web links a browser build was asked to open (nothing opens there, S6).
             window.pisiDeveloper = Object.freeze({
                 external: createExternalSource(project),
                 openedFiles: () => [...(fileOpener.opened ?? [])],
+                openedUrls: () => [...(fileOpener.openedUrls ?? [])],
                 // The memory notifier of a browser build: what is scheduled, and a tap on a notification.
                 notifications: notifier?.scheduled ? notifier : null
             });

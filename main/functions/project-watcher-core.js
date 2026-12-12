@@ -56,6 +56,42 @@ export function selectPisiWrittenDocumentPaths(root, filePaths = [], { isExclude
     return output;
 }
 
+/**
+ * The diaries among Pisi's own writes: `.node` files right in the project's `diary` folder.
+ * The search index leaves the managed diary folder out; the Tags panel's diary cache uses these
+ * to drop the diaries that changed (pisi-error.md §5h).
+ * @param {string} root
+ * @param {string[]} filePaths
+ * @returns {string[]}
+ */
+export function selectPisiWrittenDiaryPaths(root, filePaths = []) {
+    if (!root) return [];
+    const folder = path.join(path.resolve(String(root)), 'diary');
+    const output = new Set();
+    for (const value of Array.isArray(filePaths) ? filePaths : []) {
+        if (!value) continue;
+        const absolute = path.resolve(String(value));
+        if (/\.node$/i.test(absolute) && path.dirname(absolute) === folder) output.add(absolute);
+    }
+    return Array.from(output);
+}
+
+/**
+ * Whether a watcher event comes from Pisi's own write. `checks` are path-security's records:
+ * `isRecentFile(path)`, `hasRecentDirectory(directory)` and `hasRecentFileInside(directory)`.
+ * A per-directory watcher (Linux) on a folder Pisi renamed (a note's side folder) reports the
+ * folder's own name inside it (`…/inv_X/inv_X`): that event is Pisi's when the folder itself is a
+ * recent internal change (pisi-error.md §5r).
+ * @param {string} changedPath
+ * @param {string} directoryPath
+ * @param {{ isRecentFile: (p: string) => boolean, hasRecentDirectory: (p: string) => boolean, hasRecentFileInside: (p: string) => boolean }} checks
+ */
+export function isPisiInternalWatchEvent(changedPath, directoryPath, checks) {
+    if (changedPath === directoryPath) return checks.hasRecentDirectory(directoryPath) || checks.hasRecentFileInside(directoryPath);
+    if (checks.isRecentFile(changedPath) || checks.hasRecentDirectory(directoryPath)) return true;
+    return path.basename(changedPath) === path.basename(directoryPath) && checks.isRecentFile(directoryPath);
+}
+
 const PISI_WATCH_BATCH = 200;
 const yieldToEventLoop = () => new Promise((resolve) => globalThis.setImmediate(resolve));
 

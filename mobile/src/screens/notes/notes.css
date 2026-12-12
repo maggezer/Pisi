@@ -193,7 +193,9 @@
 
 .pisi-note-block[data-type='heading1'],
 .pisi-note-block[data-type='heading2'],
-.pisi-note-block[data-type='heading3'] {
+.pisi-note-block[data-type='heading3'],
+.pisi-note-block[data-type='heading4'],
+.pisi-note-block[data-type='heading5'] {
     padding-top: var(--pisi-space-3);
     font-weight: 700;
     line-height: var(--pisi-leading-tight);
@@ -205,6 +207,29 @@
 
 .pisi-note-block[data-type='heading2'] {
     font-size: var(--pisi-text-lg);
+}
+
+.pisi-note-block[data-type='heading5'] {
+    color: var(--pisi-muted);
+}
+
+.pisi-note-block[data-type='quote'] {
+    margin: var(--pisi-space-1) 0;
+    padding-inline-start: var(--pisi-space-3);
+    border-inline-start: 3px solid var(--pisi-line);
+    font-style: italic;
+}
+
+/* Code keeps its spaces and lines; the note's own font is used (no other family, M3). */
+.pisi-note-block[data-type='code'] {
+    margin: var(--pisi-space-1) 0;
+    padding: var(--pisi-space-2) var(--pisi-space-3);
+    border-radius: var(--pisi-radius-sm);
+    background: var(--pisi-surface-2);
+    font-size: var(--pisi-text-sm);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: normal;
+    overflow-x: auto;
 }
 
 .pisi-note-block[data-type='bullet'],
@@ -283,9 +308,37 @@
     white-space: pre-wrap;
 }
 
-.pisi-note-protected-text[data-type='heading4'],
-.pisi-note-protected-text[data-type='heading5'] {
-    font-weight: 700;
+/* A Sheet block's cells (sheet-view.mjs): the table scrolls sideways inside the card. */
+.pisi-note-sheet {
+    max-width: 100%;
+    overflow-x: auto;
+    outline-offset: 2px;
+}
+
+.pisi-note-sheet table {
+    border-collapse: collapse;
+    font-size: var(--pisi-text-sm);
+    font-variant-numeric: tabular-nums;
+}
+
+.pisi-note-sheet th,
+.pisi-note-sheet td {
+    min-width: 3rem;
+    padding: var(--pisi-space-1) var(--pisi-space-2);
+    border: 1px solid var(--pisi-line);
+    text-align: start;
+    vertical-align: top;
+}
+
+.pisi-note-sheet th {
+    color: var(--pisi-muted);
+    font-weight: 600;
+}
+
+.pisi-note-sheet-more {
+    margin: var(--pisi-space-2) 0 0;
+    color: var(--pisi-muted);
+    font-size: var(--pisi-text-sm);
 }
 
 .pisi-note-image img {
@@ -336,8 +389,10 @@
     display: flex;
     flex: none;
     justify-content: space-around;
-    gap: var(--pisi-space-1);
-    padding: var(--pisi-space-1) var(--pisi-space-2) calc(var(--pisi-space-1) + var(--pisi-safe-bottom));
+    /* Eight 48 dp buttons (in a bulleted list) fit a 400 dp wide phone without gaps; space-around spaces fewer. */
+    gap: 0;
+    padding: var(--pisi-space-1) var(--pisi-space-1) calc(var(--pisi-space-1) + var(--pisi-safe-bottom));
+    overflow-x: auto;
     border-top: 1px solid var(--pisi-line);
     background: var(--pisi-surface);
 }

@@ -27,7 +27,7 @@ export function textToBlockHtml(text) {
 export function makeBlockHtml(type, blockId, innerHtml, { indent = 0 } = {}) {
     if (!PISI_EDITABLE_BLOCK_TYPES.includes(type)) throw new PisiBlockPatchError('UNKNOWN_BLOCK_TYPE', `Not a block type mobile writes: ${type}`);
     const tag = getBlockTag(type);
-    const level = type === 'bullet' ? Math.max(0, Math.trunc(Number(indent) || 0)) : 0;
+    const level = type === 'bullet' ? Math.max(0, Math.min(PISI_MAX_BULLET_INDENT, Math.trunc(Number(indent) || 0))) : 0;
     const indentAttr = level > 0 ? ` data-pisi-bullet-indent="${level}" style="--pisi-bullet-indent:${level};"` : '';
     return `<${tag} class="pisi-editor-block" data-pisi-block-id="${blockId}" data-pisi-block-type="${type}"${indentAttr}>${innerHtml || '<br>'}</${tag}>`;
 }
@@ -76,12 +76,50 @@ export function retypeOpenTag(openTag, type) {
     return `<${tag}${parts.join('')}>`;
 }
 
+/** The deepest list level the desktop editor gives an item (setPisiBulletIndent). */
+export const PISI_MAX_BULLET_INDENT = 6;
+
+/**
+ * The opening tag of a list item at another level, as the desktop's
+ * setPisiBulletIndent leaves it: `data-pisi-bullet-indent` and the
+ * `--pisi-bullet-indent` style for a level above 0, neither for level 0. The
+ * other attributes and style declarations stay as they are.
+ */
+export function reindentOpenTag(openTag, indent) {
+    const level = Math.max(0, Math.min(PISI_MAX_BULLET_INDENT, Math.trunc(Number(indent) || 0)));
+    const tag = /^<([A-Za-z][A-Za-z0-9-]*)/.exec(openTag)[1];
+    const body = openTag.replace(/^<[A-Za-z][A-Za-z0-9-]*/, '').replace(/\/?>$/, '');
+    const parts = [];
+    let styled = false;
+    for (const [raw, name, value] of body.matchAll(ATTRIBUTE)) {
+        const key = name.toLowerCase();
+        if (key === 'data-pisi-bullet-indent') continue;
+        if (key !== 'style') {
+            parts.push(raw);
+            continue;
+        }
+        const rest = String(value ?? '')
+            .replace(/^["']|["']$/g, '')
+            .replace(/--pisi-bullet-indent\s*:[^;]*;?\s*/g, '')
+            .trim();
+        const style = level > 0 ? `--pisi-bullet-indent:${level};${rest ? ` ${rest}` : ''}` : rest;
+        if (style) parts.push(` style="${style}"`);
+        styled = true;
+    }
+    if (level > 0) {
+        const at = parts.findIndex((part) => /^\s+data-pisi-block-type\b/i.test(part));
+        parts.splice(at < 0 ? parts.length : at + 1, 0, ` data-pisi-bullet-indent="${level}"`);
+        if (!styled) parts.push(` style="--pisi-bullet-indent:${level};"`);
+    }
+    return `<${tag}${parts.join('')}>`;
+}
+
 /**
  * Applies block operations to note HTML and returns the new HTML.
  * A block is named by its id (`blockId`), by its position among the segments
  * of `splitNoteBlocks` (`index`), or by both, which must then agree.
- * - `{ op: 'replace', blockId|index, html?, type? }`: new inner HTML and/or a new type for an editable block.
- *   Without `type` its tag and attributes stay as they are.
+ * - `{ op: 'replace', blockId|index, html?, type?, indent? }`: new inner HTML, a new type and/or (for a list
+ *   item) a new level for an editable block. Without `type` and `indent` its tag and attributes stay as they are.
  * - `{ op: 'insert', afterBlockId|afterIndex, html }`: a complete new block after the named segment
  *   (`afterIndex: -1`: at the start; neither given: at the end). `afterIndex` may name any segment.
  * - `{ op: 'remove', blockId|index }`: removes an editable block.
@@ -116,7 +154,9 @@ export function applyBlockPatch(html, operations) {
                 throw new PisiBlockPatchError('UNKNOWN_BLOCK_TYPE', `Not a block type mobile writes: ${operation.type}`);
             }
             const inner = operation.html === undefined || operation.html === null ? segment.inner : String(operation.html);
-            const openTag = retyped ? retypeOpenTag(segment.openTag, operation.type) : segment.openTag;
+            const typed = retyped ? retypeOpenTag(segment.openTag, operation.type) : segment.openTag;
+            const reindented = operation.indent !== undefined && operation.indent !== null && (operation.type ?? segment.blockType) === 'bullet';
+            const openTag = reindented ? reindentOpenTag(typed, operation.indent) : typed;
             const closeTag = retyped ? `</${getBlockTag(operation.type)}>` : segment.closeTag;
             replaced.set(segment, openTag + inner + closeTag);
         } else if (operation.op === 'remove') {

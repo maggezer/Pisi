@@ -155,6 +155,20 @@ const SHAPES = Object.freeze({
         ['path', { d: 'M4 9h2' }],
         ['path', { d: 'M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02' }]
     ],
+    // lucide: list-indent-increase
+    indent: [
+        ['path', { d: 'M21 5H11' }],
+        ['path', { d: 'M21 12H11' }],
+        ['path', { d: 'M21 19H11' }],
+        ['path', { d: 'm3 8 4 4-4 4' }]
+    ],
+    // lucide: list-indent-decrease
+    outdent: [
+        ['path', { d: 'M21 5H11' }],
+        ['path', { d: 'M21 12H11' }],
+        ['path', { d: 'M21 19H11' }],
+        ['path', { d: 'm7 8-4 4 4 4' }]
+    ],
     // lucide: minus
     minus: [['path', { d: 'M5 12h14' }]],
     // lucide: scan (fit to screen)

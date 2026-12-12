@@ -4,10 +4,10 @@
 // replaces the slices of the blocks it names and copies every other slice.
 //
 // A segment is one top-level element, one comment or one run of text between
-// them. Editable segments are plain text blocks: paragraphs, headings 1–3 and
-// the items of bulleted and numbered lists. Everything else is protected:
-// Sheet, Paint/canvas, image, file, rollup, diary-managed, task, diary-tasks,
-// quote, code and unknown blocks. Patching is in note-patch.mjs.
+// them. Editable segments are text blocks: paragraphs, headings 1–5, quotes,
+// code and the items of bulleted and numbered lists (pisi-error §5f). Everything
+// else is protected: Sheet, Paint/canvas, image, file, rollup, diary-managed,
+// task, diary-tasks and unknown blocks. Patching is in note-patch.mjs.
 //
 // A version 2 task block (shared/task-blocks.mjs) is a `task` segment with its
 // `taskId`; the diary's task section (shared/task-diary.mjs) is a
@@ -36,9 +36,24 @@ const BLOCK_TAGS = Object.freeze({
     image: 'div',
     file: 'div'
 });
-export const PISI_EDITABLE_BLOCK_TYPES = Object.freeze(['paragraph', 'heading1', 'heading2', 'heading3', 'bullet', 'number']);
-// State classes the desktop keeps on a list item; they do not stop mobile from editing its text.
-const LIST_STATE_CLASSES = new Set(['pisi-bullet-has-children']);
+export const PISI_EDITABLE_BLOCK_TYPES = Object.freeze([
+    'paragraph',
+    'heading1',
+    'heading2',
+    'heading3',
+    'heading4',
+    'heading5',
+    'quote',
+    'code',
+    'bullet',
+    'number'
+]);
+// State classes the desktop keeps on a list item; they do not stop mobile from editing its text. The
+// desktop works them out again from the items' indents whenever it opens the note (syncPisiBulletCollapse).
+const LIST_STATE_CLASSES = new Set(['pisi-bullet-has-children', 'pisi-bullet-collapsed', 'pisi-bullet-hidden']);
+// What a styled span of the desktop editor carries (pisi-editor-command-authority.mjs, pasted text).
+const SPAN_CLASSES = new Set(['pisi-inline-command-style', 'pisi-typing-style']);
+const SPAN_ATTRIBUTES = new Set(['class', 'style', 'data-pisi-authority-typing', 'data-pisi-authority-signature']);
 const MANAGED_START = 'PISI_DIARY_MANAGED_START';
 const MANAGED_END = 'PISI_DIARY_MANAGED_END';
 export function htmlToText(html) {
@@ -64,11 +79,27 @@ function readBlockType(tag, attributes) {
 }
 
 /**
+ * Whether an opening `<span …>` is one of the desktop editor's styled spans
+ * (bold, italic, colour and the like set from its toolbar or kept from pasted
+ * text): only a style, the editor's own classes and its typing marks. Mobile
+ * keeps such a span's opening tag as it is.
+ */
+export function isPisiStyledSpanTag(openTag) {
+    if (!/^<span[\s>]/i.test(openTag) || !openTag.endsWith('>')) return false;
+    const attributes = parseTagAttributes(openTag);
+    return Object.entries(attributes).every(([name, value]) => {
+        if (!SPAN_ATTRIBUTES.has(name)) return false;
+        return name !== 'class' || value.split(/\s+/).every((item) => !item || SPAN_CLASSES.has(item));
+    });
+}
+
+/**
  * Whether the inside of a text block is something mobile can edit and write
  * back: text, line breaks, bold/italic/underline/strike tags without
- * attributes, and links. A link (`<a>`, a wiki link or a web link) is kept as
- * it is, so it may carry any attribute but only text inside. A task tag, a
- * styled span or anything else the desktop manages keeps the block protected.
+ * attributes, styled spans and links. A link (`<a>`, a wiki link or a web
+ * link) is kept as it is, so it may carry any attribute but only text inside.
+ * A task tag, a span with other attributes or anything else the desktop
+ * manages keeps the block protected.
  */
 function isPlainInline(inner) {
     if (!hasOnlyKnownEntities(inner)) return false;
@@ -82,6 +113,7 @@ function isPlainInline(inner) {
             inLink = !token.closing;
         } else if (inLink) plain = false;
         else if (token.name === 'br') plain = !token.closing;
+        else if (token.name === 'span') plain = !token.selfClosing && (token.closing || isPisiStyledSpanTag(inner.slice(token.start, token.end)));
         else if (!FORMAT_TAGS.has(token.name)) plain = false;
         else if (!token.closing && token.end - token.start !== token.name.length + 2) plain = false;
     });

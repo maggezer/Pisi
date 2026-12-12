@@ -1,22 +1,17 @@
 // The inside of a text block as a small tree, so that the editor can show it
 // and write it back without the browser's own serializer deciding what goes
 // to disk (rule V2). A tree holds text, line breaks, formatting (bold, italic,
-// underline, strike) and links. A link keeps the exact HTML it was read with:
-// mobile shows it and moves it around but never rewrites it.
+// underline, strike), the desktop's styled spans and links. A link keeps the
+// exact HTML it was read with and a styled span its exact opening tag: mobile
+// shows them and moves them around but never rewrites them.
 
-import { parseTagAttributes, walkTags } from '../../../shared/html-tokens.mjs';
+import { decodeEntities, parseTagAttributes, walkTags } from '../../../shared/html-tokens.mjs';
+import { isPisiStyledSpanTag } from '../../../shared/note-blocks.mjs';
 
 export const PISI_INLINE_FORMAT_TAGS = Object.freeze(['b', 'em', 'i', 's', 'strong', 'u']);
-const NAMED = Object.freeze({ amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' });
 
-/** Text as the browser would show it. Unlike `decodeEntities`, a no-break space stays a no-break space. */
-export function decodeInlineText(text) {
-    return String(text).replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (entity, name) => {
-        if (name[0] !== '#') return NAMED[name.toLowerCase()] ?? entity;
-        const code = name[1].toLowerCase() === 'x' ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
-        return code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : entity;
-    });
-}
+/** Text as the browser would show it. Unlike `decodeEntities`' default, a no-break space stays a no-break space. */
+export const decodeInlineText = (text) => decodeEntities(text, { nbsp: '\u00a0' });
 
 /** Text as the desktop editor's HTML holds it (what `innerHTML` writes). */
 export function escapeInlineText(text) {
@@ -25,8 +20,9 @@ export function escapeInlineText(text) {
 
 /**
  * Reads inline HTML into nodes:
- * `{ type: 'text', text }`, `{ type: 'br' }`, `{ type: 'format', tag, children }` and
- * `{ type: 'link', html, text, attributes }`.
+ * `{ type: 'text', text }`, `{ type: 'br' }`, `{ type: 'format', tag, children }`,
+ * `{ type: 'span', open, style, children }` (a styled span: `open` is its opening tag as read,
+ * `style` its `style` attribute) and `{ type: 'link', html, text, attributes }`.
  * Tags it does not know are dropped and what they hold is kept, so the text of
  * any block can be shown; only blocks shared/note-blocks.mjs calls editable are written back.
  */
@@ -68,6 +64,13 @@ export function parseInlineHtml(html) {
                 stack.at(-1).children.push(node);
                 stack.push(node);
             } else if (stack.at(-1).tag === token.name) stack.pop();
+        } else if (token.name === 'span') {
+            const open = source.slice(token.start, token.end);
+            if (!token.closing && !token.selfClosing && isPisiStyledSpanTag(open)) {
+                const node = { type: 'span', tag: 'span', open, style: parseTagAttributes(open).style ?? '', children: [] };
+                stack.at(-1).children.push(node);
+                stack.push(node);
+            } else if (token.closing && stack.at(-1).tag === 'span') stack.pop();
         }
     });
     // A link that never closes is shown as its text.
@@ -83,6 +86,10 @@ function write(nodes) {
             if (node.type === 'text') return escapeInlineText(node.text);
             if (node.type === 'br') return '<br>';
             if (node.type === 'link') return node.html;
+            if (node.type === 'span') {
+                const inner = write(node.children);
+                return inner ? `${node.open}${inner}</span>` : '';
+            }
             const inner = PISI_INLINE_FORMAT_TAGS.includes(node.tag) ? write(node.children) : '';
             return inner ? `<${node.tag}>${inner}</${node.tag}>` : '';
         })
@@ -97,5 +104,5 @@ export function inlineToHtml(nodes) {
 
 /** The nodes as plain text; a line break is a new line. */
 export function inlineToText(nodes) {
-    return nodes.map((node) => (node.type === 'br' ? '\n' : node.type === 'format' ? inlineToText(node.children) : node.text)).join('');
+    return nodes.map((node) => (node.type === 'br' ? '\n' : node.children ? inlineToText(node.children) : node.text)).join('');
 }

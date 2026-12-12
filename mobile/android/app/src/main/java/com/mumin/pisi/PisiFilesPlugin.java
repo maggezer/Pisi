@@ -17,6 +17,9 @@ import java.io.IOException;
  * mobile/src/platform/file-opener.mjs). The file is copied under its own name to the cache
  * (`cache/pisi-open/`) and shared through the app's FileProvider with read permission only.
  * Rejections: NOT_FOUND, BLOCKED (an executable kind), NO_APP, OPEN_FAILED.
+ *
+ * <p>{@code openUrl} opens a note's web link in the phone's browser (pisi-error §5f); only
+ * http, https and mailto links open, anything else is BLOCKED.
  */
 @CapacitorPlugin(name = "PisiFiles")
 public class PisiFilesPlugin extends Plugin {
@@ -49,6 +52,25 @@ public class PisiFilesPlugin extends Plugin {
             }
         } catch (IOException | IllegalArgumentException error) {
             call.reject("Dosya açılamadı.", "OPEN_FAILED");
+        }
+    }
+
+    @PluginMethod
+    public void openUrl(PluginCall call) {
+        Uri uri = Uri.parse(call.getString("url", ""));
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(java.util.Locale.ROOT);
+        if (!scheme.equals("http") && !scheme.equals("https") && !scheme.equals("mailto")) {
+            call.reject("Bu bağlantı açılmaz.", "BLOCKED");
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW, uri);
+        intent.addCategory(Intent.CATEGORY_BROWSABLE);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            getActivity().startActivity(intent);
+            call.resolve();
+        } catch (ActivityNotFoundException error) {
+            call.reject("Açacak uygulama yok.", "NO_APP");
         }
     }
 }

@@ -157,6 +157,7 @@ export function createApp({
         project,
         // Images and files of a note that are not on the phone yet come down through sync (S6).
         attachments: project ? createAttachments({ project, sync, opener: fileOpener }) : null,
+        openUrl: (url) => fileOpener?.openUrl?.(url) ?? Promise.resolve({ ok: false }),
         tasks,
         snackbar,
         setTimer: (callback, delay) => view.setTimeout(callback, delay),

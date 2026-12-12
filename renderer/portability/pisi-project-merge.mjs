@@ -428,7 +428,7 @@ function renderPisiMergeFindingList(findings) {
     for (const finding of findings.slice(0, PISI_MERGE_ITEM_LIMIT)) {
         const item = makePisiMergeElement('li');
         item.dataset.severity = finding.severity || 'warning';
-        item.textContent = [finding.code, finding.path, finding.message].filter(Boolean).join(' · ');
+        item.textContent = [finding.code, finding.path, finding.message && pisiMergeTranslate(finding.message)].filter(Boolean).join(' · ');
         list.append(item);
     }
     if (findings.length > PISI_MERGE_ITEM_LIMIT) {

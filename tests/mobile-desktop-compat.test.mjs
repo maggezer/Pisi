@@ -727,6 +727,83 @@ test('Notlar (M7): editörün yamaları yalnız dokunulan blokları değiştirir
     assert.equal(readJson(root, 'Toplantı Notları.node').content, meetingAfter.content);
 });
 
+test('Notlar (pisi-error §5f): masaüstünün biçimli span, başlık 4–5, alıntı, kod, HTML varlığı ve kapalı madde blokları mobilde düzenlenir; masaüstü biçimi korunur', async (t) => {
+    const root = copyFixture(t);
+    const key = 'Proje Planı.node';
+    const file = path.join(root, key);
+    const plan = JSON.parse(fs.readFileSync(file, 'utf8'));
+    // The shapes the desktop editor writes (pisi-editor-command-authority.mjs, makePisiBlockHtml, syncPisiBulletCollapse).
+    const span = '<span class="pisi-inline-command-style" style="color: rgb(220, 38, 38);">kırmızı</span>';
+    const typing =
+        '<span class="pisi-typing-style pisi-inline-command-style" data-pisi-authority-typing="1" data-pisi-authority-signature="font-weight:700" style="font-weight: 700;">kalın</span>';
+    const formats = [
+        `<div class="pisi-editor-block" data-pisi-block-id="blk_f1" data-pisi-block-type="paragraph">Renk: ${span} ve ${typing}</div>`,
+        '<h4 class="pisi-editor-block" data-pisi-block-id="blk_f2" data-pisi-block-type="heading4">Alt başlık</h4>',
+        '<blockquote class="pisi-editor-block" data-pisi-block-id="blk_f3" data-pisi-block-type="quote">Söz</blockquote>',
+        '<pre class="pisi-editor-block" data-pisi-block-id="blk_f4" data-pisi-block-type="code">if (a &lt; b) {\n    go();\n}</pre>',
+        '<div class="pisi-editor-block" data-pisi-block-id="blk_f5" data-pisi-block-type="paragraph">caf&eacute; &mdash; son</div>',
+        '<div class="pisi-editor-block pisi-bullet-has-children pisi-bullet-collapsed" data-pisi-block-id="blk_f6" data-pisi-block-type="bullet" data-pisi-bullet-collapsed="true" data-pisi-bullet-has-children="true">Üst</div>',
+        '<div class="pisi-editor-block pisi-bullet-hidden" data-pisi-block-id="blk_f7" data-pisi-block-type="bullet" data-pisi-bullet-indent="1" style="--pisi-bullet-indent:1;">Alt</div>'
+    ];
+    plan.content += formats.join('');
+    fs.writeFileSync(file, JSON.stringify(plan, null, 2));
+    const baseline = issueKeys(desktopAudit(root));
+    const before = snapshot(root);
+
+    const project = openMobile(root);
+    await project.open();
+    await project.index.build();
+    const note = await project.notes.read(key);
+    const at = (id) => note.blocks.findIndex((block) => block.blockId === id);
+    for (const id of ['blk_f1', 'blk_f2', 'blk_f3', 'blk_f4', 'blk_f5', 'blk_f6', 'blk_f7']) assert.equal(note.blocks[at(id)].editable, true, id);
+
+    // The span's text, a code line, the entity paragraph, the heading's level and the list items' levels change.
+    const spanNodes = parseInlineHtml(note.blocks[at('blk_f1')].inner);
+    spanNodes[1].children[0].text = 'koyu kırmızı';
+    const entityNodes = parseInlineHtml(note.blocks[at('blk_f5')].inner);
+    entityNodes.push({ type: 'text', text: '!' });
+    await project.notes.updateContent(
+        key,
+        [
+            { op: 'replace', index: at('blk_f1'), blockId: 'blk_f1', html: inlineToHtml(spanNodes) },
+            { op: 'replace', index: at('blk_f2'), blockId: 'blk_f2', type: 'heading5' },
+            { op: 'replace', index: at('blk_f4'), blockId: 'blk_f4', html: 'if (a &lt; b) {\n    go();<br>    stop();\n}' },
+            { op: 'replace', index: at('blk_f5'), blockId: 'blk_f5', html: inlineToHtml(entityNodes) },
+            { op: 'replace', index: at('blk_f6'), blockId: 'blk_f6', indent: 1 },
+            { op: 'replace', index: at('blk_f7'), blockId: 'blk_f7', indent: 2 }
+        ],
+        { expectedContent: note.data.content }
+    );
+    await project.flush();
+
+    assert.deepEqual(
+        issueKeys(desktopAudit(root)).filter((issue) => !baseline.includes(issue)),
+        []
+    );
+    assert.deepEqual(changedFiles(before, snapshot(root)), [key]);
+    const after = readJson(root, key).content;
+    assert.equal(
+        after,
+        plan.content
+            .replace(`Renk: ${span}`, `Renk: ${span.replace('>kırmızı<', '>koyu kırmızı<')}`)
+            .replace(formats[1], '<h5 class="pisi-editor-block" data-pisi-block-id="blk_f2" data-pisi-block-type="heading5">Alt başlık</h5>')
+            .replace('go();\n}</pre>', 'go();<br>    stop();\n}</pre>')
+            .replace('caf&eacute; &mdash; son</div>', 'café — son!</div>')
+            .replace(
+                formats[5],
+                '<div class="pisi-editor-block pisi-bullet-has-children pisi-bullet-collapsed" data-pisi-block-id="blk_f6" data-pisi-block-type="bullet" data-pisi-bullet-indent="1" data-pisi-bullet-collapsed="true" data-pisi-bullet-has-children="true" style="--pisi-bullet-indent:1;">Üst</div>'
+            )
+            .replace(formats[6], formats[6].replaceAll('indent="1"', 'indent="2"').replace('--pisi-bullet-indent:1;', '--pisi-bullet-indent:2;'))
+    );
+    // The quote was not touched: byte for byte the same (V8), and everything is still editable on mobile.
+    assert.ok(after.includes(formats[2]));
+    assert.ok(
+        splitNoteBlocks(after)
+            .filter((block) => block.blockId?.startsWith('blk_f'))
+            .every((block) => block.editable)
+    );
+});
+
 /**
  * The marks of the desktop calendar for a project folder: its own task summary
  * (renderer/calendar/pisi-calendar-ui.mjs, over the tasks the desktop task

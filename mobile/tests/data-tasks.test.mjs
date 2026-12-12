@@ -276,6 +276,32 @@ describe('TaskRepo sürüm 2', () => {
         expect([refs('2026-11-25'), refs('2026-11-26'), refs('2026-11-27')]).toEqual([null, null, 1]);
     });
 
+    it('gün devri: telefonun gördüğü günde masaüstü görevi ilerletmişse o gün yine açık kalır (pisi-error.md §5k)', async () => {
+        // The phone saw "Spor" due on 21-11; on 22-11 the desktop (not open on 21-11) moved it to 22-11 before the phone opened.
+        const moved = storedTask({
+            id: ID,
+            title: 'Spor',
+            repeat: 'daily',
+            dueDate: '2026-11-22',
+            dueTime: null,
+            createdAt: new Date(2026, 10, 20, 9, 0).toISOString(),
+            updatedAt: new Date(2026, 10, 22, 6, 0).toISOString()
+        });
+        const files = {
+            [KEY]: store([moved]),
+            [diaryKey('2026-11-21')]: diaryFile('2026-11-21', makePisiDiaryTaskSectionHtml('2026-11-21', [])),
+            [diaryKey('2026-11-22')]: diaryFile('2026-11-22', makePisiDiaryTaskSectionHtml('2026-11-22', [ID]))
+        };
+        const { project, driver } = projectAt(files, new Date(2026, 10, 22, 8, 0));
+        const rolled = await project.tasks.rollover({ activeDay: '2026-11-21', seenDue: [ID] });
+        expect(rolled.tasks.map((task) => [task.dueDate, task.missed])).toEqual([['2026-11-22', ['2026-11-21']]]);
+        expect(rolled.dueToday).toEqual([ID]);
+        expect(readDiary(driver, '2026-11-21').content).toContain(`data-pisi-task-ref="${ID}"`);
+        // Without the phone's record of the day nothing changes (the rule before 12-12-2026).
+        const other = projectAt({ ...files }, new Date(2026, 10, 22, 8, 0));
+        expect((await other.project.tasks.rollover({ activeDay: '2026-11-21' })).changed).toBe(false);
+    });
+
     it('geçmiş günün günlüğünde işaretlenen tekrarsız görev o günde tamamlanmış sayılır; bugüne gelmez', async () => {
         const late = storedTask({ dueDate: '2026-11-12', noteId: null, diaryDate: '2026-11-12', dueTime: null });
         const files = { [KEY]: store([late]), [diaryKey('2026-11-12')]: diaryFile('2026-11-12', makePisiDiaryTaskSectionHtml('2026-11-12', [ID])) };

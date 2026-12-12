@@ -22,6 +22,7 @@ const browserGlobals = {
     window: 'readonly',
     Intl: 'readonly',
     Node: 'readonly',
+    URL: 'readonly',
     URLSearchParams: 'readonly',
     TextEncoder: 'readonly',
     btoa: 'readonly'

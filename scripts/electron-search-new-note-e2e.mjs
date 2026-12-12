@@ -110,11 +110,14 @@ try {
     });
     assert((await fs.readFile(renamedPath, 'utf8')).includes(WORD), 'the content is saved');
 
-    // (On Linux the watcher also reports the renamed note's side folder, which rebuilds the index: pisi-error.md §5r.)
-    await waitUntil('named note in the search index', async () => {
+    const named = await waitUntil('named note in the search index', async () => {
         const state = await indexState();
         return state.paths.includes(renamedPath) && !state.paths.includes(notePath) ? state : null;
     });
+    // Renaming moves the note's side folder too; the watcher must not take it for an outside change (pisi-error.md §5r).
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    const settled = await indexState();
+    assert(settled.generation === before.generation, 'renaming and saving update the index without a rebuild', { before, named, settled });
 
     const byTitle = await waitUntil('title found from the search dialog', async () => {
         const rows = await searchDialog('Zeytin hasadı');

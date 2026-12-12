@@ -17,6 +17,7 @@ import {
     getPisiLocalDay,
     isSamePisiTask,
     listPisiTaskRollovers,
+    listPisiTasksDueOn,
     makePisiTaskStoreData,
     normalizePisiTask,
     readPisiTask,
@@ -198,14 +199,23 @@ export function createTaskRepo({ driver, writer, now, makeUuid }) {
          * The day rollover (§3.2.3, the desktop's task.rollover.v1): repeating
          * tasks with a fixed calendar whose due day has passed move on to today;
          * `activeDay`, the last day before today this phone had Pisi open, stays
-         * on its diary as an open row. One writer job; nothing is written when no
-         * task is late. Resolves `{ ok, changed, tasks, days }`.
+         * on its diary as an open row, as does a task in `seenDue` (seen due on
+         * that day) that another device moved past it. One writer job; nothing
+         * is written when no task changes. Resolves `{ ok, changed, tasks, days,
+         * dueToday }`; `dueToday` are the tasks due today (listPisiTasksDueOn).
          */
-        rollover({ activeDay = null } = {}) {
+        rollover({ activeDay = null, seenDue = [] } = {}) {
             return command((tasks, clock) => {
-                const changes = listPisiTaskRollovers(tasks, { today: getPisiLocalDay(clock), activeDay, now: clock });
+                const today = getPisiLocalDay(clock);
+                const changes = listPisiTaskRollovers(tasks, { today, activeDay, seenDue, now: clock });
                 for (const change of changes) tasks[change.index] = change.after;
-                const result = { ok: true, changed: changes.length > 0, tasks: changes.map((change) => readPisiTask(change.after)) };
+                const result = {
+                    ok: true,
+                    changed: changes.length > 0,
+                    tasks: changes.map((change) => readPisiTask(change.after)),
+                    // For the phone's record of the day (pisi-error.md §5k).
+                    dueToday: listPisiTasksDueOn(tasks, today)
+                };
                 return { result, pairs: changes.map(({ before, after }) => ({ before, after })) };
             });
         },

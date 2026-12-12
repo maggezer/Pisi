@@ -7,9 +7,11 @@ import {
     getPisiTaskLatestCompletion,
     getPisiTaskMissedDays,
     listPisiTaskRollovers,
+    listPisiTasksDueOn,
     normalizePisiTask,
     readPisiTask,
     reopenPisiTask,
+    recordPisiTaskDaySeen,
     rollPisiTaskForward,
     stepPisiTaskActiveDay
 } from '../shared/task-model.mjs';
@@ -160,14 +162,70 @@ test('geçmiş günün son tamamlaması geri alınırsa gün kendi yerinde açı
 });
 
 test('cihazın son açık günü: günün ilk çalışması dünü verir, aynı günün sonraki çalışmaları da', () => {
-    assert.deepEqual(stepPisiTaskActiveDay(null, '2026-11-24'), { activeDay: null, state: { day: '2026-11-24', previous: null } });
+    const empty = (day, previous) => ({ day, previous, due: [], previousDue: [] });
+    assert.deepEqual(stepPisiTaskActiveDay(null, '2026-11-24'), { activeDay: null, seenDue: [], state: empty('2026-11-24', null) });
+    // A record from before 12-12-2026 has no lists: no task counts as seen.
     const first = stepPisiTaskActiveDay({ day: '2026-11-21', previous: '2026-11-20' }, '2026-11-24');
-    assert.deepEqual(first, { activeDay: '2026-11-21', state: { day: '2026-11-24', previous: '2026-11-21' } });
+    assert.deepEqual(first, { activeDay: '2026-11-21', seenDue: [], state: empty('2026-11-24', '2026-11-21') });
     assert.deepEqual(stepPisiTaskActiveDay(first.state, '2026-11-24'), first, 'aynı gün: aynı sonuç');
     // A clock that went back gives no known day.
-    assert.deepEqual(stepPisiTaskActiveDay({ day: '2026-11-25', previous: '2026-11-24' }, '2026-11-24'), {
+    assert.deepEqual(stepPisiTaskActiveDay({ day: '2026-11-25', previous: '2026-11-24', due: ['task_a'] }, '2026-11-24'), {
         activeDay: null,
-        state: { day: '2026-11-24', previous: null }
+        seenDue: [],
+        state: empty('2026-11-24', null)
     });
     assert.deepEqual(stepPisiTaskActiveDay({ day: 'bozuk' }, '2026-11-24').activeDay, null);
+});
+
+test('cihazın gördüğü görevler: günün bitiş günlü takvimli tekrarları kaydedilir, ertesi gün öncekiler olur (pisi-error.md §5k)', () => {
+    const daily = create({ title: 'Spor', dueDate: '2026-11-21', repeat: 'daily' });
+    const once = create({ title: 'Tek', dueDate: '2026-11-21' });
+    const later = create({ title: 'Yarın', dueDate: '2026-11-22', repeat: 'daily' });
+    const doneToday = completePisiTask(create({ title: 'Bitti', dueDate: '2026-11-21', repeat: 'weekly' }), { now: at(21, 10) }).task;
+    assert.deepEqual(listPisiTasksDueOn([daily, once, later, doneToday, null], '2026-11-21'), [daily.id], 'yalnız o günün açık takvimli tekrarı');
+
+    let step = stepPisiTaskActiveDay({ day: '2026-11-20', previous: null }, '2026-11-21');
+    let state = recordPisiTaskDaySeen(step.state, [daily.id]);
+    state = recordPisiTaskDaySeen(stepPisiTaskActiveDay(state, '2026-11-21').state, [daily.id, later.id]);
+    assert.deepEqual(state.due, [daily.id, later.id], 'aynı gün birleşir, tekrar yazılmaz');
+    step = stepPisiTaskActiveDay(state, '2026-11-22');
+    assert.deepEqual([step.activeDay, step.seenDue, step.state.due], ['2026-11-21', [daily.id, later.id], []]);
+});
+
+test('gün devri: cihazın gördüğü gün, görevi öbür cihaz ilerletmiş olsa da açık kalır (pisi-error.md §5k)', () => {
+    // Seen due on 21-11 on this device and not done; on 22-11 the other device (not open on 21-11) moved it to 22-11.
+    const seen = create({ title: 'Spor', dueDate: '2026-11-21', repeat: 'daily' }, at(20));
+    const movedByOther = { ...seen, dueDate: '2026-11-22', updatedAt: at(22, 7).toISOString() };
+    const rolled = rollPisiTaskForward(movedByOther, { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [seen.id], now: at(22, 8) });
+    assert.deepEqual([rolled.changed, rolled.task.dueDate, rolled.task.missed], [true, '2026-11-22', ['2026-11-21']]);
+    assert.deepEqual(getPisiTaskStateOnDay(rolled.task, '2026-11-21'), { state: 'open', status: 'todo', missed: true });
+    const again = rollPisiTaskForward(rolled.task, { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [seen.id], now: at(22, 9) });
+    assert.equal(again.changed, false, 'gün bir kez yazılır');
+
+    // Moved by the other device on 23-11 (it was open then), then late again: the seen day and the other device's day stay open.
+    const stillLate = rollPisiTaskForward(
+        { ...seen, dueDate: '2026-11-23', updatedAt: at(23, 7).toISOString() },
+        { today: '2026-11-25', activeDay: '2026-11-21', seenDue: new Set([seen.id]), now: at(25, 8) }
+    );
+    assert.deepEqual([stillLate.task.dueDate, stillLate.task.missed], ['2026-11-25', ['2026-11-21', '2026-11-23']]);
+
+    // Not missed: not seen by this device; done that day; moved by the user on that day; created after it.
+    const notSeen = rollPisiTaskForward(movedByOther, { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [], now: at(22, 8) });
+    assert.equal(notSeen.changed, false);
+    const done = completePisiTask(seen, { now: at(21, 20) }).task;
+    assert.equal(rollPisiTaskForward(done, { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [seen.id], now: at(22, 8) }).changed, false);
+    const movedByUser = { ...seen, dueDate: '2026-11-24', updatedAt: at(21, 18).toISOString() };
+    assert.equal(rollPisiTaskForward(movedByUser, { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [seen.id], now: at(22, 8) }).changed, false);
+    const newer = { ...movedByOther, createdAt: at(22, 6).toISOString() };
+    assert.equal(rollPisiTaskForward(newer, { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [seen.id], now: at(22, 8) }).changed, false);
+    // A task that does not repeat on a calendar is never missed.
+    const afterCompletion = { ...movedByOther, repeat: 'after-completion' };
+    assert.equal(rollPisiTaskForward(afterCompletion, { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [seen.id], now: at(22, 8) }).changed, false);
+    // The whole list takes the seen tasks as an array.
+    assert.deepEqual(
+        listPisiTaskRollovers([movedByOther], { today: '2026-11-22', activeDay: '2026-11-21', seenDue: [seen.id], now: at(22, 8) }).map(
+            (change) => change.after.missed
+        ),
+        [['2026-11-21']]
+    );
 });

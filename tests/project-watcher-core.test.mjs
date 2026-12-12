@@ -4,7 +4,12 @@ import fs from 'node:fs';
 import fsPromises from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createPisiProjectWatcher, isPisiWatchIgnoredPath, shouldUsePisiRecursiveWatch } from '../main/functions/project-watcher-core.js';
+import {
+    createPisiProjectWatcher,
+    isPisiInternalWatchEvent,
+    isPisiWatchIgnoredPath,
+    shouldUsePisiRecursiveWatch
+} from '../main/functions/project-watcher-core.js';
 
 function makeProject(t, notes = 30) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'pisi-watch-'));
@@ -156,4 +161,24 @@ test('per-directory: one watcher per folder, internal folders skipped, rename re
     assert.equal(watchers.has(path.join(mapFolder, 'inv_Not 0__node_0')), false);
     assert.equal(watchers.size, 8);
     watcher.close();
+});
+
+test('a renamed side folder reporting its own name is an internal event (pisi-error.md §5r)', () => {
+    const recentFiles = new Set(['/p/inv_Eski__node_1', '/p/inv_Yeni__node_1']);
+    const checks = {
+        isRecentFile: (value) => recentFiles.has(value),
+        hasRecentDirectory: () => false,
+        hasRecentFileInside: () => false
+    };
+    // The watcher on the old folder reports its own name inside it.
+    assert.equal(isPisiInternalWatchEvent('/p/inv_Eski__node_1/inv_Eski__node_1', '/p/inv_Eski__node_1', checks), true);
+    // Another name inside a renamed folder is still an outside change.
+    assert.equal(isPisiInternalWatchEvent('/p/inv_Eski__node_1/dis.node', '/p/inv_Eski__node_1', checks), false);
+    // A folder Pisi did not touch reporting its own name is an outside change.
+    assert.equal(isPisiInternalWatchEvent('/p/inv_Baska__node_2/inv_Baska__node_2', '/p/inv_Baska__node_2', checks), false);
+    // The earlier rules stay: a recent file, a recent directory, an event on the directory itself.
+    assert.equal(isPisiInternalWatchEvent('/p/inv_Yeni__node_1', '/p', checks), true);
+    assert.equal(isPisiInternalWatchEvent('/p/x.node', '/p', { ...checks, hasRecentDirectory: (value) => value === '/p' }), true);
+    assert.equal(isPisiInternalWatchEvent('/p', '/p', { ...checks, hasRecentFileInside: (value) => value === '/p' }), true);
+    assert.equal(isPisiInternalWatchEvent('/p', '/p', checks), false);
 });

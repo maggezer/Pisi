@@ -1,11 +1,13 @@
 // The task day rollover on the phone (docs/task-plan.md §3.2.3, the desktop's
 // task.rollover.v1): repeating tasks whose due day has passed move on to
 // today, and the last day the phone had Pisi open keeps an open row in its
-// diary. That day is a device setting (preferences.mjs), never project data.
+// diary, also for a task seen due that day that another device moved on. That
+// day and the tasks seen due on it are a device setting (preferences.mjs),
+// never project data.
 // The rollover runs when the project opens, when the day changes (in the
 // foreground at midnight, or on resume) and after tasks came in from sync.
 
-import { getPisiTodayIsoDate, stepPisiTaskActiveDay } from '../../../shared/task-model.mjs';
+import { getPisiTodayIsoDate, recordPisiTaskDaySeen, stepPisiTaskActiveDay } from '../../../shared/task-model.mjs';
 
 /**
  * `tasks` is the task controller, `preferences` the app preferences, `now`
@@ -23,9 +25,10 @@ export function createTaskRollover({ tasks, preferences, now, setTimer, clearTim
     async function runOnce() {
         const today = getPisiTodayIsoDate(now());
         const step = stepPisiTaskActiveDay(preferences.getTaskActiveDay(), today);
-        const result = await tasks.rollover({ activeDay: step.activeDay });
-        // The day is kept once the tasks were read: a phone that could not read them did not show them that day.
-        if (result) preferences.setTaskActiveDay(step.state);
+        const result = await tasks.rollover({ activeDay: step.activeDay, seenDue: step.seenDue });
+        // The day, and the tasks seen due on it (pisi-error.md §5k), are kept once the tasks were read:
+        // a phone that could not read them did not show them that day.
+        if (result) preferences.setTaskActiveDay(recordPisiTaskDaySeen(step.state, result.dueToday));
         return result;
     }
 

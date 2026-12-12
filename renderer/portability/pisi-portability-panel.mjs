@@ -252,7 +252,8 @@ function renderPisiIntegrityReport(section) {
             for (const issue of result.issues.slice(0, 200)) {
                 const row = document.createElement('div');
                 row.dataset.severity = issue.severity;
-                row.textContent = `${issue.path} · ${issue.message}`;
+                // The finding's text is a Turkish locale key; its values (paths, ids) stay as they are (pisi-error.md §5q).
+                row.textContent = `${issue.path} · ${pisiPortableTranslate(issue.message)}`;
                 list.appendChild(row);
             }
             report.replaceChildren(summary, counts, list);

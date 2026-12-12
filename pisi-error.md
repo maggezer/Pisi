@@ -76,26 +76,6 @@ Bunlar bug değil, dağıtım kanalına göre kasıtlı sınırlardır:
 - Portable build self-update yapmaz.
 - Development ve diğer distribution modlarında direct updater devre dışıdır.
 
-## 5f. Mobilde bazı masaüstü paragrafları salt okunur kart olarak görünüyor
-
-**[Düşük · mobil · doğrulandı, çözülmedi]**
-Mobil not editörü (M7) bir metin bloğunu ancak içindeki her şeyi aynen geri
-yazabildiğinde düzenler: düz metin, satır sonu, `b/strong/i/em/u/s` etiketleri
-(özniteliksiz) ve linkler. Masaüstü editörü kalın, italik, renk gibi biçimleri
-bazen `<span class="pisi-inline-command-style" style="…">` olarak yazar
-(`renderer/editor/pisi-editor-command-authority.mjs`). Böyle bir span içeren
-paragraf, başlık ya da madde mobilde "Masaüstünde düzenlenir" kartı olarak
-gösterilir; metni okunur ama değiştirilemez. Veri kaybı yoktur: blok bayt bayt
-korunur (V8). Aynı durum başlık 4–5, alıntı, kod, girintili alt maddeleri
-kapalı (`pisi-bullet-collapsed`) maddeler ve tanınmayan HTML varlıkları
-(`&eacute;` gibi) için de geçerlidir.
-
-Mobilde ayrıca madde girintisi değiştirilemez (Tab yok; mevcut girinti
-korunur), web bağlantıları açılmaz (wiki-link'ler açılır) ve Sheet bloğunun
-hücreleri gösterilmez. Çözüm için önce bu biçimlerin güvenli okunup yazılması
-`shared/note-blocks.mjs` ve `mobile/src/data/note-inline.mjs` içinde genişletilmeli,
-uyumluluk testi (`tests/mobile-desktop-compat.test.mjs`) buna göre büyütülmelidir.
-
 ## 5h. Görev sistemi: kalan bulgular
 
 **[Orta · tasks · kısmen çözüldü (G2–G8)]** 21-11-2026 incelemesinin bulguları
@@ -111,11 +91,6 @@ Kalanlar (parantez içi kapatacak faz):
 - Telefon görev etiketlerini göstermiyor ve düzenleyemiyor; başlıktaki `[[Not]]` bağlantısı telefonda düz
   metin olarak görünür. Telefon kaydı yazarken `tags` alanını korur. G8'in maddelerinde yoktu; ayrı bir
   mobil işidir. (mobil, faz dışı)
-- Bir not açılınca etiket dizini (`renderer/tags/pisi-tag-index.mjs`) bütün notları ve günlükleri ana süreçten
-  tek tek okur; 2.000 notlu projede bu ~12 sn sürer ve arka planda çalışır (G7 ölçümünde görüldü,
-  `scripts/electron-tasks-scale-e2e.mjs` `tagIndexReadUntilQuietMs`). Görevlerle ilgisi yok: görevler `tasks.json`'dan
-  okunur. Çözüm önerisi: etiket dizinini arama dizini gibi proje okuma işçisinden ve değişiklik deltasıyla kurmak.
-  (etiketler, faz dışı)
 
 ## 5j. `tar` 8 zorlaması node-gyp'in başlık indirmesini bozar (yerel bağımlılık eklenirse)
 
@@ -130,19 +105,6 @@ zamanı bağımlılığını yeniden derlerken çalışır; Pisi'nin çalışma 
 etkisizdir. Yerel modüllü bir bağımlılık eklenirse paketleme bu noktada düşer. Çözüm: `electron-builder`/`node-gyp`
 ve `@capacitor/cli` tar 8'e geçince iki `overrides` girdisi kaldırılır.
 
-## 5k. Gün devri: iki cihazdan biri bir günü yazmadan gördüyse o gün açık kalmayabilir
-
-**[Düşük · tasks / senkron · kural gereği, çözülmedi]**
-04-12-2026'dan beri geciken takvimli tekrar uygulama açılınca bugüne gelir ve cihazın Pisi'yi en son açık tuttuğu gün
-o günün günlüğünde açık kalır (`missed`, `docs/task-plan.md` §3.2.3). Son açık gün cihaz ayarıdır, senkronla gitmez.
-Bir cihaz X gününde açıktı ama görevi yazmadı; ertesi gün önce öbür cihaz (X'te açık değildi) görevi bugüne getirir ve
-senkronlarsa, ilk cihaz açıldığında görev zaten bugündedir ve X açık gün olarak yazılmaz. Görev X'in günlüğünde
-görünmez; bugünkü tekrar doğru durur, veri kaybı yoktur. Görev X'te yazıldıysa (`updatedAt` o gün) X yine yazılır.
-Ayrıca bu sürümden eski bir Pisi (aynı projede, senkronla) `missed`'i korur (GV12) ama günlük bölümü kuralında
-bilmez: görevin günleri değişince yapılmayan günün satırını bölümden çıkarabilir ve eski sürümün Project Integrity'si
-o satırı fazla sayabilir. İki cihaz da güncellenince kural yeniden aynıdır. Çözüm önerisi (gerekirse): cihazların son
-açık günlerini senkron durumuyla paylaşmak.
-
 ## 5m. `rimraf` 6 zorlaması `temp`'in eşzamansız temizliğini bozar (Squirrel hedefi kullanılırsa)
 
 **[Düşük · bağımlılık / paketleme · doğrulandı, şimdilik etkisiz]**
@@ -154,30 +116,6 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 `electron-winstaller` yalnız Windows Squirrel hedefinde yüklenir ve `cleanup(callback)` çağırmaz; Pisi NSIS ve Portable
 ürettiği için bugün etkisizdir. Çözüm: `electron-builder` asar 4'e ve `temp`'siz ya da `glob` 7'siz bir
 `electron-winstaller`'a geçince iki `overrides` girdisi kaldırılır (`electron-builder` 27 asar 4 kullanıyor).
-
-## 5q. İngilizce arayüzde Project Integrity bulguları Türkçe görünüyor
-
-**[Düşük · i18n · doğrulandı, çözülmedi]**
-Project Integrity bulgularının iletileri ve onarım açıklamaları ana süreçte Türkçe yazılır
-(`main/functions/project-integrity-*.js`, `task-repair.js`) ve Ayarlar → Proje bütünlüğü raporunda,
-proje ekleme penceresinde ve dışa aktarma panelinde olduğu gibi gösterilir (`renderer/portability/pisi-project-integrity.mjs`
-`issue.message`, `pisi-project-merge.mjs`, `pisi-portability-panel.mjs`). İngilizce arayüzde de bu metinler Türkçe
-çıkar; bölüm başlıkları ve düğmeler çevrilir. 11-12-2026'da metinler sade Türkçeye ("not", "harita", "özellik",
-"Çöp Kutusu") geçirildi. Çözüm önerisi: bulgunun `code`'una göre renderer'da TR/ENG metin seçmek (ana süreç
-yalnız kodu ve değişkenleri verir); senkron matrisi ek bulgusunun iletinin dosya adıyla bitmesine dayanır
-(`scripts/sync-e2e-matrix.mjs` `phoneAudit`).
-
-## 5r. Linux'ta bir notu yeniden adlandırmak arama dizinini baştan kurduruyor
-
-**[Düşük · arama / izleyici · doğrulandı, çözülmedi]**
-Linux'ta proje izleyicisi klasör başına çalışır (`main/functions/project-watcher-core.js`). Not yeniden adlandırılınca
-yan klasörü (`inv_<ad>__node_<kimlik>`) de adını değiştirir; izleyici eski klasörün kendi içinden gelen olayı
-(`…/inv_…/inv_…`) Pisi'nin kendi yazması olarak tanımaz ve renderer'a dış değişiklik olarak gönderir. Uzantısız
-yol arama dizininde "belirsiz" sayıldığından dizin baştan kurulur. Sonuç doğrudur, yalnız gereksiz iştir: büyük
-projede yeniden adlandırmadan sonraki ilk arama dizin kurulana kadar bekler. 11-12-2026'da
-`scripts/electron-search-new-note-e2e.mjs` sırasında görüldü (macOS ve Windows'taki özyinelemeli izleyicide
-denenmedi). Çözüm önerisi: `handlePisiProjectWatchEvent` içinde değişen yolun üst klasörü yakın zamanda iç
-değişiklik olarak işaretlendiyse olayı da iç saymak.
 
 ## 6. Güncel doğrulama snapshot’ı
 
@@ -224,6 +162,13 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
   Electron'da kurar (11-12-2026),
 - eski §5h'nin arama maddesi: "Yeni not" ile oluşan, adı değişen, kaydedilen ya da silinen not dizin yeniden kurulmadan
   aramaya yansır (11-12-2026).
+- eski §5h'nin etiket dizini maddesi: etiket dizini notları ve günlükleri bir kez, partiler hâlinde okur ve saklar; yalnız
+  değişen dosyaları yeniden okur (12-12-2026),
+- eski §5f: mobilde biçimli span, başlık 4–5, alıntı, kod, HTML varlıkları ve kapalı maddeler düzenlenir; madde girintisi
+  değişir, web bağlantıları açılır, Sheet hücreleri salt okunur tablo olarak görünür (12-12-2026),
+- eski §5k: bir cihazın gördüğü gün, görevi öbür cihaz ilerletmiş olsa da açık kalır (cihaz içi kayıt, 12-12-2026),
+- eski §5q: İngilizce arayüzde Project Integrity bulguları İngilizce görünür (12-12-2026),
+- eski §5r: Linux'ta not yeniden adlandırılınca yan klasörün kendi olayı iç değişiklik sayılır (12-12-2026).
 
 Yeni bir kaynak-kod açığı doğrulandığında bu dosyaya ayrı başlık olarak
 eklenmelidir; tarihsel tamamlanmış maddeler yeniden “current issue” gibi

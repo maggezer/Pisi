@@ -1,5 +1,41 @@
 # PISI Güncelleme Takip Dosyası
 
+## 12-12-2026 — Masaüstü ve mobil: Etiket dizini hızlandı, Integrity bulguları İngilizce, gün devri iki cihazda doğru, mobil not editörü masaüstü biçimlerini düzenler
+
+- Düzeltme (`pisi-error.md` §5r): Linux'ta not yeniden adlandırılınca yan klasörün (`inv_…`) kendi içinden gelen izleyici olayı
+  dış değişiklik sayılıyor, arama dizini gereksiz yere baştan kuruluyordu. Olayın yolu ya da üst klasörü az önce iç değişiklik olarak
+  işaretlendiyse olay da iç sayılır (`main/functions/project-watcher-core.js` `isPisiInternalWatchEvent`).
+- Performans (`pisi-error.md` §5h'nin etiket dizini maddesi): etiket paneli her düzenlemeden sonra etkin haritanın notlarını ve bütün
+  günlükleri ana süreçten tek tek okuyordu (2.000 notlu projede ~12 sn). Artık okunan dosyanın etiket blokları saklanır
+  (`renderer/tags/pisi-tag-document-cache.mjs`), eksikler 100'lük partilerle `document.read-batch.v1` ile okunur ve yalnız değişen
+  dosya (Pisi'nin kendi yazması, dış değişiklik, proje ekleme) yeniden okunur; editörde açık belge her zaman canlı içerikten okunur.
+  Ana süreç iç yazma olayında günlük yollarını da gönderir (`diaryPaths`, `selectPisiWrittenDiaryPaths`). Ölçümde
+  `tagIndexReadUntilQuietMs` 12.743 ms'den 2.672 ms'ye indi (`docs/task-scale-timing.json`).
+- Düzeltme (`pisi-error.md` §5q): Project Integrity bulgularının iletileri ve onarım açıklamaları İngilizce arayüzde İngilizce görünür
+  (Ayarlar'daki rapor, proje ekleme penceresi, dışa aktarma paneli). Metinler locale dosyalarına `{value}` kalıplarıyla eklendi; ana
+  süreçteki Türkçe metin ve bulgu kimlikleri değişmedi.
+- Düzeltme (`pisi-error.md` §5k): iki cihazdan biri bir günü yazmadan görmüş, öbürü görevi ertesi gün ilerletmişse o gün günlükte açık
+  kalmıyordu. Cihaz son açık gününün kaydına o gün bitiş günü gelen takvimli tekrarları da yazar; gün devri bunlardan öbür cihazın o
+  günden ileri taşıdığını da o günün `missed`'ine ekler (o gün tamamlanan ya da yazılan görev eklenmez; `shared/task-model.mjs`
+  `rollPisiTaskForward` `seenDue`, `listPisiTasksDueOn`, `recordPisiTaskDaySeen`). Kayıt cihaz ayarıdır (masaüstünde ayar dosyası,
+  telefonda `pisi.mobile.taskActiveDay`); proje biçimi ve senkron protokolü değişmez, eski kayıt "hiçbir şey görülmedi" sayılır.
+- Mobil (`pisi-error.md` §5f): not editörü masaüstünün biçimli span'lerini (`pisi-inline-command-style`, yazarken biçim, yapıştırılan
+  stil) kalın, italik ve renkleriyle gösterir ve düzenler; span'in açılış etiketi dosyada karakter karakter kalır. Başlık 4–5, alıntı,
+  kod (Enter aynı blokta satır açar, boş son satırda Enter bloktan çıkar; yapıştırılan kod satırları ve girintileri korunur), HTML 4
+  varlıkları (`&eacute;` gibi; `shared/html-entities.mjs`) ve kapalı/gizli alt maddeler artık düzenlenir (`shared/note-blocks.mjs`).
+  Araç çubuğunda madde listesindeyken "Maddeyi dışarı al / içeri al" düğmeleri vardır; düzey masaüstünün yazdığı gibi
+  (`data-pisi-bullet-indent`, en çok 6) yazılır (`note-patch.mjs` `reindentOpenTag`). Web bağlantıları (http, https, mailto)
+  telefonun tarayıcısında açılır (`PisiFilesPlugin.openUrl`, `platform/file-opener.mjs`). Sheet bloğunun hücreleri salt okunur
+  tablo olarak görünür (`screens/notes/sheet-view.mjs`). İmleç yardımcıları `note-caret.mjs`'e ayrıldı.
+- Test: `tests/project-watcher-core.test.mjs` (yeniden adlandırma olayı), `tests/tag-document-cache.test.mjs` ve yeni Electron E2E
+  `scripts/electron-tags-cache-e2e.mjs` (`test:e2e`'de; ikinci yenilemede hiçbir dosya okunmaz, dış değişiklik yalnız o dosyayı
+  okutur), `scripts/electron-tasks-integrity-e2e.mjs` (dil İngilizceye geçince her bulgu ve onarım İngilizce, Türkçeye dönünce yine
+  Türkçe), `tests/shared-task-missed.test.mjs`, `tests/task-service.test.mjs`, `mobile/tests/task-rollover.test.mjs`,
+  `mobile/tests/data-tasks.test.mjs` ve S7 matrisinin yeni 25. senaryosu (bir cihazın gördüğü günü öbürü ilerletmişken o gün iki
+  tarafta da açık kalır). Mobil: `mobile/tests/note-formats.test.mjs`, `mobile/tests/data-blocks.test.mjs`, `mobile/e2e/notes.spec.mjs`
+  (gerçek Chromium'da span, kod, madde düzeyi ve web bağlantısı) ve kökte `tests/mobile-desktop-compat.test.mjs` (mobilin bu
+  biçimlerdeki yamaları masaüstü denetiminden yeni bulgu almaz, dokunulmayan blok bayt bayt kalır).
+
 ## 11-12-2026 — Masaüstü: Arama yeni notu buluyor; import sırasında çöken test dosyası artık geçmiş sayılmıyor
 
 - Düzeltme (`pisi-error.md` §5h'nin arama maddesi): "Yeni not" düğmesiyle oluşan not, arama dizini yeniden kurulana kadar

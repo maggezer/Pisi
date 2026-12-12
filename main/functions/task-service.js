@@ -10,9 +10,11 @@ import {
     getPisiLocalDay,
     isSamePisiTask,
     listPisiTaskRollovers,
+    listPisiTasksDueOn,
     normalizePisiTask,
     readPisiTask,
     reopenPisiTask,
+    recordPisiTaskDaySeen,
     stepPisiTaskActiveDay
 } from '../../shared/task-model.mjs';
 import { diffPisiTaskMembership, insertPisiTaskBlock, listPisiTaskBlocks, makePisiTaskBlockHtml, removePisiTaskBlock } from '../../shared/task-blocks.mjs';
@@ -646,7 +648,7 @@ function rolloverPisiTasksCommand(projectFolder, payload = {}) {
     const stored = pisiTaskActiveDayStore.read(projectFolder);
     const step = stepPisiTaskActiveDay(stored, today);
     const tasks = read.state.tasks.slice();
-    const changes = listPisiTaskRollovers(tasks, { today, activeDay: step.activeDay, now });
+    const changes = listPisiTaskRollovers(tasks, { today, activeDay: step.activeDay, seenDue: step.seenDue, now });
     const context = makePisiTaskCommandContext(payload);
     if (changes.length) {
         for (const change of changes) tasks[change.index] = change.after;
@@ -654,10 +656,11 @@ function rolloverPisiTasksCommand(projectFolder, payload = {}) {
         reachPisiTaskServicePoint('after-store-write');
         writePisiDiarySectionsForChanges(projectFolder, tasks, changes, context);
     }
-    // The day is a device setting outside the project: it is kept once the mutation is committed. A run
-    // that is rolled back keeps nothing and runs again with the same last day.
-    if (JSON.stringify(stored) !== JSON.stringify(step.state)) {
-        const keep = () => pisiTaskActiveDayStore.write(projectFolder, step.state);
+    // The day, and the tasks seen due on it (pisi-error.md §5k), are a device setting outside the project:
+    // kept once the mutation is committed. A run that is rolled back keeps nothing and runs again with the same last day.
+    const state = recordPisiTaskDaySeen(step.state, listPisiTasksDueOn(tasks, today));
+    if (JSON.stringify(stored) !== JSON.stringify(state)) {
+        const keep = () => pisiTaskActiveDayStore.write(projectFolder, state);
         const atomic = modules['main.atomicMutation'];
         if (atomic?.getActivePisiAtomicMutation?.()) atomic.onPisiAtomicMutationCommit(keep);
         else keep();
