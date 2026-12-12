@@ -1,4 +1,5 @@
 import { registerModule } from '../core/module-registry.mjs';
+import { createPisiTagDocumentCache, getPisiTagDiaryPath } from './pisi-tag-document-cache.mjs';
 
 // The Tags panel index: blocks with user tags in the active map, the open note
 // and the diaries. Tasks are not read from notes any more (docs/task-plan.md
@@ -59,6 +60,7 @@ function resetPisiTagsForProject() {
     if (PISI_USER_TAG_CACHE instanceof Set) {
         PISI_USER_TAG_CACHE.clear();
     }
+    pisiTagDocumentCache.clear();
 
     pisiTagsPanelState = {
         selectedTag: null,
@@ -148,6 +150,41 @@ async function getPisiTagsActiveMapNodes(mapPath) {
     return Array.isArray(result.nodes) ? result.nodes : [];
 }
 
+function getPisiTagNodeFallbackTitle(node) {
+    return node?.metadata?.title || node?.displayName || node?.fileName || node?.name || 'Node';
+}
+
+// Notes and diaries are read once and kept with their tag blocks; only the files a change names
+// are read again (pisi-error.md §5h). A note open in the editor is read from it, as before.
+const pisiTagDocumentCache = createPisiTagDocumentCache({
+    readBatch: async (filePaths) => {
+        const bulk = await window.pisiDomain?.query?.('document.read-batch.v1', { filePaths });
+        return bulk?.ok && Array.isArray(bulk.results) ? bulk.results : null;
+    },
+    readOne: async (item) => {
+        const doc = await window.pisiProject?.getPisiDocument?.(item.path);
+        if (doc?.ok || item.kind !== 'diary') return doc || { ok: false };
+        const diary = await window.pisiProject?.getOrCreateDiaryNode?.(window.currentProjectFolder, item.date);
+        if (!diary?.ok || !diary.fullPath) return { ok: false, error: diary?.error || `Günlük notu okunamadı: ${item.date}` };
+        return (await window.pisiProject?.getPisiDocument?.(diary.fullPath)) || { ok: false };
+    },
+    extract: ({ html, item, result }) => {
+        const node = item.node;
+        const title = result.metadata?.title || getPisiTagNodeFallbackTitle(node);
+        return extractPisiTagBlocksFromHtmlDetailed({ html, nodePath: item.path, nodeTitle: node.isDiaryNode ? `Günlük · ${title}` : title }).blocks.map(
+            (block) => ({ ...block, fileName: node.fileName || node.name || '', isDiaryNode: Boolean(node.isDiaryNode) })
+        );
+    },
+    caseless: window.pisiEnvironment?.platform === 'win32'
+});
+
+function isPisiTagNodeOpenInEditor(nodePath) {
+    return Boolean(
+        (activeCenterNode?.path && samePisiPathForTags(activeCenterNode.path, nodePath)) ||
+        (activeModalNode?.path && samePisiPathForTags(activeModalNode.path, nodePath))
+    );
+}
+
 async function collectPisiDiaryTagNodeItems(scanState = null) {
     const projectFolder = window.currentProjectFolder;
 
@@ -165,43 +202,47 @@ async function collectPisiDiaryTagNodeItems(scanState = null) {
         return [];
     }
 
-    const dates = Array.isArray(datesResult?.dates) ? datesResult.dates : [];
-    const nodes = [];
-
-    for (const date of dates) {
-        const result = await window.pisiProject?.getOrCreateDiaryNode?.(projectFolder, date);
-
-        if (!result?.ok || !result.fullPath) {
-            if (scanState) {
-                scanState.complete = false;
-                scanState.errors.push(result?.error || `Günlük notu okunamadı: ${date}`);
-            }
-            continue;
-        }
-
-        nodes.push({
-            name: result.name || result.fileName || `${date}.node`,
-            fileName: result.fileName || result.name || `${date}.node`,
-            fullPath: result.fullPath,
-            type: 'file',
-            isDirectory: false,
-            isFile: true,
-            displayName: result.displayName || result.metadata?.title || date,
-            metadata: result.metadata || null,
-            sidecarPath: result.sidecarPath || null,
-            isDiaryNode: true
-        });
-    }
-
-    return nodes;
+    // The diary path is the rule's (diary/YYYY-MM-DD.node); nothing is read here.
+    return (Array.isArray(datesResult?.dates) ? datesResult.dates : []).map((date) => ({
+        name: `${date}.node`,
+        fileName: `${date}.node`,
+        fullPath: getPisiTagDiaryPath(projectFolder, date),
+        type: 'file',
+        isDirectory: false,
+        isFile: true,
+        displayName: date,
+        metadata: null,
+        diaryDate: date,
+        isDiaryNode: true
+    }));
 }
+
+/** For measurements: files kept by the Tags panel and the read calls it made. */
+function getPisiTagDocumentCacheStats() {
+    return pisiTagDocumentCache.stats();
+}
+
+function bindPisiTagDocumentInvalidation() {
+    window.pisiProject?.onFileSystemChanged?.((payload = {}) => {
+        pisiTagDocumentCache.invalidate(Array.isArray(payload?.changedPaths) ? payload.changedPaths : []);
+    });
+    window.pisiProject?.onInternalFilesChanged?.((payload = {}) => {
+        pisiTagDocumentCache.invalidate([
+            ...(Array.isArray(payload?.diaryPaths) ? payload.diaryPaths : []),
+            ...(Array.isArray(payload?.changedPaths) ? payload.changedPaths : [])
+        ]);
+    });
+    document.addEventListener('pisi:project-merged', () => pisiTagDocumentCache.clear());
+}
+
+bindPisiTagDocumentInvalidation();
 
 async function extractPisiTagBlocksForNodeItem(node) {
     const nodePath = node?.fullPath;
 
     if (!nodePath) return [];
 
-    const fallbackTitle = node.metadata?.title || node.displayName || node.fileName || node.name || 'Node';
+    const fallbackTitle = getPisiTagNodeFallbackTitle(node);
 
     let html = '';
     let nodeTitle = fallbackTitle;
@@ -241,7 +282,6 @@ async function extractPisiTagBlocksForNodeItem(node) {
 }
 
 async function buildPisiTagBlockIndex() {
-    const results = [];
     const seenPaths = new Set();
 
     // Tags paneli aktif map'i ve günlük notları birlikte tarar.
@@ -268,16 +308,30 @@ async function buildPisiTagBlockIndex() {
               ]
             : [];
 
-    const allNodes = [...(Array.isArray(mapNodes) ? mapNodes : []), ...(Array.isArray(diaryNodes) ? diaryNodes : []), ...standaloneNode];
-
-    for (const node of allNodes) {
-        if (!node?.fullPath) continue;
-
+    const allNodes = [...(Array.isArray(mapNodes) ? mapNodes : []), ...diaryNodes, ...standaloneNode].filter((node) => {
+        if (!node?.fullPath) return false;
         const normalizedPath = normalizeClientPathForTags(node.fullPath);
-        if (seenPaths.has(normalizedPath)) continue;
+        if (seenPaths.has(normalizedPath)) return false;
         seenPaths.add(normalizedPath);
+        return true;
+    });
 
-        results.push(...(await extractPisiTagBlocksForNodeItem(node)));
+    // Files not open in an editor come from the cache (one batch read for those not kept yet).
+    const cacheItems = new Map();
+    for (const node of allNodes) {
+        if (isPisiTagNodeOpenInEditor(node.fullPath)) continue;
+        cacheItems.set(node, { path: node.fullPath, kind: node.isDiaryNode ? 'diary' : 'note', date: node.diaryDate, node });
+    }
+    const cached = await pisiTagDocumentCache.read(window.currentProjectFolder || '', [...cacheItems.values()]);
+    const cachedBlocks = new Map(cached.results.map(({ item, blocks }) => [item.node, blocks]));
+
+    const results = [];
+    for (const node of allNodes) {
+        if (cacheItems.has(node)) {
+            results.push(...(cachedBlocks.get(node) || []));
+        } else {
+            results.push(...(await extractPisiTagBlocksForNodeItem(node)));
+        }
     }
 
     return results;
@@ -402,6 +456,12 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return collectPisiDiaryTagNodeItems;
+        }
+    },
+    getPisiTagDocumentCacheStats: {
+        enumerable: true,
+        get() {
+            return getPisiTagDocumentCacheStats;
         }
     },
     extractPisiTagBlocksForNodeItem: {

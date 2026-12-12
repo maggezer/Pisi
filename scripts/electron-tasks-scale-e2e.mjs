@@ -169,8 +169,9 @@ try {
     report.panelFirstDrawMs = median(firstDraw);
 
     // After the open the app reads the project in the background (the search index; after a note
-    // opens, the tag index reads every note and diary: renderer/tags/pisi-tag-index.mjs). The counts
-    // below are for the task commands alone, so the measurement waits until no .node is read.
+    // opens, the tag index reads the active map's notes and the diaries once, in batches, and keeps
+    // them: renderer/tags/pisi-tag-document-cache.mjs). The counts below are for the task commands
+    // alone, so the measurement waits until no .node is read.
     report.backgroundReadUntilQuietMs = await waitForQuiet();
 
     // The note with 200 task blocks, after a note without task blocks: from the open call until the

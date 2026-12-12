@@ -57,6 +57,26 @@ export function selectPisiWrittenDocumentPaths(root, filePaths = [], { isExclude
 }
 
 /**
+ * The diaries among Pisi's own writes: `.node` files right in the project's `diary` folder.
+ * The search index leaves the managed diary folder out; the Tags panel's diary cache uses these
+ * to drop the diaries that changed (pisi-error.md §5h).
+ * @param {string} root
+ * @param {string[]} filePaths
+ * @returns {string[]}
+ */
+export function selectPisiWrittenDiaryPaths(root, filePaths = []) {
+    if (!root) return [];
+    const folder = path.join(path.resolve(String(root)), 'diary');
+    const output = new Set();
+    for (const value of Array.isArray(filePaths) ? filePaths : []) {
+        if (!value) continue;
+        const absolute = path.resolve(String(value));
+        if (/\.node$/i.test(absolute) && path.dirname(absolute) === folder) output.add(absolute);
+    }
+    return Array.from(output);
+}
+
+/**
  * Whether a watcher event comes from Pisi's own write. `checks` are path-security's records:
  * `isRecentFile(path)`, `hasRecentDirectory(directory)` and `hasRecentFileInside(directory)`.
  * A per-directory watcher (Linux) on a folder Pisi renamed (a note's side folder) reports the

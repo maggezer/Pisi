@@ -1,5 +1,5 @@
 {
-    "measuredAt": "2026-11-22T04:05:10.048Z",
+    "measuredAt": "2026-12-12T06:02:30.129Z",
     "platform": "linux-x64",
     "node": "v22.23.5",
     "cpus": 4,
@@ -12,25 +12,25 @@
         "tasksInStore": 5200,
         "diariesGenerated": 669
     },
-    "projectOpenMs": 1346,
-    "panelFirstDrawMs": 74,
-    "backgroundReadUntilQuietMs": 2836,
+    "projectOpenMs": 849,
+    "panelFirstDrawMs": 41,
+    "backgroundReadUntilQuietMs": 2250,
     "plainNoteOpen": {
         "blocks": 2,
-        "ms": 70,
-        "editorShownMs": 70,
-        "redrawAllBlocksMs": 1
+        "ms": 51,
+        "editorShownMs": 51,
+        "redrawAllBlocksMs": 0
     },
     "heavyNoteOpen": {
         "blocks": 203,
-        "ms": 513,
-        "editorShownMs": 513,
+        "ms": 482,
+        "editorShownMs": 482,
         "redrawAllBlocksMs": 20
     },
-    "tagIndexReadUntilQuietMs": 12743,
+    "tagIndexReadUntilQuietMs": 2672,
     "completeDueToday": {
         "ok": true,
-        "ms": 188,
+        "ms": 77,
         "writtenDiaries": [],
         "createdDiaries": [],
         "nodeReads": 0,
@@ -39,8 +39,8 @@
     },
     "completeClosedNote": {
         "ok": true,
-        "ms": 124,
-        "writtenDiaries": ["2026-11-22"],
+        "ms": 60,
+        "writtenDiaries": ["2026-12-12"],
         "createdDiaries": [],
         "nodeReads": 2,
         "nodeWrites": 2,
@@ -48,7 +48,7 @@
     },
     "completeOpenNote": {
         "ok": true,
-        "ms": 74,
+        "ms": 35,
         "writtenDiaries": [],
         "createdDiaries": [],
         "nodeReads": 0,
@@ -57,8 +57,8 @@
     },
     "completeDaily": {
         "ok": true,
-        "ms": 108,
-        "writtenDiaries": ["2026-11-23"],
+        "ms": 75,
+        "writtenDiaries": ["2026-12-13"],
         "createdDiaries": [],
         "nodeReads": 2,
         "nodeWrites": 2,
@@ -67,8 +67,8 @@
     "diariesCreatedByCompletions": 0,
     "completeMain": {
         "ok": true,
-        "readTasksJsonMs": 15,
-        "commandMs": 20
+        "readTasksJsonMs": 8,
+        "commandMs": 10
     },
     "tasksJson": {
         "bytes": 3825275,
@@ -78,5 +78,5 @@
         "bytesPerTask": 736
     },
     "diaries": 669,
-    "integrityMs": 4454
+    "integrityMs": 5613
 }
