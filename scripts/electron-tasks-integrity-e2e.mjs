@@ -247,6 +247,32 @@ try {
         actions
     );
 
+    // In English the findings and their repairs read in English; switching back gives the Turkish texts again (pisi-error.md §5q).
+    {
+        const texts = () =>
+            run(
+                `Array.from(${SECTION}.querySelectorAll('.pisi-integrity-issue-message, .pisi-integrity-repair-note > span:nth-child(2)')).map((element) => element.textContent)`
+            );
+        const turkish = await texts();
+        assert(turkish.length >= 2 * actions.length && turkish.some((text) => text.startsWith('Görevin yeri yok')), 'Turkish findings', turkish);
+        // A language change draws Settings again: the report is audited again in each language.
+        await run("window.pisiI18n.setLanguage('eng')");
+        await auditInSettings();
+        const english = await texts();
+        assert(english.length === turkish.length && english.every((text, index) => text !== turkish[index]), 'every finding and repair is translated', {
+            turkish,
+            english
+        });
+        assert(
+            english.every((text) => !/Görev|görev|Günlüğün|Bağımlı|bağla|kaldır/.test(text)),
+            'no Turkish words left in the English findings',
+            english
+        );
+        await run("window.pisiI18n.setLanguage('tr')");
+        await auditInSettings();
+        assert(json(await texts()) === json(turkish), 'Turkish findings again', await texts());
+    }
+
     // Dependencies: tasks.json only (GV5).
     {
         const { io } = await countNodeIo(app, async () => {
