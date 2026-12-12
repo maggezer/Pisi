@@ -199,7 +199,7 @@ test('a repeating task: the five steps of §3.2.3 (S2, S11, S18, S21)', (t) => {
     assert.deepEqual([stored.dueDate, stored.missed], ['2026-11-24', ['2026-11-23']]);
     assert.deepEqual(diaryIds(project, '2026-11-23'), [task.id], 'kendi gününde açık kalır');
     assert.deepEqual(diaryIds(project, '2026-11-24'), [task.id]);
-    assert.deepEqual(activeDays.get(project), { day: '2026-11-24', previous: '2026-11-23' });
+    assert.deepEqual(activeDays.get(project), { day: '2026-11-24', previous: '2026-11-23', due: [task.id], previousDue: [] });
 
     clock = new Date(2026, 10, 24, 20, 0);
     const late = taskService.completePisiTaskCommand(project, { taskId: task.id, day: '2026-11-23' });
@@ -282,7 +282,8 @@ test('the day rollover keeps the last open day outside the mutation, once it is 
 
     const result = atomicMutation.runPisiAtomicMutation(project, 'task.rollover.v1', () => taskService.rolloverPisiTasksCommand(project, {}));
     assert.equal(result.changed, true);
-    assert.deepEqual(writes, [{ state: { day: '2026-11-22', previous: '2026-11-21' }, inMutation: false }]);
+    // The task now due today is the day's seen task (pisi-error.md §5k).
+    assert.deepEqual(writes, [{ state: { day: '2026-11-22', previous: '2026-11-21', due: [daily.id], previousDue: [] }, inMutation: false }]);
 });
 
 test('a version 1 task without a place is completed and edited without a fake source (S4, GB4, GB5)', (t) => {

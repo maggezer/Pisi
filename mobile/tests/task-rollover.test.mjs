@@ -13,14 +13,17 @@ function memoryStorage() {
 function setup(start = new Date(2026, 10, 21, 9, 0)) {
     const clock = { now: new Date(start) };
     const calls = [];
+    const seen = [];
     const timers = [];
     let release = null;
     const tasks = {
         hold: false,
-        async rollover({ activeDay }) {
+        dueToday: [],
+        async rollover({ activeDay, seenDue }) {
             calls.push(activeDay);
+            seen.push(seenDue);
             if (tasks.hold) await new Promise((resolve) => (release = resolve));
-            return { ok: true, changed: false, tasks: [] };
+            return { ok: true, changed: false, tasks: [], dueToday: tasks.dueToday };
         }
     };
     const preferences = createPreferences(memoryStorage(), ['tr', 'eng']);
@@ -35,19 +38,29 @@ function setup(start = new Date(2026, 10, 21, 9, 0)) {
         },
         onNewDay: (day) => newDays.push(day)
     });
-    return { clock, calls, timers, tasks, preferences, rollover, newDays, release: () => release?.() };
+    return { clock, calls, seen, timers, tasks, preferences, rollover, newDays, release: () => release?.() };
 }
 
 describe('görev gün devri (telefon)', () => {
     it('son açık gün cihazda tutulur: ilk gün bilinmez, ertesi gün dün verilir, aynı gün aynı gün', async () => {
-        const { clock, calls, preferences, rollover } = setup();
+        const { clock, calls, seen, tasks, preferences, rollover } = setup();
+        tasks.dueToday = ['task_a'];
         await rollover.run();
-        expect(preferences.getTaskActiveDay()).toEqual({ day: '2026-11-21', previous: null });
+        expect(preferences.getTaskActiveDay()).toEqual({ day: '2026-11-21', previous: null, due: ['task_a'], previousDue: [] });
+        tasks.dueToday = ['task_b'];
+        await rollover.run();
+        expect(preferences.getTaskActiveDay().due).toEqual(['task_a', 'task_b']);
         clock.now = new Date(2026, 10, 24, 8, 0);
+        tasks.dueToday = [];
         await rollover.run();
         await rollover.run();
-        expect(calls).toEqual([null, '2026-11-21', '2026-11-21']);
-        expect(preferences.getTaskActiveDay()).toEqual({ day: '2026-11-24', previous: '2026-11-21' });
+        expect(calls).toEqual([null, null, '2026-11-21', '2026-11-21']);
+        // The tasks seen due on the last day go with it (pisi-error.md §5k).
+        expect(seen.slice(2)).toEqual([
+            ['task_a', 'task_b'],
+            ['task_a', 'task_b']
+        ]);
+        expect(preferences.getTaskActiveDay()).toEqual({ day: '2026-11-24', previous: '2026-11-21', due: [], previousDue: ['task_a', 'task_b'] });
     });
 
     it('çalışırken gelen istek bir kez daha çalıştırır; okunamayan görevlerde gün yazılmaz', async () => {
@@ -64,7 +77,7 @@ describe('görev gün devri (telefon)', () => {
         tasks.rollover = async () => null;
         preferences.setTaskActiveDay({ day: '2026-11-20', previous: null });
         await rollover.run();
-        expect(preferences.getTaskActiveDay()).toEqual({ day: '2026-11-20', previous: null });
+        expect(preferences.getTaskActiveDay()).toEqual({ day: '2026-11-20', previous: null, due: [], previousDue: [] });
     });
 
     it('gece yarısı zamanlayıcısı yeni günü bildirir ve devri çalıştırır; durdurulunca çalışmaz', async () => {

@@ -10,7 +10,8 @@
 // scenario then runs on that pair, in order; after each one, Project Integrity — the
 // desktop's in the app, the same audit in Node on the phone's copy — reports nothing new
 // (scenario 15). Scenarios 18–22 are the task model's (docs/task-plan.md G9), 24 the day
-// rollover of a late repeat (§3.2.3); 23 adds another project on the desktop
+// rollover of a late repeat (§3.2.3), 25 a day one device saw and the other moved on
+// (pisi-error.md §5k); 23 adds another project on the desktop
 // (docs/project-merge-plan.md PB4). The destructive
 // scenarios (revoke, rollback) come last.
 //
@@ -969,6 +970,67 @@ try {
         await assertSameProject('24');
     });
 
+    // 25. pisi-error.md §5k: the desktop had Pisi open yesterday and saw the repeat due then, not done. The phone, last
+    // open two days ago, brings it to today first and leaves yesterday alone. The desktop's rollover keeps its own record
+    // of the tasks it saw due (outside the project): yesterday still stays open on both sides, without a conflict.
+    await scenario(25, 'masaüstünün gördüğü dün, görevi telefon bugüne getirmiş olsa da açık kalır', async () => {
+        const id = 'task_matrix_s25_0001';
+        const [twoDaysAgo, yesterday] = [addDays(today, -2), addDays(today, -1)];
+        await desktop.evaluateMain(`(setPisiTaskServiceClock(() => new Date(${JSON.stringify(twoDaysAgo + 'T12:00:00')})), true)`);
+        let created;
+        try {
+            created = await desktopTask('task.create.v1', {
+                task: { id, title: 'Matris S25 yürüyüş', repeat: 'daily', dueDate: yesterday },
+                target: { diaryDate: twoDaysAgo }
+            });
+        } finally {
+            await desktop.evaluateMain('(setPisiTaskServiceClock(null), true)');
+        }
+        assert(created?.ok, '25: görev oluşturulur', created);
+        await desktop.syncOk('25');
+        // The phone's last open day was two days ago (its own record, preferences.mjs); put back after the scenario.
+        const phoneRecord = await phone.page.evaluate(() => localStorage.getItem('pisi.mobile.taskActiveDay'));
+        await phone.page.evaluate(
+            ([day, previous]) => localStorage.setItem('pisi.mobile.taskActiveDay', JSON.stringify({ day, previous, due: [], previousDue: [] })),
+            [today, twoDaysAgo]
+        );
+        await phone.syncNow('25: görev telefona');
+        const onPhone = await phone.until('25: telefonda bugüne geldi', async () => {
+            const task = await storedTask(phone, id);
+            return task?.dueDate === today ? task : null;
+        });
+        assert(!(onPhone.missed || []).includes(yesterday), '25: telefon dünü açık bırakmaz (dün açık değildi)', onPhone);
+        await exchange('25: telefonun devri');
+        assert((await storedTask(desktop, id))?.dueDate === today, '25: masaüstü telefonun devrini alır', await storedTask(desktop, id));
+        // The desktop's record: yesterday was its last open day and it saw the task due then.
+        await desktop.evaluateMain(
+            `(setPisiTaskActiveDayStore({ read: () => ({ day: ${JSON.stringify(yesterday)}, previous: null, due: [${JSON.stringify(id)}], previousDue: [] }), write: () => {} }), true)`
+        );
+        let rolled;
+        try {
+            rolled = await desktop.evaluate('window.rolloverPisiTasks()');
+        } finally {
+            await desktop.evaluateMain('(setPisiTaskActiveDayStore(null), true)');
+        }
+        assert(rolled?.ok && rolled.changed, '25: masaüstü dünü açık yazar', rolled);
+        await desktop.syncOk('25');
+        await exchange('25');
+        for (const [side, device] of [
+            ['masaüstünde', desktop],
+            ['telefonda', phone]
+        ]) {
+            const task = await storedTask(device, id);
+            assert(task?.dueDate === today && (task.missed || []).includes(yesterday), `25: ${side} dün açık kalır`, task);
+            assert((await sectionIds(device, yesterday))?.includes(id), `25: ${side} dünün bölümünde`, await sectionIds(device, yesterday));
+        }
+        assert(!(await conflictLog()).some((entry) => entry.recordId === id), '25: çakışma yok', await conflictLog());
+        await assertSameProject('25');
+        await phone.page.evaluate((record) => {
+            if (record === null) localStorage.removeItem('pisi.mobile.taskActiveDay');
+            else localStorage.setItem('pisi.mobile.taskActiveDay', record);
+        }, phoneRecord);
+    });
+
     // ── 23. Another project is added on the synced desktop: the phone gets all of it. ────
     // docs/project-merge-plan.md PB4: Settings → "Başka bir Pisi projesini bu projeye ekle" with
     // today's diary open in the editor; the merge is an ordinary local change (BV7): the space,
@@ -1256,7 +1318,7 @@ try {
 
     console.log(`[matris] geçti: ${passed.map((item) => `${item.number} (${Math.round(item.ms / 1000)} sn)`).join(', ')}`);
     console.log(`[matris] 15. her senaryodan sonra iki cihazda Project Integrity yeni bulgu vermedi (${passed.length} denetim)`);
-    if (!only.length) assert(passed.length === 23, 'Matristeki 23 senaryonun hepsi çalıştı', passed);
+    if (!only.length) assert(passed.length === 24, 'Matristeki 24 senaryonun hepsi çalıştı', passed);
     if (process.env.PISI_SYNC_MATRIX_REPORT) {
         await fs.mkdir(path.dirname(path.resolve(process.env.PISI_SYNC_MATRIX_REPORT)), { recursive: true });
         await fs.writeFile(

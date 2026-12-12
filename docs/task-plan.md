@@ -294,6 +294,9 @@ geçmiş görev, kuralın bugün ya da sonraki ilk tarihine gelir; `reminderAt` 
 yalnız şunlar `missed`'e yazılır: cihazın Pisi'yi en son açık tuttuğu gün (bugünden önceki son gün) ve, bu gün bilinmiyorsa, görevin o gün
 yazıldığı bitiş günü (`updatedAt`'in yerel günü). Tamamlanmış gün ve görev oluşturulmadan önceki gün yazılmaz. Son açık gün cihaz ayarıdır,
 projeye yazılmaz (masaüstünde `pisi-settings.json` `taskActiveDays`, telefonda `pisi.mobile.taskActiveDay`; `stepPisiTaskActiveDay`).
+12-12-2026'dan beri cihaz o gün bitiş günü gelen takvimli tekrarları da kaydeder (`due`, `listPisiTasksDueOn`, `recordPisiTaskDaySeen`;
+ertesi gün `previousDue`). Görevi öbür cihaz o günden ileri taşımışsa da o gün `missed`'e yazılır (`seenDue`); görev o gün tamamlandıysa ya da
+o gün değiştirildiyse (kullanıcı başka güne taşıdı) yazılmaz. Bu kaydı olmayan eski ayar hiçbir görevi görmemiş sayılır (`pisi-error.md` §5k).
 `after-completion` ve tekrarsız görev devredilmez. Değişen görevlerin günlük bölümleri GV5 ile yazılır, açık günlük editöre bırakılır (GV9).
 
 ### 3.3 Görevin yeri ve notlar

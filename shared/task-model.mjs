@@ -666,22 +666,41 @@ export const PISI_TASK_CALENDAR_REPEATS = new Set(['daily', 'weekdays', 'weekly'
  *   rollover (null when it is not known: then only the due day counts as seen);
  * - the due day counts as seen when the task was written on that day (another
  *   device rolled it to that day, or the task was changed then).
+ * - `seenDue` are the tasks this device saw due on `activeDay` (the device's
+ *   record, stepPisiTaskActiveDay): when another device already moved such a
+ *   task past that day, the day is still missed (pisi-error.md §5k), unless the
+ *   task was changed on that day itself (the user moved it then).
  * Days on which Pisi was not opened are not recorded, and no day before the
  * task was created is. A day already completed is not missed. The status and
  * every other field stay. A task that does not repeat, an `after-completion`
- * task and a task that is not late do not change.
+ * task and a task that is not late do not change (but for `seenDue`).
  * Returns `{ ok: true, changed, task }`.
  */
-export function rollPisiTaskForward(task, { today, activeDay = null, now }) {
+export function rollPisiTaskForward(task, { today, activeDay = null, seenDue = null, now }) {
     const current = readPisiTask(task);
     const day = normalizePisiTaskDay(today);
     if (!current || !day) return { ok: false, error: 'invalid-task' };
-    if (!PISI_TASK_CALENDAR_REPEATS.has(current.repeat) || !current.dueDate || current.dueDate >= day) return { ok: true, changed: false, task };
+    if (!PISI_TASK_CALENDAR_REPEATS.has(current.repeat) || !current.dueDate) return { ok: true, changed: false, task };
     const known = normalizePisiTaskDay(activeDay);
     const writtenOn = getPisiLocalDay(current.updatedAt);
     const createdOn = getPisiLocalDay(current.createdAt);
     const completed = new Set(current.completions.map((entry) => entry.dueDate).filter(Boolean));
     const missed = new Set(readMissedDays(current.missed));
+    // Seen due on the device's last day, then moved past it by another device (§5k).
+    const seenMovedOn =
+        known &&
+        known < day &&
+        current.dueDate > known &&
+        (seenDue instanceof Set ? seenDue.has(current.id) : Array.isArray(seenDue) && seenDue.includes(current.id)) &&
+        writtenOn !== known &&
+        !completed.has(known) &&
+        !missed.has(known) &&
+        (!createdOn || known >= createdOn);
+    if (current.dueDate >= day) {
+        if (!seenMovedOn) return { ok: true, changed: false, task };
+        return { ok: true, changed: true, task: { ...current, missed: [...missed, known].sort(), updatedAt: now.toISOString() } };
+    }
+    if (seenMovedOn) missed.add(known);
     let next = current.dueDate;
     for (let step = 0; next < day && step < MAX_REPEAT_STEPS; step += 1) {
         const seen = known ? next === known : next === current.dueDate;
@@ -702,29 +721,64 @@ export function rollPisiTaskForward(task, { today, activeDay = null, now }) {
  */
 export function listPisiTaskRollovers(tasks, options) {
     const changes = [];
+    const seenDue = Array.isArray(options?.seenDue) ? new Set(options.seenDue) : options?.seenDue;
     (Array.isArray(tasks) ? tasks : []).forEach((task, index) => {
-        const result = rollPisiTaskForward(task, options);
+        const result = rollPisiTaskForward(task, { ...options, seenDue });
         if (result.ok && result.changed) changes.push({ index, before: task, after: result.task });
     });
     return changes;
 }
 
+const PISI_TASK_SEEN_DUE_LIMIT = 5000;
+
+function readSeenTaskIds(value) {
+    return Array.isArray(value) ? [...new Set(value.filter((id) => typeof id === 'string' && id))].slice(0, PISI_TASK_SEEN_DUE_LIMIT) : [];
+}
+
 /**
  * The day the rollover counts as this device's last day with Pisi open, from
- * the device's own record `{ day, previous }` (kept outside the project).
- * Returns `{ activeDay, state }`: `activeDay` for rollPisiTaskForward and
- * `state`, the record to keep. On the first run of a day `day` becomes
- * `previous`; later runs that day use the same `previous`.
+ * the device's own record `{ day, previous, due, previousDue }` (kept outside
+ * the project; `due` are the tasks seen due on `day`, recordPisiTaskDaySeen).
+ * Returns `{ activeDay, seenDue, state }`: `activeDay` and `seenDue` (the tasks
+ * seen due on it) for rollPisiTaskForward and `state`, the record to keep. On
+ * the first run of a day `day` becomes `previous` (and `due` `previousDue`);
+ * later runs that day use the same `previous`. An older record without the
+ * lists counts as having seen no task.
  */
 export function stepPisiTaskActiveDay(stored, today) {
     const day = normalizePisiTaskDay(today);
     const last = normalizePisiTaskDay(stored?.day);
     if (last && last === day) {
-        const previous = normalizePisiTaskDay(stored?.previous);
-        return { activeDay: previous && previous < day ? previous : null, state: { day, previous: previous && previous < day ? previous : null } };
+        const storedPrevious = normalizePisiTaskDay(stored?.previous);
+        const previous = storedPrevious && storedPrevious < day ? storedPrevious : null;
+        const previousDue = previous ? readSeenTaskIds(stored?.previousDue) : [];
+        return { activeDay: previous, seenDue: previousDue, state: { day, previous, due: readSeenTaskIds(stored?.due), previousDue } };
     }
     const previous = last && day && last < day ? last : null;
-    return { activeDay: previous, state: { day, previous } };
+    const previousDue = previous ? readSeenTaskIds(stored?.due) : [];
+    return { activeDay: previous, seenDue: previousDue, state: { day, previous, due: [], previousDue } };
+}
+
+/**
+ * The tasks of `tasks` due on `day` that the rollover can miss later: calendar
+ * repeats not completed on that day (the `due` list of the device's record).
+ */
+export function listPisiTasksDueOn(tasks, day) {
+    const date = normalizePisiTaskDay(day);
+    if (!date) return [];
+    const ids = [];
+    for (const raw of Array.isArray(tasks) ? tasks : []) {
+        const task = readPisiTask(raw);
+        if (!task || task.dueDate !== date || !PISI_TASK_CALENDAR_REPEATS.has(task.repeat)) continue;
+        if (task.completions.some((entry) => entry.dueDate === date)) continue;
+        ids.push(task.id);
+    }
+    return ids;
+}
+
+/** The device's record `state` with `ids` (listPisiTasksDueOn of its day) added to the tasks seen due that day. */
+export function recordPisiTaskDaySeen(state, ids) {
+    return { ...state, due: readSeenTaskIds([...(Array.isArray(state?.due) ? state.due : []), ...(Array.isArray(ids) ? ids : [])]) };
 }
 
 function shiftReminderAt(reminderAt, days) {

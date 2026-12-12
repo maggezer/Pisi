@@ -67,7 +67,7 @@ export function createPreferences(storage, languages) {
         markReminderPermissionAsked() {
             write(REMINDER_ASKED_KEY, 'yes');
         },
-        /** `{ day, previous }` of the task day rollover (shared/task-model.mjs stepPisiTaskActiveDay), or null. */
+        /** `{ day, previous, due, previousDue }` of the task day rollover (shared/task-model.mjs stepPisiTaskActiveDay), or null. */
         getTaskActiveDay() {
             try {
                 const stored = JSON.parse(read(TASK_ACTIVE_DAY_KEY) ?? 'null');
@@ -77,7 +77,15 @@ export function createPreferences(storage, languages) {
             }
         },
         setTaskActiveDay(state) {
-            write(TASK_ACTIVE_DAY_KEY, JSON.stringify({ day: state?.day ?? null, previous: state?.previous ?? null }));
+            write(
+                TASK_ACTIVE_DAY_KEY,
+                JSON.stringify({
+                    day: state?.day ?? null,
+                    previous: state?.previous ?? null,
+                    due: Array.isArray(state?.due) ? state.due : [],
+                    previousDue: Array.isArray(state?.previousDue) ? state.previousDue : []
+                })
+            );
         }
     };
 }

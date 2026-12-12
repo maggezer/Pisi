@@ -159,12 +159,13 @@ export function createTaskController({ project = null, platform, snackbar, getT,
         /**
          * The day rollover (§3.2.3): late repeating tasks move on to today;
          * `activeDay` (the phone's last day with Pisi open) stays on its diary as
-         * an open row. The tasks are read again only when one moved.
+         * an open row, also for the tasks of `seenDue` another device moved on.
+         * The tasks are read again only when one moved.
          */
-        async rollover({ activeDay = null } = {}) {
+        async rollover({ activeDay = null, seenDue = [] } = {}) {
             if (!project || !canWrite()) return null;
             try {
-                const result = await project.tasks.rollover({ activeDay });
+                const result = await project.tasks.rollover({ activeDay, seenDue });
                 if (!destroyed && result?.changed) await reload();
                 return result;
             } catch (error) {
