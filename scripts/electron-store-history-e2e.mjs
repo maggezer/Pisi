@@ -231,7 +231,8 @@ try {
     // 4. Restore it.
     await cdp.evaluate(`document.querySelector('[data-pisi-history-id=${JSON.stringify(target.id)}] [data-pisi-store-history-action="restore"]').click()`);
     await waitUntil('confirmation', () => cdp.evaluate("Boolean(document.getElementById('pisi-confirm-ok'))"));
-    assert(await cdp.evaluate("document.activeElement?.id === 'pisi-confirm-cancel'"), 'Restore is destructive: focus starts on İptal');
+    // The dialog moves focus in the next task (pisiConfirm's setTimeout), so wait for it rather than read it once.
+    await waitUntil('Restore is destructive: focus starts on İptal', () => cdp.evaluate("document.activeElement?.id === 'pisi-confirm-cancel'"));
     await cdp.evaluate("document.getElementById('pisi-confirm-ok').click()");
     const [restored] = await waitUntil('task back in the store', () => storeTasks().then((list) => (list.length ? list : null)));
     assert(restored.id === task.id, 'The same task id comes back', { restored: restored.id, task: task.id });
