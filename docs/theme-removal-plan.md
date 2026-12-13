@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0 ve TK1 tamam.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -124,15 +124,17 @@ kullanıcıya görünen bir şey eksik kalmaz.
 
 ### 3.3 Görünüm parmak izi (TK2 ve TK3'ün güvencesi)
 
-- Yeni E2E: `scripts/electron-appearance-fingerprint-e2e.mjs`.
-    - Tezhip'in E2E'lerindeki yüzey listelerini kullanır: `electron-tezhip-windows-e2e.mjs` `WINDOWS`, `electron-tezhip-panels-e2e.mjs`
-      `SURFACES`, `electron-tezhip-sheet-e2e.mjs` `SURFACES`, ayrıca harita, editör, gün cetveli ve köşe.
-    - Her yüzeyde, gündüz ve gecede, seçilmiş öğelerin hesaplanmış stillerini (renk, zemin, kenar, yazı, boyut, konum) bir JSON'a yazar
-      ve ekran görüntüsü alır.
-- TK1 bittiğinde temel çıktı `docs/design/theme-fingerprint.json` olarak kaydedilir. TK2 ve her TK3 PR'ı bu dosyayla birebir aynı
-  sonucu vermelidir.
-- Bilerek yapılan bir görüntü değişikliği (örneğin artık gereksiz bir geçiş) dosyayı aynı PR'da yeniler ve açıklamada gerekçesiyle yazılır.
-- Ölçüm yardımcısı `scripts/e2e-tezhip-measure.mjs`'tir.
+TK2'de kuruldu. Ayrı bir E2E yerine Tezhip'in var olan E2E'leri ölçer, çünkü yüzeyleri onlar açar:
+
+- `PISI_APPEARANCE_FINGERPRINT=<klasör>` verilince `electron-appearance-e2e.mjs` (pencere ve harita, gündüz ve gece),
+  `electron-tezhip-windows-e2e.mjs` (`WINDOWS`, her pencere ve altındaki pencere), `electron-tezhip-panels-e2e.mjs` (`SURFACES`) ve
+  `electron-tezhip-sheet-e2e.mjs` (`SURFACES`) her yüzeyin kökü altındaki bütün öğelerin (ve `::before`/`::after`'ın) hesaplanmış
+  stillerini ve kutularını o klasöre birer JSON olarak yazar (`scripts/e2e-appearance-fingerprint.mjs`; özellik listesi
+  `FINGERPRINT_PROPERTIES`). Ölçümden önce sonlu CSS animasyonları ve geçişleri bitirilir.
+- İki ölçüm `node scripts/compare-appearance-fingerprint.mjs <önce> <sonra>` ile karşılaştırılır; fark varsa listelenir ve komut düşer.
+- Temel çıktı repoya yazılmaz: kutular yazı tiplerine ve günün tarihine bağlıdır. Her TK PR'ı aynı makinede, aynı gün, önce `main`'de
+  sonra kendi dalında ölçülür ve iki ölçüm birebir aynı olmalıdır. Aynı kodla iki ölçümün aynı çıktığı da önce denetlenir.
+- Bilerek yapılan bir görüntü değişikliği (örneğin artık gereksiz bir geçiş) PR açıklamasında farkıyla ve gerekçesiyle yazılır.
 
 ### TK4 · Belgeler
 

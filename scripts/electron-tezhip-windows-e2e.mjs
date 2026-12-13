@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { getPisiTodayIsoDate } from '../shared/task-model.mjs';
 import { assert, assertIntegrityClean, createPisiTasksE2E, sleep } from './e2e-tasks-app.mjs';
+import { createPisiAppearanceFingerprint } from './e2e-appearance-fingerprint.mjs';
 import { createPisiTezhipMeasure } from './e2e-tezhip-measure.mjs';
 import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 
@@ -27,6 +28,7 @@ let app = null;
 const run = (expression) => app.cdp.evaluate(expression);
 const json = (value) => JSON.stringify(value);
 const measure = createPisiTezhipMeasure(run);
+const fingerprint = createPisiAppearanceFingerprint(run, 'tezhip-windows');
 
 const closeAll = `(() => {
     for (const name of ['closePisiCommandCenter', 'closePisiBasesDialog', 'closePisiGlobalSearch', 'closePisiCommandPalette', 'closePisiQuickAddModal', 'closePisiTaskDetail', 'closePisiPortabilityDialog', 'closePisiProjectMergeDialog', 'closePisiSyncPairingDialog']) {
@@ -137,10 +139,13 @@ try {
 
     for (const appearance of ['tezhip', 'tezhip-night']) {
         await choose(appearance);
+        await run(closeAll);
+        await fingerprint.capture('window under ' + appearance);
         for (const window of WINDOWS) {
             await openWindow(window);
             const state = await measure(window.root, window.title);
             const where = window.name + ' under ' + appearance;
+            await fingerprint.capture(where, window.root);
             assert(state, where + ' is open');
             assert(state.border === 'double', where + ' has the gold double rule along its top', state.border);
             if (window.title) assert(/EB Garamond/.test(state.titleFont), where + ' has a Garamond title', state.titleFont);
@@ -186,6 +191,7 @@ try {
     await run(closeAll);
 
     await assertIntegrityClean(app, 'Tezhip windows');
+    await fingerprint.save();
     console.log('Tezhip windows E2E passed: ' + WINDOWS.length + ' windows under Tezhip and Tezhip gece.');
 } finally {
     await pisi.stop();

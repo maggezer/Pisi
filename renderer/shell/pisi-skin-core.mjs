@@ -8,8 +8,6 @@
  * nothing stored, or anything unknown, is Tezhip (R3).
  */
 
-export const PISI_SKINS = Object.freeze(['tezhip']);
-
 /** The skin every appearance carries. */
 export const PISI_SKIN = 'tezhip';
 
@@ -21,14 +19,6 @@ export const PISI_APPEARANCES = Object.freeze([
 
 // Ids of the removed appearances, for an id stored or passed by older code.
 const PISI_REMOVED_APPEARANCES = Object.freeze({ light: 'tezhip', dark: 'tezhip-night' });
-
-/** A stored skin, or '' for none (anything unknown is none). */
-export function normalizePisiSkin(value) {
-    const skin = String(value || '')
-        .trim()
-        .toLowerCase();
-    return PISI_SKINS.includes(skin) ? skin : '';
-}
 
 /** A stored theme: `dark` or `light`; nothing stored, or anything unknown, is the default's (light). */
 export function normalizePisiThemeValue(value) {
