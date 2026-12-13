@@ -5,10 +5,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const vm = require('node:vm');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const mapSource = fs.readFileSync(path.join(root, 'main/functions/map-store.js'), 'utf8');
-const css = fs.readFileSync(path.join(root, 'styles/10-shell-map-panels.css'), 'utf8');
+const css = readGlobalCss();
 
 test('map node önizlemesi non-breaking space değerlerini normal boşluğa çevirir', () => {
     const functionSource = mapSource.match(/function stripPreviewText\(value = ''\) \{[\s\S]*?\n\}/)?.[0];

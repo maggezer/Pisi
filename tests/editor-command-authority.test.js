@@ -132,7 +132,7 @@ test('legacy slash popup and legacy slash tag parser are deleted from production
     const blocks = read('renderer/editor/pisi-block-editor.mjs');
     const tags = read('renderer/tags/pisi-tag-editor.mjs');
     const routing = read('renderer/editor/pisi-editor-command-routing.mjs');
-    const platformStyles = read('styles/58-workspaces-platform.css');
+    const platformStyles = readGlobalCss();
     const interactionStyles = readGlobalCss();
 
     assert.doesNotMatch(blocks, /ensurePisiSlashMenu|renderPisiSlashMenu|openPisiSlashMenu|isPisiSlashMenuOpen/);

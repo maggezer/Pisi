@@ -7,6 +7,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const { pathToFileURL } = require('node:url');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -194,8 +195,8 @@ test('map node fontu ve boyutları Preferences ayarlarından uygulanır', () => 
 test('node kartı tipografi seçicisi okunaklı varsayılan sunar', () => {
     const customizations = read('renderer/shell/pisi-customizations.mjs');
     const variables = read('styles/40-editor.css');
-    const mapCss = read('styles/10-shell-map-panels.css');
-    const preferencesCss = read('styles/58-workspaces-platform.css');
+    const mapCss = readGlobalCss();
+    const preferencesCss = readGlobalCss();
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
     const eng = JSON.parse(read('locales/lang-eng.json')).strings;
 

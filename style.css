@@ -1,7 +1,13 @@
 @import url('./styles/00-foundation.css') layer(pisi);
-@import url('./styles/10-shell-map-panels.css') layer(pisi);
+@import url('./styles/10-shell-map.css') layer(pisi);
+@import url('./styles/30-shell-panels.css') layer(pisi);
 @import url('./styles/40-editor.css') layer(pisi);
 @import url('./styles/50-productivity.css') layer(pisi);
-@import url('./styles/58-workspaces-platform.css') layer(pisi);
-@import url('./styles/65-shared-ui.css') layer(pisi);
+@import url('./styles/55-workspaces.css') layer(pisi);
+@import url('./styles/56-windows.css') layer(pisi);
+@import url('./styles/59-platform.css') layer(pisi);
+@import url('./styles/61-system.css') layer(pisi);
+@import url('./styles/65-toolbar.css') layer(pisi);
+@import url('./styles/70-components.css') layer(pisi);
+@import url('./styles/75-shared-ui.css') layer(pisi);
 @import url('./styles/90-themes.css') layer(pisi);

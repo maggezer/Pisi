@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -44,7 +45,7 @@ test('Rollup yalnız ana toolbardan node bloğu olarak eklenir ve property menü
     const structured = readStructuredViews();
     const propertiesUi = read('renderer/data/pisi-node-properties-ui.mjs');
     const rollupBlocks = read('renderer/data/pisi-rollup-blocks.mjs');
-    const styles = read('styles/58-workspaces-platform.css');
+    const styles = readGlobalCss();
 
     assert.doesNotMatch(propertiesUi, /pisi:property-rollup-request|addPisiToolbarRollup/);
     assert.match(rollupBlocks, /pisi:rollup-block-request/);

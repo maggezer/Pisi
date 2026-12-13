@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -33,7 +34,7 @@ test('altı ana sağ panel sekmesi yalnız özel ikonlarla gösterilir', () => {
 test('blok grafiği sağ panelden ve Workspace Centerdan tamamen kaldırılmıştır', () => {
     const bootstrap = read('renderer/bootstrap.mjs');
     const manifest = read('renderer/module-manifest.json');
-    const css = read('styles/10-shell-map-panels.css');
+    const css = readGlobalCss();
 
     assert.doesNotMatch(bootstrap, /pisi-block-graph/);
     assert.doesNotMatch(manifest, /search\.blockGraph|pisi-block-graph/);
@@ -43,7 +44,7 @@ test('blok grafiği sağ panelden ve Workspace Centerdan tamamen kaldırılmış
 });
 
 test('sağ panel sekmeleri kare, sıralı ve ortalanmıştır', () => {
-    const css = read('styles/10-shell-map-panels.css');
+    const css = readGlobalCss();
 
     assert.match(css, /#right-panel-tabs \{[\s\S]*justify-content: center/);
     assert.match(css, /\.right-panel-tab \{[\s\S]*width: 32px;[\s\S]*height: 32px/);

@@ -416,6 +416,9 @@ const selectorOwners = new Map();
 for (const file of walk('styles', '.css')) {
     const css = read(file);
     if (/!important\b/.test(css)) errors.push('!important remains in ' + file);
+    // A global bundle is split along its sections before it grows past this (styles/README.md).
+    const cssLines = css.split(/\r?\n/).length;
+    if (cssLines > 2000) errors.push('Global CSS bundle too large (' + cssLines + '): ' + file);
     for (const selector of scanRootSelectors(css)) {
         if (selectorOwners.has(selector)) {
             errors.push('Duplicate CSS selector ' + selector + ': ' + selectorOwners.get(selector) + ' / ' + file);

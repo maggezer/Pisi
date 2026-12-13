@@ -30,7 +30,7 @@ test('Customize yalnız görünür bir map varken etkinleşir ve en sağdadır',
     const customizations = read('renderer/shell/pisi-customizations.mjs');
     const windowSource = read('renderer/shell/pisi-window.mjs');
     const tabs = read('renderer/shell/pisi-tabs.mjs');
-    const css = read('styles/10-shell-map-panels.css');
+    const css = readGlobalCss();
 
     assert.match(html, /data-right-tab="customizations"[\s\S]*aria-disabled="true"[\s\S]*disabled/);
     assert.match(customizations, /window\.activeMapPath/);
@@ -49,7 +49,7 @@ test('node kartı renkleri map kaydında tutulur ve global varsayılanı ezer', 
     const references = read('main/functions/structured-nodes.js');
     const workspace = read('renderer/map/pisi-map-workspace.mjs');
     const customizations = read('renderer/shell/pisi-customizations.mjs');
-    const mapCss = read('styles/10-shell-map-panels.css');
+    const mapCss = readGlobalCss();
     const editorCss = read('styles/40-editor.css');
 
     assert.match(filesystem, /normalizePisiMapNodeCustomization/);

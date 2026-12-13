@@ -10,11 +10,17 @@ const stylesDir = path.join(repoRoot, 'styles');
 
 const expectedImports = [
     './styles/00-foundation.css',
-    './styles/10-shell-map-panels.css',
+    './styles/10-shell-map.css',
+    './styles/30-shell-panels.css',
     './styles/40-editor.css',
     './styles/50-productivity.css',
-    './styles/58-workspaces-platform.css',
-    './styles/65-shared-ui.css',
+    './styles/55-workspaces.css',
+    './styles/56-windows.css',
+    './styles/59-platform.css',
+    './styles/61-system.css',
+    './styles/65-toolbar.css',
+    './styles/70-components.css',
+    './styles/75-shared-ui.css',
     './styles/90-themes.css'
 ];
 

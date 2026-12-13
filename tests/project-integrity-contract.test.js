@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -22,7 +23,7 @@ const main = read('main.mjs');
 const preload = read('preload.js');
 const renderer = read('renderer/portability/pisi-project-integrity.mjs');
 const bootstrap = read('renderer/bootstrap.mjs');
-const css = read('styles/58-workspaces-platform.css');
+const css = readGlobalCss();
 const auditSources = [service, shared, documents, authorities, tasks, recovery].join('\n');
 
 test('Project Integrity exclusively owns the public audit binding', () => {
