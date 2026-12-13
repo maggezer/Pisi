@@ -1,5 +1,16 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: arayüzde girişi olmayan blok çoğaltma, silme ve blok bağlantısı kopyalama kaldırıldı
+
+- **Değişiklik:** `pisi-block-editor.mjs`'teki `duplicatePisiBlock`, `deletePisiBlock` ve `copyPisiBlockReference` kaldırıldı
+  (`docs/cleanup-functions.md` §1, kullanıcı kararı). Üçünün de arayüzde girişi yoktu (blok menüsü ya da kısayol yok); yalnız testler
+  ve iki E2E çağırıyordu. Yalnız çoğaltmanın koyduğu `data-pisi-task-copy-of` işaretini işleyen dal da `pisi-task-clipboard.mjs`'ten
+  çıktı. Kopyala, kes ve yapıştırın görev kuralları değişmedi.
+- **Test:** `tests/block-duplication-integrity.test.js` (yalnız çoğaltmayı sınıyordu) ve `editor-word-behavior.test.js`'in bu
+  fonksiyonları kaynaktan okuyan satırları kalktı. `electron-tasks-editor-e2e.mjs`'ten çoğaltma adımı,
+  `electron-editor-history-e2e.mjs`'ten `deletePisiBlock` adımı çıktı; geçmiş E2E'si öteki adımlarla geri al / yinele'yi sınamaya devam
+  eder.
+
 ## 13-12-2026 — Masaüstü: `90-themes.css` yalnız gündüz/gece değişkenlerini tutar
 
 - **Değişiklik (görüntü değişmez, TV10):** `90-themes.css`'teki 236 yüzey kuralı (Tercihler sayfası, pencere çerçevesi, onay ve

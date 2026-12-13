@@ -54,7 +54,8 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
   `task_source_…` kimliği (`shared/ids.mjs`), NaN döndüren eski formül sarmalayıcıları (`formula.test.js` `*Result` sürümlerine çevrilir).
 - **Üretimde kullan (3):** `isPisiTaskShortcutMarker`, `PISI_SYNC_PROTOCOL_VERSION`, `PISI_SYNC_DEFAULT_MAX_BLOB_BYTES`. Aynı kural
   başka yerde elle tekrarlanıyor; tekrar bu tanımla değiştirilir.
-- **Karar (3):** `duplicatePisiBlock`, `deletePisiBlock`, `copyPisiBlockReference`. Arayüzde girişi yok, yalnız testler çağırıyor.
+- **Silindi (3):** `duplicatePisiBlock`, `deletePisiBlock`, `copyPisiBlockReference`. Arayüzde girişleri yoktu; kullanıcı kararıyla
+  testleri ve E2E adımlarıyla birlikte kaldırıldı (13-12-2026).
 - **İncele (2):** `stripPisiTaskBlocks` ve onun kullandığı `isDiarySection`, `makePisiSyncConflictContent` ile karşılaştırılır.
 - **Kalsın (27):** test ya da E2E kancaları, sürüm aracı, test sürücüleri ve verisi. **Sadeleştir (1):** okunmayan `installedBridge` değişkeni.
 

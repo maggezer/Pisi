@@ -54,8 +54,7 @@ application metadata are not imported from external HTML.
   its id when it was cut in this project (the note save brings the task back,
   in its new place: a move); otherwise it is a copy with a new id and the copied
   fields (open, without its completed days). Pasting into another project always
-  copies. A block whose task exists nowhere is not pasted. Duplicating a block
-  copies its tasks. In a diary pasted tasks become tasks of that day's diary and
+  copies. A block whose task exists nowhere is not pasted. In a diary pasted tasks become tasks of that day's diary and
   show in its task section, not as blocks.
 - `- [ ]` and `- [x]` lines (plain text, Markdown, the Markdown source view)
   become new tasks; `[x]` is completed. A task line of the Markdown source that
