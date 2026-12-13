@@ -650,6 +650,326 @@ function unthemeOne(model, knowledge, rule, selector, declaration, folds) {
     return true;
 }
 
+const LIGHT_GATE = /^html\[data-pisi-theme=(['"]?)light\1\]/;
+export const PISI_SKIN_GATE = "html[data-pisi-skin='tezhip']";
+
+// Pseudo-classes that follow the user or the element's state: a selector is matched without them, and they are kept as the
+// states the rule needs. A :not() that names one is dropped whole (it may or may not hold).
+const STATE_PSEUDOS = new Set([
+    ':hover',
+    ':focus',
+    ':focus-visible',
+    ':focus-within',
+    ':active',
+    ':visited',
+    ':link',
+    ':any-link',
+    ':checked',
+    ':indeterminate',
+    ':disabled',
+    ':enabled',
+    ':read-only',
+    ':read-write',
+    ':placeholder-shown',
+    ':invalid',
+    ':valid',
+    ':required',
+    ':optional',
+    ':target',
+    ':open',
+    ':popover-open',
+    ':user-invalid',
+    ':user-valid',
+    ':autofill',
+    ':-webkit-autofill',
+    ':empty'
+]);
+
+/**
+ * A selector as the DOM matcher reads it: `text` without state pseudo-classes and pseudo-elements, `states` (sorted) and
+ * `pseudoElement`. `:empty` counts as a state: the text in an element changes as the user writes.
+ */
+export function stripPisiSelectorStates(text) {
+    let result = { text: String(text), states: [], pseudoElement: '' };
+    selectorParser((list) => {
+        list.each((selector) => {
+            const states = new Set();
+            let pseudoElement = '';
+            const compounds = [['']];
+            for (const node of selector.nodes) {
+                if (node.type === 'comment') continue;
+                if (node.type === 'combinator') {
+                    compounds.push([node.value.trim() ? ` ${node.value.trim()} ` : ' ']);
+                    continue;
+                }
+                const piece = node.toString().trim();
+                if (node.type === 'pseudo') {
+                    const name = node.value.toLowerCase();
+                    if (isPseudoElement(node)) {
+                        pseudoElement += piece;
+                        continue;
+                    }
+                    const inner = (piece.match(/:[\w-]+/g) || []).slice(1).map((value) => value.toLowerCase());
+                    if (STATE_PSEUDOS.has(name) || ([':not', ':is', ':where'].includes(name) && inner.some((value) => STATE_PSEUDOS.has(value)))) {
+                        states.add(STATE_PSEUDOS.has(name) ? name : piece);
+                        continue;
+                    }
+                }
+                compounds[compounds.length - 1].push(piece);
+            }
+            // A compound left empty by the removal matches any element.
+            const out = compounds.map(([glue, ...parts]) => glue + (parts.length ? parts.join('') : '*')).join('');
+            result = { text: out, states: [...states].sort(), pseudoElement };
+        });
+    }).processSync(String(text));
+    return result;
+}
+
+/**
+ * TK3 step 2 in place. A light rule `html[data-pisi-theme='light'] X` becomes `html[data-pisi-skin='tezhip'] X`: the same
+ * specificity at the same place, and the skin is always on, so the day is unchanged by construction. The rule now also applies
+ * at night, where each declaration must give what the night showed before, on every element the rule matches.
+ *
+ * `dom` answers that from real markup (the surfaces the appearance fingerprint recorded, set to night): `dom.match(text)` is
+ * the Set of element ids a state-free selector matches at night (null when the selector cannot be matched: it then matches
+ * everything), `dom.label(id)` names an element. For every element the regated rule matches, the night rules below it that
+ * match the element are read: the highest one that applies whenever the light rule does (its states and @media within the
+ * light rule's) and every one above that must all write the same value, which becomes the night value; with none, the night
+ * value is none (the guaranteed-invalid `initial`: the declaration then computes as `unset`, as if absent; not for custom
+ * properties, which would not inherit). All elements must agree. A rule no recorded element matches stays ('not seen').
+ * `facts` ([{ light, rival, why }], selector texts) dismisses a rival after a review by hand.
+ * Each selector of a light rule is planned on its own (a rule may split). Returns { rules: [{ rule, selectors: [{ selector,
+ * moved: [{ declaration, day, night }], kept: [declaration] }] }], kept: [{ rule, selector, declaration, reason }] }; `night`
+ * is null for none.
+ * @param {any} model
+ * @param {{ target?: (file: string) => boolean, dom: { match: (text: string) => Set<any> | null, label: (id: any) => string }, facts?: Array<{ light: string, rival: string, why: string }> }} options
+ */
+export function planPisiThemeRegate(model, { target = () => true, dom, facts = [] }) {
+    const locals = localVariables(model);
+    const apart = new Set(facts.map((fact) => `${fact.light}\u0000${fact.rival}`));
+    const stripped = new Map();
+    const strip = (text) => {
+        if (!stripped.has(text)) stripped.set(text, stripPisiSelectorStates(text));
+        return stripped.get(text);
+    };
+    const matched = new Map();
+    const matchOf = (text) => {
+        if (!matched.has(text)) matched.set(text, dom.match(text));
+        return matched.get(text);
+    };
+    const context = { model, locals, apart, strip, matchOf, dom };
+    const out = [];
+    const kept = [];
+    for (const rule of model.rules) {
+        if (!target(rule.file) || !rule.layered) continue;
+        if (!rule.selectors.length || !rule.selectors.every((selector) => selector.norm.theme === 'light' && !selector.norm.root && !selector.norm.opaque))
+            continue;
+        if (!rule.selectors.every((selector) => LIGHT_GATE.test(selector.text))) {
+            for (const declaration of rule.declarations) kept.push({ rule, selector: rule.selectors[0], declaration, reason: 'not an html light gate' });
+            continue;
+        }
+        const selectors = rule.selectors.map((selector) => {
+            const moved = [];
+            const still = [];
+            for (const declaration of rule.declarations) {
+                const result = regateDeclaration(context, rule, selector, declaration);
+                if (result.reason) still.push({ declaration, reason: result.reason });
+                else moved.push({ declaration, day: declaration.decl.value, night: result.night });
+            }
+            // Two declarations of one longhand in the rule keep their order only if they move together.
+            for (const item of [...moved]) {
+                const overlaps = still.some((other) => other.declaration.longhands.some((longhand) => item.declaration.longhands.includes(longhand)));
+                if (!overlaps) continue;
+                moved.splice(moved.indexOf(item), 1);
+                still.push({ declaration: item.declaration, reason: 'overlaps a declaration that stays' });
+            }
+            for (const item of still) kept.push({ rule, selector, declaration: item.declaration, reason: item.reason });
+            return { selector, moved, kept: still.map((item) => item.declaration) };
+        });
+        if (selectors.some((item) => item.moved.length)) out.push({ rule, selectors });
+    }
+    return { rules: out, kept };
+}
+
+/** The selector `text` would have after the regate. */
+export function makePisiSkinGatedSelector(text) {
+    return String(text).replace(LIGHT_GATE, PISI_SKIN_GATE);
+}
+
+function regateDeclaration(context, rule, selector, declaration) {
+    if (declaration.important) return { reason: 'important' };
+    const found = nightValue(context, rule, selector, declaration);
+    if (found.reason) return found;
+    const night = found.night;
+    const day = declaration.decl.value;
+    if (night === null && declaration.property.startsWith('--')) return { reason: 'custom property unset at night' };
+    if (night !== null && normalizeValue(night) === normalizeValue(day)) return { night };
+    for (const value of [day, night]) {
+        if (value === null) continue;
+        if (CSS_WIDE.test(value.trim())) return { reason: 'CSS-wide keyword' };
+        const local = varNames(value).find((name) => context.locals.has(name));
+        if (local) return { reason: `reads a local variable (${local})` };
+    }
+    return { night };
+}
+
+// The night value of `declaration` on every element `selector` matches, read from the night rules below the light rule.
+function nightValue(context, rule, selector, declaration) {
+    const { model, apart, strip, matchOf, dom } = context;
+    const own = strip(makePisiSkinGatedSelector(selector.text));
+    const elements = matchOf(own.text);
+    if (!elements) return { reason: 'selector not matchable' };
+    if (!elements.size) return { reason: 'not seen' };
+    const perLonghand = [];
+    for (const longhand of declaration.longhands) {
+        const candidates = [];
+        for (const other of model.rules) {
+            if (other === rule || !other.layered) continue;
+            const otherDeclaration = lastDeclaring(other, longhand);
+            if (!otherDeclaration) continue;
+            for (const otherSelector of other.selectors) {
+                if (otherSelector.norm.theme === null) continue;
+                if (precedence(other, otherSelector, rule, selector) >= 0) continue;
+                if (apart.has(`${selector.text}\u0000${otherSelector.text}`)) continue;
+                const shape = strip(otherSelector.text);
+                if (shape.pseudoElement !== own.pseudoElement) continue;
+                candidates.push({ rule: other, selector: otherSelector, declaration: otherDeclaration, shape, matches: matchOf(shape.text) });
+            }
+        }
+        let found;
+        for (const element of elements) {
+            const here = candidates.filter((candidate) => !candidate.matches || candidate.matches.has(element));
+            const always = here.filter(
+                (candidate) =>
+                    candidate.shape.states.every((state) => own.states.includes(state)) &&
+                    (!candidate.rule.conditions || candidate.rule.conditions === rule.conditions)
+            );
+            let top = null;
+            for (const candidate of always) if (!top || precedence(candidate.rule, candidate.selector, top.rule, top.selector) > 0) top = candidate;
+            const relevant = top
+                ? here.filter((candidate) => candidate === top || precedence(candidate.rule, candidate.selector, top.rule, top.selector) > 0)
+                : here;
+            let value = null;
+            if (relevant.length) {
+                if (!top) return { reason: `night only sometimes set on ${dom.label(element)} by ${describe(relevant[0])}${more(relevant)}` };
+                // Written as the light declaration is, a value compares whole; otherwise its longhand is read out of it.
+                const read = (item) =>
+                    item.property === declaration.property ? item.decl.value : getPisiLonghandValue(item.property, item.decl.value, longhand);
+                value = { declaration: top.declaration, text: read(top.declaration) };
+                if (value.text === null) return { reason: `night ${longhand} unreadable in ${top.declaration.property} by ${describe(top)}` };
+                const odd = relevant.find((candidate) => normalizeValue(read(candidate.declaration) ?? '\u0000') !== normalizeValue(value.text));
+                if (odd) return { reason: `night rival ${describe(odd)} over ${describe(top)} on ${dom.label(element)}` };
+            }
+            if (found === undefined) found = value;
+            else if ((found === null) !== (value === null) || (value && normalizeValue(found.text) !== normalizeValue(value.text)))
+                return { reason: `night differs between elements (${found?.text ?? 'none'} / ${value?.text ?? 'none'} on ${dom.label(element)})` };
+        }
+        // Variants the recorded markup never showed (`.x.active` for `.x`, `.open .x`): a night rule naming the light rule's
+        // subject that wrote another value would win on them before and lose after. They are left to a review by hand.
+        const subject = subjectNames(own.text);
+        for (const candidate of candidates) {
+            if (candidate.selector.norm.theme === 'light' || (candidate.matches && [...elements].some((element) => candidate.matches.has(element)))) continue;
+            if (!subjectNames(candidate.shape.text).some((name) => subject.includes(name))) continue;
+            const text =
+                candidate.declaration.property === declaration.property
+                    ? candidate.declaration.decl.value
+                    : getPisiLonghandValue(candidate.declaration.property, candidate.declaration.decl.value, longhand);
+            if (found && text !== null && normalizeValue(text) === normalizeValue(found.text)) continue;
+            return { reason: `unseen variant ${describe(candidate)}` };
+        }
+        perLonghand.push(found ?? null);
+    }
+    if (perLonghand.every((value) => value === null)) return { night: null };
+    if (perLonghand.some((value) => value === null)) return { reason: `night sets only part of ${declaration.property}` };
+    // The same declaration (as written) gives every longhand: its text is the night value.
+    const first = perLonghand[0].declaration;
+    if (
+        perLonghand.every(
+            (value) => value.declaration.property === declaration.property && normalizeValue(value.declaration.decl.value) === normalizeValue(first.decl.value)
+        )
+    )
+        return { night: first.decl.value };
+    const texts = new Set(perLonghand.map((value) => normalizeValue(value.text)));
+    if (texts.size === 1 && (declaration.longhands.length === 1 || UNIFORM_SHORTHANDS.has(declaration.property))) return { night: perLonghand[0].text };
+    return { reason: `night ${declaration.property} not one value` };
+}
+
+// The class and id names of a selector's subject compound.
+function subjectNames(text) {
+    const last =
+        String(text)
+            .split(/\s*[\s>+~]\s*/)
+            .pop() || '';
+    return last.match(/[.#][\w-]+/g) || [];
+}
+
+// Shorthands whose single value sets every longhand alike.
+const UNIFORM_SHORTHANDS = new Set(['border-color', 'border-width', 'border-style', 'margin', 'padding', 'inset', 'border-radius', 'gap', 'overflow']);
+const BORDER_STYLES = new Set(['none', 'hidden', 'dotted', 'dashed', 'solid', 'double', 'groove', 'ridge', 'inset', 'outset']);
+const BACKGROUND_WORDS =
+    /^(none|repeat|repeat-x|repeat-y|no-repeat|space|round|scroll|fixed|local|border-box|padding-box|content-box|text|top|bottom|left|right|center|auto|cover|contain|\/|-?[\d.]+(px|%|em|rem)?)$/i;
+
+function splitTopLevel(value) {
+    const tokens = [];
+    let depth = 0;
+    let current = '';
+    for (const char of String(value).trim()) {
+        if (char === '(') depth += 1;
+        if (char === ')') depth -= 1;
+        if (/\s/.test(char) && depth === 0) {
+            if (current) tokens.push(current);
+            current = '';
+        } else current += char;
+    }
+    if (current) tokens.push(current);
+    return tokens;
+}
+
+/**
+ * The value `longhand` takes from a declaration of `property: value`, or null when it cannot be read without the browser (a
+ * var() whose role is unclear, several layers, a list of side values). Handles the longhand itself, a uniform shorthand with
+ * one value, border and outline shorthands, and a background shorthand of one colour.
+ */
+export function getPisiLonghandValue(property, value, longhand) {
+    const name = String(property).toLowerCase();
+    const longhands = getPisiCssLonghands(name);
+    if (!longhands.includes(longhand)) return null;
+    if (longhands.length === 1) return String(value).trim();
+    const tokens = splitTopLevel(value);
+    if (CSS_WIDE.test(String(value).trim())) return String(value).trim();
+    if (UNIFORM_SHORTHANDS.has(name)) return tokens.length === 1 ? tokens[0] : null;
+    if (/^(border|border-(top|right|bottom|left)|outline)$/.test(name)) {
+        if (longhand === 'border-image') return 'none';
+        const widths = tokens.filter((token) => /^(-?[\d.]+[a-z%]*|thin|medium|thick)$/i.test(token));
+        const styles = tokens.filter((token) => BORDER_STYLES.has(token.toLowerCase()));
+        const colors = tokens.filter((token) => !widths.includes(token) && !styles.includes(token));
+        if (widths.length > 1 || styles.length > 1 || colors.length > 1) return null;
+        if (longhand.endsWith('-width')) return widths[0] || 'medium';
+        if (longhand.endsWith('-style')) return styles[0] || 'none';
+        if (longhand.endsWith('-color')) return colors[0] || 'currentcolor';
+        return null;
+    }
+    if (name === 'background') {
+        if (tokens.some((token) => token.includes(','))) return null;
+        const colors = tokens.filter((token) => !BACKGROUND_WORDS.test(token) && !/^(url|[\w-]*gradient|image-set)\(/i.test(token));
+        if (longhand === 'background-color') return colors.length === 1 ? colors[0] : colors.length === 0 ? 'transparent' : null;
+        if (tokens.length === 1 && colors.length === 1) {
+            const initial = { 'background-image': 'none', 'background-repeat': 'repeat', 'background-attachment': 'scroll' };
+            return initial[longhand] || null;
+        }
+        return null;
+    }
+    return null;
+}
+
+function describe(candidate) {
+    return `${candidate.rule.file}:${candidate.rule.line} ${candidate.selector.text}`;
+}
+
+function more(list) {
+    return list.length > 1 ? ` (+${list.length - 1} more)` : '';
+}
+
 /** A readable variable name for a fold: --pisi-tone-<subject>-<property>, unique within `taken`. */
 export function makePisiToneVariableName(subject, property, taken) {
     const slug = String(subject)

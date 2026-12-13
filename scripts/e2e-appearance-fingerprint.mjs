@@ -2,7 +2,8 @@
 //
 // The Tezhip E2E scripts call `capture(name, root)` on every surface they open, under Tezhip and Tezhip
 // gece. With PISI_APPEARANCE_FINGERPRINT=<dir> set, each script writes `<dir>/<script>.json`: for every
-// element under `root` (and its ::before and ::after), its colours, borders, fonts, spacing and box.
+// element under `root` (and its ::before and ::after), its colours, borders, fonts, spacing and box, and the
+// surface's markup (`dom`, with its ancestors' opening tags in `chain`, and the stylesheets loaded in `sheets`).
 // Without it, capture does nothing. `scripts/compare-appearance-fingerprint.mjs` compares two such
 // directories: a CSS clean-up (TK2, TK3) runs the scripts on main and on its branch, on the same machine
 // and day, and the two must be the same.
@@ -89,7 +90,12 @@ const CAPTURE = `((root, properties, pseudoProperties) => {
         });
     };
     walk(host, root);
-    return elements;
+    // The markup itself, with the opening tags of its ancestors: scripts/css-theme-cleanup.mjs matches selectors against it.
+    const opening = (element) => element.cloneNode(false).outerHTML.replace(/<\\/[^>]+>$/, '');
+    const chain = [];
+    for (let parent = host.parentElement; parent; parent = parent.parentElement) chain.unshift(opening(parent));
+    const sheets = [...document.querySelectorAll('link[rel="stylesheet"]')].map((link) => link.getAttribute('href'));
+    return { elements, dom: host.outerHTML, chain, sheets };
 })`;
 
 /** `capture(name, root)` records one surface; `save()` writes the file. Both are no-ops without the variable. */
@@ -100,8 +106,8 @@ export function createPisiAppearanceFingerprint(run, scriptName) {
         enabled: Boolean(directory),
         async capture(name, root = 'document') {
             if (!directory) return;
-            const elements = await run(`${CAPTURE}(${JSON.stringify(root)}, ${JSON.stringify(FINGERPRINT_PROPERTIES)}, ${JSON.stringify(PSEUDO_PROPERTIES)})`);
-            surfaces[name] = { root, elements };
+            const result = await run(`${CAPTURE}(${JSON.stringify(root)}, ${JSON.stringify(FINGERPRINT_PROPERTIES)}, ${JSON.stringify(PSEUDO_PROPERTIES)})`);
+            surfaces[name] = { root, elements: result?.elements ?? null, dom: result?.dom ?? '', chain: result?.chain ?? [], sheets: result?.sheets ?? [] };
         },
         async save() {
             if (!directory) return;

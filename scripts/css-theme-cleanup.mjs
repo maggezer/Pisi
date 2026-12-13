@@ -11,9 +11,19 @@
 // scripts/css-cascade-core.mjs; check the result with the appearance fingerprint (§3.3) and run `npm run format`.
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
-import { findPisiDeadDeclarations, makePisiElementKnowledge, makePisiToneVariableName, planPisiThemeFold, readPisiStylesheets } from './css-cascade-core.mjs';
+import {
+    findPisiDeadDeclarations,
+    makePisiElementKnowledge,
+    makePisiSkinGatedSelector,
+    makePisiToneVariableName,
+    planPisiThemeFold,
+    planPisiThemeRegate,
+    readPisiStylesheets,
+    stripPisiSelectorStates
+} from './css-cascade-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DAY_BLOCK = ":root[data-pisi-skin='tezhip'][data-pisi-theme='light']";
@@ -38,6 +48,29 @@ export function listPisiStylesheets(root = ROOT) {
     walk(path.join(root, 'renderer'));
     return [...globals, ...lazy].map((source) => ({ ...source, css: fs.readFileSync(path.join(root, source.file), 'utf8') }));
 }
+
+// Element helpers in the renderer, read one by one (TK3 step 2): each makes one new element whose classes are the class
+// argument plus `classes`. A call's class literals then form a group with them, never a class added to an unknown element.
+// A helper not listed here leaves its classes dynamic.
+const PISI_ELEMENT_HELPERS = {
+    createPisiTaskPanelButton: { tag: 'button' }, // renderer/tasks/pisi-task-panel-dom.mjs
+    makePisiTaskViewTaskButton: { tag: 'button' }, // renderer/tasks/pisi-task-views.mjs (createPisiTaskPanelButton)
+    makePisiBasesButton: { tag: 'button' }, // renderer/data/pisi-bases-view.mjs
+    makeBadgePreferenceButton: { tag: 'button' }, // renderer/map/pisi-map-property-badges.mjs
+    createPisiDayRulerControl: { tag: 'button' }, // renderer/calendar/pisi-day-ruler.mjs
+    makeTutorialButton: { tag: 'button' }, // renderer/shell/pisi-tutorial.mjs
+    // renderer/portability/pisi-project-integrity.mjs; in the Sheet colour rules it is makePisiSheetRulesButton.
+    makeButton: { tag: 'button', classes: ['pisi-sheet-view-rules-button'] },
+    makePisiSheetRulesButton: { tag: 'button', classes: ['pisi-sheet-view-rules-button'] }, // renderer/editor/pisi-editor-sheet-view-rules-ui.mjs
+    makePisiTrashActionButton: { tag: 'button' }, // renderer/shell/pisi-trash.mjs
+    makePisiReminderButton: { tag: 'button' }, // renderer/tags/pisi-reminder-panel.mjs
+    makePisiNotifyButton: { tag: 'button' }, // renderer/shell/pisi-notifications.mjs
+    makePisiStructuredButton: { tag: 'button' }, // renderer/data/pisi-structured-view-helpers.mjs
+    makePisiPortableButton: { tag: 'button' }, // renderer/portability/pisi-portability-panel.mjs
+    makePisiMergeButton: { tag: 'button' }, // renderer/portability/pisi-project-merge.mjs
+    makePisiFindButton: { tag: 'button', classes: ['pisi-find-button'] }, // renderer/editor/pisi-find-replace.mjs
+    makePisiOperationalBadge: { tag: 'span', classes: ['pisi-map-work-badge'] } // renderer/map/pisi-map-operational-render.mjs
+};
 
 function walkFiles(dir, test, out = []) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -73,13 +106,26 @@ export function readPisiElementKnowledge(sources, { root = ROOT, domDir = '' } =
     const files = walkFiles(path.join(root, 'renderer'), (name) => name.endsWith('.mjs'));
     for (const file of files) {
         const text = fs.readFileSync(file, 'utf8');
+        // Variables holding an element made in this file, with its tag ('' when it differs between assignments).
         const madeTags = new Map();
+        const made = (name, tag) => madeTags.set(name, madeTags.has(name) && madeTags.get(name) !== tag ? '' : tag);
         for (const match of text.matchAll(/(?:(?:const|let|var)\s+)?\b(\w+)\s*=\s*(?:document\.createElement|make\w*|element)\(\s*'([a-z][\w-]*)'\s*[,)]/g)) {
-            if (madeTags.has(match[1]) && madeTags.get(match[1]) !== match[2]) madeTags.set(match[1], '');
-            else madeTags.set(match[1], match[2]);
+            made(match[1], match[2]);
+        }
+        for (const match of text.matchAll(/(?:(?:const|let|var)\s+)?\b(\w+)\s*=\s*(\w+)\(/g)) {
+            const helper = PISI_ELEMENT_HELPERS[match[2]];
+            if (helper?.tag) made(match[1], helper.tag);
         }
         // Classes given to one element made here gather in one group (the variable's), with its tag.
         const varGroups = new Map();
+        const addToVar = (variable, names, tag) => {
+            if (!varGroups.has(variable)) varGroups.set(variable, new Set());
+            for (const name of names) {
+                varGroups.get(variable).add(`.${name}`);
+                if (tag) addTag(name, tag);
+                else unknownTag.add(name);
+            }
+        };
         for (const line of text.split('\n')) {
             if (/^\s*(\/\/|\/\*|\*)/.test(line)) continue;
             const used = new Set();
@@ -91,27 +137,53 @@ export function readPisiElementKnowledge(sources, { root = ROOT, domDir = '' } =
                 }
                 groups.push(names.map((name) => `.${name}`));
             }
-            // Only literals that read like a class list (prose, paths and module names are skipped).
-            const literals = [...line.matchAll(/'([^'\n]*)'|"([^"\n]*)"|`([^`\n]*)`/g)]
+            // Only literals that read like a class list (prose, paths and module names are skipped). Strings that are ids,
+            // styles, data attributes, translations or compared values are never classes.
+            const classLine = line
+                .replace(/getElementById\(\s*(['"`])[^'"`]*\1\s*\)/g, ' ')
+                .replace(/\.id\s*=\s*(['"`])[^'"`]*\1/g, ' ')
+                .replace(/\bid:\s*(['"`])[^'"`]*\1/g, ' ')
+                .replace(/\.style\.[\w-]+\s*=\s*(['"`])[^'"`]*\1/g, ' ')
+                .replace(/\bdataset\.\w+\s*[!=]?==?\s*(['"`])[^'"`]*\1/g, ' ')
+                .replace(/\b(?:type|kind|eventKey|mode|status|direction)\s*(?::|[!=]==)\s*(['"`])[^'"`]*\1/g, ' ')
+                .replace(/\bt\(\s*(['"`])[^'"`]*\1/g, ' ')
+                .replace(/\bhtmlFor\s*=\s*(['"`])[^'"`]*\1/g, ' ')
+                .replace(/setAttribute\(\s*'(?:id|for|aria-[\w-]+)'\s*,\s*(['"`])[^'"`]*\1\s*\)/g, ' ');
+            const literals = [...classLine.matchAll(/'([^'\n]*)'|"([^"\n]*)"|`([^`\n]*)`/g)]
                 .map((match) => (match[1] ?? match[2] ?? match[3]).replace(/\$\{[^}]*\}/g, ' '))
                 .filter((piece) => /^[\w\s-]*$/.test(piece));
             const names = [...new Set(literals.flatMap((piece) => piece.split(/[^\w-]+/)).filter((token) => cssClasses.has(token) && !used.has(token)))];
             if (!names.length) continue;
-            // An element helper: makeX('tag', 'classes') or element('tag', 'classes') makes one element with those classes.
-            const helper = line.match(/\b(?:document\.createElement|make\w*|element)\(\s*'([a-z][\w-]*)'\s*,\s*(['"`])([^'"`]*)\2/);
-            if (helper && names.every((name) => helper[3].split(/\s+/).includes(name))) {
-                for (const name of names) addTag(name, helper[1]);
-                groups.push(names.map((name) => `.${name}`));
+            // A new element: createElement / makeX('tag', 'classes') / element('tag', 'classes') or a reviewed helper.
+            const creator = line.match(/(?:\b(\w+)\s*=\s*)?\b(?:document\.createElement|make\w*|element)\(\s*'([a-z][\w-]*)'\s*,\s*(['"`])([^'"`]*)\3/);
+            const helperCall = [...line.matchAll(/(?:\b(\w+)\s*=\s*)?\b(\w+)\(/g)].find((match) => PISI_ELEMENT_HELPERS[match[2]]);
+            if (creator && names.every((name) => creator[4].split(/\s+/).includes(name))) {
+                if (creator[1]) addToVar(creator[1], names, creator[2]);
+                else {
+                    for (const name of names) addTag(name, creator[2]);
+                    groups.push(names.map((name) => `.${name}`));
+                }
+                continue;
+            }
+            if (helperCall) {
+                const helper = PISI_ELEMENT_HELPERS[helperCall[2]];
+                const all = [...names, ...(helper.classes || [])];
+                if (helperCall[1]) addToVar(helperCall[1], all, helper.tag);
+                else {
+                    for (const name of all) helper.tag ? addTag(name, helper.tag) : unknownTag.add(name);
+                    groups.push(all.map((name) => `.${name}`));
+                }
                 continue;
             }
             const owner = line.match(/\b(\w+)\.(?:className\s*=(?!=)|classList\.(?:add|toggle)\()/);
-            const ownerTag = owner && /\.className\s*\+=/.test(line) === false ? madeTags.get(owner[1]) : '';
-            if (ownerTag) {
-                if (!varGroups.has(owner[1])) varGroups.set(owner[1], new Set());
-                for (const name of names) {
-                    addTag(name, ownerTag);
-                    varGroups.get(owner[1]).add(`.${name}`);
-                }
+            if (owner && madeTags.has(owner[1]) && !/\.className\s*\+=/.test(line)) {
+                addToVar(owner[1], names, madeTags.get(owner[1]));
+                continue;
+            }
+            // `x.className = '…'` and a factory's `className: '…'` give an element exactly these classes: they meet each other only.
+            if ((owner && /\.className\s*=(?!=)/.test(line)) || /\bclassName:\s*['"`]/.test(line)) {
+                for (const name of names) unknownTag.add(name);
+                groups.push(names.map((name) => `.${name}`));
                 continue;
             }
             if (/querySelector|closest\??\.?\(|matches\??\.?\(|getElementsByClassName|classList\??\.(?:contains|remove)\(/.test(line) && !owner) {
@@ -168,6 +240,79 @@ export function readPisiElementKnowledge(sources, { root = ROOT, domDir = '' } =
     for (const group of groups) for (const name of group) if (name.startsWith('.')) literal.add(name);
     knowledge.known = new Set([...knowledge.known].filter((name) => literal.has(name)));
     return knowledge;
+}
+
+// The night surfaces of an appearance fingerprint (PISI_APPEARANCE_FINGERPRINT=<dir>, scripts/e2e-appearance-fingerprint.mjs),
+// rebuilt in headless Chromium: `match(text)` gives the ids of the recorded elements a state-free selector matches.
+export async function readPisiSurfaceDom(domDir, selectors, root = ROOT) {
+    // Playwright: the mobile package's, or one on NODE_PATH (any Chromium build works).
+    const require = createRequire(import.meta.url);
+    let playwright;
+    for (const from of [path.join(root, 'mobile', 'node_modules', 'playwright'), 'playwright']) {
+        try {
+            playwright = require(from);
+            break;
+        } catch {}
+    }
+    if (!playwright) throw new Error('regate needs Playwright: npm --prefix mobile ci');
+    const { chromium } = playwright;
+    const browser = await chromium.launch();
+    const page = await browser.newPage();
+    await page.route('**/*', (route) => route.abort());
+    const matches = new Map(selectors.map((text) => [text, new Set()]));
+    const unmatchable = new Set();
+    const labels = new Map();
+    for (const file of fs
+        .readdirSync(domDir)
+        .filter((name) => name.endsWith('.json'))
+        .sort()) {
+        const data = JSON.parse(fs.readFileSync(path.join(domDir, file), 'utf8'));
+        for (const [name, surface] of Object.entries(data.surfaces || {})) {
+            if (!name.endsWith('-night') || !surface.dom) continue;
+            const clean = (html) => html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+            const chain = surface.chain || [];
+            const tags = chain.map((opening) => opening.match(/^<([a-z][\w-]*)/i)[1]);
+            const html =
+                chain.join('') +
+                clean(surface.dom) +
+                tags
+                    .reverse()
+                    .map((tag) => `</${tag}>`)
+                    .join('');
+            await page.setContent(surface.root === 'document' ? html : `<!doctype html>${html}`);
+            const result = await page.evaluate(
+                ({ root, list }) => {
+                    const host = root === 'document' ? document.body : document.querySelector(root);
+                    if (!host) return null;
+                    const elements =
+                        root === 'document' ? [document.documentElement, ...document.querySelectorAll('*')] : [host, ...host.querySelectorAll('*')];
+                    const index = new Map(elements.map((element, position) => [element, position]));
+                    const describe = (element) =>
+                        element.tagName.toLowerCase() + (element.id ? '#' + element.id : '') + [...element.classList].map((name) => '.' + name).join('');
+                    const hits = list.map((text) => {
+                        try {
+                            return [...document.querySelectorAll(text)].filter((element) => index.has(element)).map((element) => index.get(element));
+                        } catch {
+                            return null;
+                        }
+                    });
+                    return { hits, labels: elements.map((element) => describe(element)) };
+                },
+                { root: surface.root, list: selectors }
+            );
+            if (!result) continue;
+            result.labels.forEach((label, position) => labels.set(`${file}/${name}/${position}`, `${label} (${name})`));
+            result.hits.forEach((hit, position) => {
+                if (hit === null) unmatchable.add(selectors[position]);
+                else for (const element of hit) matches.get(selectors[position]).add(`${file}/${name}/${element}`);
+            });
+        }
+    }
+    await browser.close();
+    return {
+        match: (text) => (unmatchable.has(text) || !matches.has(text) ? null : matches.get(text)),
+        label: (id) => labels.get(id) || id
+    };
 }
 
 function save(model, files, root) {
@@ -253,6 +398,124 @@ export function runFold(target, { apply = false, root = ROOT, domDir = '' } = {}
     return { folds: all, kept };
 }
 
+// Top-level selectors in styles/: check:architecture allows each once.
+function takenSelectors(model) {
+    const taken = new Set();
+    for (const rule of model.rules) {
+        if (!rule.file.startsWith('styles/') || rule.rule.parent?.type !== 'root') continue;
+        for (const selector of rule.selectors) taken.add(selector.text);
+    }
+    return taken;
+}
+
+/** TK3 step 2 in place (planPisiThemeRegate): light rules become skin rules with day/night tones. */
+export async function runRegate(target, { apply = false, root = ROOT, domDir = '', facts = PISI_REGATE_FACTS } = {}) {
+    const sources = listPisiStylesheets(root);
+    const model = readPisiStylesheets(sources);
+    const wanted = new Set();
+    for (const rule of model.rules) {
+        if (!rule.layered) continue;
+        for (const selector of rule.selectors) {
+            wanted.add(stripPisiSelectorStates(selector.text).text);
+            wanted.add(stripPisiSelectorStates(makePisiSkinGatedSelector(selector.text)).text);
+        }
+    }
+    const dom = await readPisiSurfaceDom(domDir, [...wanted], root);
+    const plan = planPisiThemeRegate(model, { target: (file) => file.includes(target), dom, facts });
+    const taken = takenSelectors(model);
+    const done = [];
+    for (const item of plan.rules) {
+        const clash = item.selectors.find((entry) => entry.moved.length && taken.has(makePisiSkinGatedSelector(entry.selector.text)));
+        if (clash) {
+            for (const entry of item.selectors)
+                for (const moved of entry.moved)
+                    plan.kept.push({ rule: item.rule, selector: entry.selector, declaration: moved.declaration, reason: 'skin selector already taken' });
+            continue;
+        }
+        done.push(item);
+    }
+    if (apply && done.length) {
+        const names = new Set(model.rules.flatMap((rule) => rule.declarations.map((item) => item.property)).filter((name) => name.startsWith('--')));
+        const byPair = new Map();
+        const tones = toneBlocks(model);
+        const touched = new Set(['styles/90-themes.css']);
+        const toneFor = (rule, moved) => {
+            const night = moved.night ?? 'initial';
+            if (moved.night !== null && moved.night.trim().toLowerCase() === moved.day.trim().toLowerCase()) return moved.day;
+            const key = `${moved.day.trim()}\u0000${night.trim()}`;
+            if (!byPair.has(key)) {
+                const subject = rule.selectors[0].text.replace(/^html\[[^\]]*\]\s*(body\s*)?/, '') || 'body';
+                const name = makePisiToneVariableName(subject, moved.declaration.property, names);
+                tones.day.append(postcss.decl({ prop: name, value: moved.day }));
+                tones.night.append(postcss.decl({ prop: name, value: night }));
+                byPair.set(key, name);
+            }
+            return `var(${byPair.get(key)})`;
+        };
+        for (const item of done) {
+            touched.add(item.rule.file);
+            const original = item.rule.rule;
+            // Selectors group by what stays (light rules) and by what moves with which night (skin rules); all the new
+            // rules take the original rule's place, so nothing moves in the cascade.
+            const lightGroups = new Map();
+            const skinGroups = new Map();
+            for (const entry of item.selectors) {
+                if (entry.kept.length) {
+                    const key = entry.kept.map((declaration) => item.rule.declarations.indexOf(declaration)).join(',');
+                    if (!lightGroups.has(key)) lightGroups.set(key, { selectors: [], declarations: entry.kept });
+                    lightGroups.get(key).selectors.push(entry.selector.text);
+                }
+                if (entry.moved.length) {
+                    const key = entry.moved.map((moved) => `${item.rule.declarations.indexOf(moved.declaration)}=${moved.night ?? ''}`).join('\u0000');
+                    if (!skinGroups.has(key)) skinGroups.set(key, { selectors: [], moved: entry.moved });
+                    skinGroups.get(key).selectors.push(makePisiSkinGatedSelector(entry.selector.text));
+                }
+            }
+            const order = new Map(item.rule.declarations.map((declaration, index) => [declaration, index]));
+            const make = (selectors, declarations) => {
+                const rule = postcss.rule({ selector: selectors.join(',\n'), raws: { before: '\n\n', between: ' ', after: '\n', semicolon: true } });
+                for (const { declaration, value } of [...declarations].sort((x, y) => order.get(x.declaration) - order.get(y.declaration))) {
+                    rule.append(postcss.decl({ prop: declaration.decl.prop, value, raws: { before: '\n    ', between: ': ' } }));
+                }
+                return rule;
+            };
+            const built = [];
+            for (const group of lightGroups.values())
+                built.push(
+                    make(
+                        group.selectors,
+                        group.declarations.map((declaration) => ({ declaration, value: declaration.decl.value }))
+                    )
+                );
+            for (const group of skinGroups.values())
+                built.push(
+                    make(
+                        group.selectors,
+                        group.moved.map((moved) => ({ declaration: moved.declaration, value: toneFor(item.rule, moved) }))
+                    )
+                );
+            built[0].raws.before = original.raws.before;
+            let anchor = original;
+            for (const rule of built) {
+                anchor.after(rule);
+                anchor = rule;
+            }
+            original.remove();
+        }
+        save(model, touched, root);
+    }
+    return { rules: done, kept: plan.kept };
+}
+
+// Rivals dismissed after reading the code (planPisiThemeRegate `facts`): the two never sit on one element.
+export const PISI_REGATE_FACTS = [
+    {
+        light: "html[data-pisi-theme='light'] .center-tab.active",
+        rival: '.right-panel-tab.active',
+        why: 'center tabs (renderer/shell tab bar) and right panel tabs (index.html #right-panel-tabs) are different buttons'
+    }
+];
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const [mode, target = ''] = process.argv.slice(2);
     const apply = process.argv.includes('--apply');
@@ -268,8 +531,15 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         for (const item of kept)
             console.log(`kept ${item.rule.file}:${item.rule.line} ${item.selector.text} { ${item.declaration.decl.toString()} } (${item.reason})`);
         console.log(`${folds.length} fold(s)${apply ? ' applied' : ''} ${JSON.stringify(counts)}, ${kept.length} kept.`);
+    } else if (mode === 'regate') {
+        const domIndex = process.argv.indexOf('--dom');
+        const { rules, kept } = await runRegate(target, { apply, domDir: domIndex > 0 ? process.argv[domIndex + 1] : '' });
+        for (const item of kept)
+            console.log(`kept ${item.rule.file}:${item.rule.line} ${item.selector.text} { ${item.declaration.decl.toString()} } (${item.reason})`);
+        const moved = rules.reduce((sum, item) => sum + item.selectors.reduce((count, entry) => count + entry.moved.length, 0), 0);
+        console.log(`${moved} selector declaration(s) in ${rules.length} rule(s) ${apply ? 'regated' : 'can regate'}, ${kept.length} kept.`);
     } else {
-        console.error('usage: node scripts/css-theme-cleanup.mjs dead|fold <file> [--apply]');
+        console.error('usage: node scripts/css-theme-cleanup.mjs dead|fold|regate <file> [--dom <dir>] [--apply]');
         process.exitCode = 2;
     }
 }
