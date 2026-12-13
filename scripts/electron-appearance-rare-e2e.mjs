@@ -568,15 +568,11 @@ const SURFACES = [
             await openMap();
             // The map's customization context settles first: its event rebuilds the preferences group.
             await sleep(1000);
-            await run(`(() => {
-                const store = JSON.parse(localStorage.getItem('pisi.map.propertyBadges.v1') || '{}');
-                store[window.activeMapPath] = [
-                    { id: 'puan', name: 'Puan', type: 'number' },
-                    { id: 'etiketler', name: 'Etiketler', type: 'multiselect' }
-                ];
-                localStorage.setItem('pisi.map.propertyBadges.v1', JSON.stringify(store));
-                return true;
-            })()`);
+            // Through the module, which keys the choice by the map's normalized path (lower case on Windows).
+            await run(`window.savePisiMapPropertyBadgeSelections([
+                { id: 'puan', name: 'Puan', type: 'number' },
+                { id: 'etiketler', name: 'Etiketler', type: 'multiselect' }
+            ]), true`);
             await run("window.openPisiCommandCenter('preferences')");
             await waitUntil('badge preferences', () =>
                 run("Boolean(document.querySelector('#pisi-map-property-badge-preferences .pisi-badge-preference-item'))")
@@ -612,12 +608,7 @@ const SURFACES = [
         root: '#pisi-map-property-badge-preferences',
         // The picker is moved to the body (pisi-map-property-badge-portal.mjs).
         alsoRoot: 'body > .pisi-badge-picker.pisi-badge-picker-portal',
-        after: `(() => {
-            const store = JSON.parse(localStorage.getItem('pisi.map.propertyBadges.v1') || '{}');
-            delete store[window.activeMapPath];
-            localStorage.setItem('pisi.map.propertyBadges.v1', JSON.stringify(store));
-            return true;
-        })()`
+        after: 'window.savePisiMapPropertyBadgeSelections([]), true'
     },
     {
         // A property filter chip in the mind map tab and the pressed "dim filtered" button (the chip's markup and the app's
