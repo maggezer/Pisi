@@ -24,7 +24,7 @@ Temiz çıkanlar (dokunulmayacak):
 
 Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 
-### CL1: Ölü dosyalar ve varlıklar (düşük risk)
+### CL1: Ölü dosyalar, varlıklar ve boş sarmalayıcılar (düşük risk)
 
 - `assets/editor-paint.svg`, `editor-table.svg`, `editor-text.svg`, `assets/todo/completed.svg`, `filter.svg`, `status-filter.svg`,
   `workspace.svg`, `assets/pisi-source.png` (yaklaşık 252 KB). Hiçbir kod, CSS, `icons.json` ya da build ayarı bunlara başvurmuyor.
@@ -32,6 +32,13 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - `main/functions/sync-client-actions.js`: S5'ten beri hiçbir dosya import etmiyor (motor `shared/sync-actions.mjs`'i doğrudan kullanıyor).
 - `renderer/productivity/pisi-date-parser.mjs`: yalnız `tests/shared-desktop-wrappers.test.mjs` import ediyor. Testteki ilgili satır da
   kalkar. Kalkınca `renderer/productivity/` klasörü boşalır.
+- Yalnız `shared/`'dan aldığını aynen dışa veren üç sarmalayıcı: `main/functions/wiki-link-core.js` (tek kullanıcısı
+  `wiki-link-store.js`), `renderer/editor/pisi-wiki-link-core.mjs` (`pisi-wiki-links`, `pisi-block-editor`, `pisi-node-editor`),
+  `renderer/map/pisi-map-collapse-core.mjs` (`pisi-map-hub-interactions`, `pisi-map-interactions`). Kullanıcıları
+  `shared/wiki-link-core.mjs` ve `shared/map-view.mjs`'i doğrudan import eder. `tests/shared-desktop-wrappers.test.mjs` ve
+  `tests/pisi-map-collapse-core.test.mjs` shared modülü sınar ya da `tests/shared-*` testlerine katılır. Hiçbiri global kayıt değildir.
+  İçinde kendi kodu olan sarmalayıcılar kalır: `sync-client-engine.js`/`sync-client-http.js` (Node varsayılanları), `document-store.js`,
+  `path-security.js`, `pisi-search-core.mjs` (kayıtlı global bağlamalar).
 - `scripts/check-architecture.js`: var olmayan `renderer/tags/pisi-todo-third-*` dosyaları için konmuş 650 satır sınırı kalkar.
 - CLAUDE.md'de bu dosyaların adları güncellenir.
 
