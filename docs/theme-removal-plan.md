@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` 1. adım tamam (13-12-2026).
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` 1. adım ve kanıtlanabilen 2. adım tamam (13-12-2026).
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -129,6 +129,33 @@ Her bundle iki adımda katlanır:
    izi `main` ile karşılaştırılır.
 2. **Kalan gündüz kuralları değişkene çevrilir.** Tezhip gündüzün hâlâ kullandığı Açık kuralları (`html[data-pisi-theme='light'] …`)
    gündüz ve gece için iki değişken takımına taşınır ve kural tema koşulsuz yazılır.
+
+Çözümleme `scripts/css-cascade-core.mjs`'tedir (saf; `tests/css-cascade-core.test.mjs`), komut satırı `scripts/css-theme-cleanup.mjs`:
+
+```bash
+node scripts/css-theme-cleanup.mjs dead styles/90-themes.css           # 1. adım: ezilen bildirimleri listeler
+node scripts/css-theme-cleanup.mjs fold styles/90-themes.css --dom <parmak-izi-klasörü>   # 2. adım: katlanabilenleri listeler
+```
+
+`--apply` ikisini de uygular (ardından `npx prettier --write styles`). `--dom` §3.3'ün parmak izi klasörüdür; gerçek öğelerin
+etiketlerini ve sınıflarını oradan, sınıfların nerede birlikte yazıldığını ve hangi etiketlerde durduğunu `index.html` ile
+`renderer/` kaynağından okur.
+
+İkinci adımda bir Açık bildirimi (L) **temeline** (B) katlanır: aynı öğeyi seçen (aynı özne), aynı özelliği yazan, tema koşulsuz ve
+basamakta L'nin altında duran katmanlı kural. B yerinde kaldığı için gece değişmez. Gündüz yalnız B ile L arasında aynı öğeye
+değebilecek başka bir gündüz kuralı yoksa değişmez; araç bunu seçicilerin birlikte bir öğede bulunup bulunamayacağından karar verir
+(kimliğin etiketi, sınıfın etiketi, birlikte yazılan sınıflar; sonradan `classList` ile eklenen sınıf her şeye değebilir). Katlama üç
+biçimdedir: B zaten gündüz değerini yazıyorsa L yalnız silinir; B gece hiç kazanamıyorsa gündüz değerini alır; yoksa B
+`var(--pisi-tone-<özne>-<özellik>)` okur ve iki değer `90-themes.css`'in Tezhip gündüz ve gece takımlarına yazılır. Kökün altında
+değişen bir değişkeni okuyan değer köke taşınmaz. Bir seçici listesi ya bütün olarak katlanır ya da hiç (bundle'lar arası yinelenen kök
+seçici yasağı).
+
+`90-themes.css` sonucu (13-12-2026): seçici başına sayılan 433 Açık bildiriminden 19'u katlandı (17 ton değişkeni, 2 silme); 414'ü
+kanıtlanamadığı için kaldı. Kalanların ~235'inde B ile L arasında aynı öğeye değebilecek gündüz kuralları vardır (çoğu yalnız etiketle
+biten soy seçicileri, örneğin `.pisi-integrity-issues div`, ya da yardımcı fonksiyonlara parametreyle verilen sınıflar; tipik bir
+bildirimde ~40 rakip), ~160'ının temeli yoktur (kuralı yalnız gündüz yazar), 18'i katlanamayan bir seçici listesindedir. Bunlar ya
+yüzey yüzey elle katlanır ya da yalnız parmak iziyle sınanarak katlanır; ikincisi parmak izinin ölçmediği durumlarda (hover, odak,
+nadir pencereler) fark kaçırabilir.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

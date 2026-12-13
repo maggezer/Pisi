@@ -698,8 +698,8 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     padding: 8px;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: var(--panel-bg);
-    color: var(--text-color);
+    background: var(--pisi-tone-third-kanban-card-background);
+    color: var(--pisi-tone-third-kanban-card-color);
     cursor: pointer;
     text-align: left;
 }
