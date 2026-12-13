@@ -163,5 +163,4 @@ test('Project Integrity UI and styles load after portability base panel', () => 
     assert.ok(baseIndex >= 0 && integrityIndex > baseIndex);
     assert.match(css, /\.pisi-integrity-metrics/);
     assert.match(css, /\.pisi-integrity-issue-row/);
-    assert.match(css, /html\[data-theme=["\']light["\']\]/);
 });

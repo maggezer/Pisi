@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor` ve `50-productivity` tamam (13-12-2026); sıradaki bundle `58-workspaces-platform`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity` ve `58-workspaces-platform` tamam (13-12-2026); sıradaki bundle `65-shared-ui`.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -254,6 +254,18 @@ Tezhip'in daha özgül kuralları her zaman geçiyordu, silindi. Kalan tek Açı
 kutusudur (G2'den önceki projelerin günlüklerinde HTML'i durur, dönüştürülmez); yerinde Tezhip kapısına geçti (5 bölme kuralı). Bu
 yüzey `electron-appearance-rare-e2e.mjs`'e eklendi (yalnız editörde gösterilir, kaydedilmez). Parmak izi `main` ile birebir aynı (5
 dosya, 118 yüzey), durum denetimi değişen 79 seçicide 3.920 öğe durumunu aynı buldu.
+
+**`58-workspaces-platform.css` (13-12-2026).** `:is(…)` kapıları `html[data-pisi-theme='light']`'e indirildi; 309 ezilen bildirim
+silindi. Kalan 50 Açık bildirimi yerinde Tezhip kapısına geçti (48'i araçla, 14 bölme kuralı; 2'si elle: Çöp kutusu kartının ve
+düğmesinin zemini, seçicileri zaten var olan kapı kurallarına katıldı, birincil ve tehlikeli düğmenin gece zemini bölme kuralında).
+Kapının ezdiği 37 temel bildirim de silindi. Görülmeyen yüzeyler `electron-appearance-rare-e2e.mjs`'e eklendi: Quick Add hatası, bulgulu
+ve temiz Integrity raporu (sabit bir rapordan çizilir), boş ve dolu Çöp kutusu (önce boşaltılır, kart satırları sabitlenir). Bir kuralın
+bütün öğe çeşitleri ölçülmeden regate çalıştırılmamalıdır: yalnız bulgulu rapor ölçülürken araç `.pisi-integrity-status`'un gece
+değerini sağlıksız rapordan aldı; temiz rapor da ölçülünce `[data-healthy='0']` bölme kuralı oldu.
+
+Bu adımda önceki bundle'lar yeniden denetlendi: `90-themes.css`'teki 59 kapı bildirimini ve `50-productivity.css`'teki 4 temel bildirimi
+artık daha sonraki bir Tezhip kuralı her zaman geçiyordu, silindiler; hiçbir yerde okunmayan 54 `--pisi-tone-*` tanımı kaldırıldı.
+Parmak izi `main` ile birebir aynı (5 dosya, 128 yüzey), durum denetimi değişen 333 seçicide 10.492 öğe durumunu aynı buldu.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

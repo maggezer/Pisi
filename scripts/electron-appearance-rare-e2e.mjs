@@ -9,7 +9,7 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // The surfaces the other Tezhip E2Es do not open (docs/theme-removal-plan.md TK3): the confirm dialog, Markdown source,
 // keyboard shortcuts and templates (with none and with one) in the command center, a note's history, the rename fields of a tab, the Explorer and a map card, the
 // map context menus and the selection customization, Sheet's typed cell editors and select options, the slash menu, a
-// Rollup value and an old diary's managed task section. Under Tezhip and Tezhip gece each one must open; with PISI_APPEARANCE_FINGERPRINT each is measured, so a
+// Rollup value, an old diary's managed task section, Quick Add's error, the Integrity report (with findings and clean) and the Trash (empty and with a note). Under Tezhip and Tezhip gece each one must open; with PISI_APPEARANCE_FINGERPRINT each is measured, so a
 // CSS change on them is compared before and after like the other surfaces (§3.3).
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-appearance-rare-')));
@@ -45,6 +45,7 @@ const closeAll = `(() => {
     document.querySelector('.pisi-markdown-source-overlay')?.remove();
     window.hidePisiMapContextMenu?.();
     window.closePisiCommandCenter?.();
+    window.closePisiQuickAddModal?.();
     document.querySelector('.pisi-portability-overlay:not([hidden]) .pisi-portability-dialog-close')?.click();
     window.closePisiUnifiedCommandMenu?.();
     document.querySelectorAll('.pisi-sheet-typed-editor, .pisi-sheet-column-menu').forEach((element) => element.remove());
@@ -300,6 +301,69 @@ const SURFACES = [
         })()`,
         root: '[data-e2e-old-diary-section]',
         after: "(document.querySelector('[data-e2e-old-diary-section]')?.remove(), true)"
+    },
+    {
+        // Quick Add when the note list could not load: the error replaces the form.
+        name: 'Quick Add error',
+        view: openNote,
+        open: 'window.openPisiQuickAddModal(), true',
+        ready: `(() => {
+            const body = document.querySelector('.pisi-quick-add-overlay:not([hidden]) .pisi-quick-add-body');
+            if (!body?.querySelector('form, .pisi-quick-add-form')) return false;
+            const error = document.createElement('div');
+            error.className = 'pisi-quick-add-error';
+            error.textContent = 'Görev eklenemedi.';
+            body.replaceChildren(error);
+            return true;
+        })()`,
+        root: '.pisi-quick-add-overlay:not([hidden])'
+    },
+    {
+        // The Integrity report in Settings with findings of each kind (drawn from a fixed report: the project is clean).
+        name: 'Integrity report',
+        view: openNote,
+        open: "void window.openPisiCommandCenter('settings'), true",
+        ready: `(() => {
+            const root = document.querySelector('.pisi-integrity-expanded .pisi-integrity-report');
+            if (!root) return false;
+            const repair = (safety, action, description) => ({ id: 'r-' + action, safety, action, description, path: 'Notlar/Proje.node' });
+            window.renderIntegrityReport(root, {
+                healthy: false,
+                clean: false,
+                auditedAt: '2026-12-01T09:30:00.000Z',
+                summary: { files: 12, nodes: 8, maps: 1, tasks: 4, relationships: 2, trashItems: 1, mutationJournals: 0, critical: 0, errors: 1, warnings: 1, safeRepairs: 1 },
+                authorities: { tasks: 'tasks.json', relationships: 'relationships.json', mapState: 'maps' },
+                repairPlan: { safe: [repair('safe', 'rebuild-index', 'Dizini yeniden kur')], review: [repair('review', 'task-place-in-today-diary', 'Görevi bugünün günlüğüne koy')], manual: [] },
+                issues: [
+                    { severity: 'error', domain: 'tasks', code: 'task-place-missing', message: 'Görevin yeri yok.', path: 'Notlar/Proje.node', entityId: 'task_1', repair: repair('review', 'task-place-in-today-diary', 'Görevi bugünün günlüğüne koy') },
+                    { severity: 'warning', domain: 'project', code: 'index-stale', message: 'Dizin eski.', path: '.pisi/index.json', repair: repair('safe', 'rebuild-index', 'Dizini yeniden kur') }
+                ]
+            }, { onRepair: () => {} });
+            root.closest('.pisi-integrity-expanded').scrollIntoView({ block: 'start' });
+            return true;
+        })()`,
+        root: '.pisi-integrity-expanded'
+    },
+    {
+        name: 'Integrity report clean',
+        view: openNote,
+        open: "void window.openPisiCommandCenter('settings'), true",
+        ready: `(() => {
+            const root = document.querySelector('.pisi-integrity-expanded .pisi-integrity-report');
+            if (!root) return false;
+            window.renderIntegrityReport(root, {
+                healthy: true,
+                clean: true,
+                auditedAt: '2026-12-01T09:30:00.000Z',
+                summary: { files: 12, nodes: 8, maps: 1, tasks: 4, relationships: 2, trashItems: 0, mutationJournals: 0, critical: 0, errors: 0, warnings: 0, safeRepairs: 0 },
+                authorities: { tasks: 'tasks.json', relationships: 'relationships.json', mapState: 'maps' },
+                repairPlan: { safe: [], review: [], manual: [] },
+                issues: []
+            });
+            root.closest('.pisi-integrity-expanded').scrollIntoView({ block: 'start' });
+            return true;
+        })()`,
+        root: '.pisi-integrity-expanded'
     }
 ];
 
@@ -407,9 +471,50 @@ try {
         await run(closeAll);
     }
 
+    // The Trash page, empty and then with one note in it. Earlier steps may have put items there, so it is emptied first; the
+    // card's lines (path, time) are fixed so that two runs measure the same text.
+    const trash = (name, ready) => ({
+        name,
+        view: openNote,
+        open: "void window.openPisiCommandCenter('trash'), true",
+        ready,
+        root: '#pisi-command-center-overlay'
+    });
+    const emptyTrash = trash('trash empty', "Boolean(document.querySelector('.pisi-trash-empty'))");
+    const fullTrash = trash(
+        'trash',
+        `(() => {
+            const metas = document.querySelectorAll('.pisi-trash-card .pisi-trash-meta');
+            if (!metas.length) return false;
+            metas.forEach((meta, index) => (meta.textContent = ['Yer: Notlar/Ders.node', 'Silinme: 01.12.2026 09:30', 'Bağlantılar: 0'][index % 3]));
+            return true;
+        })()`
+    );
+    await run(closeAll);
+    const emptied = await run(
+        "window.pisiDomain.command('trash.empty.v1', { projectFolder: window.currentProjectFolder }).then((result) => Boolean(result?.ok))"
+    );
+    assert(emptied, 'The Trash is emptied');
+    for (const appearance of ['tezhip', 'tezhip-night']) {
+        await choose(appearance);
+        await openSurface(emptyTrash);
+        await fingerprint.capture(emptyTrash.name + ' under ' + appearance, emptyTrash.root);
+    }
+    await run(closeAll);
+    const trashed = await run(
+        `window.pisiDomain.command('project.item.delete.v1', { targetPath: ${json(path.join(path.dirname(notePath), others[0]))} }).then((result) => Boolean(result?.ok))`
+    );
+    assert(trashed, 'A note goes to the Trash');
+    for (const appearance of ['tezhip', 'tezhip-night']) {
+        await choose(appearance);
+        await openSurface(fullTrash);
+        await fingerprint.capture(fullTrash.name + ' under ' + appearance, fullTrash.root);
+    }
+    await run(closeAll);
+
     await assertIntegrityClean(app, 'rare surfaces');
     await fingerprint.save();
-    console.log('Rare surfaces E2E passed: ' + (SURFACES.length + 1) + ' surfaces under Tezhip and Tezhip gece.');
+    console.log('Rare surfaces E2E passed: ' + (SURFACES.length + 3) + ' surfaces under Tezhip and Tezhip gece.');
 } finally {
     await pisi.stop();
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

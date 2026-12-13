@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `58-workspaces-platform.css`'te eski tema kuralları temizlendi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 346 eski tema bildirimi silindi; kalan 50 Açık
+  bildirimi (Quick Add, görev onay kutusu, Çöp kutusu, Integrity raporu) yerinde Tezhip kapısına geçti ve gündüz/gece farkı
+  `--pisi-tone-*` değişkenlerine taşındı. `90-themes.css`'te artık hep ezilen 59 bildirim, `50-productivity.css`'te 4 bildirim ve
+  okunmayan 54 ton tanımı da silindi.
+- **Test:** görünüm parmak izi Quick Add hatasını, bulgulu ve temiz Integrity raporunu, boş ve dolu Çöp kutusunu da ölçüyor
+  (`electron-appearance-rare-e2e.mjs`); parmak izi `main` ile birebir aynı (5 dosya, 128 yüzey), durum denetimi aynı. Silinen Açık
+  kapısını regex ile arayan iki eski iddia (`project-integrity-contract`, `trash-reversible`) kaldırıldı.
+
 ## 13-12-2026 — Masaüstü: `50-productivity.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 150 eski tema bildirimi silindi
