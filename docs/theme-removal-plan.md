@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels` ve `40-editor` tamam (13-12-2026); sıradaki bundle `50-productivity`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor` ve `50-productivity` tamam (13-12-2026); sıradaki bundle `58-workspaces-platform`.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -245,6 +245,15 @@ Tezhip'in `:root[data-pisi-skin='tezhip']` takımı onları her zaman yeniden ta
 için yine kazanır. Bundle'daki dört `html[data-pisi-theme='dark'|'light']` kuralı eski temaya ait değildir, Tezhip'in gündüz/gece
 anahtarıdır ve kalır: yazı rengi ve Sheet hücre rengi okunaklılık formülü gece ve gündüzde farklıdır (bir değişkene taşınamaz).
 Parmak izi `main` ile birebir aynı (5 dosya), durum denetimi de aynı buldu.
+
+**`50-productivity.css` (13-12-2026).** Tezhip'te hiçbir öğede kazanamayan 150 bildirim silindi (27 kural bütün olarak: takvimin
+hover, bugün ve seçili gün kuralları, arama kutularının odak, yer tutucu, durum ve seçili sonuç kuralları, bağlantılar bölümü). Bundle'ın
+Açık kuralları `:is(html[data-pisi-theme='light'], html[data-theme='light'])` ile yazılmıştı; iki öznitelik hep birlikte konduğu ve
+özgüllük aynı olduğu için önce `html[data-pisi-theme='light']`'e indirildi. Arama süzgeçleri, sözdizimi ve bulanık eşleşme kurallarını
+Tezhip'in daha özgül kuralları her zaman geçiyordu, silindi. Kalan tek Açık kuralı eski günlüğün yönetilen görev bölümünün onay
+kutusudur (G2'den önceki projelerin günlüklerinde HTML'i durur, dönüştürülmez); yerinde Tezhip kapısına geçti (5 bölme kuralı). Bu
+yüzey `electron-appearance-rare-e2e.mjs`'e eklendi (yalnız editörde gösterilir, kaydedilmez). Parmak izi `main` ile birebir aynı (5
+dosya, 118 yüzey), durum denetimi değişen 79 seçicide 3.920 öğe durumunu aynı buldu.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

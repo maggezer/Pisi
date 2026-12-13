@@ -8,8 +8,8 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 
 // The surfaces the other Tezhip E2Es do not open (docs/theme-removal-plan.md TK3): the confirm dialog, Markdown source,
 // keyboard shortcuts and templates (with none and with one) in the command center, a note's history, the rename fields of a tab, the Explorer and a map card, the
-// map context menus and the selection customization, Sheet's typed cell editors and select options, the slash menu and a
-// Rollup value. Under Tezhip and Tezhip gece each one must open; with PISI_APPEARANCE_FINGERPRINT each is measured, so a
+// map context menus and the selection customization, Sheet's typed cell editors and select options, the slash menu, a
+// Rollup value and an old diary's managed task section. Under Tezhip and Tezhip gece each one must open; with PISI_APPEARANCE_FINGERPRINT each is measured, so a
 // CSS change on them is compared before and after like the other surfaces (§3.3).
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-appearance-rare-')));
@@ -281,6 +281,25 @@ const SURFACES = [
         })()`,
         ready: "Boolean(document.querySelector('#pisi-map-customize-panel .pisi-selection-customize-row'))",
         root: '#pisi-map-customize-panel'
+    },
+    {
+        // An old diary's managed task section (before G2): there is no conversion step, so old projects still hold its HTML
+        // and the editor shows it. Shown in the editor only, never saved.
+        name: 'old diary task section',
+        view: openNote,
+        open: `(() => {
+            const row = (checked, text) => '<div class="pisi-diary-managed-block" data-pisi-diary-status="' + (checked ? 'done' : 'todo') + '">' +
+                '<span class="pisi-block-task-marker pisi-diary-task-marker" contenteditable="false" role="checkbox" aria-checked="' + checked + '" tabindex="0">' + (checked ? '☑' : '☐') + '</span>' +
+                '<span class="pisi-diary-task-text">' + text + '</span><span class="pisi-diary-managed-meta" contenteditable="false">· Inbox</span></div>';
+            const section = document.createElement('div');
+            section.dataset.e2eOldDiarySection = '';
+            section.innerHTML = row(false, 'Raporu gönder') + row(true, 'Egzersiz');
+            document.getElementById('center-node-editor-content').append(section);
+            section.scrollIntoView({ block: 'center' });
+            return true;
+        })()`,
+        root: '[data-e2e-old-diary-section]',
+        after: "(document.querySelector('[data-e2e-old-diary-section]')?.remove(), true)"
     }
 ];
 

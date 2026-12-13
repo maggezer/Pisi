@@ -1,5 +1,14 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `50-productivity.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 150 eski tema bildirimi silindi
+  (`css-theme-cleanup.mjs dead`); 27 kural bütün olarak gitti (takvim, arama kutuları ve sonuçları, arama süzgeçleri, bağlantılar
+  bölümü). Kalan tek Açık kuralı, eski günlüklerin yönetilen görev bölümündeki onay kutusu, yerinde Tezhip kapısına geçti.
+- **Test:** eski günlük bölümü görünüm parmak izinin ölçtüğü yüzeylere eklendi (`electron-appearance-rare-e2e.mjs`); parmak izi
+  `main` ile birebir aynı (5 dosya, 118 yüzey), durum denetimi aynı. Silinen Açık kapısını regex ile arayan eski iddia
+  (`right-panel-search`) kaldırıldı.
+
 ## 13-12-2026 — Masaüstü: `40-editor.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 34 eski koyu tema bildirimi silindi

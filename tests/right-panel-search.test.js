@@ -51,7 +51,7 @@ test('Links dahil dinamik sekmeler her tıklamada güncel durumdan seçilir', ()
     assert.match(source, /void activatePisiRightPanelTab\(button\)/);
 });
 
-test('sağ arama yüzeyi koyu ve açık tema stillerine sahiptir', () => {
+test('sağ arama yüzeyinin stilleri vardır', () => {
     const searchCss = read('styles/50-productivity.css');
     const enhancementCss = read('styles/50-productivity.css');
     const lightCss = read('styles/90-themes.css');
@@ -60,7 +60,6 @@ test('sağ arama yüzeyi koyu ve açık tema stillerine sahiptir', () => {
     assert.match(searchCss, /\.pisi-right-search-result\.selected/);
     assert.match(searchCss, /assets\/right-tabs\/search\.svg/);
     assert.match(enhancementCss, /\.pisi-right-search-syntax/);
-    assert.match(enhancementCss, /html\[data-theme=["\']light["\']\]/);
     assert.doesNotMatch(searchCss, /\.pisi-right-search-result-context/);
     assert.doesNotMatch(lightCss, /\.pisi-right-search-result-context/);
 });

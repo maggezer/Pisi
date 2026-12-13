@@ -86,9 +86,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     max-width: 100%;
     border: 1px solid #3f3f46;
     border-radius: 12px;
-    background: rgba(37, 37, 38, 0.985);
-    color: #d4d4d4;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
     z-index: 6000;
     overflow: hidden;
     user-select: none;
@@ -97,7 +94,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
 .pisi-calendar.docked {
     position: relative;
     width: 100%;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
 }
 
 .pisi-calendar.floating {
@@ -109,9 +105,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     height: 23px;
     flex: 0 0 auto;
     border: 1px solid #444;
-    border-radius: 7px;
-    background: #2d2d30;
-    color: #d4d4d4;
     font-size: 13px;
     font-weight: 900;
     cursor: pointer;
@@ -119,12 +112,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     align-items: center;
     justify-content: center;
     padding: 0;
-}
-
-.pisi-calendar-icon-btn:hover {
-    border-color: #f39c12;
-    color: #f39c12;
-    background: #333;
 }
 
 .pisi-calendar-body {
@@ -144,18 +131,10 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #f1f1f1;
-    font-size: 12px;
-    font-weight: 850;
     text-align: center;
     border-radius: 7px;
     cursor: grab;
     user-select: none;
-}
-
-.pisi-calendar-month-label:hover {
-    background: #2d2d30;
-    color: #f39c12;
 }
 
 .pisi-calendar.dragging .pisi-calendar-month-label {
@@ -173,7 +152,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #8d8d8d;
     font-size: 10px;
     font-weight: 800;
 }
@@ -183,11 +161,8 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     width: 100%;
     aspect-ratio: 1;
     border: 1px solid transparent;
-    border-radius: 7px;
     background: transparent;
-    color: #d4d4d4;
     font-size: 11px;
-    font-weight: 750;
     cursor: pointer;
     padding: 0 0 7px 0;
     display: flex;
@@ -198,26 +173,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
 .pisi-calendar-day-number {
     pointer-events: none;
     line-height: 1;
-}
-
-.pisi-calendar-day:hover {
-    background: #333;
-    border-color: #555;
-}
-
-.pisi-calendar-day.other-month {
-    color: #5f5f5f;
-}
-
-.pisi-calendar-day.today {
-    color: #1e1e1e;
-    background: #f39c12;
-    border-color: #f39c12;
-}
-
-.pisi-calendar-day.selected:not(.today) {
-    border-color: #f39c12;
-    color: #f39c12;
 }
 
 .pisi-calendar-day.has-diary-node::after {
@@ -277,17 +232,9 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     padding: 0 10px;
     border: 1px solid #444;
     border-radius: 8px;
-    background: #2d2d30;
-    color: #d4d4d4;
     font-size: 11px;
     font-weight: 800;
     cursor: pointer;
-}
-
-.pisi-calendar-today-btn:hover {
-    border-color: #f39c12;
-    color: #f39c12;
-    background: #333;
 }
 
 :root[data-pisi-skin='tezhip'] body .pisi-calendar {
@@ -403,9 +350,35 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     transition: all 0.15s ease;
 }
 
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-diary-managed-block .pisi-diary-task-marker {
-    border-color: #8c9ba5;
-    background: #ffffff;
+html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker {
+    border-color: var(--pisi-tone-diary-managed-block-diary-task-marker-border-color);
+    background: var(--pisi-tone-diary-managed-block-diary-task-marker-background);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker:where(.pisi-block-task-marker[aria-checked='true']) {
+    border-color: var(--pisi-tone-diary-managed-block-diary-task-marker-border-color-2);
+    background: var(--pisi-tone-diary-managed-block-diary-task-marker-background-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker:where(.pisi-block-task-marker:hover) {
+    border-color: var(--pisi-tone-diary-managed-block-diary-task-marker-border-color-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker:where(.pisi-block-task-marker:focus-visible) {
+    border-color: var(--pisi-tone-diary-managed-block-diary-task-marker-border-color-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker:where(.pisi-diary-managed-block .pisi-diary-task-marker:hover) {
+    border-color: var(--pisi-tone-diary-managed-block-diary-task-marker-border-color-3);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker:where(.pisi-diary-managed-block .pisi-diary-task-marker:focus-visible) {
+    border-color: var(--pisi-tone-diary-managed-block-diary-task-marker-border-color-3);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker:where(.pisi-diary-managed-block .pisi-diary-task-marker[aria-checked='true']) {
+    border-color: var(--pisi-tone-diary-managed-block-diary-task-marker-border-color-3);
+    background: var(--pisi-tone-diary-managed-block-diary-task-marker-background-3);
 }
 
 .pisi-diary-managed-block .pisi-diary-task-marker:hover,
@@ -952,8 +925,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     display: grid;
     place-items: start center;
     padding: min(12vh, 110px) 18px 18px;
-    background: rgba(8, 8, 10, 0.66);
-    backdrop-filter: blur(5px);
 }
 
 .pisi-global-search-overlay[hidden] {
@@ -966,20 +937,11 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    border: 1px solid #555b66;
-    border-radius: 14px;
-    background: #202124;
-    color: #e8e8ea;
-    box-shadow: 0 26px 90px rgba(0, 0, 0, 0.68);
 }
 
 .pisi-global-search-title {
     margin: 0;
     padding: 15px 18px 5px;
-    color: #f2f2f3;
-    font-size: 13px;
-    font-weight: 750;
-    letter-spacing: 0.02em;
 }
 
 .pisi-global-search-input-row {
@@ -991,17 +953,9 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     gap: 10px;
     padding: 0 12px;
     border: 1px solid #656d7a;
-    border-radius: 10px;
-    background: #18191b;
-}
-
-.pisi-global-search-input-row:focus-within {
-    border-color: #4ca6ff;
-    box-shadow: 0 0 0 3px rgba(76, 166, 255, 0.18);
 }
 
 .pisi-global-search-input-icon {
-    color: #8ebff0;
     font-size: 24px;
     line-height: 1;
 }
@@ -1013,13 +967,8 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     border: 0;
     outline: 0;
     background: transparent;
-    color: #f5f5f5;
     font: inherit;
     font-size: 16px;
-}
-
-.pisi-global-search-input::placeholder {
-    color: #858992;
 }
 
 .pisi-global-search-input::-webkit-search-cancel-button {
@@ -1030,31 +979,18 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 .pisi-global-search-footer kbd {
     padding: 2px 6px;
     border: 1px solid #555b65;
-    border-bottom-color: #737985;
     border-radius: 5px;
-    background: #292b30;
-    color: #bfc3ca;
     font:
         11px/1.45 ui-monospace,
         SFMono-Regular,
         Consolas,
         monospace;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .pisi-global-search-status {
     min-height: 30px;
     padding: 8px 18px 5px;
-    color: #aeb2b9;
     font-size: 11px;
-}
-
-.pisi-global-search-status[data-mode='warning'] {
-    color: #f0c36a;
-}
-
-.pisi-global-search-status[data-mode='empty'] {
-    color: #d69a9a;
 }
 
 .pisi-global-search-results {
@@ -1073,17 +1009,10 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     margin: 2px 0;
     padding: 9px 10px;
     border: 1px solid transparent;
-    border-radius: 9px;
     background: transparent;
     color: inherit;
     text-align: left;
     cursor: pointer;
-}
-
-.pisi-global-search-result:hover,
-.pisi-global-search-result.selected {
-    border-color: #4d6784;
-    background: #2b3d50;
 }
 
 .pisi-global-search-result:focus-visible {
@@ -1097,8 +1026,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     display: grid;
     place-items: center;
     border-radius: 8px;
-    background: #30343a;
-    color: #8fc7ff;
     font:
         700 16px/1 ui-monospace,
         SFMono-Regular,
@@ -1125,7 +1052,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 .pisi-global-search-result-title {
     min-width: 0;
     overflow: hidden;
-    color: #f1f1f2;
     font-size: 13px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1135,8 +1061,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     flex: 0 0 auto;
     padding: 1px 6px;
     border-radius: 999px;
-    background: #3a3d43;
-    color: #c9cbd0;
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -1151,12 +1075,10 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 }
 
 .pisi-global-search-result-preview {
-    color: #c7c9cd;
     font-size: 12px;
 }
 
 .pisi-global-search-result-context {
-    color: #8c9199;
     font-size: 10px;
 }
 
@@ -1165,7 +1087,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     display: grid;
     place-items: center;
     padding: 24px;
-    color: #92969d;
     font-size: 12px;
     text-align: center;
 }
@@ -1178,8 +1099,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     gap: 12px;
     padding: 8px 16px;
     border-top: 1px solid #35383e;
-    background: #1c1d20;
-    color: #9fa3aa;
     font-size: 10px;
 }
 
@@ -1222,22 +1141,14 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     gap: 8px;
     padding: 0 10px;
     border: 1px solid #555d68;
-    border-radius: 9px;
-    background: #191b1f;
     transition:
         border-color 140ms ease,
         box-shadow 140ms ease;
 }
 
-.pisi-right-search-input-row:focus-within {
-    border-color: #f39c12;
-    box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.16);
-}
-
 .pisi-right-search-input-icon {
     width: 18px;
     height: 18px;
-    background: #efab45;
     -webkit-mask-image: url('../assets/right-tabs/search.svg');
     -webkit-mask-position: center;
     -webkit-mask-repeat: no-repeat;
@@ -1255,13 +1166,7 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     border: 0;
     outline: 0;
     background: transparent;
-    color: #f2f3f5;
     font: inherit;
-    font-size: 11px;
-}
-
-.pisi-right-search-input::placeholder {
-    color: #858c96;
 }
 
 .pisi-right-search-input::-webkit-search-cancel-button {
@@ -1271,23 +1176,12 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 .pisi-right-search-status {
     min-height: 22px;
     padding: 2px 3px;
-    color: #aeb4bd;
-    font-size: 9px;
-}
-
-.pisi-right-search-status[data-mode='warning'] {
-    color: #f0c36a;
-}
-
-.pisi-right-search-status[data-mode='empty'] {
-    color: #d99a9a;
 }
 
 .pisi-right-search-results {
     min-height: 120px;
     display: flex;
     flex-direction: column;
-    gap: 3px;
 }
 
 .pisi-right-search-result {
@@ -1297,23 +1191,14 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     grid-template-columns: 27px minmax(0, 1fr);
     align-items: start;
     gap: 7px;
-    padding: 8px;
     border: 1px solid transparent;
-    border-radius: 8px;
     background: transparent;
     color: inherit;
     text-align: left;
     cursor: pointer;
 }
 
-.pisi-right-search-result:hover,
-.pisi-right-search-result.selected {
-    border-color: #4f657c;
-    background: #293a49;
-}
-
 .pisi-right-search-result:focus-visible {
-    border-color: #f39c12;
     outline: 2px solid rgba(243, 156, 18, 0.72);
     outline-offset: -2px;
 }
@@ -1323,9 +1208,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     height: 26px;
     display: grid;
     place-items: center;
-    border-radius: 7px;
-    background: #343941;
-    color: #efab45;
     font:
         700 13px/1 ui-monospace,
         SFMono-Regular,
@@ -1352,8 +1234,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 .pisi-right-search-result-title {
     min-width: 0;
     overflow: hidden;
-    color: #eceef1;
-    font-size: 10px;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -1362,9 +1242,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     flex: 0 0 auto;
     padding: 1px 4px;
     border-radius: 999px;
-    background: #3a3e45;
-    color: #c4c8ce;
-    font-size: 7px;
     font-weight: 750;
     letter-spacing: 0.03em;
     text-transform: uppercase;
@@ -1374,8 +1251,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    color: #bcc1c8;
-    font-size: 9px;
 }
 
 .pisi-right-search-empty {
@@ -1383,7 +1258,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     display: grid;
     place-items: center;
     padding: 18px 10px;
-    color: #9298a1;
     font-size: 9px;
     line-height: 1.45;
     text-align: center;
@@ -1396,14 +1270,7 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 .pisi-links-panel {
     display: flex;
     flex-direction: column;
-    gap: 10px;
     padding: 0 8px 14px;
-}
-
-.pisi-links-section {
-    border: 1px solid #3b3e43;
-    border-radius: 8px;
-    background: #202226;
 }
 
 .pisi-links-section-title {
@@ -1413,19 +1280,13 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     justify-content: space-between;
     gap: 8px;
     margin: 0;
-    padding: 7px 9px;
     border-bottom: 1px solid #34373c;
-    color: #d7d8dc;
-    font-size: 10px;
-    font-weight: 700;
 }
 
 .pisi-links-count {
     min-width: 20px;
     padding: 1px 6px;
     border-radius: 999px;
-    background: #363a41;
-    color: #bfc3ca;
     font-size: 9px;
     text-align: center;
 }
@@ -1433,8 +1294,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 .pisi-links-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 5px;
 }
 
 .pisi-links-item {
@@ -1443,9 +1302,7 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     flex-direction: column;
     align-items: stretch;
     gap: 4px;
-    padding: 7px 8px;
     border: 1px solid transparent;
-    border-radius: 6px;
     background: transparent;
     color: inherit;
     text-align: left;
@@ -1454,16 +1311,11 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 
 .pisi-links-item:hover,
 .pisi-links-item:focus-visible {
-    border-color: #486783;
     outline: 0;
-    background: #293a49;
 }
 
 .pisi-links-item-title {
     overflow: hidden;
-    color: #e2e3e5;
-    font-size: 10px;
-    font-weight: 650;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
@@ -1473,15 +1325,12 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     flex-wrap: wrap;
     align-items: center;
     gap: 4px;
-    color: #92979f;
-    font-size: 8px;
 }
 
 .pisi-links-type,
 .pisi-links-map-title {
     padding: 1px 5px;
     border-radius: 999px;
-    background: #363a40;
 }
 
 .pisi-links-type-map {
@@ -1501,9 +1350,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 
 .pisi-links-empty,
 .pisi-links-message {
-    padding: 9px;
-    color: #888d95;
-    font-size: 9px;
     line-height: 1.45;
 }
 
@@ -1512,10 +1358,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     display: grid;
     place-items: center;
     text-align: center;
-}
-
-.pisi-links-message[data-mode='warning'] {
-    color: #e0b56c;
 }
 
 @media (max-width: 700px) {
@@ -1536,11 +1378,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 @media (prefers-reduced-motion: reduce) {
     .map-node-box.pisi-search-map-focus {
         animation: none;
-        box-shadow: 0 0 0 5px rgba(243, 156, 18, 0.95);
-    }
-
-    .pisi-search-editor-focus {
-        transition: none;
     }
 }
 
@@ -1557,8 +1394,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     padding: 3px 9px;
     border: 1px solid #4a4f58;
     border-radius: 999px;
-    background: #27292d;
-    color: #b9bdc4;
     font: inherit;
     font-size: 10px;
     cursor: pointer;
@@ -1566,20 +1401,11 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 
 .pisi-global-search-filter:hover,
 .pisi-global-search-filter:focus-visible {
-    border-color: #71849a;
     outline: 0;
-    color: #edf2f7;
-}
-
-.pisi-global-search-filter.active {
-    border-color: #4ca6ff;
-    background: #294866;
-    color: #f4f8fc;
 }
 
 .pisi-global-search-syntax {
     padding: 6px 17px 0;
-    color: #777e88;
     font:
         10px/1.4 ui-monospace,
         SFMono-Regular,
@@ -1591,7 +1417,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 .pisi-global-search-result.recent::after {
     content: '↺';
     align-self: center;
-    color: #7f9db9;
     font-size: 12px;
 }
 
@@ -1604,7 +1429,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     padding: 1px 5px;
     border: 1px solid rgba(239, 171, 69, 0.26);
     border-radius: 999px;
-    color: #d6aa66;
     font-size: 8px;
     white-space: nowrap;
 }
@@ -1917,7 +1741,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 
 .pisi-right-search-syntax {
     margin: -3px 2px 0;
-    color: #767d87;
     font:
         8px/1.35 ui-monospace,
         SFMono-Regular,
@@ -1926,42 +1749,9 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     overflow-wrap: anywhere;
 }
 
-.pisi-right-search-result.recent {
-    border-left-color: rgba(76, 166, 255, 0.42);
-}
-
 .pisi-right-search-result-fuzzy {
-    color: #d6aa66;
     font-size: 9px;
     font-weight: 750;
-}
-
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-global-search-filter {
-    border-color: #cbd2da;
-    background: #f5f7f9;
-    color: #526071;
-}
-
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-global-search-filter:hover,
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-global-search-filter:focus-visible {
-    border-color: #8298ae;
-    color: #182534;
-}
-
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-global-search-filter.active {
-    border-color: #2d7fc4;
-    background: #dceeff;
-    color: #173b5b;
-}
-
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-global-search-syntax,
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-right-search-syntax {
-    color: #778494;
-}
-
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-global-search-result-fuzzy,
-:is(html[data-pisi-theme='light'], html[data-theme='light']) .pisi-right-search-result-fuzzy {
-    color: #8c621b;
 }
 
 @media (max-width: 620px) {

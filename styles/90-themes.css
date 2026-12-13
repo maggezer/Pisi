@@ -328,6 +328,12 @@
     --pisi-tone-sheet-option-choice-aria-pressed-true-background: #f4eadb;
     --pisi-tone-sheet-option-choice-aria-pressed-true-color: #202226;
     --pisi-tone-day-ffffff: #ffffff;
+    --pisi-tone-diary-managed-block-diary-task-marker-border-color: #8c9ba5;
+    --pisi-tone-diary-managed-block-diary-task-marker-background: #ffffff;
+    --pisi-tone-diary-managed-block-diary-task-marker-border-color-2: #8c9ba5;
+    --pisi-tone-diary-managed-block-diary-task-marker-background-2: #ffffff;
+    --pisi-tone-diary-managed-block-diary-task-marker-border-color-3: #8c9ba5;
+    --pisi-tone-diary-managed-block-diary-task-marker-background-3: #ffffff;
 }
 
 :root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] {
@@ -639,6 +645,12 @@
     --pisi-tone-sheet-option-choice-aria-pressed-true-background: #3a3428;
     --pisi-tone-sheet-option-choice-aria-pressed-true-color: var(--pisi-theme-text);
     --pisi-tone-day-ffffff: initial;
+    --pisi-tone-diary-managed-block-diary-task-marker-border-color: var(--border-strong, var(--text-color, #c7cdd6));
+    --pisi-tone-diary-managed-block-diary-task-marker-background: color-mix(in srgb, var(--panel-bg, #20242b) 86%, black);
+    --pisi-tone-diary-managed-block-diary-task-marker-border-color-2: #fff;
+    --pisi-tone-diary-managed-block-diary-task-marker-background-2: var(--accent-color);
+    --pisi-tone-diary-managed-block-diary-task-marker-border-color-3: var(--accent-color, #f39c12);
+    --pisi-tone-diary-managed-block-diary-task-marker-background-3: var(--accent-color, #f39c12);
 }
 
 .pisi-preferences-page {
