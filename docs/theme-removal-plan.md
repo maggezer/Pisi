@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` 1. adım tamam, 2. adımda 433 Açık bildiriminin 230'u çevrildi; kalan 203'ü yüzey yüzey sürüyor (13-12-2026).
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` tamam (13-12-2026): içinde Açık kapılı kural kalmadı; sıradaki bundle `00-foundation`.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -168,9 +168,24 @@ Gece değeri gerçek öğelerden okunur, tahmin edilmez:
   yazmalıdır; kısaltmalar uzun ad başına okunur. Bütün öğeler aynı değerde birleşmelidir.
 - Bir seçici listesi seçici seçici planlanır ve aynı yerde birkaç kurala bölünebilir. Aynı uzun adı yazan bildirimler birlikte
   taşınır. Yeni Tezhip seçicisi `styles/`'ta zaten varsa taşınmaz (yinelenen kök seçici yasağı).
-- L ile birlikte hiç görülmeyen ama aynı sınıfı ya da kimliği adlandıran ve başka değer yazan bir gece kuralı ("görülmeyen varyant",
-  örneğin `.x.active`) bildirimi elle incelemeye bırakır. Elle incelenip ayrıldığı gösterilen rakipler
-  `PISI_REGATE_FACTS`'tedir (`scripts/css-theme-cleanup.mjs`).
+- Elle incelenip L'den ayrıldığı gösterilen rakipler `PISI_REGATE_FACTS`'tedir (`scripts/css-theme-cleanup.mjs`).
+
+**Rakip bölmesi.** Geceyi yalnız bazen değiştiren rakipler (L'nin altında kalan hover, odak, `.active` gibi kurallar ya da öğelerin bir
+kısmına değen gece kuralları; L ile hiç görülmeyen ama L'nin öznesinin ilk adını taşıyan varyantlar da, örneğin `.x.active`) L'yi
+durdurmaz. L'nin her uygulandığında uygulanan en üstteki rakip dinlenme gecesini verir; ondan üstteki her rakip R için L'nin hemen
+ardına, R'nin basamaktaki sırasıyla `L:where(R)` kuralı yazılır: gündüz L'nin değerini, gece R'nin değerini taşır. `:where()`
+özgüllük eklemediği için bu kurallar öbür kurallara karşı L'nin yerinde durur, kendi aralarında da R'ler gibi sıralanır. Başka
+`@media` altındaki, eşleştirilemeyen ya da sözde öğesi yerleştirilemeyen rakip bildirimi yerinde bırakır.
+
+**Geri dönüş değeri.** Gece değeri ancak öğede çözülebiliyorsa (`inherit` gibi CSS-wide anahtar sözcük ya da kökün altında değişen
+bir değişken) bildirim `var(--pisi-tone-…, <gece>)` yazılır ve gece tonu `initial`'dır; geçersiz ton geri dönüşü öğede çözer.
+
+**Uzun ad bölmesi.** Gece bir kısaltmanın yalnız bazı yanlarını yazıyorsa (örneğin yalnız `border-left`) bildirim uzun adlarına
+bölünür ve her uzun ad ayrı planlanır.
+
+**Yinelenen kök seçici.** Yazılacak seçici `styles/`'ta zaten varsa bildirim, arada aynı uzun adı yazan kural yoksa (ya da o kural
+ayrı öğelerdeyse ya da aynı gündüz değerini yazıyorsa) o kurala katılır. Gece değeri olmayan (`initial`) tonlar değerleriyle
+adlandırılır ve paylaşılır (`--pisi-tone-day-text`, `--pisi-tone-day-ffffff`).
 
 Durumlar ayrıca sınanır: `scripts/css-theme-states.mjs` her yüzeyi (gündüz ve gece) önceki ve sonraki CSS ile kurar, değişen
 kuralların eşleştiği öğeleri CDP ile dinlenme, hover, odak (`focus` + `focus-visible`, atalarda `focus-within`) ve basma
@@ -182,8 +197,8 @@ node scripts/css-theme-cleanup.mjs regate styles/90-themes.css --dom <parmak-izi
 node scripts/css-theme-states.mjs --dom <parmak-izi> --before <main checkout'u>
 ```
 
-Sonuç (13-12-2026): 414 bildirimden 211'i (74 kural) Tezhip kapısına geçti. Parmak izi `main` ile birebir aynı (4 dosya, 74 yüzey),
-durum denetimi 250 değişen seçicide 5.472 öğe durumunu aynı buldu. Kalan 203'ün nedenleri:
+İlk sonuç (13-12-2026): 414 bildirimden 211'i (74 kural) Tezhip kapısına geçti. Parmak izi `main` ile birebir aynı (4 dosya, 74 yüzey),
+durum denetimi 250 değişen seçicide 5.472 öğe durumunu aynı buldu. Kalan 203'ün o günkü nedenleri:
 
 | Neden                                                                                                                                     | Sayı | Sonraki adım                                                            |
 | ----------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------- |
@@ -194,6 +209,21 @@ durum denetimi 250 değişen seçicide 5.472 öğe durumunu aynı buldu. Kalan 2
 | Öğeler farklı gece değeri görür                                                                                                           | 7    | Seçici bölünür.                                                         |
 | CSS-wide anahtar sözcük, gece yalnız bazen ya da kısmen yazılır, okunamayan değer                                                         | 13   | Elle.                                                                   |
 
+İkinci sonuç (13-12-2026): kalan 203 bildirimin hepsi kalktı, `90-themes.css`'te Açık kapılı kural yok:
+
+- 163'ü Tezhip kapısına geçti (159'u araçla, 4'ü elle: `.pisi-ribbon-split-arrow` kenar renkleri, seçicisi zaten var olan bölme
+  kuralına katıldı); 69 bölme kuralı yazıldı.
+- 34'ü hiçbir kodun üretmediği sınıflardaydı ve silindi (`panel-placeholder`, `pisi-excel-toolbar-controls`, `pisi-third-kanban-card`
+  ve yalnız çağrılmayan `buildPisiRich/Paint/ExcelToolbarControls`'ün ürettiği `pisi-word-*`).
+- 6'sı hiç etki etmiyordu ve silindi: `58-workspaces-platform.css` ve `65-shared-ui.css`'teki daha özgül Tezhip kuralları her zaman
+  geçiyordu, geçmedikleri uzun adlar da temel kuralın yazdığı ilk değerdi (yükleniyor yazıları, Sheet görünüm kuralı düğmesi,
+  özellik satırı seçimi, not seçici özeti).
+
+Görülmeyen yüzeyler için yeni parmak izi E2E'si `scripts/electron-appearance-rare-e2e.mjs` (21 yüzey: onay penceresi, Markdown
+kaynağı, kısayollar, geçmiş, şablonlar, sekme ve Gezgin'de yeniden adlandırma, eğik çizgi menüsü, Sheet hücre düzenleyicileri ve
+seçenekleri, Rollup, özellikler, harita ve kart bağlam menüleri, kart adı, seçim özelleştirme). Parmak izi `main` ile birebir aynı (5
+dosya), durum denetimi de aynı buldu.
+
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.
 
@@ -203,7 +233,7 @@ TK2'de kuruldu. Ayrı bir E2E yerine Tezhip'in var olan E2E'leri ölçer, çünk
 
 - `PISI_APPEARANCE_FINGERPRINT=<klasör>` verilince `electron-appearance-e2e.mjs` (pencere ve harita, gündüz ve gece),
   `electron-tezhip-windows-e2e.mjs` (`WINDOWS`, her pencere ve altındaki pencere), `electron-tezhip-panels-e2e.mjs` (`SURFACES`) ve
-  `electron-tezhip-sheet-e2e.mjs` (`SURFACES`) her yüzeyin kökü altındaki bütün öğelerin (ve `::before`/`::after`'ın) hesaplanmış
+  `electron-tezhip-sheet-e2e.mjs` (`SURFACES`) ve `electron-appearance-rare-e2e.mjs` (`SURFACES`, öteki E2E'lerin açmadığı yüzeyler) her yüzeyin kökü altındaki bütün öğelerin (ve `::before`/`::after`'ın) hesaplanmış
   stillerini ve kutularını o klasöre birer JSON olarak yazar (`scripts/e2e-appearance-fingerprint.mjs`; özellik listesi
   `FINGERPRINT_PROPERTIES`). Ölçümden önce sonlu CSS animasyonları ve geçişleri bitirilir.
 - İki ölçüm `node scripts/compare-appearance-fingerprint.mjs <önce> <sonra>` ile karşılaştırılır; fark varsa listelenir ve komut düşer.

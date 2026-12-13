@@ -191,12 +191,11 @@ test('map node fontu ve boyutları Preferences ayarlarından uygulanır', () => 
     assert.equal(runtime.cssVariables.get('--pisi-map-node-text-size'), '15px');
 });
 
-test('node kartı tipografi seçicisi okunaklı varsayılan ve iki tema stili sunar', () => {
+test('node kartı tipografi seçicisi okunaklı varsayılan sunar', () => {
     const customizations = read('renderer/shell/pisi-customizations.mjs');
     const variables = read('styles/40-editor.css');
     const mapCss = read('styles/10-shell-map-panels.css');
     const preferencesCss = read('styles/58-workspaces-platform.css');
-    const lightCss = read('styles/90-themes.css');
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
     const eng = JSON.parse(read('locales/lang-eng.json')).strings;
 
@@ -208,7 +207,6 @@ test('node kartı tipografi seçicisi okunaklı varsayılan ve iki tema stili su
     assert.match(mapCss, /font-family: var\(--pisi-map-node-font-family\)/);
     assert.match(mapCss, /\.map-node-preview[\s\S]*?font-weight: 600;/);
     assert.match(preferencesCss, /\.pisi-map-font-select/);
-    assert.match(lightCss, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-map-font-select/);
     for (const key of ['Nodebox font', 'Varsayılanlara dön']) {
         assert.equal(typeof tr[key], 'string', key);
         assert.equal(typeof eng[key], 'string', key);
