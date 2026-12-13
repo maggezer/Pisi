@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` tamam (13-12-2026): içinde Açık kapılı kural kalmadı; sıradaki bundle `00-foundation`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` ve `00-foundation` tamam (13-12-2026); sıradaki bundle `10-shell-map-panels`.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -223,6 +223,13 @@ Görülmeyen yüzeyler için yeni parmak izi E2E'si `scripts/electron-appearance
 kaynağı, kısayollar, geçmiş, şablonlar, sekme ve Gezgin'de yeniden adlandırma, eğik çizgi menüsü, Sheet hücre düzenleyicileri ve
 seçenekleri, Rollup, özellikler, harita ve kart bağlam menüleri, kart adı, seçim özelleştirme). Parmak izi `main` ile birebir aynı (5
 dosya), durum denetimi de aynı buldu.
+
+**`00-foundation.css` (13-12-2026).** Bundle'da Açık kapılı kural yoktu; yalnız 1. adım uygulandı. Tezhip'te hiçbir öğede
+kazanamayan 60 bildirim silindi (11 kural bütün olarak gitti: pencere düğmelerinin, Gezgin satırının ve proje eylem düğmesinin hover'ı, seçili
+Gezgin satırı, gün cetvelinin gün işaretleri, seçili günü ve hover'ı, dar pencerenin `#main-layout` sütunları). Çoğunu Tezhip pencere çerçevesinin kuralları geçiyordu;
+`#right-panel`'in `display: grid`'ini ise temadan bağımsız olarak `50-productivity.css`'teki `display: flex` geçiyordu. Bu ölü
+bildirimleri regex ile arayan iki eski test iddiası (`calendar-links-layout`, `project-action-icons`) kaldırıldı. Parmak izi `main` ile
+birebir aynı (5 dosya), durum denetimi de aynı buldu.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

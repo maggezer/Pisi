@@ -44,13 +44,10 @@
 }
 
 #window-frame {
-    height: 32px;
     flex-shrink: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #181818;
-    border-bottom: 1px solid #333;
     -webkit-app-region: drag;
     user-select: none;
 }
@@ -59,11 +56,6 @@
     height: 100%;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding-left: 12px;
-    color: #d4d4d4;
-    font-size: 13px;
-    font-weight: 600;
 }
 
 #window-logo {
@@ -84,7 +76,6 @@
     height: 100%;
     border: none;
     background: transparent;
-    color: #d4d4d4;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -100,16 +91,8 @@
     pointer-events: none;
 }
 
-.window-btn:hover {
-    background: #333;
-}
-
 .window-btn:hover img {
     opacity: 1;
-}
-
-.window-btn.close:hover {
-    background: #e81123;
 }
 
 * {
@@ -122,16 +105,13 @@ body {
     width: 100%;
     height: 100%;
     overflow: hidden;
-    font-family: 'Segoe UI', Tahoma, sans-serif;
     background: #1e1e1e;
     color: #d4d4d4;
 }
 
 #pisi-app {
     width: 100vw;
-    height: calc(100vh - 32px);
     display: flex;
-    background: #1e1e1e;
 }
 
 /* ANA BÖLÜNMÜŞ ARAYÜZ */
@@ -141,13 +121,11 @@ body {
     min-height: 0;
     display: grid;
     grid-template-columns: 280px minmax(300px, 1fr) 280px;
-    background: #1e1e1e;
 }
 
 .panel {
     min-width: 0;
     padding: 18px;
-    background: #252526;
 }
 
 #left-panel {
@@ -157,10 +135,7 @@ body {
 
 #right-panel {
     border-left: 1px solid #333;
-    display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
-    min-height: 0;
-    overflow: hidden;
     padding-top: 0;
     padding-bottom: 12px;
 }
@@ -188,7 +163,6 @@ body {
     min-height: 0;
     display: flex;
     flex-direction: column;
-    background: #1e1e1e;
 }
 
 #center-toolbar {
@@ -198,7 +172,6 @@ body {
     align-items: center;
     padding: 0;
     border-bottom: 1px solid #333;
-    background: #252526;
     color: #888;
     font-size: 13px;
     overflow: hidden;
@@ -221,16 +194,10 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #555;
     font-size: 15px;
 }
 
 /* DAR EKRAN */
-@media (max-width: 1000px) {
-    #main-layout {
-        grid-template-columns: 220px minmax(260px, 1fr) 220px;
-    }
-}
 
 /* PROJE SOL PANEL */
 #project-header {
@@ -254,23 +221,15 @@ body {
     align-items: center;
     gap: 6px;
     padding: 4px 6px;
-    border-radius: 5px;
     cursor: default;
     user-select: none;
-    color: #d4d4d4;
     height: 28px;
     padding-top: 0;
     padding-bottom: 0;
-    overflow: hidden;
-}
-
-.tree-row:hover {
-    background: #333;
 }
 
 .tree-toggle {
     width: 14px;
-    color: #888;
     font-size: 10px;
     display: inline-flex;
     justify-content: center;
@@ -321,7 +280,6 @@ body {
 #project-modal-card {
     width: 420px;
     max-width: calc(100vw - 40px);
-    background: #252526;
     border: 1px solid #444;
     border-radius: 14px;
     padding: 24px;
@@ -348,7 +306,6 @@ body {
 }
 
 #project-modal-card p {
-    color: #aaa;
     font-size: 14px;
     line-height: 1.55;
     margin: 0 0 20px 0;
@@ -375,21 +332,14 @@ body {
 }
 
 .project-action-btn {
-    width: 32px;
-    height: 32px;
     flex: 0 0 32px;
     padding: 0;
     border: 1px solid #45474d;
-    background: linear-gradient(180deg, #323338 0%, #292a2e 100%);
-    color: #d4d4d4;
     border-radius: 9px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 7%),
-        0 2px 7px rgb(0 0 0 / 18%);
     transition:
         transform 120ms ease,
         border-color 120ms ease,
@@ -397,18 +347,8 @@ body {
         box-shadow 120ms ease;
 }
 
-.project-action-btn:hover {
-    background: linear-gradient(180deg, #3b3b40 0%, #303136 100%);
-    border-color: #f39c12;
-    box-shadow:
-        inset 0 1px 0 rgb(255 255 255 / 9%),
-        0 4px 12px rgb(0 0 0 / 24%);
-    transform: translateY(-1px);
-}
-
 .project-action-btn:active {
     transform: translateY(0);
-    box-shadow: inset 0 1px 4px rgb(0 0 0 / 28%);
 }
 
 .project-action-btn:focus-visible {
@@ -416,14 +356,10 @@ body {
     outline-offset: 2px;
 }
 
-.tree-row.selected {
-    background: #3e3e3e;
-    color: #f39c12;
-}
-
 /* Tezhip window frame (docs/design-plan.md TD2): every rule below is under
    `:root[data-pisi-skin='tezhip']` and reads the theme variables, so Tezhip and
-   Tezhip gece share it and the dark and light themes are untouched (TV7). */
+   Tezhip gece share it. The skin is always on (docs/theme-removal-plan.md); the
+   dark base rules it always beats were removed in TK3. */
 #pisi-title-project,
 #pisi-title-search {
     display: none;
@@ -617,9 +553,9 @@ body {
 }
 
 /* The day ruler (docs/design-plan.md TD5, renderer/calendar/pisi-day-ruler.mjs): two
-   weeks along the bottom of the window, under every panel. It is shown with
-   Tezhip, and under Koyu and Açık only when the user turns it on; a hidden
-   ruler takes no space and leaves the layout as before (TV7). */
+   weeks along the bottom of the window, under every panel. It is shown unless
+   the user turns it off (Preferences, pisi.dayRuler.v1); a hidden ruler takes
+   no space and leaves the layout as before. */
 #pisi-app[data-pisi-day-ruler='shown'] {
     flex-direction: column;
 }
@@ -636,9 +572,6 @@ body {
     gap: 10px;
     height: 60px;
     padding: 0 20px;
-    border-top: 1px solid var(--border-color, #333333);
-    background: var(--panel-bg, #252526);
-    color: var(--text-color, #d4d4d4);
     font-size: 13px;
     user-select: none;
 }
@@ -650,8 +583,6 @@ body {
 .pisi-day-ruler-month {
     flex: 0 0 auto;
     min-width: 128px;
-    color: var(--muted-text-color, #a0a0a0);
-    font-weight: 600;
     white-space: nowrap;
 }
 
@@ -678,7 +609,6 @@ body {
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    color: var(--muted-text-color, #a0a0a0);
     font-size: 18px;
     line-height: 1;
 }
@@ -687,8 +617,6 @@ body {
     flex: 0 0 auto;
     padding: 4px 6px;
     border-radius: 4px;
-    color: var(--accent-color, #f39c12);
-    font-weight: 600;
     white-space: nowrap;
 }
 
@@ -715,7 +643,6 @@ body {
 }
 
 .pisi-day-ruler-weekday {
-    color: var(--muted-text-color, #a0a0a0);
     font-size: 10px;
     line-height: 1;
 }
@@ -744,40 +671,14 @@ body {
     transform: translateX(-50%);
 }
 
-.pisi-day-ruler-day.has-open-tasks::after {
-    background: var(--accent-color, #f39c12);
-}
-
-.pisi-day-ruler-day.is-late::after {
-    background: var(--pisi-theme-danger-text, #e74c3c);
-}
-
-.pisi-day-ruler-day.has-done-tasks::after {
-    background: var(--muted-text-color, #808080);
-}
-
 .pisi-day-ruler-day.has-diary::after {
     width: 4px;
     height: 4px;
     border-radius: 50%;
-    background: var(--muted-text-color, #808080);
-}
-
-.pisi-day-ruler-day.is-selected .pisi-day-ruler-number {
-    border-color: var(--accent-color, #f39c12);
 }
 
 .pisi-day-ruler-day[aria-current='date'] .pisi-day-ruler-number {
-    border-color: var(--accent-color, #f39c12);
-    background: var(--accent-color, #f39c12);
-    color: var(--pisi-theme-on-accent, #1e1e1e);
     font-weight: 700;
-}
-
-.pisi-day-ruler-step:hover,
-.pisi-day-ruler-link:hover,
-.pisi-day-ruler-day:hover {
-    background: var(--pisi-theme-hover, rgb(255 255 255 / 6%));
 }
 
 .pisi-day-ruler-step:focus-visible,
@@ -868,7 +769,7 @@ body {
 
 /* Pisi's corner (docs/design-plan.md TD6, §3.5; renderer/shell/pisi-pet-corner.mjs): a
    quarter circle at the right end of the day ruler, with the pet in it. It is
-   there only with the ruler, so Koyu and Açık are as before (TV7). While it is
+   there only with the ruler and a large enough window. While it is
    shown the ruler and the right panel keep room for it: it covers no content
    (the panel's list and calendar end above it), and the map and the editor
    end left of the right panel. */
