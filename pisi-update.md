@@ -1,5 +1,12 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `65-shared-ui.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 142 eski tema bildirimi silindi
+  (`css-theme-cleanup.mjs dead`); 28 kural bütün olarak gitti (Office araç çubuğu, Sheet seçimi, arama, sütun menüsü, görünüm
+  kuralları). Bundle'da Açık kuralı kalmadı.
+- **Test:** parmak izi `main` ile aynı (5 dosya, 128 yüzey); durum denetimi aynı.
+
 ## 13-12-2026 — Masaüstü: `58-workspaces-platform.css`'te eski tema kuralları temizlendi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 346 eski tema bildirimi silindi; kalan 50 Açık

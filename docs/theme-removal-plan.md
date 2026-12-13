@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity` ve `58-workspaces-platform` tamam (13-12-2026); sıradaki bundle `65-shared-ui`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform` ve `65-shared-ui` tamam (13-12-2026); sıradaki bundle `92-compatibility`.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -266,6 +266,12 @@ değerini sağlıksız rapordan aldı; temiz rapor da ölçülünce `[data-healt
 Bu adımda önceki bundle'lar yeniden denetlendi: `90-themes.css`'teki 59 kapı bildirimini ve `50-productivity.css`'teki 4 temel bildirimi
 artık daha sonraki bir Tezhip kuralı her zaman geçiyordu, silindiler; hiçbir yerde okunmayan 54 `--pisi-tone-*` tanımı kaldırıldı.
 Parmak izi `main` ile birebir aynı (5 dosya, 128 yüzey), durum denetimi değişen 333 seçicide 10.492 öğe durumunu aynı buldu.
+
+**`65-shared-ui.css` (13-12-2026).** Tezhip'te hiçbir öğede kazanamayan 142 bildirim silindi (28 kural bütün olarak: Office araç
+çubuğunun ve Sheet'in seçim, odak, hover ve sabit sütun kuralları, Sheet arama, sütun menüsü, görünüm kuralları ve süzgeç grubu). Tek
+Açık kuralı (Sheet ve Canvas bloğunun `--pisi-composite-divider-color`'ı) da bunlardandı: TD8'in Tezhip kuralı onu her zaman yeniden
+tanımlıyordu. Parmak izi `main` ile aynı (5 dosya, 128 yüzey; geçmiş penceresindeki saat metninin 1 px'lik farkı ölçüm saatine
+bağlıydı, `main` hemen yeniden ölçülünce birebir aynı çıktı), durum denetimi değişen 421 seçicide 15.556 öğe durumunu aynı buldu.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.
