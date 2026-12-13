@@ -14,13 +14,15 @@ must keep the bundle order stable because all global rules share the
 - `58-workspaces-platform.css` — roadmap/workspace, customization, trash,
   integrity and sync surfaces.
 - `65-shared-ui.css` — unified toolbar, document ink and shared components.
-- `90-themes.css` — Tezhip day/night variables, including the `--pisi-tone-*` tones that carry the day/night differences of
-  surface rules.
+- `90-themes.css` — Tezhip day/night variables only: the skin's own values and the `--pisi-tone-*` tones that carry the
+  day/night differences of surface rules. It holds no surface rule.
 
 The late override bundles `92-compatibility.css` and `105-feature-polish.css` were folded into the bundles above (13-12-2026):
 each of their sections now closes the bundle that owns its surface (the tree, map, right panel and center tabs in
 `10-shell-map-panels.css`, the editor and its command menu in `40-editor.css`, right-panel search and the calendar in
 `50-productivity.css`, popup layering, the toolbar and the tutorial in `65-shared-ui.css`, fonts in `00-foundation.css`).
+The Tezhip surface rules that `90-themes.css` used to hold (Preferences, the window frame, dialogs, toolbar, Sheet, Rollup,
+menus and inputs) moved the same way: each bundle ends with a `90-tezhip-*` section of its own Tezhip rules.
 
 The source-section comments inside consolidated bundles preserve the old file
 boundaries for easier blame/search while avoiding dozens of global stylesheet

@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `90-themes.css` yalnız gündüz/gece değişkenlerini tutar
+
+- **Değişiklik (görüntü değişmez, TV10):** `90-themes.css`'teki 236 yüzey kuralı (Tercihler sayfası, pencere çerçevesi, onay ve
+  not pencereleri, araç çubuğu, Sheet, Rollup, menüler ve alanlar) yüzeyinin sahibi olan bundle'a, onun sonundaki `90-tezhip-*`
+  bölümüne aynen taşındı; dosya 2.126 satırdan 892'ye indi ve yalnız Tezhip'in kendi değerlerini ve `--pisi-tone-*` değişkenlerini
+  tutar. "Light Theme:" başlıklı eski yorumlar "Tezhip:" oldu.
+- **Test:** sıra denetimi (`css-move-check.mjs`) `main`'e karşı 2.023 kuralı eşledi, sırası dönen çift yok; kaydedilen ekranlarda
+  buluşmayan 239 yeni çift elle incelendi, hepsi ayrı bileşenler. Görünüm parmak izi ve durum denetimi `main` ile aynı. `90-themes`'i
+  okuyan dört test yüklenen bütün stili okur.
+
 ## 13-12-2026 — Masaüstü: `92-compatibility.css` ve `105-feature-polish.css` sahiplerine dağıtıldı
 
 - **Değişiklik (görüntü değişmez, TV10):** iki geç "yama" bundle'ı kaldırıldı; her bölüm, yüzeyinin sahibi olan bundle'ın sonuna

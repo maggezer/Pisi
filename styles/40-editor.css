@@ -827,3 +827,23 @@ html[data-pisi-skin='tezhip'] #pisi-tag-menu .pisi-unified-command-option.format
     opacity: 0.35;
     margin: 0.75em 0;
 }
+
+/* ===== Source: styles/90-tezhip-editor.css ===== */
+/* Tezhip rules of this bundle's surfaces, moved here from 90-themes.css (styles/README.md). */
+html[data-pisi-skin='tezhip'] #center-node-editor-content,
+html[data-pisi-skin='tezhip'] #node-modal-content {
+    background: var(--pisi-tone-node-modal-background);
+    color: var(--pisi-tone-body-color);
+}
+
+/* Tezhip: Standalone Tag Menu & Picker */
+
+html[data-pisi-skin='tezhip'] body .pisi-tag-menu {
+    border-color: var(--pisi-tone-sheet-table-th-border-color);
+    background: var(--pisi-tone-office-select-option-background);
+    box-shadow: var(--pisi-tone-tag-menu-box-shadow);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-tag-option {
+    color: var(--pisi-tone-map-context-menu-item-color);
+}

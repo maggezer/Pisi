@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -84,10 +85,9 @@ test('seçili bağlantının rengi yalnız o edge üzerinde saklanır ve çizili
 
 // The Tezhip day and night look of these surfaces is measured by scripts/electron-appearance-rare-e2e.mjs.
 test('kişiselleştirme yüzeylerinin stilleri vardır', () => {
-    const dark = read('styles/58-workspaces-platform.css');
-    const themes = read('styles/90-themes.css');
+    const css = readGlobalCss();
 
-    assert.match(dark, /#pisi-map-customize-panel/);
-    assert.match(dark, /\.pisi-selection-customize-row/);
-    assert.match(themes, /\.pisi-preferences-customization/);
+    assert.match(css, /#pisi-map-customize-panel/);
+    assert.match(css, /\.pisi-selection-customize-row/);
+    assert.match(css, /\.pisi-preferences-customization/);
 });
