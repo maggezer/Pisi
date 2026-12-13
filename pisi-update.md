@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `90-themes.css`'te Tezhip'in ezdiği eski tema bildirimleri silindi (TK3, 1. adım)
+
+- **Değişiklik (görüntü değişmez, TV10):** `docs/theme-removal-plan.md` TK3'ün ilk bundle'ı. `styles/90-themes.css`'teki 708
+  bildirimden, Tezhip'te hiçbir öğede kazanamadığı yapısal olarak gösterilen 314'ü silindi (769 satır): eski Koyu/Açık değişken
+  takımları, Açık ayarının Tezhip kurallarının geçtiği renkleri ve kimsenin taşımadığı `.pisi-theme-preview.light` kartı. Kalan 389
+  bildirim (155 kural) Tezhip gündüzün hâlâ kullandığı Açık ayarıdır; 2. adımda değişkene çevrilecek.
+- **Parmak izi:** varlık adresleri artık uygulama klasörüne göre yazılır (`app:assets/…`), böylece iki ayrı checkout aynı kodla aynı
+  ölçümü verir.
+- **Test:** `main` ile bu dal aynı makinede ölçüldü, parmak izi birebir aynı (4 dosya, 74 yüzey: gündüz ve gece). Düz Açık temanın
+  kurallarının varlığını regex ile arayan yedi test parçası silindi (`bases-lite-dialog`, `map-export`, `node-properties-surfaces`,
+  `portability-distribution`, `property-templates-workspace`, `right-panel-search`, `theme-preferences`). `npm run validate` ve
+  E2E'lerin hepsi geçti.
+
 ## 12-12-2026 — Masaüstü: düz temaların kalan kodu silindi (TK2)
 
 - **Değişiklik (görüntü değişmez, TV10):** `docs/theme-removal-plan.md` TK2. Süsün seçenek mantığı (`PISI_SKINS`,

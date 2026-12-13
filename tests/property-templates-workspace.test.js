@@ -59,12 +59,9 @@ test('Workspace Center Templates sayfası property template oluşturma ve silmey
 });
 
 test('property template yüzeyleri açık/koyu temaya ve iki dile sahiptir', () => {
-    const lightStyles = read('styles/90-themes.css');
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
     const eng = JSON.parse(read('locales/lang-eng.json')).strings;
 
-    assert.match(lightStyles, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-property-template-trigger/);
-    assert.match(lightStyles, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-property-template-section/);
     for (const key of [
         'Şablon seç',
         'Templates',

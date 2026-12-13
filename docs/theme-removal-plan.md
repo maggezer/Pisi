@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` 1. adım tamam (13-12-2026).
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -118,6 +118,17 @@ Kurallar:
   beklenen testler: `calendar-light-dock-visibility`, `light-map-node-selection`, `map-edge-menu`, `map-personalization`,
   `mindmap-focus-menu`, `node-properties-surfaces`, `project-action-icons`, `property-templates-workspace`, `rollup-controls`,
   `bases-lite-dialog`, `tutorial`.
+
+Her bundle iki adımda katlanır:
+
+1. **Ezilen bildirimler silinir.** Bir bildirim, yalnız Tezhip'te (süs her zaman açık, tema gündüz ya da gece) hiçbir öğede
+   kazanamadığı gösterildiğinde silinir. Bunu yapısal bir çözümleme gösterir: bildirimin seçicisinin eşleştiği her öğeye eşleşen
+   (seçicisi aynı ya da daha geniş olan), aynı özelliği yazan ve basamakta onu geçen (katmanı, özgüllüğü ya da sırası üstün) bir
+   Tezhip ya da tema kuralı vardır. Kısaltmalar uzun adlarına açılır; `@media` koşulu farklı olan kural sayılmaz; tembel CSS yalnız
+   kendi dosyasındaki bildirimi geçer (yüklenmeden önce de doğru kalsın diye). Kanıtlanamayan bildirim kalır. Sonra §3.3'teki parmak
+   izi `main` ile karşılaştırılır.
+2. **Kalan gündüz kuralları değişkene çevrilir.** Tezhip gündüzün hâlâ kullandığı Açık kuralları (`html[data-pisi-theme='light'] …`)
+   gündüz ve gece için iki değişken takımına taşınır ve kural tema koşulsuz yazılır.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

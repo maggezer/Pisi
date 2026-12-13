@@ -66,7 +66,9 @@ const CAPTURE = `((root, properties, pseudoProperties) => {
     }
     const host = root === 'document' ? document.body : document.querySelector(root);
     if (!host) return null;
-    const read = (style, list) => list.map((name) => style.getPropertyValue(name)).join('|');
+    // Asset URLs are written relative to the app folder, so two checkouts of the same code compare equal.
+    const appBase = new URL('.', location.href).href;
+    const read = (style, list) => list.map((name) => style.getPropertyValue(name)).join('|').split(appBase).join('app:');
     const elements = {};
     const walk = (element, key) => {
         const style = getComputedStyle(element);

@@ -145,16 +145,6 @@ test('eski Koyu ve Açık ayarı kendi Tezhip tarafında açılır; eski süs ay
     assert.equal(removed.api.setPisiAppearancePreference('light'), 'tezhip');
 });
 
-test('light palette son CSS katmanında ana Pisi yüzeylerini kapsar', () => {
-    const style = read('style.css');
-    const themes = read('styles/90-themes.css');
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] body/);
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] #map-canvas/);
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] #center-node-editor-content/);
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] \.pisi-editor-toolbar/);
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] \.pisi-command-center-dialog/);
-});
-
 test('Tezhip varsayılan kart ve başlık rengini kendisi çizer; kullanıcının açıkça seçtiği renk gündüz ve gecede kalır', () => {
     for (const theme of ['light', 'dark']) {
         const runtime = loadCustomizationRuntime({ 'pisi.theme.v1': theme });

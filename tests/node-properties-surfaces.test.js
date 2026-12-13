@@ -44,7 +44,6 @@ test('sağ Properties sekmesi yalnız aktif node bilgisini gösterir', () => {
 
 test('Properties yüzeyleri koyu ve açık tema ile özel sekme ikonuna sahiptir', () => {
     const systemCss = read('styles/58-workspaces-platform.css');
-    const lightCss = read('styles/90-themes.css');
     const tabCss = read('styles/10-shell-map-panels.css');
     const icon = read('assets/right-tabs/properties.svg');
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
@@ -58,7 +57,6 @@ test('Properties yüzeyleri koyu ve açık tema ile özel sekme ikonuna sahiptir
     assert.match(systemCss, /\.pisi-properties-info-row/);
     assert.doesNotMatch(systemCss, /\.pisi-properties-info-header/);
     assert.doesNotMatch(systemCss, /\.pisi-properties-readonly-badge/);
-    assert.match(lightCss, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-node-properties-drawer/);
     assert.match(tabCss, /assets\/right-tabs\/properties\.svg/);
     assert.match(icon, /viewBox="0 0 24 24"/);
     assert.doesNotMatch(icon, /<script\b/i);

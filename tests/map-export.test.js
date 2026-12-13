@@ -61,7 +61,6 @@ test('PNG yüksek çözünürlükte rasterize edilir, PDF SVG vektörünü korur
 
 test('export düğmesi, menüsü, ikonu ve metinleri iki temada tanımlıdır', () => {
     const mapCss = read('styles/10-shell-map-panels.css');
-    const lightCss = read('styles/90-themes.css');
     const icon = read('assets/icons/export-map.svg');
     const icons = JSON.parse(read('assets/icons/icons.json'));
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
@@ -70,8 +69,6 @@ test('export düğmesi, menüsü, ikonu ve metinleri iki temada tanımlıdır', 
     assert.match(mapCss, /#pisi-map-export-control[\s\S]*right: 64px/);
     assert.match(mapCss, /assets\/icons\/export-map\.svg/);
     assert.match(mapCss, /\.pisi-map-export-menu/);
-    assert.match(lightCss, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-map-export-trigger/);
-    assert.match(lightCss, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-map-export-menu/);
     assert.match(icon, /viewBox="0 0 24 24"/);
     assert.doesNotMatch(icon, /<script\b|on\w+=/i);
     assert.equal(icons.actions.exportMap, 'assets/icons/export-map.svg');
