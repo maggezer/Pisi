@@ -1,6 +1,7 @@
 # Pisi — Kod temizliği planı
 
-Durum: taslak, onay bekliyor (13-12-2026). Hiçbir dosya silinmedi.
+Durum: taslak, onay bekliyor (13-12-2026). Hiçbir dosya silinmedi. Fonksiyon fonksiyon kararlar ve kanıtlar:
+[`cleanup-functions.md`](cleanup-functions.md).
 
 Amaç: uygulamanın davranışını ve görünümünü değiştirmeden kullanılmayan dosyaları, kayıtları, metinleri ve kuralları kaldırmak.
 Her faz ayrı bir PR'dır (CLAUDE.md kural 1). Her PR'da `npm run validate` geçer; arayüze dokunan fazlarda `xvfb-run -a npm run test:e2e`
@@ -42,20 +43,27 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - `scripts/check-architecture.js`: var olmayan `renderer/tags/pisi-todo-third-*` dosyaları için konmuş 650 satır sınırı kalkar.
 - CLAUDE.md'de bu dosyaların adları güncellenir.
 
-### CL2: Hiç kullanılmayan global kayıtlar (düşük risk)
+### CL2: Üretimde ölü kod (düşük-orta risk)
 
-- `getPisiMapViewportStats` (`renderer/map/pisi-map-viewport.mjs`): fonksiyon ve kaydı silinir.
-- `preparePisiPropertyDefinitionRewrite`, `resolveSubmittedPisiPropertyDefinition` (`property-schema-mutations.js`),
-  `walkIntegrityProjectDocuments`, `collectPisiDocumentInventory` (`project-integrity.js`): fonksiyonlar dosya içinde kullanılıyor,
-  yalnız global kayıtları ve manifest satırları kalkar.
-- Yalnız testlerin kullandığı 7 kayıt (`setPisiTaskServiceClock`, `setPisiTaskServiceFaultHook` vb.) test kancasıdır ve kalır.
+[`cleanup-functions.md`](cleanup-functions.md) §1, 105 bildirim. Hepsinin kodu tek tek okundu:
+
+- **Sil (48, ~750 satır):** eski sekmeli Word/Paint/Excel araç çubuğu kurucuları (`pisi-editor-paint.mjs`), eski `map.edges`
+  tek-ebeveyn kuralı (`filesystem-core.js`, `pisi-map-interactions.mjs`), `savePisiNodePropertiesStable` zinciri
+  (`property-schema-store.js`, ~190 satır), kullanılmayan Sheet yardımcıları, `getAllNodeDocsInMap` ve öteki çağrılmayan yardımcılar.
+- **Sil + test (21, ~270 satır):** yalnız kendi testi kalan fonksiyonlar. Sürüm 1 `todo.*` dilbilgisi (aşağıda CL3), eski
+  `task_source_…` kimliği (`shared/ids.mjs`), NaN döndüren eski formül sarmalayıcıları (`formula.test.js` `*Result` sürümlerine çevrilir).
+- **Üretimde kullan (3):** `isPisiTaskShortcutMarker`, `PISI_SYNC_PROTOCOL_VERSION`, `PISI_SYNC_DEFAULT_MAX_BLOB_BYTES`. Aynı kural
+  başka yerde elle tekrarlanıyor; tekrar bu tanımla değiştirilir.
+- **Karar (3):** `duplicatePisiBlock`, `deletePisiBlock`, `copyPisiBlockReference`. Arayüzde girişi yok, yalnız testler çağırıyor.
+- **İncele (2):** `stripPisiTaskBlocks` ve onun kullandığı `isDiarySection`, `makePisiSyncConflictContent` ile karşılaştırılır.
+- **Kalsın (27):** test ya da E2E kancaları, sürüm aracı, test sürücüleri ve verisi. **Sadeleştir (1):** okunmayan `installedBridge` değişkeni.
 
 ### CL3: Görev sürüm 1 dilbilgisinin yalnız testlerde kalan parçaları (orta risk)
 
-`shared/task-model.mjs` (997 satır) ve `shared/task-views.mjs` içinde yalnız testlerin çağırdığı sürüm 1 işlevleri var:
-`normalizePisiTaskRecord`, `normalizePisiTaskSource`, `normalizePisiFirstClass*`, `formatPisiTodoTag`, `parsePisiTaskPriority`,
-`parsePisiTaskDueDateFromTag`, `getPisiTodoStatusOption`, `parsePisiTodoTagValue`, `matchesPisiTodoFilter`, `getPisiTodoDateBucket`,
-`getPisiTodoFilterOption`, `getPisiTaskWorkOrder`, `getPisiTaskDaysLeft` ve yalnız bunların kullandığı sabitler.
+`shared/task-model.mjs` ve `shared/task-views.mjs` içinde üretimden erişilemeyen sürüm 1 işlevleri (CL2'nin parçası, ayrı PR):
+`normalizePisiTaskRecord`, `normalizePisiTaskSource`, `normalizePisiFirstClass*` (4), `formatPisiTodoTag`, `parsePisiTodoIsoDate`,
+`parsePisiTaskPriority`, `parsePisiTaskDueDateFromTag`, `getPisiTodoStatusOption`, `parsePisiTodoTagValue`, `matchesPisiTodoFilter`,
+`getPisiTodoDateBucket`, `getPisiTodoFilterOption`. `getPisiTaskWorkOrder` ve `getPisiTaskDaysLeft` üretimden erişiliyor, kalır.
 
 - **Kalan:** `.pisi/tasks.json` sürüm 1 dosyalarını **okuyan** yol (`task-store.js`: "Versions 1 and 2 are read") ve masaüstü ile mobilin
   kullandığı her şey. Silmeden önce her işlev için masaüstü, mobil ve `shared/` içinde dolaylı kullanım da (aynı modül içinden) denetlenir.
@@ -92,15 +100,13 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - `css-move-check.mjs`, `css-theme-states.mjs`, `compare-appearance-fingerprint.mjs` kalır, çünkü `styles/README.md` CSS taşımak için
   bunları kullanıyor. `postcss` bağımlılığı bu yüzden kalır.
 
-### CL7: Global yüzeyin daraltılması (orta risk, mekanik, en büyük faz)
+### CL7: Global yüzeyin ve export'ların daraltılması (orta risk, mekanik, en büyük faz)
 
-- 1.186 global kaydın 517'si yalnız tanımlandığı dosyada kullanılıyor. Bunların 136'sına testler ya da E2E scriptleri (CDP ile
-  `window.…`) dokunuyor ve kalıyor. Geri kalan yaklaşık **381 kayıt** (renderer 300 civarı, main 80 civarı) modül içi fonksiyon olarak
-  kalır; yalnız `registerModule`/`registerMainModule` nesnesinden ve manifestten çıkar.
-- En çok olanlar: `pisi-editor-paint` (19), `pisi-node-preview` (18), `pisi-editor-document-ink` (15), `pisi-customizations` (14),
-  `pisi-tree-dnd` (13), `pisi-tag-index` (13), harita (`edges`, `export`, `editing`).
-- Önce `window[ad]`, `globalThis[ad]` ve dizeyle çağrı aranır. Klasör klasör ilerlenir (editor, map, shell+tree, tags+tasks,
-  data+portability+sync, main). Gerekirse birkaç PR'a bölünür.
+- [`cleanup-functions.md`](cleanup-functions.md) §2: **360 kayıt** yalnız kendi dosyasında kullanılıyor ve hiçbir test ya da E2E
+  dokunmuyor. Kayıt nesnesinden ve manifestten çıkar; fonksiyon modül içinde kalır. Her satırda onu çağıran fonksiyonlar yazılı.
+- §3: testlerin (70) ya da E2E'nin (51) dokunduğu 121 kayıt global kalır.
+- §4: başka dosyanın import etmediği 551 `export`'un 329'u testsizdir; bunlarda yalnız `export` kalkar.
+- Klasör klasör ilerlenir: editor, map, shell+tree, tags+tasks, data+portability+sync, main. Gerekirse birkaç PR'a bölünür.
 - Kazanç: daha küçük global ad alanı, daha kısa manifest ve `runtime-globals.d.ts`, çakışma riski daha az.
 
 ### CL8: Belgeler (düşük risk, kullanıcı kararı gerekli)
