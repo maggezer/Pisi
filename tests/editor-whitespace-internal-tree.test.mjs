@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import sourceBundle from './source-bundle.js';
+
+const { readGlobalCss } = sourceBundle;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -16,7 +19,7 @@ function loadTreeFilter() {
 }
 
 test('rich editor preserves repeated spaces as visible caret width', () => {
-    const whitespaceStyles = read('styles/92-compatibility.css');
+    const whitespaceStyles = readGlobalCss();
     assert.match(whitespaceStyles, /\.pisi-rich-editor \.pisi-editor-block,[\s\S]*\.pisi-rich-editor \.pisi-typing-style/);
     assert.match(whitespaceStyles, /white-space: break-spaces;/);
 });

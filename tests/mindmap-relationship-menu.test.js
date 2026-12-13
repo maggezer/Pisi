@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 const moduleSource = read('renderer/map/pisi-map-relationship-menu.mjs');
 const bootstrap = read('renderer/bootstrap.mjs');
-const css = read('styles/105-feature-polish.css');
+const css = readGlobalCss();
 
 test('All relationships select is retired from visible Mind Map filters', () => {
     assert.match(css, /#pisi-map-operational-relation\s*\{[^}]*display:\s*none\s*;/s);

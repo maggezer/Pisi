@@ -4,17 +4,18 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('Todo top actions keep hover clearance from the right tab strip', () => {
-    const css = read('styles/105-feature-polish.css');
+    const css = readGlobalCss();
     assert.match(css, /#right-tab-missions\.right-tab-page\s*>\s*\.pisi-todo-panel-actions-host\s*\{[^}]*min-height:\s*42px;[^}]*padding-top:\s*4px;/s);
 });
 
 test('right panel tab strip has no shadow against its content', () => {
-    const css = read('styles/105-feature-polish.css');
+    const css = readGlobalCss();
 
     assert.match(css, /#right-panel\.panel\s*>\s*#right-panel-tabs\s*\{[^}]*box-shadow:\s*none;/s);
     assert.match(css, /#right-panel\.panel\s*>\s*#right-panel-content\s*\{[^}]*border-top:\s*0;[^}]*box-shadow:\s*none;/s);

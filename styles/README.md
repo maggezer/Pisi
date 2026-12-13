@@ -16,10 +16,11 @@ must keep the bundle order stable because all global rules share the
 - `65-shared-ui.css` — unified toolbar, document ink and shared components.
 - `90-themes.css` — Tezhip day/night variables, including the `--pisi-tone-*` tones that carry the day/night differences of
   surface rules.
-- `92-compatibility.css` — compatibility fixes that must retain their original
-  cascade order.
-- `105-feature-polish.css` — late feature polish/overrides that must retain
-  their original cascade order.
+
+The late override bundles `92-compatibility.css` and `105-feature-polish.css` were folded into the bundles above (13-12-2026):
+each of their sections now closes the bundle that owns its surface (the tree, map, right panel and center tabs in
+`10-shell-map-panels.css`, the editor and its command menu in `40-editor.css`, right-panel search and the calendar in
+`50-productivity.css`, popup layering, the toolbar and the tutorial in `65-shared-ui.css`, fonts in `00-foundation.css`).
 
 The source-section comments inside consolidated bundles preserve the old file
 boundaries for easier blame/search while avoiding dozens of global stylesheet
@@ -45,15 +46,30 @@ appearance fingerprint against `main` (TV10, §3.3 of the plan).
 
 1. Prefer editing the semantic global bundle that owns the affected surface.
 2. Do not create numbered one-off global patch files for a single fix.
-3. Preserve the import order in `style.css`; theme/compatibility precedence
+3. Preserve the import order in `style.css`; precedence between bundles
    depends on it.
 4. Put truly module-local lazy styles beside the renderer module.
 5. Update `tests/css-consolidation.test.mjs` if the global architecture
    intentionally changes.
 
+## Moving rules
+
+Moving a rule to another bundle or section changes its place in the cascade, so a rule of equal specificity that it used to beat
+(or lose to) may now win. Move whole rules without editing them, then check:
+
+```bash
+node scripts/css-move-check.mjs --before <checkout of main> --dom <fingerprint dir of main>
+```
+
+It matches the rules of both checkouts by their text, lists any rule only one side has, and lists every pair whose order flipped
+while both may set the same property of one element to different values. With `--dom` (a `PISI_APPEARANCE_FINGERPRINT` run) a
+pair whose selectors never meet on a recorded element is listed as `apart`, for a review by hand. Then compare the appearance
+fingerprint and the states (`scripts/css-theme-states.mjs`, which rechecks every moved rule) against `main`.
+
 ## Regression tests
 
-Tests read the current bundle path, not a removed pre-consolidation file.
+Tests of a surface read the global stylesheet as the app loads it (`readGlobalCss` from `tests/source-bundle.js`), or one section
+of it (`readGlobalCssSection`), not the bundle that holds the rule today, so a rule can move between bundles without breaking them.
 For checks scoped to one historical source section (especially negative
 assertions), use `readCssSection` from `tests/source-bundle.js`. It reads the
 real bundle and fails if the section marker is missing; it does not recreate

@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('map yanındaki yeni node aksiyonu delete map ile aynı buton yapısını kullanır', () => {
     const treeCss = read('styles/10-shell-map-panels.css');
-    const iconCss = read('styles/92-compatibility.css');
+    const iconCss = readGlobalCss();
 
     assert.match(iconCss, /\.add-node-under-map-btn,\s*\.delete-tree-item-btn\s*\{[\s\S]*?width: 22px;[\s\S]*?height: 22px;[\s\S]*?\}/);
     assert.match(
@@ -25,10 +26,8 @@ test('map yanındaki yeni node aksiyonu delete map ile aynı buton yapısını k
 });
 
 test('sol panel normal ok imlecini korur, yalnız metin alanları text imlecidir', () => {
-    const style = read('style.css');
-    const iconsCss = read('styles/92-compatibility.css');
+    const iconsCss = readGlobalCss();
 
-    assert.ok(style.indexOf('styles/92-compatibility.css') > style.indexOf('styles/58-workspaces-platform.css'));
     assert.match(iconsCss, /#left-panel,\s*#left-panel \*\s*\{\s*cursor: default;/);
     assert.match(iconsCss, /#left-panel input,[\s\S]*?\[contenteditable=["\']true["\']\][\s\S]*?cursor: text;/);
 });

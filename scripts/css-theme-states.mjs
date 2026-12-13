@@ -64,12 +64,13 @@ function lazyFiles(checkout) {
     return out;
 }
 
-// Rule texts (selector + declarations) of a checkout's global bundles and lazy stylesheets: the rules a change added or removed.
+// Rule texts (file, selector, declarations) of a checkout's global bundles and lazy stylesheets: the rules a change added, removed
+// or moved to another file.
 function ruleTexts(styles, checkout) {
     const texts = new Map();
     for (const file of [...styles.bundles, ...lazyFiles(checkout)]) {
         postcss.parse(fs.readFileSync(path.join(checkout, file), 'utf8')).walkRules((rule) => {
-            const key = `${rule.selector}{${rule.nodes.map((node) => node.toString()).join(';')}}`;
+            const key = `${file}|${rule.selector}{${rule.nodes.map((node) => node.toString()).join(';')}}`;
             texts.set(key, rule.selector);
         });
     }

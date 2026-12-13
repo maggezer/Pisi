@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -79,7 +80,7 @@ test('visible node modal owns Escape before background rename handlers', () => {
 
 test('node modal blocks Pisi menu and titlebar language toggle is removed', () => {
     const source = read('renderer/shell/pisi-interaction-regressions.mjs');
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
 
     assert.match(source, /getElementById\('pisi-language-toggle'\)\?\.remove/);
     assert.match(source, /new MutationObserver/);

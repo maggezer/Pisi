@@ -27,7 +27,10 @@ function readRendererSource() {
 }
 
 function readCssSection(bundle, sectionName) {
-    const source = fs.readFileSync(path.join(root, bundle), 'utf8');
+    return sliceCssSection(fs.readFileSync(path.join(root, bundle), 'utf8'), bundle, sectionName);
+}
+
+function sliceCssSection(source, bundle, sectionName) {
     const marker = `/* ===== Source: styles/${sectionName} ===== */`;
     const start = source.indexOf(marker);
     if (start < 0) throw new Error(`Missing CSS section: ${bundle} -> ${sectionName}`);
@@ -35,4 +38,17 @@ function readCssSection(bundle, sectionName) {
     return source.slice(start + marker.length, end < 0 ? source.length : end);
 }
 
-module.exports = { collect, readMainSource, readRendererSource, readMany, readCssSection };
+// The global stylesheet as the app loads it: every bundle style.css imports, in import order. A test of a surface reads this
+// instead of naming the bundle that holds the rule today (styles/README.md).
+function readGlobalCss() {
+    const entry = fs.readFileSync(path.join(root, 'style.css'), 'utf8');
+    const bundles = [...entry.matchAll(/url\('\.\/(styles\/[^']+)'\)/g)].map((match) => match[1]);
+    return readMany(bundles);
+}
+
+// One section of the global stylesheet, wherever its bundle is.
+function readGlobalCssSection(sectionName) {
+    return sliceCssSection(readGlobalCss(), 'style.css', sectionName);
+}
+
+module.exports = { collect, readMainSource, readRendererSource, readMany, readCssSection, readGlobalCss, readGlobalCssSection };

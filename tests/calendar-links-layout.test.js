@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCssSection } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -27,7 +28,7 @@ test('sol panele dock edilen takvim merkez sekmelerin arkasında kalmaz', () => 
 });
 
 test('sag panel Search ve dock edilmis takvimi ayri layout satirlarinda tutar', () => {
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCssSection('95-right-search-calendar-fix.css');
     const runtime = readRendererRuntime();
     const windowModule = read('renderer/shell/pisi-window.mjs');
 

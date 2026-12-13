@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const { pathToFileURL } = require('node:url');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -132,7 +133,7 @@ test('legacy slash popup and legacy slash tag parser are deleted from production
     const tags = read('renderer/tags/pisi-tag-editor.mjs');
     const routing = read('renderer/editor/pisi-editor-command-routing.mjs');
     const platformStyles = read('styles/58-workspaces-platform.css');
-    const interactionStyles = read('styles/92-compatibility.css');
+    const interactionStyles = readGlobalCss();
 
     assert.doesNotMatch(blocks, /ensurePisiSlashMenu|renderPisiSlashMenu|openPisiSlashMenu|isPisiSlashMenuOpen/);
     assert.doesNotMatch(blocks, /pisi-block-slash-menu|pisi-block-slash-item/);

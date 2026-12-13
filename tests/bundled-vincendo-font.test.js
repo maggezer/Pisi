@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readGlobalCssSection } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
@@ -12,7 +13,7 @@ test('Vincendo is bundled locally, licensed, and exposed in the editor font list
     const fontPath = path.join(root, 'assets/fonts/vincendo-regular.woff2');
     const fontBytes = fs.readFileSync(fontPath);
     const license = read('assets/fonts/vincendo-OFL.txt');
-    const css = read('styles/105-feature-polish.css');
+    const css = readGlobalCssSection('105-bundled-vincendo.css');
     const fontOptions = read('renderer/editor/pisi-editor-system-fonts.mjs');
 
     assert.equal(fontBytes.length, 28300);
