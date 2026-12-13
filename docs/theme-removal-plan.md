@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation` ve `10-shell-map-panels` tamam (13-12-2026); sıradaki bundle `40-editor`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels` ve `40-editor` tamam (13-12-2026); sıradaki bundle `50-productivity`.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -238,6 +238,13 @@ renkler etkilenmez: harita kartı başlığının rengi `40-editor.css`'teki `.m
 bağlantı kalınlığı Tezhip'in `.map-edge` kuralından yine aynı değişkenlerle (`--pisi-map-node-title-color`,
 `--pisi-map-edge-stroke-width`) gelir; iki eski regex testi bu kurallara yöneltildi. Parmak izi `main` ile birebir aynı (5 dosya),
 durum denetimi de aynı buldu.
+
+**`40-editor.css` (13-12-2026).** Tezhip'te hiçbir öğede kazanamayan 34 bildirim silindi (2 kural bütün olarak: renk kutusunun ve
+"Varsayılanlara dön" düğmesinin hover'ı). Aralarında `:root`'taki eski harita renkleri ve `--pisi-node-header-color` var:
+Tezhip'in `:root[data-pisi-skin='tezhip']` takımı onları her zaman yeniden tanımlıyor; kullanıcının seçtiği renk satır içi yazıldığı
+için yine kazanır. Bundle'daki dört `html[data-pisi-theme='dark'|'light']` kuralı eski temaya ait değildir, Tezhip'in gündüz/gece
+anahtarıdır ve kalır: yazı rengi ve Sheet hücre rengi okunaklılık formülü gece ve gündüzde farklıdır (bir değişkene taşınamaz).
+Parmak izi `main` ile birebir aynı (5 dosya), durum denetimi de aynı buldu.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

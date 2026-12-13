@@ -1,5 +1,13 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `40-editor.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 34 eski koyu tema bildirimi silindi
+  (`css-theme-cleanup.mjs dead`); 2 kural bütün olarak gitti. `:root`'taki eski harita renkleri ve not başlığı rengi de bunlardandır:
+  Tezhip onları her zaman yeniden tanımlar, kullanıcının seçtiği renk yine kazanır. Yazı rengi okunaklılığının gündüz/gece kuralları
+  Tezhip'in kendi anahtarıdır ve kaldı. Eski TV7 yorumu güncellendi.
+- **Test:** parmak izi `main` ile birebir aynı (5 dosya); durum denetimi aynı.
+
 ## 13-12-2026 — Masaüstü: `10-shell-map-panels.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 134 eski koyu tema bildirimi silindi
