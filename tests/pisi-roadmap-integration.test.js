@@ -234,7 +234,7 @@ test('map ok uçları ve çizgileri node zoom oranını izler', () => {
     assert.match(connectionInteractions, /getPisiMapConnectionMetrics\(1\)/);
     assert.match(cameraInteractions, /syncMapConnectionZoomStyles\(\)/);
     assert.match(edges, /syncMapConnectionZoomStyles\(svg\)/);
-    assert.match(mapStyles, /stroke-width: var\(--pisi-map-edge-stroke-width, 2\.5px\)/);
+    assert.match(mapStyles, /stroke-width: var\(--pisi-map-edge-stroke-width, 1\.75px\)/);
     assert.match(interactionStyles, /stroke-width: var\(--pisi-map-temp-edge-stroke-width, 2px\)/);
     assert.match(html, /markerUnits="strokeWidth"/);
 });
