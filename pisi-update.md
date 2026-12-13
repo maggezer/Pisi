@@ -1,5 +1,17 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: tembel CSS'lerde eski tema kuralları temizlendi, TK3 bitti
+
+- **Değişiklik (görüntü değişmez, TV10):** `renderer/` altındaki tembel stil dosyalarında Tezhip'in her zaman geçtiği 171 eski
+  bildirim silindi; kalan 56 Açık bildirimi yerinde Tezhip kapısına ve `--pisi-tone-*` değişkenlerine geçti; harita işlem çubuğundaki
+  7 bildirim, çubuk hep Zihin haritası sekmesinde durduğu ve orada Tezhip kuralı kazandığı için silindi. `styles/` ve tembel CSS'te
+  eski tema kuralı kalmadı.
+- **Araç:** `css-theme-cleanup.mjs regate` tembel dosyaları da çevirir (başka tembel dosyadaki rakip, sırası belirsiz olduğundan,
+  bildirimi yerinde bırakır), `css-theme-states.mjs` değişen tembel kuralları da sınar.
+- **Test:** görünüm parmak izi görsel araç çubuğunu, bağlantı ipucunu ve düzenleyicisini, `[[bağlantı]]` seçicisini, harita
+  etiketlerini ve rozetlerini, rozet tercihlerini ve Zihin haritası süzgeç çipini de ölçüyor; parmak izi `main` ile birebir aynı (5
+  dosya, 166 yüzey), durum denetimi aynı. Tembel kurallar için iki yeni çözümleme testi (`css-cascade-core`).
+
 ## 13-12-2026 — Masaüstü: `92-compatibility.css` ve `105-feature-polish.css`'te eski tema kuralları temizlendi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 86 eski tema bildirimi silindi (`92`'de 34, `105`'te

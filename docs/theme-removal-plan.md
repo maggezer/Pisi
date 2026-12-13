@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform`, `65-shared-ui`, `92-compatibility` ve `105-feature-polish` tamam (13-12-2026); sırada tembel CSS'ler var.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform`, `65-shared-ui`, `92-compatibility`, `105-feature-polish` ve tembel CSS'ler tamam (13-12-2026); TK3 bitti.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -197,6 +197,12 @@ node scripts/css-theme-cleanup.mjs regate styles/90-themes.css --dom <parmak-izi
 node scripts/css-theme-states.mjs --dom <parmak-izi> --before <main checkout'u>
 ```
 
+**Tembel CSS.** Tembel dosyalar (`renderer/**/*.css`) katmansızdır ve yüklendiklerinde her katmanlı kuralı geçer; birbirlerine
+karşı sıraları yükleniş sırasıdır, yani belirsizdir. Bu yüzden ilk adımda tembel bir bildirimi yalnız kendi dosyasındaki bir kural
+geçebilir. İkinci adımda tembel bir Açık kuralının gece adayları katmanlı kurallar (hep altında) ve kendi dosyasındaki kurallardır;
+başka bir tembel dosyadaki gece kuralı ondan daha özgül değilse ve öğelerine değebiliyorsa bildirim yerinde kalır. `:root[…]`
+kapısı `:root[data-pisi-skin='tezhip']` olur (özgüllük aynı). Durum denetimi de değişen tembel kuralların öğelerini sınar.
+
 İlk sonuç (13-12-2026): 414 bildirimden 211'i (74 kural) Tezhip kapısına geçti. Parmak izi `main` ile birebir aynı (4 dosya, 74 yüzey),
 durum denetimi 250 değişen seçicide 5.472 öğe durumunu aynı buldu. Kalan 203'ün o günkü nedenleri:
 
@@ -285,6 +291,17 @@ bağlantı menüsü, seçili bağlantı, zihin haritasının odak ve ilişki men
 (`electron-appearance-rare-e2e.mjs`, 70 ölçüm; iki ölçüm birebir aynı). Parmak izi `main` ile birebir aynı (5 dosya, 144 yüzey),
 durum denetimi değişen 570 seçicide 17.712 öğe durumunu aynı buldu. `styles/`'ta artık Açık kuralı olarak yalnız gündüz/gece anahtarları kalır (Quick Add'in `color-scheme`'i ve editörde kullanıcı
 renklerinin kontrast kuralı).
+
+**Tembel CSS'ler (13-12-2026).** Beş dosyadaki `body.pisi-light-theme X` kuralları önce `html[data-pisi-theme='light'] X`'e
+çevrildi (ikizi olanlar silindi). İlk adımda 171 bildirim silindi (Tezhip'in aynı dosyadaki kuralının her zaman geçtiği eski koyu ve
+Açık bildirimleri; en çok `pisi-task-panel.css`'te, 56); ikinci adımda 15 kuraldaki 56 bildirim yerinde Tezhip kapısına geçti (6
+bölme kuralı). Kalan 7 bildirim haritanın işlem çubuğundaydı (düğme, süzgeç çipi, basılı "süzülenleri soldur" ve sağ paneldeki
+çubuğun zemini): çubuk her zaman Zihin haritası sekmesine taşınır (`pisi-map-right-panel.mjs`, eklenince de gözlemciyle) ve orada
+Tezhip'in `#right-tab-mindmap` kuralları kimlik özgüllüğüyle hep kazanır; yapısal çözümleme bunu göremediği için elle silindiler.
+Görünüm parmak izine görsel bloğunun araç çubuğu, web bağlantısının ipucu ve düzenleyicisi, `[[bağlantı]]` seçicisi, haritanın işlem
+etiketleri ve özellik rozetleri, rozet tercihleri ve seçicisi (gövdeye taşınan seçici ikinci kök olarak) ve Zihin haritasının süzgeç
+çipi eklendi (92 ölçüm; `main`'de üç ölçüm birebir aynı). Parmak izi `main` ile birebir aynı (5 dosya, 166 yüzey), durum denetimi
+aynı. `styles/` ve tembel CSS'te artık eski tema kuralı kalmadı.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

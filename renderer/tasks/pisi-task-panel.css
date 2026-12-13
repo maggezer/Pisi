@@ -45,13 +45,6 @@
 
 .pisi-task-toolbar-primary {
     border-color: var(--accent-color, #f39c12);
-    color: var(--accent-color, #f39c12);
-}
-
-.pisi-task-toolbar-toggle[aria-pressed='true'],
-.pisi-task-view-button[aria-pressed='true'] {
-    border-color: var(--accent-color, #f39c12);
-    background: color-mix(in srgb, var(--accent-color, #f39c12) 16%, transparent);
 }
 
 .pisi-task-view-switch {
@@ -73,21 +66,8 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    padding: 7px 4px;
     border-bottom: 1px solid color-mix(in srgb, var(--border-color, #555) 50%, transparent);
     border-left: 3px solid transparent;
-}
-
-.pisi-task-card[data-priority='5'] {
-    border-left-color: #e74c3c;
-}
-
-.pisi-task-card[data-priority='4'] {
-    border-left-color: #f39c12;
-}
-
-.pisi-task-card.drag-over {
-    box-shadow: inset 0 2px 0 var(--accent-color, #f39c12);
 }
 
 .pisi-task-card.dragging,
@@ -97,7 +77,6 @@
 
 .pisi-task-card-check {
     flex: 0 0 auto;
-    margin-top: 3px;
     accent-color: var(--accent-color, #f39c12);
     cursor: pointer;
 }
@@ -122,7 +101,6 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--text-color, inherit);
     font: inherit;
     text-align: left;
     overflow-wrap: anywhere;
@@ -140,7 +118,6 @@
     flex-wrap: wrap;
     gap: 6px;
     font-size: 0.8em;
-    color: var(--muted-text-color, #aaa);
 }
 
 .pisi-task-card-place {
@@ -150,21 +127,12 @@
 }
 
 .pisi-task-card-day.late {
-    color: #e74c3c;
     font-weight: 600;
 }
 
-.pisi-task-card-blocked {
-    color: #c0392b;
-}
-
 /* Tags and note links of a card (G6). */
-.pisi-task-card-tags {
-    color: var(--accent-color, #f39c12);
-}
 
 .pisi-task-title-link {
-    color: #5dade2;
     text-decoration: underline;
     text-decoration-style: dotted;
 }
@@ -174,7 +142,6 @@
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: #5dade2;
     font: inherit;
     cursor: pointer;
 }
@@ -228,8 +195,6 @@
     gap: 8px;
     padding: 14px 18px;
     overflow: auto;
-    background: var(--panel-bg, #1e2126);
-    color: var(--text-color, inherit);
 }
 
 .pisi-task-workspace[hidden] {
@@ -238,7 +203,6 @@
 
 .pisi-task-workspace-header h2 {
     margin: 0;
-    font-size: 1.2em;
 }
 
 .pisi-task-workspace .pisi-task-toolbar {
@@ -264,31 +228,20 @@
 .pisi-task-kanban {
     display: grid;
     grid-template-columns: repeat(4, minmax(160px, 1fr));
-    gap: 10px;
     align-items: start;
 }
 
 .pisi-task-kanban-column {
     display: grid;
-    gap: 6px;
-    padding: 8px;
-    border: 1px solid var(--border-color, #555);
-    border-radius: 8px;
-}
-
-.pisi-task-kanban-column.drag-over {
-    border-color: var(--accent-color, #f39c12);
 }
 
 .pisi-task-kanban-header {
     display: flex;
     justify-content: space-between;
-    font-weight: 600;
 }
 
 .pisi-task-kanban-cards {
     display: grid;
-    gap: 6px;
 }
 
 .pisi-task-kanban-card,
@@ -297,11 +250,6 @@
 .pisi-task-timeline-label {
     display: grid;
     gap: 2px;
-    padding: 5px 7px;
-    border: 1px solid color-mix(in srgb, var(--border-color, #555) 70%, transparent);
-    border-radius: 6px;
-    background: var(--button-bg, transparent);
-    color: var(--text-color, inherit);
     font: inherit;
     font-size: 0.86em;
     text-align: left;
@@ -339,13 +287,10 @@
 .pisi-task-calendar-grid {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 4px;
 }
 
 .pisi-task-calendar-weekday {
-    font-size: 0.8em;
     text-align: center;
-    color: var(--muted-text-color, #aaa);
 }
 
 .pisi-task-calendar-day {
@@ -354,16 +299,10 @@
     gap: 3px;
     min-height: 84px;
     padding: 4px;
-    border: 1px solid color-mix(in srgb, var(--border-color, #555) 60%, transparent);
-    border-radius: 6px;
 }
 
 .pisi-task-calendar-day.outside {
     opacity: 0.5;
-}
-
-.pisi-task-calendar-day.today {
-    border-color: var(--accent-color, #f39c12);
 }
 
 .pisi-task-calendar-day-number,
@@ -372,14 +311,12 @@
     padding: 0 4px;
     border: 0;
     background: transparent;
-    color: var(--muted-text-color, #aaa);
     font: inherit;
     font-size: 0.8em;
     cursor: pointer;
 }
 
 .pisi-task-calendar-task {
-    padding: 2px 5px;
     font-size: 0.78em;
 }
 
@@ -402,7 +339,6 @@
 
 .pisi-task-timeline {
     display: grid;
-    gap: 6px;
 }
 
 .pisi-task-timeline-header {
@@ -431,11 +367,6 @@
     height: 12px;
     margin-left: -6px;
     border-radius: 50%;
-    background: var(--accent-color, #f39c12);
-}
-
-.pisi-task-timeline-row.overdue .pisi-task-timeline-marker {
-    background: #e74c3c;
 }
 
 .pisi-task-timeline-row time {
@@ -453,19 +384,11 @@
 .pisi-task-stat-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 8px;
 }
 
 .pisi-task-stat-card {
     display: grid;
     gap: 2px;
-    padding: 10px;
-    border: 1px solid var(--border-color, #555);
-    border-radius: 8px;
-}
-
-.pisi-task-stat-card strong {
-    font-size: 1.5em;
 }
 
 .pisi-task-stat-card span,
@@ -490,7 +413,6 @@
 .pisi-task-progress-track > span {
     display: block;
     height: 100%;
-    background: var(--accent-color, #f39c12);
 }
 
 .pisi-task-stat-distributions {
@@ -535,7 +457,6 @@
 
 .pisi-task-detail-label {
     font-size: 0.82em;
-    color: var(--muted-text-color, #aaa);
 }
 
 .pisi-task-detail-field input,
@@ -544,9 +465,6 @@
     min-height: 28px;
     padding: 3px 6px;
     border: 1px solid var(--border-color, #555);
-    border-radius: 6px;
-    background: var(--panel-bg, transparent);
-    color: var(--text-color, inherit);
     font: inherit;
 }
 
@@ -570,7 +488,6 @@
 .pisi-task-detail-completion-remove {
     border: 0;
     background: transparent;
-    color: var(--muted-text-color, #aaa);
     font: inherit;
     cursor: pointer;
 }
@@ -591,7 +508,6 @@
 
 .pisi-task-detail-hint {
     font-size: 0.82em;
-    color: var(--muted-text-color, #aaa);
 }
 
 .pisi-task-detail-actions {
@@ -604,10 +520,6 @@
 .pisi-task-detail-status {
     flex: 1 1 auto;
     font-size: 0.86em;
-}
-
-.pisi-task-detail-delete {
-    color: #e74c3c;
 }
 
 @media (max-width: 720px) {
@@ -625,9 +537,6 @@
    round check boxes; colors come from the theme variables, so Tezhip and
    Tezhip gece share these rules. The heading is hidden under the dark and
    light themes, which stay as they were (TV7). */
-.pisi-task-panel-heading {
-    display: none;
-}
 
 :root[data-pisi-skin='tezhip'] .pisi-task-panel-heading {
     display: flex;

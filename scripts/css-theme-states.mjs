@@ -50,10 +50,24 @@ function readStyles(checkout) {
     return { global, lazy, bundles };
 }
 
-// Rule texts (selector + declarations) of a checkout's global bundles: the rules a change added or removed.
+// The lazy stylesheets of a checkout (renderer/**/*.css).
+function lazyFiles(checkout) {
+    const out = [];
+    const walk = (dir) => {
+        for (const entry of fs.readdirSync(path.join(checkout, dir), { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+            const relative = path.posix.join(dir, entry.name);
+            if (entry.isDirectory()) walk(relative);
+            else if (entry.name.endsWith('.css')) out.push(relative);
+        }
+    };
+    walk('renderer');
+    return out;
+}
+
+// Rule texts (selector + declarations) of a checkout's global bundles and lazy stylesheets: the rules a change added or removed.
 function ruleTexts(styles, checkout) {
     const texts = new Map();
-    for (const file of styles.bundles) {
+    for (const file of [...styles.bundles, ...lazyFiles(checkout)]) {
         postcss.parse(fs.readFileSync(path.join(checkout, file), 'utf8')).walkRules((rule) => {
             const key = `${rule.selector}{${rule.nodes.map((node) => node.toString()).join(';')}}`;
             texts.set(key, rule.selector);

@@ -502,7 +502,6 @@ export async function runRegate(target, { apply = false, root = ROOT, domDir = '
     const model = readPisiStylesheets(sources);
     const wanted = new Set();
     for (const rule of model.rules) {
-        if (!rule.layered) continue;
         for (const selector of rule.selectors) {
             wanted.add(stripPisiSelectorStates(selector.text).text);
             wanted.add(stripPisiSelectorStates(makePisiSkinGatedSelector(selector.text)).text);
