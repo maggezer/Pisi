@@ -2600,3 +2600,212 @@ html[data-pisi-skin='tezhip'] body #right-tab-mindmap #pisi-map-operational-rela
     height: 1px;
     pointer-events: none;
 }
+
+/* ===== Source: styles/90-tezhip-shell-map-panels.css ===== */
+/* Tezhip rules of this bundle's surfaces, moved here from 90-themes.css (styles/README.md). */
+html[data-pisi-skin='tezhip'] .panel,
+html[data-pisi-skin='tezhip'] #center-toolbar,
+html[data-pisi-skin='tezhip'] .center-tabs {
+    background: var(--pisi-tone-panel-background);
+}
+
+html[data-pisi-skin='tezhip'] #center-toolbar {
+    border-top-color: var(--pisi-tone-day-border);
+    border-right-color: var(--pisi-tone-day-border);
+    border-bottom-color: var(--pisi-tone-left-panel-border-right-color);
+    border-left-color: var(--pisi-tone-day-border);
+}
+
+html[data-pisi-skin='tezhip']
+    #center-toolbar:where(:root[data-pisi-skin='tezhip'] body :is(.pisi-office-formula-item:hover:not(:disabled), .pisi-office-formula-save:hover)) {
+    border-top-color: var(--pisi-tone-left-panel-border-top-color-2);
+    border-right-color: var(--pisi-tone-left-panel-border-top-color-2);
+    border-left-color: var(--pisi-tone-left-panel-border-top-color-2);
+}
+
+html[data-pisi-skin='tezhip'] #node-modal-close {
+    border-color: var(--pisi-tone-project-action-btn-border-color);
+    background: var(--pisi-tone-node-modal-close-background);
+    color: var(--pisi-tone-node-modal-close-color);
+}
+
+html[data-pisi-skin='tezhip'] #node-modal-close:where(#node-modal-close:hover) {
+    background: var(--pisi-tone-node-modal-close-background-2);
+    color: var(--pisi-tone-node-modal-close-color-2);
+}
+
+html[data-pisi-skin='tezhip'] .center-tab.active {
+    border-top-color: var(--pisi-tone-center-tab-active-border-top-color);
+    border-right-color: var(--pisi-tone-center-tab-active-border-right-color);
+    border-bottom-color: var(--pisi-tone-center-tab-active-border-top-color);
+    border-left-color: var(--pisi-tone-center-tab-active-border-top-color);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-confirm-card {
+    background: var(--pisi-tone-pisi-confirm-card-background);
+    border-color: var(--pisi-tone-pisi-confirm-card-border-color);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-confirm-message {
+    color: var(--pisi-tone-pisi-confirm-message-color);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-confirm-overlay {
+    background: var(--pisi-tone-pisi-confirm-overlay-background-2);
+}
+
+html[data-pisi-skin='tezhip'] #node-modal-overlay {
+    background: var(--pisi-tone-pisi-confirm-overlay-background);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-confirm-actions button {
+    background: var(--pisi-tone-pisi-confirm-actions-button-background);
+    color: var(--pisi-tone-pisi-confirm-actions-button-color);
+    border-color: var(--pisi-tone-pisi-confirm-card-border-color);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-confirm-actions button:where(#pisi-confirm-actions button:hover) {
+    border-color: var(--pisi-tone-pisi-confirm-actions-button-border-color);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-confirm-actions button:where(#pisi-confirm-actions button:focus-visible) {
+    border-color: var(--pisi-tone-pisi-confirm-actions-button-border-color);
+}
+
+html[data-pisi-skin='tezhip'] #node-modal,
+html[data-pisi-skin='tezhip'] .center-node-editor {
+    background: var(--pisi-tone-node-modal-background);
+    color: var(--pisi-tone-day-text);
+}
+
+html[data-pisi-skin='tezhip'] #node-modal {
+    border-color: var(--pisi-tone-project-action-btn-border-color);
+}
+
+html[data-pisi-skin='tezhip'] #node-modal-header {
+    border-bottom-color: var(--pisi-tone-workspace-placeholder-border-color);
+}
+
+html[data-pisi-skin='tezhip'] .map-node-resize {
+    border-right-color: var(--pisi-tone-map-node-resize-border-right-color);
+    border-bottom-color: var(--pisi-tone-map-node-resize-border-right-color);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-tag-picker-button,
+html[data-pisi-skin='tezhip'] .pisi-tag-picker-menu {
+    color-scheme: var(--pisi-tone-pisi-tag-picker-button-color-scheme);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-tag-picker-button:hover {
+    background: var(--pisi-tone-pisi-tag-picker-button-hover-background);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-app-menu-dropdown {
+    border-color: var(--pisi-tone-project-action-btn-border-color);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item {
+    color: var(--pisi-tone-node-modal-close-color);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item:where(.pisi-app-menu-item:hover) {
+    color: var(--pisi-tone-app-menu-item-color);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item:where(.pisi-app-menu-item:focus-visible) {
+    color: var(--pisi-tone-app-menu-item-color);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item:hover,
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item:focus-visible {
+    color: var(--pisi-tone-app-menu-item-hover-color);
+    background: var(--pisi-tone-pisi-tag-picker-button-hover-background-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item[data-pisi-app-menu-action='import'],
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item[data-pisi-app-menu-action='guide'],
+html[data-pisi-skin='tezhip'] .pisi-app-menu-item[data-pisi-app-menu-action='quit'] {
+    border-top-color: var(--pisi-tone-app-menu-item-data-pisi-app-menu-action-import-border-top-color);
+}
+
+html[data-pisi-skin='tezhip'] body .tree-rename-input,
+html[data-pisi-skin='tezhip'] body .map-node-title-input {
+    background: var(--pisi-tone-tree-rename-input-background);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-map-export-menu {
+    background: var(--pisi-tone-map-export-menu-background);
+    border-color: var(--pisi-tone-map-export-menu-border-color);
+    box-shadow: var(--pisi-tone-map-export-menu-box-shadow);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-map-export-option {
+    color: var(--pisi-tone-map-export-option-color);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-map-export-option:hover,
+html[data-pisi-skin='tezhip'] body .pisi-map-export-option:focus-visible {
+    border-color: var(--pisi-tone-map-export-option-hover-border-color);
+    background: var(--pisi-tone-map-export-option-hover-background);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-map-export-format {
+    color: var(--pisi-tone-map-export-format-color);
+    background: var(--pisi-tone-map-export-format-background);
+}
+
+html[data-pisi-skin='tezhip'] body #right-panel-tabs {
+    border-bottom: var(--pisi-tone-right-panel-tabs-border-bottom);
+}
+
+html[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab[aria-disabled='true'] {
+    border-color: transparent;
+}
+
+html[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab[aria-disabled='true']:hover {
+    background: var(--pisi-tone-right-panel-tabs-right-panel-tab-aria-disabled-t-background);
+    color: var(--pisi-theme-faint);
+    border-color: transparent;
+}
+
+html[data-pisi-skin='tezhip']
+    body
+    #right-panel-tabs
+    .right-panel-tab[aria-disabled='true']:hover:where(html[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab:disabled) {
+    border-color: transparent;
+}
+
+html[data-pisi-skin='tezhip']
+    body
+    #right-panel-tabs
+    .right-panel-tab[aria-disabled='true']:hover:where(:root[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab.active) {
+    border-color: transparent;
+}
+
+html[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab:disabled {
+    opacity: var(--pisi-tone-right-panel-tabs-right-panel-tab-disabled-opacity);
+    border-color: transparent;
+    cursor: not-allowed;
+    transform: none;
+}
+
+html[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab[aria-disabled='true'],
+html[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab[aria-disabled='true']:hover {
+    opacity: var(--pisi-tone-right-panel-tabs-right-panel-tab-disabled-opacity);
+    cursor: not-allowed;
+    transform: none;
+}
+
+html[data-pisi-skin='tezhip'] body #right-panel-tabs .right-panel-tab:disabled:hover {
+    opacity: var(--pisi-tone-right-panel-tabs-right-panel-tab-disabled-opacity);
+    background: var(--pisi-tone-right-panel-tabs-right-panel-tab-disabled-background);
+    color: var(--pisi-theme-faint);
+    border-color: transparent;
+    cursor: not-allowed;
+    transform: none;
+}
+
+html[data-pisi-skin='tezhip'] body .right-panel-empty {
+    border-color: var(--pisi-tone-sheet-table-th-border-color);
+    color: var(--pisi-tone-right-panel-empty-color);
+}

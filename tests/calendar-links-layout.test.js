@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { readGlobalCssSection } = require('./source-bundle');
+const { readGlobalCss, readGlobalCssSection } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -54,7 +54,7 @@ test('sag panel Search ve dock edilmis takvimi ayri layout satirlarinda tutar', 
 
 test('Links paneli node adı ve kimlik-yol özet kartını üretmez', () => {
     const links = read('renderer/search/pisi-links-panel.mjs');
-    const styles = [read('styles/50-productivity.css'), read('styles/90-themes.css')].join('\n');
+    const styles = readGlobalCss();
 
     assert.doesNotMatch(links, /pisi-links-summary/);
     assert.doesNotMatch(links, /replaceChildren\(summary,/);

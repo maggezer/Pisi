@@ -1922,3 +1922,19 @@ html[data-pisi-skin='tezhip']
 html[data-pisi-skin='tezhip'] body .pisi-calendar-day.has-diary-node.has-diary-note-only::after {
     background: var(--pisi-tone-calendar-day-has-diary-node-has-diary-note-only-background);
 }
+
+/* ===== Source: styles/90-tezhip-productivity.css ===== */
+/* Tezhip rules of this bundle's surfaces, moved here from 90-themes.css (styles/README.md). */
+html[data-pisi-skin='tezhip'] .pisi-calendar-body {
+    background: var(--pisi-tone-day-surface);
+    color: var(--pisi-tone-day-text);
+    border-color: var(--pisi-tone-day-border);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-calendar-weekdays {
+    color: var(--pisi-tone-day-muted);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-links-section {
+    color: var(--pisi-tone-day-text);
+}

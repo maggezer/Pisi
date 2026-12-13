@@ -882,3 +882,43 @@ textarea {
 .pisi-rich-editor {
     font-family: Verdana, Geneva, Tahoma, sans-serif;
 }
+
+/* ===== Source: styles/90-tezhip-foundation.css ===== */
+/* Tezhip rules of this bundle's surfaces, moved here from 90-themes.css (styles/README.md). */
+html[data-pisi-skin='tezhip'] body {
+    background: var(--pisi-tone-body-background);
+    color: var(--pisi-tone-body-color);
+}
+
+html[data-pisi-skin='tezhip'] #pisi-app,
+html[data-pisi-skin='tezhip'] #main-layout,
+html[data-pisi-skin='tezhip'] #center-panel {
+    background: var(--pisi-tone-body-background);
+    color: var(--pisi-tone-day-text);
+}
+
+html[data-pisi-skin='tezhip'] .window-btn:hover {
+    background: var(--pisi-tone-window-btn-hover-background);
+}
+
+html[data-pisi-skin='tezhip'] .window-btn:hover:where(.window-btn.close:hover) {
+    background: var(--pisi-tone-window-btn-hover-background-2);
+}
+
+html[data-pisi-skin='tezhip'] .workspace-placeholder {
+    color: var(--pisi-tone-workspace-placeholder-color);
+    border-color: var(--pisi-tone-workspace-placeholder-border-color);
+}
+
+html[data-pisi-skin='tezhip'] .project-action-btn {
+    color: var(--pisi-tone-body-color);
+}
+
+html[data-pisi-skin='tezhip'] #project-modal-card {
+    background: var(--pisi-tone-panel-background);
+    border-color: var(--pisi-tone-project-action-btn-border-color);
+}
+
+html[data-pisi-skin='tezhip'] #project-modal-card p {
+    color: var(--pisi-tone-project-modal-card-p-color);
+}

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -93,12 +94,11 @@ test('Rollup yapılandırması node içeriğinde ve Markdown geçişinde korunur
     assert.ok(manifest.some((record) => record.module === 'data.rollupBlocks'));
 });
 
-test('Rollup açık ve koyu temada ayrı yüzey renkleri kullanır', () => {
-    const dark = read('styles/58-workspaces-platform.css');
-    const light = read('styles/90-themes.css');
+test('Rollup Tezhip gündüz ve gecede kendi yüzey renklerini kullanır', () => {
+    const css = readGlobalCss();
 
-    assert.match(dark, /\.pisi-rollup-block-overlay/);
-    assert.match(dark, /\.pisi-rollup-block-editor-field > select/);
-    assert.match(light, /data-pisi-theme=["\']light["\'][\s\S]*\.pisi-rollup-block/);
-    assert.match(light, /data-pisi-theme=["\']light["\'][\s\S]*\.pisi-rollup-block-dialog/);
+    assert.match(css, /\.pisi-rollup-block-overlay/);
+    assert.match(css, /\.pisi-rollup-block-editor-field > select/);
+    assert.match(css, /data-pisi-skin=["\']tezhip["\'][^{]*\.pisi-rollup-block\b/);
+    assert.match(css, /data-pisi-skin=["\']tezhip["\'][^{]*\.pisi-rollup-block-dialog/);
 });

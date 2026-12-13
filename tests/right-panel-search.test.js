@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -54,7 +55,7 @@ test('Links dahil dinamik sekmeler her tıklamada güncel durumdan seçilir', ()
 test('sağ arama yüzeyinin stilleri vardır', () => {
     const searchCss = read('styles/50-productivity.css');
     const enhancementCss = read('styles/50-productivity.css');
-    const lightCss = read('styles/90-themes.css');
+    const lightCss = readGlobalCss();
 
     assert.match(searchCss, /\.pisi-right-search-input-row/);
     assert.match(searchCss, /\.pisi-right-search-result\.selected/);
