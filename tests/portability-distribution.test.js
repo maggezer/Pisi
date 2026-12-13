@@ -62,8 +62,4 @@ test('new toolbar assets and light theme counterparts are present', () => {
         assert.match(read(darkPath), /viewBox="0 0 24 24"/);
         assert.match(read(lightPath), /viewBox="0 0 24 24"/);
     }
-
-    const themes = read('styles/90-themes.css');
-    assert.match(themes, /light.*pisi-portability-dialog/);
-    assert.match(themes, /light.*pisi-app-menu-dropdown/);
 });

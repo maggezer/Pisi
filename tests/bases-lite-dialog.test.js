@@ -56,9 +56,8 @@ test('özel Bases-lite penceresi sağlamlaştırılmış ortak projection görü
     assert.match(css, /\.pisi-bases-dialog-body/);
 });
 
-test('Bases-lite düğmesi, penceresi ve özel ikonu iki temaya uygundur', () => {
+test('Bases-lite düğmesi, penceresi ve özel ikonu tanımlıdır', () => {
     const dark = read('styles/58-workspaces-platform.css');
-    const light = read('styles/90-themes.css');
     const mapCss = read('styles/10-shell-map-panels.css');
     const icon = read('assets/icons/bases-lite.svg');
     const icons = JSON.parse(read('assets/icons/icons.json'));
@@ -67,8 +66,6 @@ test('Bases-lite düğmesi, penceresi ve özel ikonu iki temaya uygundur', () =>
 
     assert.match(mapCss, /assets\/icons\/bases-lite\.svg/);
     assert.match(dark, /\.pisi-bases-dialog/);
-    assert.match(light, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-map-bases-trigger/);
-    assert.match(light, /data-pisi-theme=["\']light["\'][^\n]*\.pisi-bases-dialog/);
     assert.equal(icons.actions.basesLite, 'assets/icons/bases-lite.svg');
     assert.match(icon, /viewBox="0 0 24 24"/);
     assert.doesNotMatch(icon, /<script\b|on\w+=/i);

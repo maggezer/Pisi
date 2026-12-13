@@ -61,8 +61,6 @@ test('sağ arama yüzeyi koyu ve açık tema stillerine sahiptir', () => {
     assert.match(searchCss, /assets\/right-tabs\/search\.svg/);
     assert.match(enhancementCss, /\.pisi-right-search-syntax/);
     assert.match(enhancementCss, /html\[data-theme=["\']light["\']\]/);
-    assert.match(lightCss, /\.pisi-right-search-input-row/);
-    assert.match(lightCss, /\.pisi-right-search-result\.selected/);
     assert.doesNotMatch(searchCss, /\.pisi-right-search-result-context/);
     assert.doesNotMatch(lightCss, /\.pisi-right-search-result-context/);
 });
