@@ -1,5 +1,20 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `90-themes.css`'in gündüz ayarı değişkene katlandı (TK3, 2. adım) ve çözümleme aracı repoda
+
+- **Araç:** TK3'ün çözümlemesi repoya girdi: `scripts/css-cascade-core.mjs` (saf basamak çözümlemesi: ezilen bildirimler ve gündüz
+  katlaması) ve `scripts/css-theme-cleanup.mjs` (`dead|fold <bundle> [--dom <parmak-izi>] [--apply]`). Geliştirme bağımlılığı olarak
+  `postcss` ve `postcss-selector-parser` eklendi.
+- **Değişiklik (görüntü değişmez, TV10):** `styles/90-themes.css`'teki Açık bildirimlerinden gündüzü değişmeden temel kurala
+  katlanabildiği kanıtlanan 19'u katlandı: 17'si temel kuralda `--pisi-tone-*` değişkeni oldu (gündüz ve gece değerleri Tezhip
+  takımlarında), 2'si temel kural zaten aynı değeri yazdığı için silindi. Dokunulan temel kurallar `00`, `10`, `40`, `50`, `58` ve `65`
+  bundle'larındadır.
+- **Sınır:** kalan 414 bildirim kanıtlanamadı (ayrıntı `docs/theme-removal-plan.md` TK3): ~235'inde arada aynı öğeye değebilecek
+  gündüz kuralları var, ~160'ının temel kuralı yok, 18'i katlanamayan seçici listesinde.
+- **Test:** `tests/css-cascade-core.test.mjs` (ezilen bildirim, kısaltmalar, `@media`, tembel CSS, katlama biçimleri, arada kalan
+  rakip ve öğe bilgisi, seçici listesi, değişken adı). `main` ile bu dal aynı makinede ölçüldü, parmak izi birebir aynı (4 dosya, 74
+  yüzey). `npm run validate` ve E2E'lerin hepsi geçti.
+
 ## 13-12-2026 — Masaüstü: `90-themes.css`'te Tezhip'in ezdiği eski tema bildirimleri silindi (TK3, 1. adım)
 
 - **Değişiklik (görüntü değişmez, TV10):** `docs/theme-removal-plan.md` TK3'ün ilk bundle'ı. `styles/90-themes.css`'teki 708

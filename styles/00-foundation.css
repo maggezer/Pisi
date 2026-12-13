@@ -310,7 +310,7 @@ body {
     display: none;
     align-items: center;
     justify-content: center;
-    background: rgba(0, 0, 0, 0.68);
+    background: var(--pisi-tone-project-modal-background);
     backdrop-filter: blur(4px);
 }
 
@@ -325,7 +325,7 @@ body {
     border: 1px solid #444;
     border-radius: 14px;
     padding: 24px;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    box-shadow: var(--pisi-tone-project-modal-card-box-shadow);
 }
 
 .modal-logo-row {

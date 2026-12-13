@@ -50,6 +50,22 @@
     --text-muted: #5f574d;
     --accent-color: #1f3d7a;
     --button-bg: #efe7d6;
+    /* Day and night tones folded from the old light tuning (docs/theme-removal-plan.md TK3, step 2). */
+    --pisi-tone-project-modal-background: var(--pisi-theme-overlay);
+    --pisi-tone-project-modal-card-box-shadow: 0 20px 60px var(--pisi-theme-shadow);
+    --pisi-tone-pisi-confirm-card-box-shadow: 0 20px 60px var(--pisi-theme-shadow);
+    --pisi-tone-node-modal-box-shadow: 0 24px 80px var(--pisi-theme-shadow);
+    --pisi-tone-node-modal-header-background: var(--pisi-theme-surface-alt);
+    --pisi-tone-center-node-editor-content-empty-before-color: var(--pisi-theme-faint);
+    --pisi-tone-third-kanban-card-background: var(--pisi-theme-surface);
+    --pisi-tone-third-kanban-card-color: var(--pisi-theme-text);
+    --pisi-tone-pisi-app-menu-dropdown-background: var(--pisi-theme-surface);
+    --pisi-tone-pisi-app-menu-dropdown-box-shadow: 0 12px 30px var(--pisi-theme-shadow);
+    --pisi-tone-right-panel-tabs-background: var(--pisi-theme-surface-strong);
+    --pisi-tone-word-title-input-background: #ffffff;
+    --pisi-tone-word-title-input-color: #9a5a00;
+    --pisi-tone-unified-toolbar-composite-context-toolbar-align-border-color: #cbd0d6;
+    --pisi-tone-unified-toolbar-composite-context-toolbar-align-background: linear-gradient(180deg, #ffffff 0%, #e8ebed 100%);
 }
 
 :root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] {
@@ -85,6 +101,22 @@
     --text-muted: #b3a795;
     --accent-color: #8fa9dc;
     --button-bg: #2a241c;
+    /* Day and night tones folded from the old light tuning (docs/theme-removal-plan.md TK3, step 2). */
+    --pisi-tone-project-modal-background: rgba(0, 0, 0, 0.68);
+    --pisi-tone-project-modal-card-box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    --pisi-tone-pisi-confirm-card-box-shadow: 0 24px 80px var(--pisi-theme-shadow, rgba(0, 0, 0, 0.65));
+    --pisi-tone-node-modal-box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    --pisi-tone-node-modal-header-background: #252526;
+    --pisi-tone-center-node-editor-content-empty-before-color: #555;
+    --pisi-tone-third-kanban-card-background: var(--panel-bg);
+    --pisi-tone-third-kanban-card-color: var(--text-color);
+    --pisi-tone-pisi-app-menu-dropdown-background: #252526;
+    --pisi-tone-pisi-app-menu-dropdown-box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    --pisi-tone-right-panel-tabs-background: #252526;
+    --pisi-tone-word-title-input-background: #1e1e1e;
+    --pisi-tone-word-title-input-color: #f39c12;
+    --pisi-tone-unified-toolbar-composite-context-toolbar-align-border-color: #46484e;
+    --pisi-tone-unified-toolbar-composite-context-toolbar-align-background: linear-gradient(180deg, #36373b 0%, #2d2e32 100%);
 }
 
 .pisi-preferences-page {
@@ -310,15 +342,10 @@ html[data-pisi-theme='light'] .center-tab.active {
     border-color: var(--pisi-theme-border-strong);
 }
 
-html[data-pisi-theme='light'] #project-modal {
-    background: var(--pisi-theme-overlay);
-}
-
 html[data-pisi-theme='light'] #project-modal-card,
 html[data-pisi-theme='light'] #pisi-confirm-card {
     background: var(--pisi-theme-surface);
     border-color: var(--pisi-theme-border-strong);
-    box-shadow: 0 20px 60px var(--pisi-theme-shadow);
 }
 
 html[data-pisi-theme='light'] #project-modal-card p,
@@ -347,16 +374,10 @@ html[data-pisi-theme='light'] #node-modal-content {
 
 html[data-pisi-theme='light'] #node-modal {
     border-color: var(--pisi-theme-border-strong);
-    box-shadow: 0 24px 80px var(--pisi-theme-shadow);
 }
 
 html[data-pisi-theme='light'] #node-modal-header {
-    background: var(--pisi-theme-surface-alt);
     border-bottom-color: var(--pisi-theme-border);
-}
-
-html[data-pisi-theme='light'] #center-node-editor-content:empty::before {
-    color: var(--pisi-theme-faint);
 }
 
 html[data-pisi-theme='light'] .map-node-resize {
@@ -400,8 +421,6 @@ html[data-pisi-theme='light'] .pisi-tag-picker-option.active {
 }
 
 html[data-pisi-theme='light'] .pisi-third-kanban-card {
-    background: var(--pisi-theme-surface);
-    color: var(--pisi-theme-text);
     border-color: var(--pisi-theme-border);
 }
 
@@ -460,9 +479,7 @@ html[data-pisi-theme='light'] .pisi-toolbar-data-btn span {
 }
 
 html[data-pisi-theme='light'] #pisi-app-menu-dropdown {
-    background: var(--pisi-theme-surface);
     border-color: var(--pisi-theme-border-strong);
-    box-shadow: 0 12px 30px var(--pisi-theme-shadow);
 }
 
 html[data-pisi-theme='light'] .pisi-app-menu-item {
@@ -672,7 +689,6 @@ html[data-pisi-theme='light'] body .pisi-ribbon-split-arrow {
 }
 
 html[data-pisi-theme='light'] body #right-panel-tabs {
-    background: var(--pisi-theme-surface-strong);
     border-bottom: 1px solid var(--pisi-theme-border);
 }
 
@@ -885,8 +901,6 @@ html[data-pisi-theme='light'] body .pisi-word-toolbar {
 
 html[data-pisi-theme='light'] body .pisi-word-title-input {
     border-color: #cbd0d6;
-    background: #ffffff;
-    color: #9a5a00;
 }
 
 html[data-pisi-theme='light'] body .pisi-word-select,
@@ -973,17 +987,3 @@ html[data-pisi-theme='light'] body .pisi-shortcut-capture {
 }
 
 /* Light Theme: Composite alignment ribbon buttons */
-html[data-pisi-theme='light']
-    body
-    .pisi-unified-toolbar.pisi-composite-context
-    .pisi-toolbar-align-grid
-    .pisi-ribbon-btn.active:not([data-pisi-composite-alignment-active]):not(:hover):not(:focus-visible),
-html[data-pisi-theme='light']
-    body
-    .pisi-unified-toolbar.pisi-composite-context
-    .pisi-toolbar-align-grid
-    .pisi-ribbon-btn[aria-pressed='true']:not([data-pisi-composite-alignment-active]):not(:hover):not(:focus-visible) {
-    border-color: #cbd0d6;
-    background: linear-gradient(180deg, #ffffff 0%, #e8ebed 100%);
-    box-shadow: none;
-}

@@ -87,7 +87,7 @@
 
 #center-node-editor-content:empty::before {
     content: 'Node içeriği...';
-    color: #555;
+    color: var(--pisi-tone-center-node-editor-content-empty-before-color);
     pointer-events: none;
 }
 

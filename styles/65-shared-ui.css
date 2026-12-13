@@ -120,8 +120,8 @@
 .pisi-unified-toolbar.pisi-composite-context
     .pisi-toolbar-align-grid
     .pisi-ribbon-btn[aria-pressed='true']:not([data-pisi-composite-alignment-active]):not(:hover):not(:focus-visible) {
-    border-color: #46484e;
-    background: linear-gradient(180deg, #36373b 0%, #2d2e32 100%);
+    border-color: var(--pisi-tone-unified-toolbar-composite-context-toolbar-align-border-color);
+    background: var(--pisi-tone-unified-toolbar-composite-context-toolbar-align-background);
     box-shadow: none;
 }
 

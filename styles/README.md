@@ -14,7 +14,7 @@ must keep the bundle order stable because all global rules share the
 - `58-workspaces-platform.css` — roadmap/workspace, customization, trash,
   integrity and sync surfaces.
 - `65-shared-ui.css` — unified toolbar, document ink and shared components.
-- `90-themes.css` — theme definitions and light-theme tuning.
+- `90-themes.css` — Tezhip day/night variables (including the `--pisi-tone-*` tones folded from the old light tuning) and the remaining day tuning.
 - `92-compatibility.css` — compatibility fixes that must retain their original
   cascade order.
 - `105-feature-polish.css` — late feature polish/overrides that must retain

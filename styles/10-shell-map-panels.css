@@ -51,8 +51,8 @@
     padding: 6px;
     border: 1px solid #444;
     border-radius: 8px;
-    background: #252526;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+    background: var(--pisi-tone-pisi-app-menu-dropdown-background);
+    box-shadow: var(--pisi-tone-pisi-app-menu-dropdown-box-shadow);
     -webkit-app-region: no-drag;
 }
 
@@ -451,7 +451,7 @@
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.65);
+    box-shadow: var(--pisi-tone-node-modal-box-shadow);
 }
 
 #node-modal-header {
@@ -461,7 +461,7 @@
     align-items: center;
     gap: 12px;
     padding: 0 14px;
-    background: #252526;
+    background: var(--pisi-tone-node-modal-header-background);
     border-bottom: 1px solid #333;
 }
 
@@ -971,7 +971,7 @@
     padding: 5px 10px;
     overflow-x: auto;
     overflow-y: hidden;
-    background: #252526;
+    background: var(--pisi-tone-right-panel-tabs-background);
     border-bottom: 1px solid #333;
 
     /* Prevent tab borders from visually sticking out past the header when the strip is scrollable */
@@ -1387,7 +1387,7 @@
     border: 1px solid var(--pisi-theme-border, #444);
     border-radius: 14px;
     padding: 18px;
-    box-shadow: 0 24px 80px var(--pisi-theme-shadow, rgba(0, 0, 0, 0.65));
+    box-shadow: var(--pisi-tone-pisi-confirm-card-box-shadow);
 }
 
 #pisi-confirm-title {
