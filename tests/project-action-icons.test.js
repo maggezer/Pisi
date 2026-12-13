@@ -32,12 +32,9 @@ test('yeni proje eylemi SVG assetleri güvenli ve ortak geometri kullanır', () 
     }
 });
 
-test('proje eylem butonları tema, odak ve basma durumlarını taşır', () => {
+test('proje eylem butonları odak ve basma durumlarını taşır', () => {
     const foundation = read('styles/00-foundation.css');
-    const themes = read('styles/90-themes.css');
-
     assert.match(foundation, /\.project-action-btn \{[\s\S]*width: 32px;[\s\S]*height: 32px/);
     assert.match(foundation, /\.project-action-btn:hover \{[\s\S]*border-color: #f39c12/);
     assert.match(foundation, /\.project-action-btn:focus-visible/);
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] \.project-action-btn/);
 });

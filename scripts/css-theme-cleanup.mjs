@@ -18,6 +18,8 @@ import {
     findPisiDeadDeclarations,
     makePisiElementKnowledge,
     makePisiSkinGatedSelector,
+    makePisiSplitSelector,
+    comparePisiRulePrecedence,
     makePisiToneVariableName,
     planPisiThemeFold,
     planPisiThemeRegate,
@@ -399,13 +401,99 @@ export function runFold(target, { apply = false, root = ROOT, domDir = '' } = {}
 }
 
 // Top-level selectors in styles/: check:architecture allows each once.
-function takenSelectors(model) {
-    const taken = new Set();
+// The day value of a declaration value: a tone (`var(--pisi-tone-…)`, with or without a fallback) reads its day value.
+function dayValue(model, value) {
+    const tone = String(value)
+        .trim()
+        .match(/^var\((--pisi-tone-[\w-]+)(?:,.*)?\)$/);
+    if (!tone) return String(value).trim();
     for (const rule of model.rules) {
-        if (!rule.file.startsWith('styles/') || rule.rule.parent?.type !== 'root') continue;
-        for (const selector of rule.selectors) taken.add(selector.text);
+        if (!rule.selectors.some((selector) => selector.norm.root && selector.norm.theme === 'light')) continue;
+        const found = rule.declarations.find((declaration) => declaration.property === tone[1]);
+        if (found) return found.decl.value.trim();
     }
-    return taken;
+    return String(value).trim();
+}
+
+// --pisi-tone-day-<value>, unique within `taken`.
+function makePisiDayToneName(slug, taken) {
+    let name = `--pisi-tone-day-${slug}`;
+    for (let index = 2; taken.has(name); index += 1) name = `--pisi-tone-day-${slug}-${index}`;
+    taken.add(name);
+    return name;
+}
+
+// Two selector lists that name different subjects and never met on a recorded element (states left out).
+function apartOnPage(dom, left, right) {
+    const subject = (text) =>
+        (
+            stripPisiSelectorStates(text)
+                .text.split(/\s*[\s>+~]\s*/)
+                .pop() || ''
+        ).match(/[.#][\w-]+/g) || [];
+    for (const a of left)
+        for (const b of right) {
+            const names = subject(b);
+            if (subject(a).some((name) => names.includes(name))) return false;
+            const one = dom.match(stripPisiSelectorStates(a).text);
+            const two = dom.match(stripPisiSelectorStates(b).text);
+            if (!one || !two || [...one].some((element) => two.has(element))) return false;
+            if (!subject(a).length || !names.length) return false;
+        }
+    return true;
+}
+
+/**
+ * The rules a regated light rule becomes, all at its place: light groups (the declarations that stay), skin groups (the
+ * declarations that move, by night value) and splits (`X:where(rival)`, in the rivals' cascade order; see planPisiThemeRegate).
+ */
+function regateGroups(item) {
+    const declarations = item.rule.declarations;
+    const light = new Map();
+    const skin = new Map();
+    for (const entry of item.selectors) {
+        if (entry.kept.length) {
+            const key = entry.kept.map((declaration) => declarations.indexOf(declaration)).join(',');
+            if (!light.has(key)) light.set(key, { selectors: [], declarations: entry.kept });
+            light.get(key).selectors.push(entry.selector.text);
+        }
+        if (entry.moved.length) {
+            const key = entry.moved
+                .map((moved) => `${declarations.indexOf(moved.declaration.parent ?? moved.declaration)}:${moved.declaration.property}=${moved.night ?? ''}`)
+                .join('\u0000');
+            if (!skin.has(key)) skin.set(key, { selectors: [], moved: entry.moved });
+            skin.get(key).selectors.push(makePisiSkinGatedSelector(entry.selector.text));
+        }
+    }
+    const splits = [];
+    for (const entry of item.selectors)
+        for (const moved of entry.moved)
+            for (const split of moved.splits || [])
+                splits.push({ moved, split, text: makePisiSplitSelector(makePisiSkinGatedSelector(entry.selector.text), split.selector.text) });
+    splits.sort((x, y) => comparePisiRulePrecedence(x.split.rule, x.split.selector, y.split.rule, y.split.selector));
+    // A rival with the same selector text as a higher one never wins where the higher one writes the declaration.
+    const highest = new Map();
+    for (const one of splits)
+        highest.set(
+            `${one.text}\u0000${one.moved.declaration.property}\u0000${item.rule.declarations.indexOf(one.moved.declaration.parent ?? one.moved.declaration)}`,
+            one
+        );
+    const split = [];
+    for (const one of splits) {
+        if (
+            highest.get(
+                `${one.text}\u0000${one.moved.declaration.property}\u0000${item.rule.declarations.indexOf(one.moved.declaration.parent ?? one.moved.declaration)}`
+            ) !== one
+        )
+            continue;
+        const moved = { declaration: one.moved.declaration, day: one.moved.day, night: one.split.night, fallback: one.split.fallback };
+        const at = split.findIndex((group) => group.selectors[0] === one.text);
+        // A selector list is written once: the earlier rule with it takes the declaration when no split after it writes that one.
+        const later = at < 0 ? [] : split.slice(at + 1);
+        if (at >= 0 && !later.some((group) => group.moved.some((other) => other.declaration === moved.declaration))) split[at].moved.push(moved);
+        else split.push({ selectors: [one.text], moved: [moved] });
+    }
+    return { light: [...light.values()], skin: [...skin.values()], split };
 }
 
 /** TK3 step 2 in place (planPisiThemeRegate): light rules become skin rules with day/night tones. */
@@ -422,17 +510,81 @@ export async function runRegate(target, { apply = false, root = ROOT, domDir = '
     }
     const dom = await readPisiSurfaceDom(domDir, [...wanted], root);
     const plan = planPisiThemeRegate(model, { target: (file) => file.includes(target), dom, facts });
-    const taken = takenSelectors(model);
+    const norm = (text) =>
+        text
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .trim()
+            .replace(/\s+/g, ' ')
+            .replace(/\s*,\s*/g, ', ');
+    // The architecture check forbids a selector list written twice in styles/.
+    const preludes = new Map();
+    for (const rule of model.rules) if (rule.file.startsWith('styles/') && rule.rule.parent?.type === 'root') preludes.set(norm(rule.rule.selector), rule.rule);
+    const fresh = new Set();
     const done = [];
     for (const item of plan.rules) {
-        const clash = item.selectors.find((entry) => entry.moved.length && taken.has(makePisiSkinGatedSelector(entry.selector.text)));
+        const groups = regateGroups(item);
+        const original = item.rule.rule;
+        let next = original.next();
+        while (next && next.type === 'comment') next = next.next();
+        let clash = '';
+        let merge = null;
+        const created = [];
+        const check = (selectors, mergeable) => {
+            const text = norm(selectors.join(','));
+            const owner = preludes.get(text);
+            if (created.includes(text) || fresh.has(text)) clash ||= `selector list twice: ${text}`;
+            created.push(text);
+            if (!owner || owner === original) return null;
+            if (mergeable && owner.parent === original.parent && owner.parent.index(owner) > owner.parent.index(original)) return owner;
+            clash ||= `selector list already in styles/: ${text}`;
+            return null;
+        };
+        for (const group of groups.light) check(group.selectors, false);
+        for (const group of groups.skin) {
+            const owner = check(group.selectors, true);
+            if (owner) {
+                const longhands = new Set(group.moved.flatMap((moved) => moved.declaration.longhands));
+                const written = model.rules.find((rule) => rule.rule === owner);
+                if (merge || written.declarations.some((declaration) => declaration.longhands.some((longhand) => longhands.has(longhand))))
+                    clash ||= `cannot merge into ${norm(owner.selector)}`;
+                // The declarations move down to the owner: every rule they pass that writes them must reach other elements.
+                const between = model.rules.filter(
+                    (rule) =>
+                        rule.rule.parent === original.parent &&
+                        original.parent.index(rule.rule) > original.parent.index(original) &&
+                        original.parent.index(rule.rule) < original.parent.index(owner)
+                );
+                for (const rule of between) {
+                    const crossed = rule.declarations.filter((declaration) => declaration.longhands.some((longhand) => longhands.has(longhand)));
+                    if (!crossed.length) continue;
+                    // A rule split from the same light rule writes the same day value: by day the order does not matter, and
+                    // each night value is the one the night showed on its elements (the state check reads the rest).
+                    const sameDay = crossed.every((declaration) =>
+                        group.moved.some(
+                            (moved) => moved.declaration.property === declaration.property && dayValue(model, declaration.decl.value) === moved.day.trim()
+                        )
+                    );
+                    if (
+                        !sameDay &&
+                        !apartOnPage(
+                            dom,
+                            rule.selectors.map((selector) => selector.text),
+                            group.selectors
+                        )
+                    )
+                        clash ||= `cannot pass ${rule.file}:${rule.line} to merge`;
+                }
+                merge = { group, owner };
+            }
+        }
+        for (const group of groups.split) check(group.selectors, false);
         if (clash) {
             for (const entry of item.selectors)
-                for (const moved of entry.moved)
-                    plan.kept.push({ rule: item.rule, selector: entry.selector, declaration: moved.declaration, reason: 'skin selector already taken' });
+                for (const moved of entry.moved) plan.kept.push({ rule: item.rule, selector: entry.selector, declaration: moved.declaration, reason: clash });
             continue;
         }
-        done.push(item);
+        for (const text of created) fresh.add(text);
+        done.push({ ...item, groups, merge, next });
     }
     if (apply && done.length) {
         const names = new Set(model.rules.flatMap((rule) => rule.declarations.map((item) => item.property)).filter((name) => name.startsWith('--')));
@@ -440,63 +592,77 @@ export async function runRegate(target, { apply = false, root = ROOT, domDir = '
         const tones = toneBlocks(model);
         const touched = new Set(['styles/90-themes.css']);
         const toneFor = (rule, moved) => {
-            const night = moved.night ?? 'initial';
+            const night = moved.night === null || moved.fallback ? 'initial' : moved.night;
             if (moved.night !== null && moved.night.trim().toLowerCase() === moved.day.trim().toLowerCase()) return moved.day;
             const key = `${moved.day.trim()}\u0000${night.trim()}`;
             if (!byPair.has(key)) {
+                // A day-only tone is named after its day value (--pisi-tone-day-border), the others after their first rule.
+                const plain =
+                    night === 'initial' && (moved.day.trim().match(/^var\(--pisi-theme-([\w-]+)\)$/) || moved.day.trim().match(/^#([0-9a-f]{3,8})$/i));
                 const subject = rule.selectors[0].text.replace(/^html\[[^\]]*\]\s*(body\s*)?/, '') || 'body';
-                const name = makePisiToneVariableName(subject, moved.declaration.property, names);
+                const existing = plain && `--pisi-tone-day-${plain[1].toLowerCase()}`;
+                const reuse = existing && tones.day.nodes.find((decl) => decl.type === 'decl' && decl.prop === existing)?.value?.trim() === moved.day.trim();
+                if (reuse) {
+                    byPair.set(key, existing);
+                    return moved.fallback ? `var(${existing}, ${moved.night})` : `var(${existing})`;
+                }
+                const name = plain ? makePisiDayToneName(plain[1].toLowerCase(), names) : makePisiToneVariableName(subject, moved.declaration.property, names);
                 tones.day.append(postcss.decl({ prop: name, value: moved.day }));
                 tones.night.append(postcss.decl({ prop: name, value: night }));
                 byPair.set(key, name);
             }
-            return `var(${byPair.get(key)})`;
+            return moved.fallback ? `var(${byPair.get(key)}, ${moved.night})` : `var(${byPair.get(key)})`;
         };
         for (const item of done) {
             touched.add(item.rule.file);
             const original = item.rule.rule;
-            // Selectors group by what stays (light rules) and by what moves with which night (skin rules); all the new
-            // rules take the original rule's place, so nothing moves in the cascade.
-            const lightGroups = new Map();
-            const skinGroups = new Map();
-            for (const entry of item.selectors) {
-                if (entry.kept.length) {
-                    const key = entry.kept.map((declaration) => item.rule.declarations.indexOf(declaration)).join(',');
-                    if (!lightGroups.has(key)) lightGroups.set(key, { selectors: [], declarations: entry.kept });
-                    lightGroups.get(key).selectors.push(entry.selector.text);
-                }
-                if (entry.moved.length) {
-                    const key = entry.moved.map((moved) => `${item.rule.declarations.indexOf(moved.declaration)}=${moved.night ?? ''}`).join('\u0000');
-                    if (!skinGroups.has(key)) skinGroups.set(key, { selectors: [], moved: entry.moved });
-                    skinGroups.get(key).selectors.push(makePisiSkinGatedSelector(entry.selector.text));
-                }
-            }
             const order = new Map(item.rule.declarations.map((declaration, index) => [declaration, index]));
-            const make = (selectors, declarations) => {
+            const rank = (declaration) =>
+                declaration.parent ? order.get(declaration.parent) + declaration.parent.longhands.indexOf(declaration.property) / 100 : order.get(declaration);
+            const declare = (moved) =>
+                postcss.decl({ prop: moved.declaration.decl.prop, value: toneFor(item.rule, moved), raws: { before: '\n    ', between: ': ' } });
+            const make = (selectors, list) => {
                 const rule = postcss.rule({ selector: selectors.join(',\n'), raws: { before: '\n\n', between: ' ', after: '\n', semicolon: true } });
-                for (const { declaration, value } of [...declarations].sort((x, y) => order.get(x.declaration) - order.get(y.declaration))) {
-                    rule.append(postcss.decl({ prop: declaration.decl.prop, value, raws: { before: '\n    ', between: ': ' } }));
-                }
+                for (const entry of [...list].sort((x, y) => rank(x.declaration) - rank(y.declaration)))
+                    rule.append(
+                        entry.decl || postcss.decl({ prop: entry.declaration.decl.prop, value: entry.value, raws: { before: '\n    ', between: ': ' } })
+                    );
                 return rule;
             };
             const built = [];
-            for (const group of lightGroups.values())
+            for (const group of item.groups.light)
                 built.push(
                     make(
                         group.selectors,
                         group.declarations.map((declaration) => ({ declaration, value: declaration.decl.value }))
                     )
                 );
-            for (const group of skinGroups.values())
+            for (const group of item.groups.skin) {
+                if (item.merge?.group === group) {
+                    for (const moved of group.moved) item.merge.owner.append(declare(moved));
+                    continue;
+                }
                 built.push(
                     make(
                         group.selectors,
-                        group.moved.map((moved) => ({ declaration: moved.declaration, value: toneFor(item.rule, moved) }))
+                        group.moved.map((moved) => ({ declaration: moved.declaration, decl: declare(moved) }))
                     )
                 );
-            built[0].raws.before = original.raws.before;
+            }
+            const splits = item.groups.split.map((group) =>
+                make(
+                    group.selectors,
+                    group.moved.map((moved) => ({ declaration: moved.declaration, decl: declare(moved) }))
+                )
+            );
             let anchor = original;
+            if (built.length) built[0].raws.before = original.raws.before;
             for (const rule of built) {
+                anchor.after(rule);
+                anchor = rule;
+            }
+            if (item.merge) anchor = item.merge.owner;
+            for (const rule of splits) {
                 anchor.after(rule);
                 anchor = rule;
             }
@@ -537,7 +703,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         for (const item of kept)
             console.log(`kept ${item.rule.file}:${item.rule.line} ${item.selector.text} { ${item.declaration.decl.toString()} } (${item.reason})`);
         const moved = rules.reduce((sum, item) => sum + item.selectors.reduce((count, entry) => count + entry.moved.length, 0), 0);
-        console.log(`${moved} selector declaration(s) in ${rules.length} rule(s) ${apply ? 'regated' : 'can regate'}, ${kept.length} kept.`);
+        const splits = rules.reduce((sum, item) => sum + item.groups.split.length, 0);
+        console.log(
+            `${moved} selector declaration(s) in ${rules.length} rule(s) ${apply ? 'regated' : 'can regate'} (${splits} split rule(s)), ${kept.length} kept.`
+        );
     } else {
         console.error('usage: node scripts/css-theme-cleanup.mjs dead|fold|regate <file> [--dom <dir>] [--apply]');
         process.exitCode = 2;

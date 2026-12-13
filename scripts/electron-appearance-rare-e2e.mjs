@@ -1,0 +1,397 @@
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { getPisiTodayIsoDate } from '../shared/task-model.mjs';
+import { assert, assertIntegrityClean, createPisiTasksE2E, sleep } from './e2e-tasks-app.mjs';
+import { createPisiAppearanceFingerprint } from './e2e-appearance-fingerprint.mjs';
+import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
+
+// The surfaces the other Tezhip E2Es do not open (docs/theme-removal-plan.md TK3): the confirm dialog, Markdown source,
+// keyboard shortcuts and templates (with none and with one) in the command center, a note's history, the rename fields of a tab, the Explorer and a map card, the
+// map context menus and the selection customization, Sheet's typed cell editors and select options, the slash menu and a
+// Rollup value. Under Tezhip and Tezhip gece each one must open; with PISI_APPEARANCE_FINGERPRINT each is measured, so a
+// CSS change on them is compared before and after like the other surfaces (§3.3).
+
+const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-appearance-rare-')));
+const projectPath = path.join(tempRoot, 'project');
+const pisi = createPisiTasksE2E({ tempRoot, port: 9341, inspectPort: 9342 });
+const { waitUntil } = pisi;
+
+let app = null;
+const run = (expression) => app.cdp.evaluate(expression);
+const json = (value) => JSON.stringify(value);
+const fingerprint = createPisiAppearanceFingerprint(run, 'appearance-rare');
+
+const TABLE = "document.querySelector('#center-node-editor table[data-pisi-sheet]')";
+let notePath = '';
+let mapPath = '';
+
+const caretAtEnd = `(() => {
+    const editor = document.getElementById('center-node-editor-content');
+    editor.focus();
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    return true;
+})()`;
+
+// Every surface closes before the next one opens.
+const closeAll = `(() => {
+    document.activeElement?.blur?.();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    document.querySelector('#pisi-confirm-overlay')?.remove();
+    document.querySelector('.pisi-markdown-source-overlay')?.remove();
+    window.hidePisiMapContextMenu?.();
+    window.closePisiCommandCenter?.();
+    document.querySelector('.pisi-portability-overlay:not([hidden]) .pisi-portability-dialog-close')?.click();
+    window.closePisiUnifiedCommandMenu?.();
+    document.querySelectorAll('.pisi-sheet-typed-editor, .pisi-sheet-column-menu').forEach((element) => element.remove());
+    return true;
+})()`;
+
+const openNote = async () => {
+    await run(`window.openPisiFileTab({ fullPath: ${json(notePath)}, name: ${json(path.basename(notePath))}, isFile: true }), true`);
+    await waitUntil('note open', () => run(`document.querySelector('#center-node-editor')?.hidden === false && Boolean(${TABLE})`));
+};
+
+const openMap = async () => {
+    await run(`(() => {
+        const node = Array.from(document.querySelectorAll('.tree-node[data-path]')).find((n) => n.dataset.path === ${json(mapPath)});
+        node?.querySelector(':scope > .tree-row')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0, detail: 1 }));
+        return true;
+    })()`);
+    await waitUntil('map open', () => run(`window.activeMapPath === ${json(mapPath)} && document.getElementById('map-canvas')?.hidden === false`));
+    await waitUntil('map cards', () => run("Boolean(document.querySelector('#map-board .map-node-box'))"));
+};
+
+const FIRST_CARD = "document.querySelector('#map-board .map-node-box')";
+
+// Each surface: what to show first (the note or the map), how to open it (an expression, or a function giving one once the
+// project paths are known), its root.
+const SURFACES = [
+    {
+        name: 'confirm dialog',
+        view: openNote,
+        open: "void window.pisiConfirm('Bu not çöp kutusuna taşınsın mı?'), true",
+        root: '#pisi-confirm-overlay'
+    },
+    {
+        name: 'Markdown source',
+        view: openNote,
+        open: 'window.openPisiMarkdownSource(), true',
+        root: '.pisi-markdown-source-overlay'
+    },
+    {
+        name: 'keyboard shortcuts',
+        view: openNote,
+        open: "void window.openPisiCommandCenter('shortcuts'), true",
+        ready: "Boolean(document.querySelector('.pisi-shortcut-row'))",
+        root: '#pisi-command-center-overlay'
+    },
+    {
+        name: 'history',
+        view: openNote,
+        open: () => `void window.openPisiHistoryDialog(null, ${json(notePath)}, 'note'), true`,
+        ready: "Boolean(document.querySelector('.pisi-portability-overlay:not([hidden]) .pisi-history-row'))",
+        root: '.pisi-portability-overlay:not([hidden])'
+    },
+    {
+        name: 'templates',
+        view: openNote,
+        open: "void window.openPisiCommandCenter('templates'), true",
+        ready: "Boolean(document.querySelector('.pisi-property-template-card'))",
+        root: '#pisi-command-center-overlay'
+    },
+    {
+        name: 'tab rename',
+        view: openNote,
+        open: `(() => {
+            document.querySelector('.center-tab.active .center-tab-title').dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('.center-tab-rename-input'))",
+        root: '#center-tabs'
+    },
+    {
+        name: 'Explorer rename',
+        view: openNote,
+        open: () => `(() => {
+            const row = Array.from(document.querySelectorAll('.tree-node[data-path]')).find((n) => n.dataset.path === ${json(mapPath)})?.querySelector(':scope > .tree-row');
+            row.focus();
+            row.dispatchEvent(new KeyboardEvent('keydown', { key: 'F2', bubbles: true, cancelable: true }));
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('.tree-rename-input'))",
+        root: '#left-panel'
+    },
+    {
+        name: 'slash menu',
+        view: openNote,
+        open: `(() => {
+            ${caretAtEnd};
+            document.execCommand('insertParagraph');
+            return true;
+        })()`,
+        // The editor routes typed input: CDP types the slash.
+        type: '/',
+        ready: "Boolean(document.querySelector('#pisi-tag-menu .pisi-tag-option'))",
+        root: '#pisi-tag-menu',
+        after: "(() => { document.execCommand('delete'); return true; })()"
+    },
+    {
+        name: 'select cell editor',
+        view: openNote,
+        open: `(() => {
+            const table = ${TABLE};
+            table.closest('.pisi-sheet-block').scrollIntoView({ block: 'center' });
+            window.beginPisiSheetTypedCellEdit(table.querySelector('td[data-cell="C2"]'));
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('.pisi-sheet-typed-editor .pisi-sheet-option-choice'))",
+        root: '.pisi-sheet-typed-editor'
+    },
+    {
+        name: 'select cell editor with a choice',
+        view: openNote,
+        open: `(() => {
+            const table = ${TABLE};
+            table.closest('.pisi-sheet-block').scrollIntoView({ block: 'center' });
+            const cell = table.querySelector('td[data-cell="C3"]');
+            window.beginPisiSheetTypedCellEdit(cell);
+            document.querySelector('.pisi-sheet-typed-editor .pisi-sheet-option-choice').click();
+            setTimeout(() => window.beginPisiSheetTypedCellEdit(table.querySelector('td[data-cell="C3"]')), 100);
+            return true;
+        })()`,
+        ready: 'Boolean(document.querySelector(\'.pisi-sheet-typed-editor .pisi-sheet-option-choice[aria-pressed="true"]\'))',
+        root: '.pisi-sheet-typed-editor'
+    },
+    {
+        name: 'date cell editor',
+        view: openNote,
+        open: `(() => {
+            const table = ${TABLE};
+            table.closest('.pisi-sheet-block').scrollIntoView({ block: 'center' });
+            window.beginPisiSheetTypedCellEdit(table.querySelector('td[data-cell="D2"]'));
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('.pisi-sheet-typed-editor .pisi-sheet-date-input'))",
+        root: '.pisi-sheet-typed-editor'
+    },
+    {
+        name: 'select options',
+        view: openNote,
+        open: `(() => {
+            const table = ${TABLE};
+            table.closest('.pisi-sheet-block').scrollIntoView({ block: 'center' });
+            const header = table.querySelector('thead th[data-col-header="2"]');
+            const rect = header.getBoundingClientRect();
+            const init = { bubbles: true, cancelable: true, button: 0, clientX: rect.left + 10, clientY: rect.top + 8 };
+            for (const type of ['mousedown', 'mouseup', 'click']) header.dispatchEvent(new MouseEvent(type, init));
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('.pisi-sheet-column-menu .pisi-sheet-column-option-label'))",
+        root: '.pisi-sheet-column-menu'
+    },
+    {
+        name: 'Rollup value',
+        view: openNote,
+        open: `(() => {
+            const block = document.querySelector('#center-node-editor .pisi-rollup-block');
+            block.scrollIntoView({ block: 'center' });
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('#center-node-editor .pisi-rollup-block .pisi-rollup-block-value'))",
+        root: '#center-node-editor .pisi-rollup-block'
+    },
+    {
+        name: 'Rollup selected',
+        view: openNote,
+        open: `(() => {
+            const block = document.querySelector('#center-node-editor .pisi-rollup-block');
+            block.scrollIntoView({ block: 'center' });
+            window.selectPisiBlock(document.getElementById('center-node-editor-content'), block);
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('#center-node-editor .pisi-rollup-block.pisi-block-active'))",
+        root: '#center-node-editor .pisi-rollup-block'
+    },
+    {
+        name: 'cell editing',
+        view: openNote,
+        open: `(() => {
+            const table = ${TABLE};
+            table.closest('.pisi-sheet-block').scrollIntoView({ block: 'center' });
+            window.beginPisiSheetCellEdit(table.querySelector('td[data-cell="A2"]'));
+            return true;
+        })()`,
+        ready: `Boolean(${TABLE}.querySelector('td.pisi-sheet-cell-editing'))`,
+        root: '#center-node-editor .pisi-sheet-block',
+        after: "(() => { document.activeElement?.blur?.(); document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true; })()"
+    },
+    {
+        name: 'properties open',
+        view: openNote,
+        open: "document.querySelector('#center-node-editor .pisi-node-properties-toggle').click(), true",
+        ready: "document.querySelector('#center-node-editor .pisi-node-toolbar-frame')?.dataset.propertiesOpen === 'true'",
+        root: '#center-node-editor .pisi-node-toolbar-frame',
+        after: "document.querySelector('#center-node-editor .pisi-node-properties-toggle').click(), true"
+    },
+    {
+        name: 'map context menu',
+        view: openMap,
+        open: `(() => {
+            const rect = document.getElementById('map-canvas').getBoundingClientRect();
+            window.showPisiMapContextMenu(rect.left + rect.width - 220, rect.top + 120);
+            return true;
+        })()`,
+        root: '#pisi-map-context-menu'
+    },
+    {
+        name: 'card context menu',
+        view: openMap,
+        open: `(() => {
+            const box = ${FIRST_CARD};
+            const rect = box.getBoundingClientRect();
+            box.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: rect.left + 20, clientY: rect.top + 20 }));
+            return true;
+        })()`,
+        root: '#pisi-map-context-menu'
+    },
+    {
+        name: 'card rename',
+        view: openMap,
+        open: `(() => {
+            ${FIRST_CARD}.querySelector('.map-node-title').dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }));
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('.map-node-title-input'))",
+        root: '#map-board .map-node-box[data-renaming="1"]'
+    },
+    {
+        name: 'selection customization',
+        view: openMap,
+        open: `(() => {
+            window.clearSelectedMapNodes();
+            ${FIRST_CARD}.classList.add('selected');
+            document.querySelector('.right-panel-tab[data-right-tab="customizations"]').click();
+            window.renderPisiMapCustomizationPanel();
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('#pisi-map-customize-panel .pisi-selection-customize-row'))",
+        root: '#pisi-map-customize-panel'
+    }
+];
+
+async function openSurface(surface) {
+    await run(closeAll);
+    await sleep(100);
+    await surface.view();
+    await run(typeof surface.open === 'function' ? surface.open() : surface.open);
+    if (surface.type) await app.cdp.request('Input.insertText', { text: surface.type });
+    await waitUntil(surface.name + ' open', () => run(`Boolean(document.querySelector(${json(surface.root)})?.getClientRects().length)`));
+    if (surface.ready) await waitUntil(surface.name + ' ready', () => run(surface.ready));
+    await sleep(200);
+}
+
+async function choose(id) {
+    await run(closeAll);
+    await run("window.openPisiCommandCenter('preferences')");
+    await waitUntil('appearance card ' + id, () => run(`Boolean(document.querySelector('.pisi-theme-option[data-theme="${id}"]'))`));
+    await run(`document.querySelector('.pisi-theme-option[data-theme="${id}"]').click()`);
+    await waitUntil('appearance ' + id, () => run(`document.querySelector('.pisi-theme-option[data-theme="${id}"]').getAttribute('aria-pressed') === 'true'`));
+    await run('window.closePisiCommandCenter(), true');
+    await sleep(150);
+}
+
+try {
+    await generatePisiProjectFixture(projectPath, { notes: 4, perMap: 2, tasks: 2, taskModel: 2, relationships: false, today: getPisiTodayIsoDate() });
+    const folder = (await fs.readdir(projectPath)).find((name) => name.startsWith('nd_'));
+    notePath = path.join(
+        projectPath,
+        folder,
+        (await fs.readdir(path.join(projectPath, folder))).find((name) => name.endsWith('.node'))
+    );
+    mapPath = path.join(
+        projectPath,
+        (await fs.readdir(projectPath)).find((name) => name.endsWith('.map'))
+    );
+    app = await pisi.launch(projectPath);
+    await app.cdp.request('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await run(`window.openPisiFileTab({ fullPath: ${json(notePath)}, name: ${json(path.basename(notePath))}, isFile: true }), true`);
+    await waitUntil('note open', () => run("Boolean(document.querySelector('#center-node-editor-content')?.textContent.trim())"));
+
+    // A sheet with a select column and a date column.
+    await run(caretAtEnd);
+    await run("document.querySelector('#center-node-editor [data-pisi-table-trigger]').click(), true");
+    await waitUntil('sheet inserted', () => run(`Boolean(${TABLE}?.querySelector('td[data-cell]'))`));
+    await run(`(() => {
+        const table = ${TABLE};
+        const rows = [['Ders', 'Puan', 'Durum', 'Tarih'], ['Tarih', '82', 'iyi', '2026-12-01'], ['Kimya', '45', 'zayıf', '2026-12-02']];
+        rows.forEach((row, r) => row.forEach((value, c) => window.setPisiSheetCellSource(table, r, c, { value, formula: null })));
+        window.updatePisiSheetField(table, 2, { type: 'select', options: [{ label: 'iyi' }, { label: 'orta' }, { label: 'zayıf' }] });
+        window.updatePisiSheetField(table, 3, { type: 'date' });
+        window.renderPisiSheetDatabase(table);
+        return true;
+    })()`);
+
+    // A Rollup block that counts the notes this one relates to (a relation property with two notes).
+    const others = (await fs.readdir(path.dirname(notePath))).filter((name) => name.endsWith('.node') && path.join(path.dirname(notePath), name) !== notePath);
+    await run(caretAtEnd);
+    await run("document.querySelector('#center-node-editor [data-pisi-rollup-trigger]').click(), true");
+    await waitUntil('Rollup editor open', () =>
+        run("Boolean(document.querySelector('.pisi-rollup-block-overlay:not([hidden]) .pisi-rollup-block-editor-form'))")
+    );
+    await run("(window.pisiRollupBlockState.isNew = false, document.querySelector('.pisi-rollup-block-dialog-close').click(), true)");
+    await run(`(() => {
+        const block = document.querySelector('#center-node-editor .pisi-rollup-block');
+        block.dataset.pisiRollupRelation = 'İlgili';
+        block.dataset.pisiRollupAggregate = 'count';
+        const documents = ${json(others)}.map((name) => ({ path: name, title: name, properties: [] }));
+        void window.renderPisiRollupBlock(block, {
+            currentRecord: { properties: [{ id: 'ilgili', name: 'İlgili', type: 'relation', value: documents.map((item) => item.path) }] },
+            documents
+        });
+        return true;
+    })()`);
+
+    // The templates page without a template, then a template for the page.
+    const emptyTemplates = {
+        name: 'templates empty',
+        view: openNote,
+        open: "void window.openPisiCommandCenter('templates'), true",
+        ready: "Boolean(document.querySelector('.pisi-property-template-empty'))",
+        root: '#pisi-command-center-overlay'
+    };
+    for (const appearance of ['tezhip', 'tezhip-night']) {
+        await choose(appearance);
+        await openSurface(emptyTemplates);
+        await fingerprint.capture(emptyTemplates.name + ' under ' + appearance, emptyTemplates.root);
+    }
+    const saved = await run(`window.pisiProject.saveDatabaseTemplate(window.currentProjectFolder, {
+        name: 'Ders kaydı',
+        description: 'Ders ve puan',
+        nodeType: 'note',
+        properties: [{ id: 'puan', name: 'Puan', type: 'number', value: 0 }]
+    }).then((result) => Boolean(result?.ok))`);
+    assert(saved, 'A property template is saved for the templates page');
+
+    for (const appearance of ['tezhip', 'tezhip-night']) {
+        await choose(appearance);
+        for (const surface of SURFACES) {
+            await openSurface(surface);
+            const where = surface.name + ' under ' + appearance;
+            await fingerprint.capture(where, surface.root);
+            if (surface.after) await run(surface.after);
+        }
+        await run(closeAll);
+    }
+
+    await assertIntegrityClean(app, 'rare surfaces');
+    await fingerprint.save();
+    console.log('Rare surfaces E2E passed: ' + (SURFACES.length + 1) + ' surfaces under Tezhip and Tezhip gece.');
+} finally {
+    await pisi.stop();
+    await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+}

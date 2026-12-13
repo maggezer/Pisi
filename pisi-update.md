@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `90-themes.css`'te Açık kapılı kural kalmadı (TK3, 2. adım tamam)
+
+- **Değişiklik (görüntü değişmez, TV10):** kalan 203 gündüz bildiriminden 163'ü yerinde Tezhip kuralı oldu, 34'ü hiçbir kodun
+  üretmediği sınıflarda (`pisi-word-*`, `panel-placeholder`, `pisi-excel-toolbar-controls`, `pisi-third-kanban-card`) olduğu için,
+  6'sı daha özgül Tezhip kuralları her zaman geçtiği için silindi.
+- **Araç:** `scripts/css-theme-cleanup.mjs regate` geceyi yalnız bazen değiştiren rakibi (hover, odak, `.active`, öğelerin bir
+  kısmına değen kural) `X:where(R)` bölme kuralıyla taşır (69 kural); öğede çözülen gece değerini `var(--tone, <gece>)` geri dönüşüyle
+  yazar; gecenin yalnız bazı yanlarını yazdığı kısaltmayı uzun adlarına böler; seçicisi zaten var olan kurala katar. Gece değeri
+  olmayan tonlar değerleriyle adlandırılır (`--pisi-tone-day-*`).
+- **Test:** yeni parmak izi E2E'si `scripts/electron-appearance-rare-e2e.mjs` (öteki E2E'lerin açmadığı 21 yüzey, gündüz ve gece;
+  `npm run test:e2e`'de). `tests/css-cascade-core.test.mjs`: bölme (durum rakibi, varyant, öğelerin bir kısmı), başka koşuldaki rakip,
+  geri dönüş değeri, uzun ad bölmesi ve bölme seçicisi. Parmak izi `main` ile birebir aynı (5 dosya), durum denetimi aynı.
+
 ## 13-12-2026 — Masaüstü: `90-themes.css`'in 211 gündüz bildirimi yerinde Tezhip kuralı oldu (TK3, 2. adım, yüzey yüzey)
 
 - **Değişiklik (görüntü değişmez, TV10):** `html[data-pisi-theme='light'] X` kuralları aynı yerde `html[data-pisi-skin='tezhip'] X`

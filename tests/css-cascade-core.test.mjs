@@ -7,6 +7,7 @@ import {
     getPisiLonghandValue,
     makePisiElementKnowledge,
     makePisiSkinGatedSelector,
+    makePisiSplitSelector,
     makePisiToneVariableName,
     pisiSelectorsMayMeet,
     planPisiThemeFold,
@@ -199,7 +200,13 @@ const regate = (base, themes, elements) => {
     const plan = planPisiThemeRegate(model(base, themes), { target: (file) => file === 'styles/90-themes.css', dom: nightDom(elements) });
     return {
         moved: plan.rules.flatMap((item) =>
-            item.selectors.flatMap((entry) => entry.moved.map((moved) => `${entry.selector.text} ${moved.declaration.property} ${moved.day} / ${moved.night}`))
+            item.selectors.flatMap((entry) =>
+                entry.moved.map(
+                    (moved) =>
+                        `${entry.selector.text} ${moved.declaration.property} ${moved.day} / ${moved.night}` +
+                        moved.splits.map((split) => ` | ${split.selector.text} ${split.night}`).join('')
+                )
+            )
         ),
         kept: plan.kept.map((item) => `${item.selector.text} ${item.declaration.property}: ${item.reason.split(' ').slice(0, 2).join(' ')}`)
     };
@@ -213,7 +220,7 @@ test('gece hiçbir kuralın yazmadığı bildirim "yok" gecesiyle, yazılanı o 
     assert.deepEqual(result.kept, []);
 });
 
-test('geceyi durumla değiştiren rakip, görülmeyen varyant ve görülmeyen yüzey bildirimi yerinde bırakır; seçiciler ayrı ayrı planlanır', () => {
+test('geceyi durumla ya da varyantla değiştiren rakip bölme kuralı olur; görülmeyen yüzey kalır; seçiciler ayrı ayrı planlanır', () => {
     const result = regate(
         `.card { color: red; } .card:hover { color: green; } .tag { color: red; } .tag.active { color: green; }`,
         `html[data-pisi-theme='light'] .card, html[data-pisi-theme='light'] .tag, html[data-pisi-theme='light'] .note, html[data-pisi-theme='light'] .row { color: blue; }`,
@@ -223,18 +230,74 @@ test('geceyi durumla değiştiren rakip, görülmeyen varyant ve görülmeyen y�
             { id: 'row', classes: ['row'] }
         ]
     );
-    assert.deepEqual(result.moved, ["html[data-pisi-theme='light'] .row color blue / null"]);
-    assert.deepEqual(result.kept, [
-        "html[data-pisi-theme='light'] .card color: night rival",
-        "html[data-pisi-theme='light'] .tag color: unseen variant",
-        "html[data-pisi-theme='light'] .note color: not seen"
+    assert.deepEqual(result.moved, [
+        "html[data-pisi-theme='light'] .card color blue / red | .card:hover green",
+        "html[data-pisi-theme='light'] .tag color blue / red | .tag.active green",
+        "html[data-pisi-theme='light'] .row color blue / null"
     ]);
+    assert.deepEqual(result.kept, ["html[data-pisi-theme='light'] .note color: not seen"]);
 });
 
-test('öğeler farklı gece değeri görürse bildirim kalır', () => {
+test('öğelerin bir kısmına değen gece kuralı bölme kuralı olur', () => {
     const result = regate(`.card { color: red; } .wide.card { color: green; }`, `html[data-pisi-theme='light'] .card { color: blue; }`, [
         { id: 'a', classes: ['card'] },
         { id: 'b', classes: ['card', 'wide'] }
     ]);
-    assert.deepEqual(result.kept, ["html[data-pisi-theme='light'] .card color: night differs"]);
+    assert.deepEqual(result.moved, ["html[data-pisi-theme='light'] .card color blue / red | .wide.card green"]);
+    assert.deepEqual(result.kept, []);
+});
+
+test('başka koşuldaki rakip bildirimi yerinde bırakır', () => {
+    const result = regate(
+        `.card { color: red; } @media (max-width: 9px) { .card:hover { color: green; } }`,
+        `html[data-pisi-theme='light'] .card { color: blue; }`,
+        [{ id: 'card', classes: ['card'] }]
+    );
+    assert.deepEqual(result.moved, []);
+    assert.deepEqual(result.kept, ["html[data-pisi-theme='light'] .card color: night rival"]);
+});
+
+test('öğede çözülen gece değeri (inherit, yerel değişken) geri dönüş değeri olur', () => {
+    const plan = planPisiThemeRegate(
+        model(
+            `.box { color: inherit; } .wrap { --x: red; } .wrap .in { color: var(--x); }`,
+            `html[data-pisi-theme='light'] .box { color: blue; } html[data-pisi-theme='light'] .wrap .in { color: blue; }`
+        ),
+        {
+            target: (file) => file === 'styles/90-themes.css',
+            dom: nightDom([
+                { id: 'box', classes: ['box'] },
+                { id: 'in', classes: ['in'] }
+            ])
+        }
+    );
+    const moved = plan.rules.flatMap((item) => item.selectors.flatMap((entry) => entry.moved));
+    assert.deepEqual(
+        moved.map((item) => [item.night, item.fallback]),
+        [
+            ['inherit', true],
+            ['var(--x)', true]
+        ]
+    );
+});
+
+test('gece kısaltmanın yalnız bir yanını yazıyorsa bildirim uzun adlarına bölünür', () => {
+    const result = regate(`.edge { border-top-color: red; }`, `html[data-pisi-theme='light'] .edge { border-color: blue; }`, [
+        { id: 'edge', classes: ['edge'] }
+    ]);
+    assert.deepEqual(result.moved, [
+        "html[data-pisi-theme='light'] .edge border-top-color blue / red",
+        "html[data-pisi-theme='light'] .edge border-right-color blue / null",
+        "html[data-pisi-theme='light'] .edge border-bottom-color blue / null",
+        "html[data-pisi-theme='light'] .edge border-left-color blue / null"
+    ]);
+});
+
+test('bölme seçicisi rakibi :where() içinde, sözde öğeden önce taşır', () => {
+    assert.equal(makePisiSplitSelector("html[data-pisi-skin='tezhip'] .card", '.card:hover'), "html[data-pisi-skin='tezhip'] .card:where(.card:hover)");
+    assert.equal(
+        makePisiSplitSelector("html[data-pisi-skin='tezhip'] .card::before", '.card.on::before'),
+        "html[data-pisi-skin='tezhip'] .card:where(.card.on)::before"
+    );
+    assert.equal(makePisiSplitSelector("html[data-pisi-skin='tezhip'] .card::before", '.card'), null);
 });

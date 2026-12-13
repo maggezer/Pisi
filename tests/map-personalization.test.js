@@ -81,13 +81,12 @@ test('seçili bağlantının rengi yalnız o edge üzerinde saklanır ve çizili
     assert.match(customizations, /edge\.customization =/);
 });
 
-test('kişiselleştirme yüzeyleri açık ve koyu tema stillerini taşır', () => {
+// The Tezhip day and night look of these surfaces is measured by scripts/electron-appearance-rare-e2e.mjs.
+test('kişiselleştirme yüzeylerinin stilleri vardır', () => {
     const dark = read('styles/58-workspaces-platform.css');
     const themes = read('styles/90-themes.css');
 
     assert.match(dark, /#pisi-map-customize-panel/);
     assert.match(dark, /\.pisi-selection-customize-row/);
     assert.match(themes, /\.pisi-preferences-customization/);
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] \.pisi-selection-customize-row/);
-    assert.match(themes, /html\[data-pisi-theme=["\']light["\']\] \.pisi-selection-customize-reset/);
 });
