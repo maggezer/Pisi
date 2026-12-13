@@ -4,11 +4,15 @@ import test from 'node:test';
 import {
     getPisiCssLonghands,
     findPisiDeadDeclarations,
+    getPisiLonghandValue,
     makePisiElementKnowledge,
+    makePisiSkinGatedSelector,
     makePisiToneVariableName,
     pisiSelectorsMayMeet,
     planPisiThemeFold,
-    readPisiStylesheets
+    planPisiThemeRegate,
+    readPisiStylesheets,
+    stripPisiSelectorStates
 } from '../scripts/css-cascade-core.mjs';
 
 // Two global bundles (one layer, in order) and an optional lazy file.
@@ -147,4 +151,90 @@ test('ton değişkeni adı okunur ve benzersizdir', () => {
     assert.equal(makePisiToneVariableName('#node-modal-header', 'background', taken), '--pisi-tone-node-modal-header-background');
     assert.equal(makePisiToneVariableName('.pisi-word-title-input', 'color', taken), '--pisi-tone-word-title-input-color');
     assert.equal(makePisiToneVariableName('#node-modal-header', 'background', taken), '--pisi-tone-node-modal-header-background-2');
+});
+
+test('durum sözde sınıfları seçiciden ayrılır; boş kalan parça her öğedir', () => {
+    assert.deepEqual(stripPisiSelectorStates("html[data-pisi-skin='tezhip'] .a:hover .b:focus-visible::before"), {
+        text: "html[data-pisi-skin='tezhip'] .a .b",
+        states: [':focus-visible', ':hover'],
+        pseudoElement: '::before'
+    });
+    assert.equal(stripPisiSelectorStates('.a :hover').text, '.a *');
+    assert.deepEqual(stripPisiSelectorStates('.x:not(:hover) > .y'), { text: '.x > .y', states: [':not(:hover)'], pseudoElement: '' });
+    assert.deepEqual(stripPisiSelectorStates('.x:not(.y)'), { text: '.x:not(.y)', states: [], pseudoElement: '' });
+});
+
+test('kısaltmadan tek uzun adın değeri okunur; tarayıcısız okunamayan null döner', () => {
+    assert.equal(getPisiLonghandValue('border', '1px solid red', 'border-top-color'), 'red');
+    assert.equal(getPisiLonghandValue('border', 'none', 'border-left-width'), 'medium');
+    assert.equal(getPisiLonghandValue('border', '1px solid red', 'border-image'), 'none');
+    assert.equal(getPisiLonghandValue('margin', '4px', 'margin-left'), '4px');
+    assert.equal(getPisiLonghandValue('margin', '4px 2px', 'margin-left'), null);
+    assert.equal(getPisiLonghandValue('background', 'var(--pisi-x)', 'background-color'), 'var(--pisi-x)');
+    assert.equal(getPisiLonghandValue('background', 'var(--pisi-x)', 'background-image'), 'none');
+    assert.equal(getPisiLonghandValue('background', 'url(a.png), red', 'background-color'), null);
+    assert.equal(getPisiLonghandValue('color', 'red', 'color'), 'red');
+    assert.equal(getPisiLonghandValue('color', 'red', 'background-color'), null);
+});
+
+test('Açık kapısı Tezhip kapısına çevrilir; özgüllük aynı kalır', () => {
+    assert.equal(makePisiSkinGatedSelector("html[data-pisi-theme='light'] body .card"), "html[data-pisi-skin='tezhip'] body .card");
+    assert.equal(makePisiSkinGatedSelector('html[data-pisi-theme="light"] .card'), "html[data-pisi-skin='tezhip'] .card");
+});
+
+// A night DOM of a few elements; a selector matches by the classes of its subject (light-gated selectors match nothing at night).
+function nightDom(elements) {
+    return {
+        match(text) {
+            if (/data-pisi-theme=['"]?light/.test(text)) return new Set();
+            const subject = text.split(/\s*[\s>+~]\s*/).pop();
+            const classes = subject.match(/\.[\w-]+/g) || [];
+            return new Set(elements.filter((element) => classes.every((name) => element.classes.includes(name.slice(1)))).map((element) => element.id));
+        },
+        label: (id) => id
+    };
+}
+
+const regate = (base, themes, elements) => {
+    const plan = planPisiThemeRegate(model(base, themes), { target: (file) => file === 'styles/90-themes.css', dom: nightDom(elements) });
+    return {
+        moved: plan.rules.flatMap((item) =>
+            item.selectors.flatMap((entry) => entry.moved.map((moved) => `${entry.selector.text} ${moved.declaration.property} ${moved.day} / ${moved.night}`))
+        ),
+        kept: plan.kept.map((item) => `${item.selector.text} ${item.declaration.property}: ${item.reason.split(' ').slice(0, 2).join(' ')}`)
+    };
+};
+
+test('gece hiçbir kuralın yazmadığı bildirim "yok" gecesiyle, yazılanı o değerle taşınır', () => {
+    const result = regate(`.card { color: red; }`, `html[data-pisi-theme='light'] .card { color: blue; background: white; }`, [
+        { id: 'card', classes: ['card'] }
+    ]);
+    assert.deepEqual(result.moved, ["html[data-pisi-theme='light'] .card color blue / red", "html[data-pisi-theme='light'] .card background white / null"]);
+    assert.deepEqual(result.kept, []);
+});
+
+test('geceyi durumla değiştiren rakip, görülmeyen varyant ve görülmeyen yüzey bildirimi yerinde bırakır; seçiciler ayrı ayrı planlanır', () => {
+    const result = regate(
+        `.card { color: red; } .card:hover { color: green; } .tag { color: red; } .tag.active { color: green; }`,
+        `html[data-pisi-theme='light'] .card, html[data-pisi-theme='light'] .tag, html[data-pisi-theme='light'] .note, html[data-pisi-theme='light'] .row { color: blue; }`,
+        [
+            { id: 'card', classes: ['card'] },
+            { id: 'tag', classes: ['tag'] },
+            { id: 'row', classes: ['row'] }
+        ]
+    );
+    assert.deepEqual(result.moved, ["html[data-pisi-theme='light'] .row color blue / null"]);
+    assert.deepEqual(result.kept, [
+        "html[data-pisi-theme='light'] .card color: night rival",
+        "html[data-pisi-theme='light'] .tag color: unseen variant",
+        "html[data-pisi-theme='light'] .note color: not seen"
+    ]);
+});
+
+test('öğeler farklı gece değeri görürse bildirim kalır', () => {
+    const result = regate(`.card { color: red; } .wide.card { color: green; }`, `html[data-pisi-theme='light'] .card { color: blue; }`, [
+        { id: 'a', classes: ['card'] },
+        { id: 'b', classes: ['card', 'wide'] }
+    ]);
+    assert.deepEqual(result.kept, ["html[data-pisi-theme='light'] .card color: night differs"]);
 });

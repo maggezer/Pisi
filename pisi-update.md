@@ -1,5 +1,19 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `90-themes.css`'in 211 gündüz bildirimi yerinde Tezhip kuralı oldu (TK3, 2. adım, yüzey yüzey)
+
+- **Değişiklik (görüntü değişmez, TV10):** `html[data-pisi-theme='light'] X` kuralları aynı yerde `html[data-pisi-skin='tezhip'] X`
+  oldu (aynı özgüllük, aynı sıra: gündüz yapı gereği aynı). Kural artık gece de uygulandığı için her bildirim `--pisi-tone-*` okur;
+  gece değeri gecenin önceden gösterdiği değerdir (hiçbir kural yazmıyorsa `initial`). 414 Açık bildiriminden 211'i (74 kural)
+  çevrildi; kalan 203'ü nedenleriyle `docs/theme-removal-plan.md` TK3'tedir (128'i E2E'lerin açmadığı yüzeylerde).
+- **Araç:** `scripts/css-theme-cleanup.mjs regate`: gece değerini gerçek işaretlemeden okur. Parmak izi artık her yüzeyin
+  işaretlemesini, atalarını ve stil dosyalarını da yazar (`scripts/e2e-appearance-fingerprint.mjs`). Yeni
+  `scripts/css-theme-states.mjs`: değişen kuralların öğelerini hover, odak ve basma durumlarında önce/sonra karşılaştırır.
+- **Test:** `tests/css-cascade-core.test.mjs`'e durumların ayrılması, kısaltmadan uzun ad okuma, kapı çevirme ve yerinde kapı
+  planı (yok gecesi, değerli gece, durum rakibi, görülmeyen varyant, görülmeyen yüzey, seçici başına bölme, öğeler arası fark)
+  eklendi. Parmak izi `main` ile birebir aynı (4 dosya, 74 yüzey); durum denetimi 250 seçicide 5.472 öğe durumunu aynı buldu ve
+  bilerek bozulan iki kuralı yakaladı.
+
 ## 13-12-2026 — Masaüstü: `90-themes.css`'in gündüz ayarı değişkene katlandı (TK3, 2. adım) ve çözümleme aracı repoda
 
 - **Araç:** TK3'ün çözümlemesi repoya girdi: `scripts/css-cascade-core.mjs` (saf basamak çözümlemesi: ezilen bildirimler ve gündüz

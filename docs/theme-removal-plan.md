@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` 1. adım ve kanıtlanabilen 2. adım tamam (13-12-2026).
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` 1. adım tamam, 2. adımda 433 Açık bildiriminin 230'u çevrildi; kalan 203'ü yüzey yüzey sürüyor (13-12-2026).
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -150,12 +150,49 @@ biçimdedir: B zaten gündüz değerini yazıyorsa L yalnız silinir; B gece hi�
 değişen bir değişkeni okuyan değer köke taşınmaz. Bir seçici listesi ya bütün olarak katlanır ya da hiç (bundle'lar arası yinelenen kök
 seçici yasağı).
 
-`90-themes.css` sonucu (13-12-2026): seçici başına sayılan 433 Açık bildiriminden 19'u katlandı (17 ton değişkeni, 2 silme); 414'ü
-kanıtlanamadığı için kaldı. Kalanların ~235'inde B ile L arasında aynı öğeye değebilecek gündüz kuralları vardır (çoğu yalnız etiketle
-biten soy seçicileri, örneğin `.pisi-integrity-issues div`, ya da yardımcı fonksiyonlara parametreyle verilen sınıflar; tipik bir
-bildirimde ~40 rakip), ~160'ının temeli yoktur (kuralı yalnız gündüz yazar), 18'i katlanamayan bir seçici listesindedir. Bunlar ya
-yüzey yüzey elle katlanır ya da yalnız parmak iziyle sınanarak katlanır; ikincisi parmak izinin ölçmediği durumlarda (hover, odak,
-nadir pencereler) fark kaçırabilir.
+`90-themes.css` ilk sonucu (13-12-2026): seçici başına sayılan 433 Açık bildiriminden 19'u katlandı (17 ton değişkeni, 2 silme);
+414'ü bu yöntemle kanıtlanamadı (çoğunda B ile L arasında aynı öğeye değebilecek gündüz kuralları vardı ya da B yoktu).
+
+**Yerinde Tezhip kapısı (yüzey yüzey, 13-12-2026).** Kalanlar temele taşınmaz, kendi yerinde Tezhip kuralı olur: kural
+`html[data-pisi-theme='light'] X` iken `html[data-pisi-skin='tezhip'] X` yazılır. İki kapının özgüllüğü aynıdır ve kural yerinde
+kalır, süs her zaman açık olduğu için gündüz yapı gereği değişmez. Kural artık gece de uygulanır; bu yüzden her bildirim
+`var(--pisi-tone-…)` okur: gündüz değeri Açık değeridir, gece değeri gecenin önceden gösterdiğidir. Gece o özelliği hiçbir kural
+yazmıyorsa gece değeri `initial`'dır (geçersiz değişken: bildirim yokmuş gibi `unset` olur; özel özelliklerde kullanılmaz).
+
+Gece değeri gerçek öğelerden okunur, tahmin edilmez:
+
+- Parmak izi (§3.3) her yüzeyin işaretlemesini (`dom`), atalarının açılış etiketlerini (`chain`) ve yüklü stil dosyalarını (`sheets`)
+  da yazar. Araç gece yüzeylerini başsız Chromium'da yeniden kurar ve seçicileri orada eşleştirir.
+- L'nin eşleştiği her öğe için L'nin altındaki, öğeye eşleşen gece kuralları okunur (durum sözde sınıfları ayrılarak). L her
+  uygulandığında uygulanan (durumları ve `@media`'sı L'ninkinin içinde) en üstteki kural ve ondan üstteki her aday aynı değeri
+  yazmalıdır; kısaltmalar uzun ad başına okunur. Bütün öğeler aynı değerde birleşmelidir.
+- Bir seçici listesi seçici seçici planlanır ve aynı yerde birkaç kurala bölünebilir. Aynı uzun adı yazan bildirimler birlikte
+  taşınır. Yeni Tezhip seçicisi `styles/`'ta zaten varsa taşınmaz (yinelenen kök seçici yasağı).
+- L ile birlikte hiç görülmeyen ama aynı sınıfı ya da kimliği adlandıran ve başka değer yazan bir gece kuralı ("görülmeyen varyant",
+  örneğin `.x.active`) bildirimi elle incelemeye bırakır. Elle incelenip ayrıldığı gösterilen rakipler
+  `PISI_REGATE_FACTS`'tedir (`scripts/css-theme-cleanup.mjs`).
+
+Durumlar ayrıca sınanır: `scripts/css-theme-states.mjs` her yüzeyi (gündüz ve gece) önceki ve sonraki CSS ile kurar, değişen
+kuralların eşleştiği öğeleri CDP ile dinlenme, hover, odak (`focus` + `focus-visible`, atalarda `focus-within`) ve basma
+durumlarına sokar (geçişler ve animasyonlar kapalı) ve öğenin, `::before`'unun ve `::after`'ının parmak izi özelliklerini
+karşılaştırır. Bilerek bozulan bir gece tonunu (1 birim) ve yalnız hover'da görünen bir kuralı yakaladığı denetlendi.
+
+```bash
+node scripts/css-theme-cleanup.mjs regate styles/90-themes.css --dom <parmak-izi> [--apply]   # sonra npx prettier --write styles
+node scripts/css-theme-states.mjs --dom <parmak-izi> --before <main checkout'u>
+```
+
+Sonuç (13-12-2026): 414 bildirimden 211'i (74 kural) Tezhip kapısına geçti. Parmak izi `main` ile birebir aynı (4 dosya, 74 yüzey),
+durum denetimi 250 değişen seçicide 5.472 öğe durumunu aynı buldu. Kalan 203'ün nedenleri:
+
+| Neden                                                                                                                                     | Sayı | Sonraki adım                                                            |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----------------------------------------------------------------------- |
+| Görülmeyen yüzey (E2E'lerin açmadığı: kısayol satırları, sekme yeniden adlandırma alanı, harita bağlam menüsü, Sheet tür düzenleyicisi …) | 128  | Parmak izi E2E'leri bu yüzeyleri de açacak, sonra araç yeniden çalışır. |
+| Geceyi durumla değiştiren rakip (hover, odak; örneğin `.project-action-btn:hover`)                                                        | 35   | Durum kuralı elle yazılır.                                              |
+| Görülmeyen varyant                                                                                                                        | 12   | Elle incelenir; ayrıysa `PISI_REGATE_FACTS`'e yazılır.                  |
+| Yerel değişken okur                                                                                                                       | 8    | Elle.                                                                   |
+| Öğeler farklı gece değeri görür                                                                                                           | 7    | Seçici bölünür.                                                         |
+| CSS-wide anahtar sözcük, gece yalnız bazen ya da kısmen yazılır, okunamayan değer                                                         | 13   | Elle.                                                                   |
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.
