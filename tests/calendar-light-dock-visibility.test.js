@@ -38,18 +38,6 @@ test('calendar drag exposes equal left and right dock targets slightly larger th
     assert.ok(baseIndex >= 0 && fixIndex > baseIndex);
 });
 
-test('compact calendar month controls have explicit light-theme styling', () => {
-    const fix = read('styles/105-feature-polish.css');
-
-    assert.match(fix, /html\[data-pisi-theme=["\']light["\']\] body \.pisi-calendar \{[\s\S]*?background: #ffffff;[\s\S]*?color-scheme: light;/);
-    assert.match(fix, /html\[data-pisi-theme=["\']light["\']\] body \.pisi-calendar-month-label \{[\s\S]*?color: var\(--pisi-theme-text, #20252c\);/);
-    assert.match(
-        fix,
-        /html\[data-pisi-theme=["\']light["\']\] body \.pisi-calendar-icon-btn,[\s\S]*?\.pisi-calendar-today-btn \{[\s\S]*?background: var\(--pisi-theme-surface-alt, #eceef0\);[\s\S]*?color: var\(--pisi-theme-text, #20252c\);/
-    );
-    assert.doesNotMatch(fix, /!important\b/);
-});
-
 test('calendar day cells are square and diary indicators are centered in bottom space', () => {
     const productivity = read('styles/50-productivity.css');
 

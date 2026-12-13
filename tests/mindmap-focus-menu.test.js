@@ -44,8 +44,7 @@ test('Focus degree state is rendered and persisted through the existing operatio
     assert.match(focusMenu, /display:\s*state\.display/);
 });
 
-test('Focus degree dropdown has dedicated dark and light theme styling', () => {
+test('Focus degree dropdown has its own styling', () => {
     assert.match(css, /\.pisi-map-focus-degree-menu\s*\{/);
     assert.match(css, /\.pisi-map-focus-degree-menu\[hidden\]/);
-    assert.match(css, /html\[data-pisi-theme=["\']light["\']\] body \.pisi-map-focus-degree-menu/);
 });

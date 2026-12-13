@@ -13,9 +13,9 @@ test('Todo top actions keep hover clearance from the right tab strip', () => {
     assert.match(css, /#right-tab-missions\.right-tab-page\s*>\s*\.pisi-todo-panel-actions-host\s*\{[^}]*min-height:\s*42px;[^}]*padding-top:\s*4px;/s);
 });
 
-test('right panel tab strip has no divider against its content', () => {
+test('right panel tab strip has no shadow against its content', () => {
     const css = read('styles/105-feature-polish.css');
 
-    assert.match(css, /#right-panel\.panel\s*>\s*#right-panel-tabs\s*\{[^}]*border-bottom:\s*0;[^}]*box-shadow:\s*none;/s);
+    assert.match(css, /#right-panel\.panel\s*>\s*#right-panel-tabs\s*\{[^}]*box-shadow:\s*none;/s);
     assert.match(css, /#right-panel\.panel\s*>\s*#right-panel-content\s*\{[^}]*border-top:\s*0;[^}]*box-shadow:\s*none;/s);
 });

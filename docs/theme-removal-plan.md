@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform` ve `65-shared-ui` tamam (13-12-2026); sıradaki bundle `92-compatibility`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform`, `65-shared-ui`, `92-compatibility` ve `105-feature-polish` tamam (13-12-2026); sırada tembel CSS'ler var.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -272,6 +272,19 @@ Parmak izi `main` ile birebir aynı (5 dosya, 128 yüzey), durum denetimi deği�
 Açık kuralı (Sheet ve Canvas bloğunun `--pisi-composite-divider-color`'ı) da bunlardandı: TD8'in Tezhip kuralı onu her zaman yeniden
 tanımlıyordu. Parmak izi `main` ile aynı (5 dosya, 128 yüzey; geçmiş penceresindeki saat metninin 1 px'lik farkı ölçüm saatine
 bağlıydı, `main` hemen yeniden ölçülünce birebir aynı çıktı), durum denetimi değişen 421 seçicide 15.556 öğe durumunu aynı buldu.
+
+**`92-compatibility.css` ve `105-feature-polish.css` (13-12-2026).** İki bundle birlikte yapıldı, çünkü `105`'in Açık kuralları
+`92`'nin kurallarını geçiyordu. Önce `body.pisi-light-theme X` biçimindeki kurallar, aynı listede `html[data-pisi-theme='light'] X`
+ikizi olanlar silinerek, `html[data-pisi-theme='light'] X`'e çevrildi (uygulama iki işareti hep birlikte koyar, özgüllük aynıdır).
+`92`'de 34, `105`'te 52 bildirim Tezhip'te hiçbir öğede kazanamadığı için silindi; kalan Açık bildirimleri (`92`'de 24, `105`'te 70:
+harita bağlantı menüsü, seçili bağlantı, zihin haritası odak ve ilişki menüleri, eğitim sayfası ve adımı, takvim, sağ panel) yerinde
+Tezhip kapısına geçti ve gündüz/gece farkı `--pisi-tone-*` değişkenlerindedir. `#workspace` zemini elle tek kurala indi (gündüz beyaz
+kâğıt ve ızgara, gece eski koyu ızgara; `#map-canvas`'ın kendi Tezhip kâğıdı olduğundan onun eski bildirimi silindi). Bu adımda
+`00-foundation.css`'te 2, `50-productivity.css`'te 6 bildirimi de artık her zaman geçiliyordu ve silindiler. Görünüm parmak izine
+bağlantı menüsü, seçili bağlantı, zihin haritasının odak ve ilişki menüleri, ilişki düğmesi, eğitim sayfası ve eğitim adımı eklendi
+(`electron-appearance-rare-e2e.mjs`, 70 ölçüm; iki ölçüm birebir aynı). Parmak izi `main` ile birebir aynı (5 dosya, 144 yüzey),
+durum denetimi değişen 570 seçicide 17.712 öğe durumunu aynı buldu. `styles/`'ta artık Açık kuralı olarak yalnız gündüz/gece anahtarları kalır (Quick Add'in `color-scheme`'i ve editörde kullanıcı
+renklerinin kontrast kuralı).
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.

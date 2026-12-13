@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `92-compatibility.css` ve `105-feature-polish.css`'te eski tema kuralları temizlendi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 86 eski tema bildirimi silindi (`92`'de 34, `105`'te
+  52; ayrıca `00-foundation.css`'te 2, `50-productivity.css`'te 6); kalan 94 Açık bildirimi (harita bağlantı menüsü, zihin haritası
+  menüleri, eğitim, takvim, sağ panel) yerinde Tezhip kapısına geçti ve gündüz/gece farkı `--pisi-tone-*` değişkenlerine taşındı.
+  Çalışma alanı zemini (`#workspace`) tek kurala indi.
+- **Test:** görünüm parmak izi bağlantı menüsünü, seçili bağlantıyı, zihin haritasının odak ve ilişki menülerini, eğitim sayfasını
+  ve adımını da ölçüyor (`electron-appearance-rare-e2e.mjs`); parmak izi `main` ile birebir aynı (5 dosya, 144 yüzey), durum
+  denetimi aynı. Silinen Açık kurallarını regex ile arayan altı eski iddia kaldırıldı ya da gevşetildi.
+
 ## 13-12-2026 — Masaüstü: `65-shared-ui.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 142 eski tema bildirimi silindi

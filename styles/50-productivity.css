@@ -192,30 +192,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
     background: #4a5568;
 }
 
-.pisi-calendar-day.has-diary-node.has-uncompleted-tasks::after {
-    background: #e74c3c;
-}
-
-.pisi-calendar-day.today.has-diary-node.has-uncompleted-tasks::after {
-    background: #922b21;
-}
-
-.pisi-calendar-day.has-diary-node.has-completed-tasks::after {
-    background: #2ecc71;
-}
-
-.pisi-calendar-day.today.has-diary-node.has-completed-tasks::after {
-    background: #145a32;
-}
-
-.pisi-calendar-day.has-diary-node.has-diary-note-only::after {
-    background: #8e9297;
-}
-
-.pisi-calendar-day.today.has-diary-node.has-diary-note-only::after {
-    background: #4a5568;
-}
-
 .pisi-calendar-footer {
     display: flex;
     align-items: center;

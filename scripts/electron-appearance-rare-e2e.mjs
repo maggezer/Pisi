@@ -8,7 +8,7 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 
 // The surfaces the other Tezhip E2Es do not open (docs/theme-removal-plan.md TK3): the confirm dialog, Markdown source,
 // keyboard shortcuts and templates (with none and with one) in the command center, a note's history, the rename fields of a tab, the Explorer and a map card, the
-// map context menus and the selection customization, Sheet's typed cell editors and select options, the slash menu, a
+// map context menus, a selected relationship line and its menu, the selection customization, the mind map tab's focus and relationship menus, the tutorial (its page and a step), Sheet's typed cell editors and select options, the slash menu, a
 // Rollup value, an old diary's managed task section, Quick Add's error, the Integrity report (with findings and clean) and the Trash (empty and with a note). Under Tezhip and Tezhip gece each one must open; with PISI_APPEARANCE_FINGERPRINT each is measured, so a
 // CSS change on them is compared before and after like the other surfaces (§3.3).
 
@@ -68,6 +68,20 @@ const openMap = async () => {
 };
 
 const FIRST_CARD = "document.querySelector('#map-board .map-node-box')";
+
+// The map with a selected card and the right panel's mind map tab.
+const openMindMap = async () => {
+    await openMap();
+    await run(`(() => {
+        window.clearSelectedMapNodes();
+        ${FIRST_CARD}.classList.add('selected');
+        document.querySelector('.right-panel-tab[data-right-tab="mindmap"]').click();
+        return true;
+    })()`);
+    await waitUntil('mind map tab', () => run("document.getElementById('right-tab-mindmap')?.classList.contains('active') === true"));
+    await waitUntil('focus button', () => run("document.getElementById('pisi-map-operational-focus')?.dataset.pisiFocusDegreeMenu === '1'"));
+    await waitUntil('relationship button', () => run("Boolean(document.getElementById('pisi-map-operational-relationship-button'))"));
+};
 
 // Each surface: what to show first (the note or the map), how to open it (an expression, or a function giving one once the
 // project paths are known), its root.
@@ -303,6 +317,100 @@ const SURFACES = [
         after: "(document.querySelector('[data-e2e-old-diary-section]')?.remove(), true)"
     },
     {
+        // A selected relationship line with its "⋯" trigger, then the line's menu.
+        name: 'selected edge',
+        view: openMap,
+        open: `(() => {
+            const group = document.querySelector('#map-connections .map-edge-group[data-edge-id]');
+            window.selectPisiMapEdge(group.dataset.edgeId);
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('#map-connections .map-edge-group.selected .map-edge-menu-hit'))",
+        root: '#map-connections'
+    },
+    {
+        name: 'edge menu',
+        view: openMap,
+        open: `(() => {
+            const trigger = document.querySelector('#map-connections .map-edge-group[data-edge-id] .map-edge-menu-trigger');
+            trigger.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 }));
+            return true;
+        })()`,
+        ready: "Boolean(document.querySelector('.pisi-map-edge-menu .pisi-map-edge-menu-type.current'))",
+        root: '.pisi-map-edge-menu'
+    },
+    {
+        // The mind map tab's focus menu: its button and the menu.
+        name: 'mind map focus menu',
+        view: openMindMap,
+        open: `(() => {
+            const button = document.getElementById('pisi-map-operational-focus');
+            button.disabled = false;
+            button.click();
+            return true;
+        })()`,
+        ready: "document.getElementById('pisi-map-operational-focus')?.getAttribute('aria-expanded') === 'true'",
+        root: '#pisi-map-focus-degree-menu',
+        alsoRoot: '#right-tab-mindmap'
+    },
+    {
+        name: 'mind map relationship menu',
+        view: openMindMap,
+        open: "document.getElementById('pisi-map-operational-relationship-button').click(), true",
+        ready: "document.getElementById('pisi-map-operational-relationship-button')?.getAttribute('aria-expanded') === 'true'",
+        root: '#pisi-map-relationship-menu'
+    },
+    {
+        // The relationship button while its menu is open and a relationship is chosen (the app's own attributes, set here
+        // without changing the map's saved filter; the mind map resyncs them on its own renders, so they are held while measured).
+        name: 'mind map relationship button',
+        view: async () => {
+            await openMindMap();
+            await sleep(1000);
+        },
+        open: `(() => {
+            const hold = () => {
+                const button = document.getElementById('pisi-map-operational-relationship-button');
+                if (!button) return;
+                if (button.getAttribute('aria-expanded') !== 'true') button.setAttribute('aria-expanded', 'true');
+                if (button.getAttribute('aria-pressed') !== 'true') button.setAttribute('aria-pressed', 'true');
+            };
+            window.pisiE2eHold = new MutationObserver(hold);
+            window.pisiE2eHold.observe(document.getElementById('right-tab-mindmap'), {
+                subtree: true,
+                childList: true,
+                attributes: true,
+                attributeFilter: ['aria-expanded', 'aria-pressed']
+            });
+            hold();
+            return true;
+        })()`,
+        ready: 'document.getElementById(\'pisi-map-operational-relationship-button\')?.matches(\'[aria-expanded="true"][aria-pressed="true"]\')',
+        root: '#right-tab-mindmap',
+        after: `(() => {
+            window.pisiE2eHold?.disconnect();
+            const button = document.getElementById('pisi-map-operational-relationship-button');
+            button.setAttribute('aria-expanded', 'false');
+            button.setAttribute('aria-pressed', 'false');
+            return true;
+        })()`
+    },
+    {
+        name: 'tutorial page',
+        view: openNote,
+        open: "void window.openPisiCommandCenter('tutorial'), true",
+        ready: "Boolean(document.querySelector('.pisi-tutorial-page-card .pisi-tutorial-page-start'))",
+        root: '#pisi-command-center-overlay'
+    },
+    {
+        name: 'tutorial step',
+        view: openNote,
+        open: 'window.startPisiTutorial(), true',
+        ready: "Boolean(document.querySelector('#pisi-tutorial-overlay:not([hidden]) .pisi-tutorial-card .pisi-tutorial-primary'))",
+        root: '#pisi-tutorial-overlay',
+        after: 'window.finishPisiTutorial(true), true'
+    },
+    {
         // Quick Add when the note list could not load: the error replaces the form.
         name: 'Quick Add error',
         view: openNote,
@@ -389,7 +497,7 @@ async function choose(id) {
 }
 
 try {
-    await generatePisiProjectFixture(projectPath, { notes: 4, perMap: 2, tasks: 2, taskModel: 2, relationships: false, today: getPisiTodayIsoDate() });
+    await generatePisiProjectFixture(projectPath, { notes: 4, perMap: 2, tasks: 2, taskModel: 2, relationships: true, today: getPisiTodayIsoDate() });
     const folder = (await fs.readdir(projectPath)).find((name) => name.startsWith('nd_'));
     notePath = path.join(
         projectPath,
@@ -466,6 +574,7 @@ try {
             await openSurface(surface);
             const where = surface.name + ' under ' + appearance;
             await fingerprint.capture(where, surface.root);
+            if (surface.alsoRoot) await fingerprint.capture(surface.name + ' (' + surface.alsoRoot + ') under ' + appearance, surface.alsoRoot);
             if (surface.after) await run(surface.after);
         }
         await run(closeAll);

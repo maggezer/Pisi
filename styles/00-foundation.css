@@ -182,8 +182,6 @@ body {
     min-height: 0;
     position: relative;
     overflow: hidden;
-    background: radial-gradient(#333 1px, transparent 1px), #1e1e1e;
-    background-size: 28px 28px;
 }
 
 .workspace-placeholder {

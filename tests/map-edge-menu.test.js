@@ -44,9 +44,8 @@ test('connection menu interaction keeps the edge selected while menu items are c
     assert.match(edgeSource, /aria-expanded',\s*'false'/);
 });
 
-test('connection menu stylesheet is loaded and supports both themes', () => {
+test('connection menu stylesheet is loaded', () => {
     assert.match(menuStyleSource, /\.map-edge-menu-trigger/);
     assert.match(menuStyleSource, /\.pisi-map-edge-menu/);
     assert.match(menuStyleSource, /\.pisi-map-edge-menu-type\.current/);
-    assert.match(menuStyleSource, /html\[data-pisi-theme=["\']light["\']\]\s+\.pisi-map-edge-menu/);
 });
