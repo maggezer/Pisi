@@ -49,6 +49,7 @@ test('node kartı renkleri map kaydında tutulur ve global varsayılanı ezer', 
     const workspace = read('renderer/map/pisi-map-workspace.mjs');
     const customizations = read('renderer/shell/pisi-customizations.mjs');
     const mapCss = read('styles/10-shell-map-panels.css');
+    const editorCss = read('styles/40-editor.css');
 
     assert.match(filesystem, /normalizePisiMapNodeCustomization/);
     assert.match(mapStore, /layout\.customization/);
@@ -61,7 +62,7 @@ test('node kartı renkleri map kaydında tutulur ve global varsayılanı ezer', 
     assert.match(customizations, /--pisi-map-node-title-color/);
     assert.match(customizations, /node\.customization =/);
     assert.match(mapCss, /background: var\(--pisi-map-node-box-color\)/);
-    assert.match(mapCss, /color: var\(--pisi-map-node-title-color\)/);
+    assert.match(editorCss, /\.map-node-title,[\s\S]*?color: var\(--pisi-map-node-title-color\)/);
 });
 
 test('seçili bağlantının rengi yalnız o edge üzerinde saklanır ve çizilir', () => {

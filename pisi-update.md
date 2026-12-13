@@ -1,5 +1,14 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `10-shell-map-panels.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 134 eski koyu tema bildirimi silindi
+  (`css-theme-cleanup.mjs dead`); 17 kural bütün olarak gitti (sekmeler, harita kartları ve düğmeleri, etiket seçici ve sonuçları).
+  Kullanıcının seçtiği harita kartı başlık rengi ve bağlantı kalınlığı aynı değişkenlerden okunmaya devam eder. Eski TV7 yorumları
+  güncellendi.
+- **Test:** silinen bildirimleri arayan iki eski regex iddiası uygulanan kurallara yöneltildi (`map-personalization`,
+  `pisi-roadmap-integration`). Parmak izi `main` ile birebir aynı (5 dosya); durum denetimi aynı.
+
 ## 13-12-2026 — Masaüstü: `00-foundation.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 60 eski koyu tema bildirimi silindi

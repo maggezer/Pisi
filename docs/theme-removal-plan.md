@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes` ve `00-foundation` tamam (13-12-2026); sıradaki bundle `10-shell-map-panels`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation` ve `10-shell-map-panels` tamam (13-12-2026); sıradaki bundle `40-editor`.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -230,6 +230,14 @@ Gezgin satırı, gün cetvelinin gün işaretleri, seçili günü ve hover'ı, d
 `#right-panel`'in `display: grid`'ini ise temadan bağımsız olarak `50-productivity.css`'teki `display: flex` geçiyordu. Bu ölü
 bildirimleri regex ile arayan iki eski test iddiası (`calendar-links-layout`, `project-action-icons`) kaldırıldı. Parmak izi `main` ile
 birebir aynı (5 dosya), durum denetimi de aynı buldu.
+
+**`10-shell-map-panels.css` (13-12-2026).** Bu bundle'da da Açık kapılı kural yoktu; Tezhip'te hiçbir öğede kazanamayan 134 bildirim
+silindi (17 kural bütün olarak: sekmelerin, harita yakınlaştırma düğmelerinin, etiket seçicinin ve etiket sonuçlarının hover'ı, seçili
+sekme, seçili ve hub harita kartının başlığı, harita açıklamasının gizlendiği temel kural, dışa aktarma düğmesi). Kullanıcının seçtiği
+renkler etkilenmez: harita kartı başlığının rengi `40-editor.css`'teki `.map-node-title` kuralından (aynı özgüllük, sonraki bundle) ve
+bağlantı kalınlığı Tezhip'in `.map-edge` kuralından yine aynı değişkenlerle (`--pisi-map-node-title-color`,
+`--pisi-map-edge-stroke-width`) gelir; iki eski regex testi bu kurallara yöneltildi. Parmak izi `main` ile birebir aynı (5 dosya),
+durum denetimi de aynı buldu.
 
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.
