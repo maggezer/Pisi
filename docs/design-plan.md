@@ -95,7 +95,10 @@ vurgu, ince altın çift cetvel, tek bir badem süsü, gecikmişte zencefre kır
 
 - **Masaüstünde Tezhip bir "görünüm"dür, yeni bir `data-pisi-theme` değeri değildir.** `data-pisi-theme` açık/koyu kalır (515 kural olduğu gibi
   çalışır); Tezhip ayrıca `html[data-pisi-skin='tezhip']` koyar ve yalnız değişkenleri ve kendi yüzeylerini ezer. Ayarlar'daki seçenekler: Koyu, Açık,
-  Tezhip (açık + tezhip), Tezhip gece (koyu + tezhip).
+  Tezhip (açık + tezhip), Tezhip gece (koyu + tezhip). **Güncelleme (13-12-2026):** düz Koyu ve Açık kaldırıldı
+  ([`docs/theme-removal-plan.md`](theme-removal-plan.md)). İki seçenek kalır (Tezhip, Tezhip gece), süs her zaman açıktır ve
+  `data-pisi-theme` Tezhip'in gündüz/gece anahtarıdır; eski tema kuralları TK3'te temizlendi, gündüz/gece farkı `--pisi-tone-*`
+  değişkenlerindedir.
 - **Gün cetvelinde gün dokunarak seçilir.** Kaydırma yalnız gezinmedir; çarktaki "ortada duran gün seçilir" davranışı yatay cetvelde taşınmaz.
 - **Pet animasyonu GIF değil, CSS `steps()` ile kare dizisidir;** durum seçimi saf bir modüldedir ve iki platform aynı modülü kullanır (§3.5).
 
@@ -185,7 +188,8 @@ birincil düğme üçlüsü `--pisi-primary` / `--pisi-on-primary` / `--pisi-pri
 
 - Mobil fazda `npm --prefix mobile run validate` ve `npm --prefix mobile run e2e`; masaüstü fazında `npm run validate` ve `xvfb-run -a npm run test:e2e`
   geçer.
-- PR'da açık ve koyu temada **önce/sonra** görüntüleri bulunur; masaüstünde Tezhip kapalıyken görüntünün değişmediği gösterilir (TV7).
+- PR'da gündüz ve gecede **önce/sonra** görüntüleri bulunur. Masaüstünde düz temalar kalktığı için TV7'nin yerini TV10 aldı: görünümü
+  değiştirmemesi gereken bir değişiklik §3.3'ün parmak iziyle `main`'e karşı sınanır ([`docs/theme-removal-plan.md`](theme-removal-plan.md)).
 - `mobile/e2e/sweep.spec.mjs` (geri tuşu, klavye, yatay ekran, %130 yazı, adsız kontrol, hareket azaltma) yeni ve değişen ekranları kapsar.
 - `pisi-update.md`'ye tarihli giriş yazılır; bu belgedeki ilgili faz "Yapıldı" notu alır.
 
@@ -289,6 +293,10 @@ bugün lacivert dolu ve altın halkalı, seçili gün lacivert kenarlı (TM3 cet
 Sheet ve diyalogların üst kenarında altın çift çizgi, köşeleri küçük. Harita notları gölgesiz, başlıkları Garamond; yakınlaştırma
 düğmeleri yuvarlak. Harita bağlantı renkleri TM1'den beri §3.2 değerleridir (`--pisi-map-hub/stream/peer`); TD4 aynı değerleri kullanır.
 
+Not (13-12-2026): TD fazlarının kayıtlarındaki "Koyu ve Açık değişmez (TV7)" notları ve Koyu ile Açık'a göre verilen kararlar (gün
+cetveli ve köşenin o görünümlerde kapalı olması gibi) yazıldıkları günün kuralıdır. Düz Koyu ve Açık görünümler sonra kaldırıldı; güncel
+kural ve geçiş [`docs/theme-removal-plan.md`](theme-removal-plan.md)'dedir (TV10).
+
 ### TD1 · Masaüstü: Tezhip görünümü altyapısı
 
 **Oku:** `renderer/shell/pisi-customizations.mjs`, `pisi-command-center.mjs`, `styles/90-themes.css`, `styles/00-foundation.css`,
@@ -298,7 +306,8 @@ düğmeleri yuvarlak. Harita bağlantı renkleri TM1'den beri §3.2 değerleridi
 2. Değişkenler (§3.2 değerleri masaüstü adlarıyla), `isPisiLightTheme()` yardımcısı ve temaya göre dallanan yerlerin ona geçmesi.
 3. EB Garamond (§3.3).
 
-**Kabul:** Tezhip seçilince değişkenler uygulanır ve tercih saklanır (E2E); koyu/açık temada görüntü değişmez (TV7).
+**Kabul:** Tezhip seçilince değişkenler uygulanır ve tercih saklanır (E2E); koyu/açık temada görüntü değişmez (TV7; düz temalar
+sonra kaldırıldı, bkz. [`docs/theme-removal-plan.md`](theme-removal-plan.md)).
 
 **Yapıldı (09-12-2026):** saf kural `renderer/shell/pisi-skin-core.mjs` (`PISI_APPEARANCES`: dark, light, tezhip = açık + tezhip,
 tezhip-night = koyu + tezhip). Süs cihaz tercihidir (`localStorage` `pisi.skin.v1`, tema `pisi.theme.v1` olarak kalır); açılışta temadan
@@ -434,7 +443,8 @@ kaymama; Koyu'da çerçeve değişmez.
 ### TD8 · Masaüstü: Sheet ve Paint
 
 Sheet'in turuncu sütun/satır başlıkları, ızgarası, seçimi, formül çubuğu, sütun menüsü, görünüm kuralları ve koşullu renk pencereleri, Rollup
-bloğu; Paint'in tuval çerçevesi ve araç çubuğu Tezhip'e geçer. Tuvalin beyaz zemini kalır (çizim rengi). Koyu ve Açık değişmez (TV7).
+bloğu; Paint'in tuval çerçevesi ve araç çubuğu Tezhip'e geçer. Tuvalin beyaz zemini kalır (çizim rengi). Koyu ve Açık değişmez (TV7;
+düz temalar sonra kaldırıldı, bkz. [`docs/theme-removal-plan.md`](theme-removal-plan.md)).
 
 **Yapıldı (10-12-2026, tek PR):** Sheet ve Canvas kuralları `styles/65-shared-ui.css`'in sonundaki "Tezhip Sheet and Paint" bölümünde, araç
 çubuğu açılır pencereleri (renk, şekil, kalem boyu, tablo, formül) aynı dosyanın araç çubuğu bölümünde, Rollup `styles/58-workspaces-platform.css`'te

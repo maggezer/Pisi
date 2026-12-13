@@ -7,10 +7,8 @@
     padding: 0;
     overflow-x: auto;
     overflow-y: hidden;
-    background: #202124;
     border-bottom: 1px solid #343538;
     scrollbar-width: thin;
-    scrollbar-color: #4b4c50 #202124;
 }
 
 .pisi-editor-toolbar::-webkit-scrollbar {
@@ -31,7 +29,6 @@
     align-items: stretch;
     gap: 0;
     padding: 4px 4px 1px;
-    background: linear-gradient(180deg, #26272a 0%, #202124 100%);
 }
 
 .pisi-toolbar-section {
@@ -137,8 +134,6 @@
     min-width: 0;
     border: 1px solid #4c4e54;
     border-radius: 5px;
-    background: #202124;
-    color: #dedee0;
     padding: 0 25px 0 8px;
     font:
         12px 'Segoe UI',
@@ -154,14 +149,7 @@
 
 .pisi-office-select:hover,
 .pisi-office-select:focus {
-    border-color: #f39c12;
-    background: #26272a;
     box-shadow: 0 0 0 1px rgba(243, 156, 18, 0.2);
-}
-
-.pisi-office-select option {
-    background: #252526;
-    color: #dedee0;
 }
 
 .pisi-font-family-select {
@@ -186,8 +174,6 @@
     min-width: 26px;
     border: 1px solid #46484e;
     border-radius: 5px;
-    background: linear-gradient(180deg, #36373b 0%, #2d2e32 100%);
-    color: #e3e3e5;
     padding: 0 6px;
     font:
         700 11px/1 'Segoe UI',
@@ -207,7 +193,6 @@
 .pisi-ribbon-btn:focus-visible,
 .pisi-ribbon-split-arrow:focus-visible {
     border-color: #f39c12;
-    background: linear-gradient(180deg, #463a2b 0%, #382f25 100%);
     box-shadow: 0 0 0 1px rgba(243, 156, 18, 0.16);
     outline: none;
 }
@@ -215,13 +200,6 @@
 .pisi-ribbon-btn:active:not(:disabled),
 .pisi-ribbon-split-arrow:active:not(:disabled) {
     transform: translateY(1px);
-}
-
-.pisi-ribbon-btn.active,
-.pisi-ribbon-btn[aria-pressed='true'] {
-    border-color: #f39c12;
-    background: linear-gradient(180deg, #5c411f 0%, #473319 100%);
-    box-shadow: inset 0 0 0 1px rgba(255, 190, 90, 0.18);
 }
 
 .pisi-ribbon-btn:disabled,
@@ -297,9 +275,6 @@
 }
 
 .pisi-sheet-formula-bar > span {
-    color: #f39c12;
-    font-size: 12px;
-    font-weight: 800;
     text-align: center;
 }
 
@@ -311,17 +286,10 @@
     border: 1px solid #4c4e54;
     border-radius: 5px;
     outline: none;
-    background: #18191b;
-    color: #eceef1;
     padding: 3px 7px;
     font:
         12px Consolas,
         monospace;
-}
-
-.pisi-sheet-formula-input:focus {
-    border-color: #f39c12;
-    box-shadow: 0 0 0 1px rgba(243, 156, 18, 0.22);
 }
 
 .pisi-formula-btn {
@@ -340,7 +308,6 @@
 }
 
 .pisi-formula-btn span {
-    color: #b9bbc0;
     font-size: 8px;
     font-weight: 700;
 }
@@ -377,7 +344,6 @@
 
 .pisi-toolbar-data-btn span {
     overflow: hidden;
-    color: #b9bbc0;
     font-size: 7px;
     font-weight: 700;
     text-overflow: clip;
@@ -448,8 +414,6 @@
     overflow: hidden;
     border: 1px solid #46484e;
     border-radius: 5px;
-    background: #202124;
-    color: #f39c12;
     font-size: 10px;
     font-weight: 800;
     text-align: center;
@@ -461,16 +425,10 @@
     height: 20px;
     border: none;
     border-left: 1px solid #46484e;
-    background: #202124;
-    color: #dedee0;
     padding: 0 2px;
     font-size: 9px;
     outline: none;
     appearance: textfield;
-}
-
-.pisi-ribbon-number:focus-within {
-    border-color: #f39c12;
 }
 
 .pisi-ribbon-number input::-webkit-inner-spin-button,
@@ -514,15 +472,10 @@
 
 .pisi-office-popover {
     position: fixed;
-    z-index: 12000;
     min-width: 190px;
     max-width: min(420px, calc(100vw - 16px));
     padding: 8px;
     border: 1px solid #aeb2b8;
-    border-radius: 5px;
-    background: #f7f7f8;
-    color: #202124;
-    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.38);
     font-family: 'Segoe UI', Arial, sans-serif;
 }
 
@@ -530,9 +483,6 @@
     margin-bottom: 7px;
     padding: 2px 3px 6px;
     border-bottom: 1px solid #d7d9dd;
-    color: #2a2c31;
-    font-size: 12px;
-    font-weight: 800;
 }
 
 .pisi-office-color-grid {
@@ -573,7 +523,6 @@
     height: 24px;
     padding: 0;
     border: 1px solid #aeb2b8;
-    background: white;
 }
 
 .pisi-office-symbol-grid {
@@ -614,13 +563,7 @@
     height: 19px;
     padding: 0;
     border: 1px solid #9da1a8;
-    background: #ffffff;
     cursor: pointer;
-}
-
-.pisi-office-table-cell.selected {
-    border-color: #d47800;
-    background: #ffd99f;
 }
 
 .pisi-office-formula-list {
@@ -659,7 +602,6 @@
 
 .pisi-office-formula-item em {
     grid-column: 1 / -1;
-    color: #8a5d1b;
     font-size: 10px;
 }
 
@@ -695,10 +637,6 @@
     gap: 9px;
 }
 
-.pisi-office-size-control input {
-    accent-color: #f39c12;
-}
-
 .pisi-office-size-control output {
     color: #444951;
     font:
@@ -728,13 +666,6 @@
 }
 
 /* Sheet Phase 2 */
-.pisi-sheet-table td.pisi-sheet-cell-selected {
-    box-shadow: inset 0 0 0 1px rgba(243, 156, 18, 0.48);
-}
-
-.pisi-sheet-table td.pisi-sheet-cell-active {
-    box-shadow: inset 0 0 0 2px #f39c12;
-}
 
 .pisi-sheet-table.pisi-sheet-drag-selecting td {
     user-select: none;
@@ -835,7 +766,6 @@
 
 /* ===== Source: styles/70-components.css ===== */
 .pisi-canvas-block {
-    --pisi-composite-divider-color: rgba(190, 194, 201, 0.58);
     display: block;
     width: 100%;
     max-width: 100%;
@@ -1003,7 +933,6 @@
     max-width: 100%;
     background: #ffffff;
     border: 1px solid #555;
-    border-radius: 6px;
     cursor: crosshair;
     touch-action: none;
 }
@@ -1014,7 +943,6 @@
 }
 
 .pisi-sheet-block {
-    --pisi-composite-divider-color: rgba(190, 194, 201, 0.58);
     width: 100%;
     max-width: 100%;
     max-inline-size: 100%;
@@ -1134,8 +1062,6 @@
     table-layout: fixed;
     width: max-content;
     min-width: 0;
-    background: #1e1e1e;
-    color: #d4d4d4;
     font-size: 12px;
 }
 
@@ -1156,10 +1082,7 @@
 }
 
 .pisi-sheet-table th {
-    background: #2d2d30;
-    color: #f39c12;
     text-align: center;
-    font-weight: 900;
     user-select: none;
 }
 
@@ -1168,7 +1091,6 @@
     height: 28px;
     padding: 3px 6px;
     line-height: 18px;
-    background: #1f1f20;
     outline: none;
     font-family: Consolas, monospace;
     cursor: cell;
@@ -1186,7 +1108,6 @@
     max-width: 36px;
     height: 28px;
     padding: 0 4px;
-    background-clip: padding-box;
 }
 
 .pisi-sheet-table th[data-row-header],
@@ -1302,17 +1223,6 @@ body.pisi-sheet-column-resizing * {
     background: rgba(158, 158, 158, 0.18);
 }
 
-.pisi-sheet-table th[data-row-header]:hover,
-.pisi-sheet-table th[data-col-header]:hover {
-    background: #3a3428;
-}
-
-.pisi-sheet-table th.pisi-sheet-header-selected {
-    background: #4a3a21;
-    color: #ffffff;
-    box-shadow: inset 0 0 0 1px rgba(243, 156, 18, 0.72);
-}
-
 .pisi-sheet-table th[data-pisi-sheet-corner] {
     z-index: 9;
 }
@@ -1320,7 +1230,6 @@ body.pisi-sheet-column-resizing * {
 .pisi-sheet-table th.pisi-sheet-column-pinned,
 .pisi-sheet-table td.pisi-sheet-column-pinned {
     position: sticky;
-    background-clip: padding-box;
 }
 
 .pisi-sheet-table td.pisi-sheet-column-pinned {
@@ -1329,12 +1238,6 @@ body.pisi-sheet-column-resizing * {
 
 .pisi-sheet-table th.pisi-sheet-column-pinned {
     z-index: 8;
-}
-
-.pisi-sheet-table .pisi-sheet-column-pinned-last {
-    box-shadow:
-        2px 0 0 rgba(243, 156, 18, 0.42),
-        4px 0 8px rgba(0, 0, 0, 0.2);
 }
 
 .pisi-sheet-table th.pisi-sheet-col-drop-before::before,
@@ -1387,7 +1290,6 @@ body.pisi-sheet-column-resizing * {
     box-sizing: border-box;
     border: 1px solid #1e1e1e;
     border-radius: 1px;
-    background: #f39c12;
     cursor: crosshair;
     user-select: none;
     touch-action: none;
@@ -1398,11 +1300,6 @@ body.pisi-sheet-column-resizing * {
     height: 9px;
     right: 0;
     bottom: 0;
-}
-
-.pisi-sheet-table td.pisi-sheet-drag-fill-preview {
-    background: rgba(243, 156, 18, 0.14);
-    box-shadow: inset 0 0 0 1px rgba(243, 156, 18, 0.72);
 }
 
 .pisi-sheet-table.pisi-sheet-drag-filling {
@@ -1416,13 +1313,6 @@ body.pisi-sheet-column-resizing * {
 .pisi-sheet-table td.pisi-sheet-cell-editing {
     cursor: text;
     user-select: text;
-    box-shadow: inset 0 0 0 2px #f39c12;
-    background: #1f1f20;
-}
-
-.pisi-sheet-table.pisi-sheet-formula-reference-mode td.pisi-sheet-cell-selected {
-    background: rgba(66, 165, 245, 0.12);
-    box-shadow: inset 0 0 0 1px rgba(66, 165, 245, 0.55);
 }
 
 .pisi-sheet-search-row {
@@ -1450,19 +1340,11 @@ body.pisi-sheet-column-resizing * {
     margin-bottom: 0;
     padding: 3px 4px;
     border: 1px solid #45474d;
-    border-radius: 7px;
-    background: rgba(37, 38, 42, 0.97);
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
-}
-
-.pisi-sheet-search.active {
-    border-color: rgba(243, 156, 18, 0.72);
 }
 
 .pisi-sheet-search-icon {
     display: grid;
     place-items: center;
-    color: #aeb0b5;
     font-size: 16px;
     line-height: 1;
     pointer-events: none;
@@ -1480,7 +1362,6 @@ body.pisi-sheet-column-resizing * {
     border: 0;
     outline: none;
     background: transparent;
-    color: #f1f1f2;
     padding: 2px 4px;
     font:
         12px 'Segoe UI',
@@ -1490,10 +1371,6 @@ body.pisi-sheet-column-resizing * {
 
 .pisi-sheet-search-input::-webkit-search-cancel-button {
     display: none;
-}
-
-.pisi-sheet-search-input::placeholder {
-    color: #82858b;
 }
 
 .pisi-sheet-search-status {
@@ -1520,11 +1397,6 @@ body.pisi-sheet-column-resizing * {
     cursor: pointer;
 }
 
-.pisi-sheet-search-clear:hover {
-    background: #3a3428;
-    color: #ffffff;
-}
-
 .pisi-sheet-search-clear[hidden] {
     display: none;
 }
@@ -1542,10 +1414,6 @@ body.pisi-sheet-column-resizing * {
     margin-top: 6px;
     padding: 5px 7px;
     border: 1px solid #45474d;
-    border-radius: 7px;
-    background: rgba(37, 38, 42, 0.96);
-    box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.24);
-    color: #cfd0d3;
     font:
         600 11px 'Segoe UI',
         Tahoma,
@@ -1562,8 +1430,6 @@ body.pisi-sheet-column-resizing * {
     box-sizing: border-box;
     border: 1px solid #55575e;
     border-radius: 5px;
-    background: #1f2023;
-    color: #e7e7e9;
     font: inherit;
 }
 
@@ -1599,8 +1465,6 @@ body.pisi-sheet-column-resizing * {
     overflow-y: auto;
     border: 1px solid #4a4b50;
     border-radius: 9px;
-    background: #25262a;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
 }
 
 .pisi-sheet-column-menu-heading {
@@ -1616,9 +1480,6 @@ body.pisi-sheet-column-resizing * {
     align-items: center;
     justify-content: center;
     border: 1px solid #4a4b50;
-    border-radius: 6px;
-    background: #1f2023;
-    color: #f39c12;
     font:
         800 11px 'Segoe UI',
         Tahoma,
@@ -1651,13 +1512,6 @@ body.pisi-sheet-column-resizing * {
 .pisi-sheet-column-description-input {
     min-height: 48px;
     resize: vertical;
-}
-
-.pisi-sheet-column-name-input:focus,
-.pisi-sheet-column-description-input:focus,
-.pisi-sheet-column-select:focus,
-.pisi-sheet-column-width-input:focus {
-    border-color: #f39c12;
 }
 
 .pisi-sheet-column-property-row {
@@ -1711,24 +1565,16 @@ body.pisi-sheet-column-resizing * {
     color: #ffffff;
 }
 
-.pisi-sheet-column-menu-actions button.danger {
-    color: #ff8f8f;
-}
-
 .pisi-sheet-column-menu-actions button:disabled {
-    color: #777a80;
     cursor: default;
 }
 
 .pisi-sheet-hidden-columns-title {
-    color: #aeb0b5;
     padding: 3px 6px;
     font:
         700 10px 'Segoe UI',
         Tahoma,
         sans-serif;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
 }
 
 .pisi-sheet-number-format-controls {
@@ -1743,8 +1589,6 @@ body.pisi-sheet-column-resizing * {
     border: 1px solid #55575e;
     border-radius: 5px;
     outline: none;
-    background: #1f2023;
-    color: #f2f2f2;
     padding: 4px 6px;
     font: inherit;
 }
@@ -1785,8 +1629,6 @@ body.pisi-sheet-column-resizing * {
     border: 1px solid #55575e;
     border-radius: 5px;
     outline: none;
-    background: #1f2023;
-    color: #f2f2f2;
     padding: 4px 7px;
     font: inherit;
 }
@@ -1796,7 +1638,6 @@ body.pisi-sheet-column-resizing * {
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #d5d5d7;
     cursor: pointer;
 }
 
@@ -1817,12 +1658,6 @@ body.pisi-sheet-column-resizing * {
         sans-serif;
 }
 
-.pisi-sheet-column-option-remove:hover,
-.pisi-sheet-column-option-add:hover {
-    background: #3a3428;
-    color: #ffffff;
-}
-
 .pisi-sheet-cell-select,
 .pisi-sheet-cell-mselect {
     display: flex;
@@ -1839,7 +1674,6 @@ body.pisi-sheet-column-resizing * {
     border-radius: 999px;
     background: color-mix(in srgb, var(--pisi-sheet-chip-color) 24%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pisi-sheet-chip-color) 72%, transparent);
-    color: #f3f3f3;
     padding: 1px 7px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1860,17 +1694,10 @@ body.pisi-sheet-column-resizing * {
     place-items: center;
     border: 1px solid #686a70;
     border-radius: 4px;
-    background: #1c1d20;
-    color: #f39c12;
     padding: 0;
     font-size: 13px;
     font-weight: 900;
     cursor: pointer;
-}
-
-.pisi-sheet-checkbox-control[aria-checked='true'] {
-    border-color: #f39c12;
-    background: #3a2e1d;
 }
 
 .pisi-sheet-cell-number {
@@ -1887,8 +1714,6 @@ body.pisi-sheet-column-resizing * {
     gap: 6px;
     border: 1px solid #4a4b50;
     border-radius: 8px;
-    background: #25262a;
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36);
     padding: 7px;
     overflow-y: auto;
 }
@@ -1907,15 +1732,9 @@ body.pisi-sheet-column-resizing * {
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #e6e6e8;
     padding: 5px 7px;
     text-align: left;
     cursor: pointer;
-}
-
-.pisi-sheet-option-choice:hover,
-.pisi-sheet-option-choice[aria-pressed='true'] {
-    background: #3a3428;
 }
 
 .pisi-sheet-option-dot {
@@ -1938,15 +1757,8 @@ body.pisi-sheet-column-resizing * {
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #d9d9db;
     padding: 5px 8px;
     cursor: pointer;
-}
-
-.pisi-sheet-typed-editor-clear:hover,
-.pisi-sheet-typed-editor-actions button:hover {
-    background: #3a3428;
-    color: #ffffff;
 }
 
 .pisi-sheet-date-input {
@@ -1956,14 +1768,8 @@ body.pisi-sheet-column-resizing * {
     border: 1px solid #55575e;
     border-radius: 5px;
     outline: none;
-    background: #1f2023;
-    color: #f2f2f2;
     padding: 4px 7px;
     font: inherit;
-}
-
-.pisi-sheet-date-input:focus {
-    border-color: #f39c12;
 }
 
 .pisi-sheet-typed-editor-actions {
@@ -1983,10 +1789,7 @@ body.pisi-sheet-column-resizing * {
     overflow-y: auto;
     border: 1px solid #4a4b50;
     border-radius: 9px;
-    background: #25262a;
-    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.38);
     padding: 10px;
-    color: #e8e8ea;
     font-family: 'Segoe UI', Tahoma, sans-serif;
 }
 
@@ -2002,12 +1805,7 @@ body.pisi-sheet-column-resizing * {
     justify-content: space-between;
 }
 
-.pisi-sheet-view-rules-heading strong {
-    font-size: 13px;
-}
-
 .pisi-sheet-view-rules-summary {
-    color: #aeb0b5;
     font-size: 11px;
 }
 
@@ -2025,7 +1823,6 @@ body.pisi-sheet-column-resizing * {
 
 .pisi-sheet-view-rules-section-heading h4 {
     margin: 0 auto 0 0;
-    font-size: 12px;
 }
 
 .pisi-sheet-view-rules-button {
@@ -2033,7 +1830,6 @@ body.pisi-sheet-column-resizing * {
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #d8d8da;
     padding: 5px 8px;
     font:
         600 11px 'Segoe UI',
@@ -2056,15 +1852,9 @@ body.pisi-sheet-column-resizing * {
 .pisi-sheet-view-rules-button.active,
 .pisi-sheet-view-rules-button:hover:not(:disabled) {
     background: #3a3428;
-    color: #ffffff;
-}
-
-.pisi-sheet-view-rules-button.danger {
-    color: #ff9b9b;
 }
 
 .pisi-sheet-view-rules-button:disabled {
-    color: #777a80;
     cursor: default;
 }
 
@@ -2076,8 +1866,6 @@ body.pisi-sheet-column-resizing * {
     border: 1px solid #55575e;
     border-radius: 5px;
     outline: none;
-    background: #1f2023;
-    color: #f2f2f2;
     padding: 4px 7px;
     font:
         11px 'Segoe UI',
@@ -2085,22 +1873,11 @@ body.pisi-sheet-column-resizing * {
         sans-serif;
 }
 
-.pisi-sheet-view-rules-select:focus,
-.pisi-sheet-view-rules-input:focus {
-    border-color: #f39c12;
-}
-
 .pisi-sheet-filter-group {
     display: grid;
     gap: 6px;
     padding: 7px;
     border: 1px solid #414349;
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.018);
-}
-
-.pisi-sheet-filter-group.root {
-    border-color: #4b4d53;
 }
 
 .pisi-sheet-filter-group-children {
@@ -2168,7 +1945,6 @@ body.pisi-sheet-column-resizing * {
 }
 
 .pisi-sheet-view-rules-empty {
-    color: #8e9197;
     padding: 6px 7px;
     font-size: 11px;
 }
@@ -2217,8 +1993,6 @@ body.pisi-sheet-column-resizing * {
     padding: 5px;
     border: 1px solid #4a4b50;
     border-radius: 7px;
-    background: #25262a;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34);
 }
 
 .pisi-sheet-context-menu button {
@@ -2227,7 +2001,6 @@ body.pisi-sheet-column-resizing * {
     border: 0;
     border-radius: 5px;
     background: transparent;
-    color: #e3e3e5;
     padding: 5px 9px;
     text-align: left;
     font:
@@ -2239,13 +2012,10 @@ body.pisi-sheet-column-resizing * {
 
 .pisi-sheet-context-menu button:hover:not(:disabled),
 .pisi-sheet-context-menu button:focus-visible {
-    background: #3a3428;
-    color: #ffffff;
     outline: none;
 }
 
 .pisi-sheet-context-menu button:disabled {
-    color: #777a80;
     cursor: default;
 }
 
@@ -2258,7 +2028,6 @@ body.pisi-sheet-column-resizing * {
     border: 1px solid #3a3a3a;
     border-radius: 7px;
     background: #202020;
-    color: #888;
     padding: 0 7px;
     font-family: Consolas, monospace;
     font-size: 11px;
@@ -2407,14 +2176,6 @@ body.pisi-sheet-column-resizing * {
 .pisi-sheet-block.pisi-composite-alignment-active > .pisi-sheet-table {
     outline: 2px solid rgba(243, 156, 18, 0.88);
     outline-offset: 2px;
-    box-shadow:
-        0 0 0 1px rgba(243, 156, 18, 0.26),
-        0 0 12px rgba(243, 156, 18, 0.34);
-}
-
-html[data-pisi-theme='light'] .pisi-sheet-block,
-html[data-pisi-theme='light'] .pisi-canvas-block {
-    --pisi-composite-divider-color: rgba(70, 77, 87, 0.42);
 }
 
 /* Tezhip Sheet and Paint (docs/design-plan.md TD8). The sheet is a ruled ledger on the paper: thin lines, the column

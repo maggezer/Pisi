@@ -293,6 +293,43 @@ test('gece kısaltmanın yalnız bir yanını yazıyorsa bildirim uzun adlarına
     ]);
 });
 
+test('tembel CSS: gece değeri katmanlı kuraldan ve kendi dosyasından okunur; :root kapısı :root ile kalır', () => {
+    const plan = planPisiThemeRegate(
+        model(`.card { color: red; }`, '', `.card.on { color: green; } :root[data-pisi-theme='light'] .card { color: blue; } .card.late { color: gray; }`),
+        {
+            target: (file) => file === 'renderer/x/lazy.css',
+            dom: nightDom([
+                { id: 'a', classes: ['card'] },
+                { id: 'b', classes: ['card', 'on'] }
+            ])
+        }
+    );
+    const moved = plan.rules.flatMap((item) =>
+        item.selectors.flatMap((entry) =>
+            entry.moved.map((one) => `${one.night}${one.splits.map((split) => ` | ${split.selector.text} ${split.night}`).join('')}`)
+        )
+    );
+    // Both variants in the lazy file sit below the light rule (lower specificity) and become splits in cascade order.
+    assert.deepEqual(moved, ['red | .card.on green | .card.late gray']);
+    assert.equal(makePisiSkinGatedSelector(":root[data-pisi-theme='light'] .card"), ":root[data-pisi-skin='tezhip'] .card");
+});
+
+test('tembel CSS: başka bir tembel dosyadaki gece kuralı bildirimi yerinde bırakır', () => {
+    const built = readPisiStylesheets([
+        { file: 'styles/base.css', css: '.card { color: red; }', layered: true },
+        { file: 'renderer/x/a.css', css: `html[data-pisi-theme='light'] .card { color: blue; background: white; }`, layered: false },
+        { file: 'renderer/x/b.css', css: '.card { color: green; } #main .card { background: red; }', layered: false }
+    ]);
+    const plan = planPisiThemeRegate(built, { target: (file) => file === 'renderer/x/a.css', dom: nightDom([{ id: 'a', classes: ['card'] }]) });
+    // #main .card is more specific: it wins over the light rule before and after, by day and at night.
+    assert.deepEqual(
+        plan.rules.flatMap((item) => item.selectors.flatMap((entry) => entry.moved.map((one) => one.declaration.property))),
+        ['background']
+    );
+    assert.equal(plan.kept.length, 1);
+    assert.match(plan.kept[0].reason, /^night rival in another lazy file renderer\/x\/b\.css:1 \.card$/);
+});
+
 test('bölme seçicisi rakibi :where() içinde, sözde öğeden önce taşır', () => {
     assert.equal(makePisiSplitSelector("html[data-pisi-skin='tezhip'] .card", '.card:hover'), "html[data-pisi-skin='tezhip'] .card:where(.card:hover)");
     assert.equal(

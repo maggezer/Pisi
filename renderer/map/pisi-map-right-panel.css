@@ -176,12 +176,6 @@
     --pisi-map-tool-icon-position: 100%;
 }
 
-#right-tab-mindmap .pisi-mindmap-icon-button[aria-pressed='true'],
-#right-tab-mindmap #pisi-mindmap-filter-button[aria-expanded='true'] {
-    border-color: rgba(118, 168, 255, 0.62);
-    background: rgba(93, 137, 216, 0.22);
-}
-
 #right-tab-mindmap .pisi-mindmap-filter-menu {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -189,8 +183,6 @@
     width: 100%;
     padding: 8px;
     border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.035);
     box-sizing: border-box;
 }
 
@@ -279,35 +271,9 @@
     width: 100%;
     min-width: 0;
     max-width: none;
-    padding: 7px 8px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 7px;
-    background: rgba(255, 255, 255, 0.035);
     white-space: normal;
     line-height: 1.4;
     box-sizing: border-box;
-}
-
-html[data-pisi-theme='light'] #right-tab-mindmap .pisi-map-operational-bar,
-body.pisi-light-theme #right-tab-mindmap .pisi-map-operational-bar {
-    background: transparent;
-    box-shadow: none;
-}
-
-html[data-pisi-theme='light'] #right-tab-mindmap .pisi-mindmap-filter-menu,
-body.pisi-light-theme #right-tab-mindmap .pisi-mindmap-filter-menu,
-html[data-pisi-theme='light'] #right-tab-mindmap .pisi-map-operational-summary,
-body.pisi-light-theme #right-tab-mindmap .pisi-map-operational-summary {
-    border-color: rgba(0, 0, 0, 0.09);
-    background: rgba(0, 0, 0, 0.025);
-}
-
-html[data-pisi-theme='light'] #right-tab-mindmap .pisi-mindmap-icon-button[aria-pressed='true'],
-body.pisi-light-theme #right-tab-mindmap .pisi-mindmap-icon-button[aria-pressed='true'],
-html[data-pisi-theme='light'] #right-tab-mindmap #pisi-mindmap-filter-button[aria-expanded='true'],
-body.pisi-light-theme #right-tab-mindmap #pisi-mindmap-filter-button[aria-expanded='true'] {
-    border-color: rgba(70, 112, 185, 0.48);
-    background: rgba(70, 112, 185, 0.1);
 }
 
 /* Tezhip Mind map tab (docs/design-plan.md TD9): fields on the paper with a strong edge, the tools as boxless

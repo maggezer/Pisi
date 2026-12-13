@@ -40,9 +40,8 @@ test('tutorial covers the primary Pisi work areas and provides keyboard exit/nav
     assert.match(tutorial, /event\.key === 'ArrowLeft'/);
 });
 
-test('tutorial spotlight and cards support both themes', () => {
+test('tutorial spotlight and cards have their styles', () => {
     assert.match(css, /\.pisi-tutorial-spotlight\s*\{/);
     assert.match(css, /box-shadow:\s*0 0 0 9999px/);
-    assert.match(css, /html\[data-pisi-theme=(?:"light"|'light')\] body \.pisi-tutorial-card/);
     assert.match(css, /\.pisi-tutorial-page-start/);
 });

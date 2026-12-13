@@ -111,5 +111,4 @@ test('Trash UI ships in both Turkish and English and refreshes the project tree 
 test('Trash page and styles are part of bootstrap and layered CSS', () => {
     assert.match(bootstrap, /\.\/shell\/pisi-trash\.mjs/);
     assert.match(trashCss, /\.pisi-trash-page/);
-    assert.match(trashCss, /html\[data-theme=(?:"light"|'light')\]/);
 });

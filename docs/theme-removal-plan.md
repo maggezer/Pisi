@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels` ve `40-editor` tamam (13-12-2026); sıradaki bundle `50-productivity`.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0–TK4 tamam (13-12-2026). TK3'te bütün bundle'lar (`90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform`, `65-shared-ui`, `92-compatibility`, `105-feature-polish`) ve tembel CSS'ler temizlendi.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -197,6 +197,12 @@ node scripts/css-theme-cleanup.mjs regate styles/90-themes.css --dom <parmak-izi
 node scripts/css-theme-states.mjs --dom <parmak-izi> --before <main checkout'u>
 ```
 
+**Tembel CSS.** Tembel dosyalar (`renderer/**/*.css`) katmansızdır ve yüklendiklerinde her katmanlı kuralı geçer; birbirlerine
+karşı sıraları yükleniş sırasıdır, yani belirsizdir. Bu yüzden ilk adımda tembel bir bildirimi yalnız kendi dosyasındaki bir kural
+geçebilir. İkinci adımda tembel bir Açık kuralının gece adayları katmanlı kurallar (hep altında) ve kendi dosyasındaki kurallardır;
+başka bir tembel dosyadaki gece kuralı ondan daha özgül değilse ve öğelerine değebiliyorsa bildirim yerinde kalır. `:root[…]`
+kapısı `:root[data-pisi-skin='tezhip']` olur (özgüllük aynı). Durum denetimi de değişen tembel kuralların öğelerini sınar.
+
 İlk sonuç (13-12-2026): 414 bildirimden 211'i (74 kural) Tezhip kapısına geçti. Parmak izi `main` ile birebir aynı (4 dosya, 74 yüzey),
 durum denetimi 250 değişen seçicide 5.472 öğe durumunu aynı buldu. Kalan 203'ün o günkü nedenleri:
 
@@ -246,6 +252,57 @@ için yine kazanır. Bundle'daki dört `html[data-pisi-theme='dark'|'light']` ku
 anahtarıdır ve kalır: yazı rengi ve Sheet hücre rengi okunaklılık formülü gece ve gündüzde farklıdır (bir değişkene taşınamaz).
 Parmak izi `main` ile birebir aynı (5 dosya), durum denetimi de aynı buldu.
 
+**`50-productivity.css` (13-12-2026).** Tezhip'te hiçbir öğede kazanamayan 150 bildirim silindi (27 kural bütün olarak: takvimin
+hover, bugün ve seçili gün kuralları, arama kutularının odak, yer tutucu, durum ve seçili sonuç kuralları, bağlantılar bölümü). Bundle'ın
+Açık kuralları `:is(html[data-pisi-theme='light'], html[data-theme='light'])` ile yazılmıştı; iki öznitelik hep birlikte konduğu ve
+özgüllük aynı olduğu için önce `html[data-pisi-theme='light']`'e indirildi. Arama süzgeçleri, sözdizimi ve bulanık eşleşme kurallarını
+Tezhip'in daha özgül kuralları her zaman geçiyordu, silindi. Kalan tek Açık kuralı eski günlüğün yönetilen görev bölümünün onay
+kutusudur (G2'den önceki projelerin günlüklerinde HTML'i durur, dönüştürülmez); yerinde Tezhip kapısına geçti (5 bölme kuralı). Bu
+yüzey `electron-appearance-rare-e2e.mjs`'e eklendi (yalnız editörde gösterilir, kaydedilmez). Parmak izi `main` ile birebir aynı (5
+dosya, 118 yüzey), durum denetimi değişen 79 seçicide 3.920 öğe durumunu aynı buldu.
+
+**`58-workspaces-platform.css` (13-12-2026).** `:is(…)` kapıları `html[data-pisi-theme='light']`'e indirildi; 309 ezilen bildirim
+silindi. Kalan 50 Açık bildirimi yerinde Tezhip kapısına geçti (48'i araçla, 14 bölme kuralı; 2'si elle: Çöp kutusu kartının ve
+düğmesinin zemini, seçicileri zaten var olan kapı kurallarına katıldı, birincil ve tehlikeli düğmenin gece zemini bölme kuralında).
+Kapının ezdiği 37 temel bildirim de silindi. Görülmeyen yüzeyler `electron-appearance-rare-e2e.mjs`'e eklendi: Quick Add hatası, bulgulu
+ve temiz Integrity raporu (sabit bir rapordan çizilir), boş ve dolu Çöp kutusu (önce boşaltılır, kart satırları sabitlenir). Bir kuralın
+bütün öğe çeşitleri ölçülmeden regate çalıştırılmamalıdır: yalnız bulgulu rapor ölçülürken araç `.pisi-integrity-status`'un gece
+değerini sağlıksız rapordan aldı; temiz rapor da ölçülünce `[data-healthy='0']` bölme kuralı oldu.
+
+Bu adımda önceki bundle'lar yeniden denetlendi: `90-themes.css`'teki 59 kapı bildirimini ve `50-productivity.css`'teki 4 temel bildirimi
+artık daha sonraki bir Tezhip kuralı her zaman geçiyordu, silindiler; hiçbir yerde okunmayan 54 `--pisi-tone-*` tanımı kaldırıldı.
+Parmak izi `main` ile birebir aynı (5 dosya, 128 yüzey), durum denetimi değişen 333 seçicide 10.492 öğe durumunu aynı buldu.
+
+**`65-shared-ui.css` (13-12-2026).** Tezhip'te hiçbir öğede kazanamayan 142 bildirim silindi (28 kural bütün olarak: Office araç
+çubuğunun ve Sheet'in seçim, odak, hover ve sabit sütun kuralları, Sheet arama, sütun menüsü, görünüm kuralları ve süzgeç grubu). Tek
+Açık kuralı (Sheet ve Canvas bloğunun `--pisi-composite-divider-color`'ı) da bunlardandı: TD8'in Tezhip kuralı onu her zaman yeniden
+tanımlıyordu. Parmak izi `main` ile aynı (5 dosya, 128 yüzey; geçmiş penceresindeki saat metninin 1 px'lik farkı ölçüm saatine
+bağlıydı, `main` hemen yeniden ölçülünce birebir aynı çıktı), durum denetimi değişen 421 seçicide 15.556 öğe durumunu aynı buldu.
+
+**`92-compatibility.css` ve `105-feature-polish.css` (13-12-2026).** İki bundle birlikte yapıldı, çünkü `105`'in Açık kuralları
+`92`'nin kurallarını geçiyordu. Önce `body.pisi-light-theme X` biçimindeki kurallar, aynı listede `html[data-pisi-theme='light'] X`
+ikizi olanlar silinerek, `html[data-pisi-theme='light'] X`'e çevrildi (uygulama iki işareti hep birlikte koyar, özgüllük aynıdır).
+`92`'de 34, `105`'te 52 bildirim Tezhip'te hiçbir öğede kazanamadığı için silindi; kalan Açık bildirimleri (`92`'de 24, `105`'te 70:
+harita bağlantı menüsü, seçili bağlantı, zihin haritası odak ve ilişki menüleri, eğitim sayfası ve adımı, takvim, sağ panel) yerinde
+Tezhip kapısına geçti ve gündüz/gece farkı `--pisi-tone-*` değişkenlerindedir. `#workspace` zemini elle tek kurala indi (gündüz beyaz
+kâğıt ve ızgara, gece eski koyu ızgara; `#map-canvas`'ın kendi Tezhip kâğıdı olduğundan onun eski bildirimi silindi). Bu adımda
+`00-foundation.css`'te 2, `50-productivity.css`'te 6 bildirimi de artık her zaman geçiliyordu ve silindiler. Görünüm parmak izine
+bağlantı menüsü, seçili bağlantı, zihin haritasının odak ve ilişki menüleri, ilişki düğmesi, eğitim sayfası ve eğitim adımı eklendi
+(`electron-appearance-rare-e2e.mjs`, 70 ölçüm; iki ölçüm birebir aynı). Parmak izi `main` ile birebir aynı (5 dosya, 144 yüzey),
+durum denetimi değişen 570 seçicide 17.712 öğe durumunu aynı buldu. `styles/`'ta artık Açık kuralı olarak yalnız gündüz/gece anahtarları kalır (Quick Add'in `color-scheme`'i ve editörde kullanıcı
+renklerinin kontrast kuralı).
+
+**Tembel CSS'ler (13-12-2026).** Beş dosyadaki `body.pisi-light-theme X` kuralları önce `html[data-pisi-theme='light'] X`'e
+çevrildi (ikizi olanlar silindi). İlk adımda 171 bildirim silindi (Tezhip'in aynı dosyadaki kuralının her zaman geçtiği eski koyu ve
+Açık bildirimleri; en çok `pisi-task-panel.css`'te, 56); ikinci adımda 15 kuraldaki 56 bildirim yerinde Tezhip kapısına geçti (6
+bölme kuralı). Kalan 7 bildirim haritanın işlem çubuğundaydı (düğme, süzgeç çipi, basılı "süzülenleri soldur" ve sağ paneldeki
+çubuğun zemini): çubuk her zaman Zihin haritası sekmesine taşınır (`pisi-map-right-panel.mjs`, eklenince de gözlemciyle) ve orada
+Tezhip'in `#right-tab-mindmap` kuralları kimlik özgüllüğüyle hep kazanır; yapısal çözümleme bunu göremediği için elle silindiler.
+Görünüm parmak izine görsel bloğunun araç çubuğu, web bağlantısının ipucu ve düzenleyicisi, `[[bağlantı]]` seçicisi, haritanın işlem
+etiketleri ve özellik rozetleri, rozet tercihleri ve seçicisi (gövdeye taşınan seçici ikinci kök olarak) ve Zihin haritasının süzgeç
+çipi eklendi (92 ölçüm; `main`'de üç ölçüm birebir aynı). Parmak izi `main` ile birebir aynı (5 dosya, 166 yüzey), durum denetimi
+aynı. `styles/` ve tembel CSS'te artık eski tema kuralı kalmadı.
+
 Bu faz uzundur ve isteğe bağlıdır. TK1 ve TK2'den sonra uygulama zaten yalnız Tezhip'tir. TK3 yalnız bakım yükünü azaltır, durdurulursa
 kullanıcıya görünen bir şey eksik kalmaz.
 
@@ -271,6 +328,11 @@ TK2'de kuruldu. Ayrı bir E2E yerine Tezhip'in var olan E2E'leri ölçer, çünk
   (`:not([data-pisi-skin='tezhip'])`) gibi artık geçersiz cümleler düzeltilir.
 - `styles/README.md` ve kabul listelerindeki tema adımları güncellenir.
 - Bu iş her fazın kendi PR'ında, dokunduğu yer için yapılır. TK4 kalanları toplar.
+
+**Yapıldı (13-12-2026).** `docs/design-plan.md` §1.4 ve §3.6 güncellendi, TD fazlarının TV7 kayıtlarının başına bu plana bağlantı
+veren bir not kondu (kayıtlar yazıldıkları günün kuralı olarak kalır). `CLAUDE.md`'nin Tasarım bölümü son duruma indirildi,
+`styles/README.md`'ye tema bölümü eklendi. Masaüstü kabul listelerinde Koyu ya da Açık adımı yoktu; mobil kabul listesi bu planın
+dışındadır (§5). Hiçbir stilin okumadığı son iki işaret (`html[data-theme]` ve `body.pisi-light-theme`) `applyPisiTheme`'den kalktı.
 
 ## 4. Riskler
 

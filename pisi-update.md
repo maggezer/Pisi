@@ -1,5 +1,61 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Belgeler: tema kaldırma planı tamamlandı (TK4)
+
+- **Değişiklik:** `docs/design-plan.md` (§1.4, §3.6, TD kayıtlarına not), `CLAUDE.md`'nin Tasarım bölümü ve `styles/README.md`
+  (tema bölümü) düz Koyu ve Açık görünümlerin kalktığı son duruma getirildi. Hiçbir stilin okumadığı `html[data-theme]` ve
+  `body.pisi-light-theme` işaretleri artık konmuyor.
+- **Test:** görünüm parmak izi `main` ile birebir aynı; `theme-preferences` testleri geçiyor. `electron-tasks-surfaces-e2e`, proje
+  açıldıktan hemen sonra henüz hazır olmayan (`null`) arama dizinini bir kez okuyup düşebiliyordu; artık dizin hazır olana dek bekliyor.
+
+## 13-12-2026 — Masaüstü: tembel CSS'lerde eski tema kuralları temizlendi, TK3 bitti
+
+- **Değişiklik (görüntü değişmez, TV10):** `renderer/` altındaki tembel stil dosyalarında Tezhip'in her zaman geçtiği 171 eski
+  bildirim silindi; kalan 56 Açık bildirimi yerinde Tezhip kapısına ve `--pisi-tone-*` değişkenlerine geçti; harita işlem çubuğundaki
+  7 bildirim, çubuk hep Zihin haritası sekmesinde durduğu ve orada Tezhip kuralı kazandığı için silindi. `styles/` ve tembel CSS'te
+  eski tema kuralı kalmadı.
+- **Araç:** `css-theme-cleanup.mjs regate` tembel dosyaları da çevirir (başka tembel dosyadaki rakip, sırası belirsiz olduğundan,
+  bildirimi yerinde bırakır), `css-theme-states.mjs` değişen tembel kuralları da sınar.
+- **Test:** görünüm parmak izi görsel araç çubuğunu, bağlantı ipucunu ve düzenleyicisini, `[[bağlantı]]` seçicisini, harita
+  etiketlerini ve rozetlerini, rozet tercihlerini ve Zihin haritası süzgeç çipini de ölçüyor; parmak izi `main` ile birebir aynı (5
+  dosya, 166 yüzey), durum denetimi aynı. Tembel kurallar için iki yeni çözümleme testi (`css-cascade-core`).
+
+## 13-12-2026 — Masaüstü: `92-compatibility.css` ve `105-feature-polish.css`'te eski tema kuralları temizlendi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 86 eski tema bildirimi silindi (`92`'de 34, `105`'te
+  52; ayrıca `00-foundation.css`'te 2, `50-productivity.css`'te 6); kalan 94 Açık bildirimi (harita bağlantı menüsü, zihin haritası
+  menüleri, eğitim, takvim, sağ panel) yerinde Tezhip kapısına geçti ve gündüz/gece farkı `--pisi-tone-*` değişkenlerine taşındı.
+  Çalışma alanı zemini (`#workspace`) tek kurala indi.
+- **Test:** görünüm parmak izi bağlantı menüsünü, seçili bağlantıyı, zihin haritasının odak ve ilişki menülerini, eğitim sayfasını
+  ve adımını da ölçüyor (`electron-appearance-rare-e2e.mjs`); parmak izi `main` ile birebir aynı (5 dosya, 144 yüzey), durum
+  denetimi aynı. Silinen Açık kurallarını regex ile arayan altı eski iddia kaldırıldı ya da gevşetildi.
+
+## 13-12-2026 — Masaüstü: `65-shared-ui.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 142 eski tema bildirimi silindi
+  (`css-theme-cleanup.mjs dead`); 28 kural bütün olarak gitti (Office araç çubuğu, Sheet seçimi, arama, sütun menüsü, görünüm
+  kuralları). Bundle'da Açık kuralı kalmadı.
+- **Test:** parmak izi `main` ile aynı (5 dosya, 128 yüzey); durum denetimi aynı.
+
+## 13-12-2026 — Masaüstü: `58-workspaces-platform.css`'te eski tema kuralları temizlendi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 346 eski tema bildirimi silindi; kalan 50 Açık
+  bildirimi (Quick Add, görev onay kutusu, Çöp kutusu, Integrity raporu) yerinde Tezhip kapısına geçti ve gündüz/gece farkı
+  `--pisi-tone-*` değişkenlerine taşındı. `90-themes.css`'te artık hep ezilen 59 bildirim, `50-productivity.css`'te 4 bildirim ve
+  okunmayan 54 ton tanımı da silindi.
+- **Test:** görünüm parmak izi Quick Add hatasını, bulgulu ve temiz Integrity raporunu, boş ve dolu Çöp kutusunu da ölçüyor
+  (`electron-appearance-rare-e2e.mjs`); parmak izi `main` ile birebir aynı (5 dosya, 128 yüzey), durum denetimi aynı. Silinen Açık
+  kapısını regex ile arayan iki eski iddia (`project-integrity-contract`, `trash-reversible`) kaldırıldı.
+
+## 13-12-2026 — Masaüstü: `50-productivity.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 150 eski tema bildirimi silindi
+  (`css-theme-cleanup.mjs dead`); 27 kural bütün olarak gitti (takvim, arama kutuları ve sonuçları, arama süzgeçleri, bağlantılar
+  bölümü). Kalan tek Açık kuralı, eski günlüklerin yönetilen görev bölümündeki onay kutusu, yerinde Tezhip kapısına geçti.
+- **Test:** eski günlük bölümü görünüm parmak izinin ölçtüğü yüzeylere eklendi (`electron-appearance-rare-e2e.mjs`); parmak izi
+  `main` ile birebir aynı (5 dosya, 118 yüzey), durum denetimi aynı. Silinen Açık kapısını regex ile arayan eski iddia
+  (`right-panel-search`) kaldırıldı.
+
 ## 13-12-2026 — Masaüstü: `40-editor.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
 
 - **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 34 eski koyu tema bildirimi silindi

@@ -32,9 +32,6 @@
     overflow: hidden;
     border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
-    background: rgba(20, 23, 28, 0.92);
-    color: #e6e9ed;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
     font-size: 10px;
     font-weight: 750;
     line-height: 1.35;
@@ -44,10 +41,6 @@
 
 .pisi-map-property-badge-number {
     font-variant-numeric: tabular-nums;
-}
-
-.pisi-map-property-badge-multiselect {
-    color: #c9b7ff;
 }
 
 .pisi-badge-preference-group {
@@ -71,8 +64,6 @@
 .pisi-badge-preference-remove {
     border: 1px solid #454a52;
     border-radius: 8px;
-    background: #292d32;
-    color: #e1e4e8;
     font: inherit;
     cursor: pointer;
 }
@@ -109,8 +100,6 @@
     overflow: auto;
     border: 1px solid #454a52;
     border-radius: 10px;
-    background: #22262b;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
 }
 
 .pisi-badge-picker[hidden] {
@@ -151,7 +140,6 @@
 
 .pisi-badge-picker-empty,
 .pisi-badge-preference-empty {
-    color: #9299a3;
     font-size: 10px;
     line-height: 1.45;
 }
@@ -175,7 +163,6 @@
     padding: 6px 8px 6px 10px;
     border: 1px solid #3d4249;
     border-radius: 8px;
-    background: #24272b;
 }
 
 .pisi-badge-preference-item > div {
@@ -186,7 +173,6 @@
 
 .pisi-badge-preference-item strong {
     overflow: hidden;
-    color: #e2e5e9;
     font-size: 11px;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -206,35 +192,59 @@
     line-height: 1;
 }
 
-html[data-pisi-theme='light'] .pisi-map-property-badge {
-    border-color: rgba(0, 0, 0, 0.12);
-    background: rgba(255, 255, 255, 0.96);
-    color: #30353b;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.14);
+html[data-pisi-skin='tezhip'] .pisi-map-property-badge {
+    border-color: var(--pisi-tone-map-operational-bar-border-color);
+    background: var(--pisi-tone-map-property-badge-background);
+    color: var(--pisi-tone-map-property-badge-color);
+    box-shadow: var(--pisi-tone-map-property-badge-box-shadow);
 }
 
-html[data-pisi-theme='light'] .pisi-map-property-badge-multiselect {
-    color: #654bb4;
+html[data-pisi-skin='tezhip'] .pisi-map-property-badge:where(.pisi-map-property-badge-multiselect) {
+    color: var(--pisi-tone-map-property-badge-color-2);
 }
 
-html[data-pisi-theme='light'] .pisi-badge-preference-add,
-html[data-pisi-theme='light'] .pisi-badge-picker-option,
-html[data-pisi-theme='light'] .pisi-badge-picker-back,
-html[data-pisi-theme='light'] .pisi-badge-preference-remove,
-html[data-pisi-theme='light'] .pisi-badge-preference-item {
-    border-color: #ccd0d5;
-    background: #ffffff;
-    color: #30353b;
+html[data-pisi-skin='tezhip'] .pisi-map-property-badge-multiselect {
+    color: var(--pisi-tone-map-property-badge-multiselect-color);
 }
 
-html[data-pisi-theme='light'] .pisi-badge-picker {
-    border-color: #ccd0d5;
-    background: #f7f8fa;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.18);
+html[data-pisi-skin='tezhip'] .pisi-badge-preference-add,
+html[data-pisi-skin='tezhip'] .pisi-badge-picker-option,
+html[data-pisi-skin='tezhip'] .pisi-badge-picker-back,
+html[data-pisi-skin='tezhip'] .pisi-badge-preference-remove {
+    border-color: var(--pisi-tone-badge-preference-add-border-color);
+    background: var(--pisi-tone-badge-preference-add-background);
+    color: var(--pisi-tone-badge-preference-add-color);
 }
 
-html[data-pisi-theme='light'] .pisi-badge-preference-item strong {
-    color: #30353b;
+html[data-pisi-skin='tezhip'] .pisi-badge-preference-item {
+    border-color: var(--pisi-tone-badge-preference-add-border-color-2);
+    background: var(--pisi-tone-badge-preference-add-background-2);
+    color: var(--pisi-tone-day-30353b);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-badge-preference-add:where(.pisi-badge-preference-add:hover) {
+    border-color: var(--pisi-tone-badge-preference-add-border-color-3);
+    color: var(--pisi-tone-badge-preference-add-color-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-badge-picker-back:where(.pisi-badge-picker-back:hover) {
+    border-color: var(--pisi-tone-badge-preference-add-border-color-3);
+    color: var(--pisi-tone-badge-preference-add-color-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-badge-preference-remove:where(.pisi-badge-preference-remove:hover) {
+    border-color: var(--pisi-tone-badge-preference-add-border-color-3);
+    color: var(--pisi-tone-badge-preference-add-color-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-badge-picker {
+    border-color: var(--pisi-tone-badge-preference-add-border-color);
+    background: var(--pisi-tone-badge-picker-background);
+    box-shadow: var(--pisi-tone-badge-picker-box-shadow);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-badge-preference-item strong {
+    color: var(--pisi-tone-badge-preference-item-strong-color);
 }
 
 /* Tezhip (docs/design-plan.md TD7): the hint reads at 4.5:1 on the paper. */

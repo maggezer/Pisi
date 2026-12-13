@@ -655,7 +655,8 @@ function unthemeOne(model, knowledge, rule, selector, declaration, folds) {
     return true;
 }
 
-const LIGHT_GATE = /^html\[data-pisi-theme=(['"]?)light\1\]/;
+// `html[…]` or `:root[…]`; the skin gate keeps the head, so the specificity stays.
+const LIGHT_GATE = /^(html|:root)\[data-pisi-theme=(['"]?)light\2\]/;
 export const PISI_SKIN_GATE = "html[data-pisi-skin='tezhip']";
 
 // Pseudo-classes that follow the user or the element's state: a selector is matched without them, and they are kept as the
@@ -769,7 +770,7 @@ export function planPisiThemeRegate(model, { target = () => true, dom, facts = [
     const out = [];
     const kept = [];
     for (const rule of model.rules) {
-        if (!target(rule.file) || !rule.layered) continue;
+        if (!target(rule.file)) continue;
         if (!rule.selectors.length || !rule.selectors.every((selector) => selector.norm.theme === 'light' && !selector.norm.root && !selector.norm.opaque))
             continue;
         if (!rule.selectors.every((selector) => LIGHT_GATE.test(selector.text))) {
@@ -833,7 +834,7 @@ function splitIntoLonghands(declaration) {
 
 /** The selector `text` would have after the regate. */
 export function makePisiSkinGatedSelector(text) {
-    return String(text).replace(LIGHT_GATE, PISI_SKIN_GATE);
+    return String(text).replace(LIGHT_GATE, (gate, head) => `${head}[data-pisi-skin='tezhip']`);
 }
 
 function regateDeclaration(context, rule, selector, declaration) {
@@ -888,11 +889,25 @@ function nightValue(context, rule, selector, declaration) {
     if (!elements.size) return { reason: 'not seen' };
     const subject = subjectNames(own.text);
     const candidates = [];
+    // A lazy rule meets the layered rules (always below it) and the rules of its own file; another lazy file has no fixed order
+    // against it, so a night rule there that may reach its elements keeps the declaration unless it is more specific.
+    const unordered = (other) => !other.layered && !rule.layered && other.file !== rule.file;
     for (const other of model.rules) {
-        if (other === rule || !other.layered) continue;
+        // A lazy night rule always beats a layered light rule, before and after the regate.
+        if (other === rule || (!other.layered && rule.layered)) continue;
         if (!declaration.longhands.some((longhand) => lastDeclaring(other, longhand))) continue;
         for (const otherSelector of other.selectors) {
             if (otherSelector.norm.theme === null || otherSelector.norm.theme === 'light') continue;
+            if (unordered(other)) {
+                // Higher specificity wins over both, before and after; anything else may sit either side once both are loaded.
+                if (comparePisiSpecificity(otherSelector.specificity, selector.specificity) > 0) continue;
+                const shape = strip(otherSelector.text);
+                if (shape.pseudoElement !== own.pseudoElement) continue;
+                const matches = matchOf(shape.text);
+                if (!matches || [...elements].some((element) => matches.has(element)) || subjectNames(shape.text).includes(subject[0]))
+                    return { reason: `night rival in another lazy file ${other.file}:${other.line} ${otherSelector.text}` };
+                continue;
+            }
             if (precedence(other, otherSelector, rule, selector) >= 0) continue;
             if (apart.has(`${selector.text}\u0000${otherSelector.text}`)) continue;
             const shape = strip(otherSelector.text);
