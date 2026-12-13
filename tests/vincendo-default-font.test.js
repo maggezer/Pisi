@@ -4,12 +4,13 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (relativePath) => fs.readFileSync(path.join(root, relativePath), 'utf8');
 
 test('Verdana is the application and rich-editor default while Vincendo remains available', () => {
-    const css = read('styles/105-feature-polish.css');
+    const css = readGlobalCss();
     const customization = read('renderer/shell/pisi-customizations.mjs');
     const toolbar = read('renderer/editor/pisi-editor-unified-toolbar.mjs');
 

@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -57,7 +58,7 @@ test('font changes use real sizes and keep a collapsed caret typing style', () =
 
 test('style selector matches the block model and headings can collapse sections', () => {
     const source = read('renderer/editor/pisi-editor-word-behavior.mjs');
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
 
     assert.match(source, /h1: 'heading1'/);
     assert.match(source, /h2: 'heading2'/);
@@ -77,7 +78,7 @@ test('style selector matches the block model and headings can collapse sections'
 test('heading levels 1 through 5 are supported with collapse/expand across both block and word layers', () => {
     const blockSource = read('renderer/editor/pisi-block-editor.mjs');
     const wordSource = read('renderer/editor/pisi-editor-word-behavior.mjs');
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
     const toolbarSource = read('renderer/editor/pisi-editor-unified-toolbar.mjs');
     assert.match(blockSource, /id: 'heading4', label: 'Başlık 4', tag: 'h4'/);
     assert.match(blockSource, /id: 'heading5', label: 'Başlık 5', tag: 'h5'/);
@@ -94,7 +95,7 @@ test('heading levels 1 through 5 are supported with collapse/expand across both 
 test('heading sections support double Enter exit and section break isolation', () => {
     const wordSource = read('renderer/editor/pisi-editor-word-behavior.mjs');
     const blockSource = read('renderer/editor/pisi-block-editor.mjs');
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
 
     // Section break & exit logic
     assert.match(wordSource, /handlePisiHeadingSectionKeydown/);
@@ -114,7 +115,7 @@ test('heading sections support double Enter exit and section break isolation', (
 test('SiYuan-style collapsible and indented bullet points are supported across layers', () => {
     const wordSource = read('renderer/editor/pisi-editor-word-behavior.mjs');
     const blockSource = read('renderer/editor/pisi-block-editor.mjs');
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
 
     // Bullet indentation & hierarchy
     assert.match(wordSource, /getPisiBulletIndent/);
@@ -150,7 +151,7 @@ test('indented bullet points preserve hierarchy in markdown conversion', () => {
 test('heading section system and bullet block system do not conflict', () => {
     const wordSource = read('renderer/editor/pisi-editor-word-behavior.mjs');
     const blockSource = read('renderer/editor/pisi-block-editor.mjs');
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
 
     // Keydown prioritization and isolation
     assert.match(wordSource, /pisiBlockType === 'bullet' \|\| block\.dataset\?\.pisiBlockType === 'task'/);
@@ -191,7 +192,7 @@ test('Tab capture handler delegates to SiYuan bullet indentation and block norma
 
 // The paste handler itself is covered by scripts/electron-editor-paste-e2e.mjs; external paragraph spacing is CSS.
 test('editor paste removes external paragraph spacing', () => {
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
     assert.match(styles, /\.pisi-rich-editor p[\s\S]*margin-top:\s*0;\s*margin-bottom:\s*0;/);
 });
 
@@ -208,7 +209,7 @@ test('non-heading blocks require double Enter to exit while 1st Enter inserts li
 
 test('headings encompass all descendants until next heading of same or higher level and arrow sits in left gutter', () => {
     const wordSource = read('renderer/editor/pisi-editor-word-behavior.mjs');
-    const styles = read('styles/92-compatibility.css');
+    const styles = readGlobalCss();
 
     assert.match(styles, /data-pisi-block-type='heading1'][\s\S]*padding-left:\s*0;/);
     assert.match(styles, /data-pisi-block-type='heading1']::before[\s\S]*left:\s*-22px;/);

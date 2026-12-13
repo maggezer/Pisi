@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('sol panel proje eylemleri özel SVG ikonlarla gösterilir', () => {
     const html = read('index.html');
-    const css = read('styles/92-compatibility.css');
+    const css = readGlobalCss();
     const registry = JSON.parse(read('assets/icons/icons.json'));
 
     assert.match(html, /id="add-map-btn"[^>]*[\s\S]*?pisi-project-action-icon-map/);

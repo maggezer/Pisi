@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -31,7 +32,7 @@ test('Property Badges default off but remain user-toggleable', () => {
 });
 
 test('Dim Filtered is pinned top-right and Reset stays below at the right edge', () => {
-    const css = read('styles/105-feature-polish.css');
+    const css = readGlobalCss();
     const panel = read('renderer/map/pisi-map-right-panel.mjs');
 
     assert.match(css, /#pisi-map-dim-filtered\.pisi-mindmap-icon-button\s*\{[^}]*margin-left:\s*auto;/s);

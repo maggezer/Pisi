@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
     getPisiCssLonghands,
     findPisiDeadDeclarations,
+    findPisiOrderChanges,
     getPisiLonghandValue,
     makePisiElementKnowledge,
     makePisiSkinGatedSelector,
@@ -337,4 +338,41 @@ test('bölme seçicisi rakibi :where() içinde, sözde öğeden önce taşır', 
         "html[data-pisi-skin='tezhip'] .card:where(.card.on)::before"
     );
     assert.equal(makePisiSplitSelector("html[data-pisi-skin='tezhip'] .card::before", '.card'), null);
+});
+
+test('taşıma: sırası dönen ve aynı öğede ayrı değer veren eşit özgüllükte kural çifti bulunur', () => {
+    const bundles = (a, b) =>
+        readPisiStylesheets([
+            { file: 'styles/a.css', css: a, layered: true },
+            { file: 'styles/b.css', css: b, layered: true }
+        ]);
+    const before = bundles('.x { color: red; }\n.y { color: blue; }\n#id { color: green; }', '.z { color: black; margin: 0; }');
+    // .z moved before .x and .y: it now loses to .x (same element may meet) on color; margin is set by nobody else.
+    const after = bundles('.z { color: black; margin: 0; }\n.x { color: red; }\n.y { color: blue; }\n#id { color: green; }', '');
+    const { changes, unmatched, matched } = findPisiOrderChanges(before, after);
+    assert.equal(matched, 4);
+    assert.deepEqual(unmatched, []);
+    assert.deepEqual(
+        changes.map((item) => `${item.winner.selector}>${item.loser.selector} ${item.longhands}`),
+        ['.z>.x color', '.z>.y color']
+    );
+    // With what the markup says (.z and .y never sit on one element) only .x is left; #id has higher specificity.
+    const knowledge = makePisiElementKnowledge({
+        elements: [
+            { tag: 'div', id: '', classes: ['x', 'z'] },
+            { tag: 'div', id: '', classes: ['y'] }
+        ]
+    });
+    assert.deepEqual(
+        findPisiOrderChanges(before, after, { knowledge }).changes.map((item) => item.loser.selector),
+        ['.x']
+    );
+    // The same value in both rules is no change; an edited rule is unmatched.
+    const same = findPisiOrderChanges(bundles('.x { color: red; }', '.z { color: red; }'), bundles('.z { color: red; }\n.x { color: red; }', ''));
+    assert.deepEqual(same.changes, []);
+    const edited = findPisiOrderChanges(bundles('.x { color: red; }', ''), bundles('.x { color: blue; }', ''));
+    assert.deepEqual(
+        edited.unmatched.map((item) => item.side),
+        ['after', 'before']
+    );
 });

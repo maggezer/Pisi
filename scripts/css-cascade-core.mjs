@@ -1057,3 +1057,76 @@ export function makePisiToneVariableName(subject, property, taken) {
     taken.add(name);
     return name;
 }
+
+// ---- Moving rules between bundles (styles/README.md "Moving rules") ----
+
+function ruleIdentity(entry) {
+    const declarations = entry.declarations.map(
+        (item) => `${item.property}:${String(item.decl.value).replace(/\s+/g, ' ').trim()}${item.important ? '!' : ''}`
+    );
+    return `${entry.conditions}|${entry.rule.selector.replace(/\s+/g, ' ').trim()}|${declarations.join(';')}`;
+}
+
+// longhand -> the value the rule's last declaration of it gives (the declaration text when the value cannot be read alone).
+function longhandValues(entry) {
+    const values = new Map();
+    for (const item of entry.declarations) {
+        for (const longhand of item.longhands) {
+            values.set(longhand, getPisiLonghandValue(item.property, item.decl.value, longhand) ?? `${item.property}: ${item.decl.value}`);
+        }
+    }
+    return values;
+}
+
+/**
+ * Compares the layered rules of two models that should hold the same rules in another order (rules moved between bundles or
+ * sections). Rules are matched by their text (conditions, selector, declarations); `unmatched` lists the rules only one side has.
+ * `changes` lists each pair of rules whose cascade order flipped while it could decide a value: equal specificity, a theme
+ * both apply in, subjects that may meet (`knowledge`, see makePisiElementKnowledge) and a longhand both set to different values.
+ */
+export function findPisiOrderChanges(before, after, { knowledge = null } = {}) {
+    const layered = (model) => model.rules.filter((entry) => entry.layered);
+    const byIdentity = new Map();
+    for (const entry of layered(before)) {
+        const key = ruleIdentity(entry);
+        if (!byIdentity.has(key)) byIdentity.set(key, []);
+        byIdentity.get(key).push(entry);
+    }
+    const pairs = [];
+    const unmatched = [];
+    for (const entry of layered(after)) {
+        const queue = byIdentity.get(ruleIdentity(entry));
+        if (queue?.length) pairs.push({ before: queue.shift(), after: entry });
+        else unmatched.push({ side: 'after', file: entry.file, line: entry.line, selector: entry.rule.selector });
+    }
+    for (const queue of byIdentity.values())
+        for (const entry of queue) unmatched.push({ side: 'before', file: entry.file, line: entry.line, selector: entry.rule.selector });
+    const values = new Map(pairs.map((pair) => [pair, longhandValues(pair.after)]));
+    const changes = [];
+    for (let i = 0; i < pairs.length; i += 1) {
+        const x = pairs[i];
+        for (let j = i + 1; j < pairs.length; j += 1) {
+            const y = pairs[j];
+            if (x.before.order < y.before.order === x.after.order < y.after.order) continue;
+            const shared = [];
+            const yValues = values.get(y);
+            for (const [longhand, value] of values.get(x)) if (yValues.has(longhand) && yValues.get(longhand) !== value) shared.push(longhand);
+            if (!shared.length) continue;
+            for (const xs of x.after.selectors) {
+                for (const ys of y.after.selectors) {
+                    if (comparePisiSpecificity(xs.specificity, ys.specificity) !== 0) continue;
+                    if (xs.norm.theme === null || ys.norm.theme === null) continue;
+                    if (xs.norm.theme !== 'any' && ys.norm.theme !== 'any' && xs.norm.theme !== ys.norm.theme) continue;
+                    if (!pisiSelectorsMayMeet(xs.norm, ys.norm, knowledge)) continue;
+                    const [first, second] = x.before.order > y.before.order ? [x, y] : [y, x];
+                    changes.push({
+                        winner: { file: first.after.file, line: first.after.line, selector: first === x ? xs.text : ys.text },
+                        loser: { file: second.after.file, line: second.after.line, selector: second === x ? xs.text : ys.text },
+                        longhands: shared
+                    });
+                }
+            }
+        }
+    }
+    return { changes, unmatched, matched: pairs.length };
+}

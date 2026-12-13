@@ -1,5 +1,19 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `92-compatibility.css` ve `105-feature-polish.css` sahiplerine dağıtıldı
+
+- **Değişiklik (görüntü değişmez, TV10):** iki geç "yama" bundle'ı kaldırıldı; her bölüm, yüzeyinin sahibi olan bundle'ın sonuna
+  aynen taşındı (ağaç, harita, sağ panel ve orta sekmeler `10-shell-map-panels.css`'e; editör ve komut menüsü `40-editor.css`'e; sağ
+  panel araması ve takvim `50-productivity.css`'e; pencere katmanları, araç çubuğu ve eğitim `65-shared-ui.css`'e; yazı tipleri
+  `00-foundation.css`'e). İçi boş üç bölüm ve kuralı kalmamış eski yorumlar silindi. `style.css` artık yedi bundle yükler.
+- **Araç:** `scripts/css-move-check.mjs` iki checkout'un kurallarını metinle eşler ve sırası dönen, aynı öğede ayrı değer verebilen
+  eşit özgüllükteki kural çiftlerini listeler (`--dom` ile kaydedilen ekranlarda hiç buluşmayan çiftler ayrıca gösterilir).
+  `css-theme-states.mjs` başka dosyaya taşınan kuralları da yeniden sınar.
+- **Test:** sıra denetimi 2.023 kuralı eşledi, sırası dönen çift yok (sağ panelin `overflow` kuralı bu yüzden `50`'ye gitti);
+  kaydedilen ekranlarda buluşmayan 479 çift elle incelendi, hiçbiri aynı öğede buluşamıyor. Görünüm parmak izi ve durum denetimi
+  `main` ile aynı. Yüzey testleri kuralın bugün hangi bundle'da durduğunu değil, yüklenen bütün stili okur (`readGlobalCss`,
+  `readGlobalCssSection`); taşıma denetimi için yeni bir çözümleme testi (`css-cascade-core`).
+
 ## 13-12-2026 — Belgeler: tema kaldırma planı tamamlandı (TK4)
 
 - **Değişiklik:** `docs/design-plan.md` (§1.4, §3.6, TD kayıtlarına not), `CLAUDE.md`'nin Tasarım bölümü ve `styles/README.md`

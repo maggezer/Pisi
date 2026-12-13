@@ -1974,3 +1974,629 @@
     border-top-style: dotted;
     border-top-color: var(--pisi-map-colevel-color);
 }
+
+/* ===== Source: styles/93-node-action-icons.css ===== */
+/* Dedicated Pisi node and map action assets. */
+.add-node-under-map-btn,
+.delete-tree-item-btn {
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 17px 17px;
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+}
+
+.add-node-under-map-btn {
+    background-image: url('../assets/icons/create-node.svg');
+}
+
+.add-node-under-map-btn:hover,
+.add-node-under-map-btn:focus-visible {
+    background-image: url('../assets/icons/create-node.svg');
+    background-color: rgba(243, 156, 18, 0.16);
+    border-color: #f39c12;
+    color: #ffb347;
+    outline: none;
+}
+
+.tree-row-actions:not(:has(.add-node-under-map-btn)) .delete-tree-item-btn {
+    background-image: url('../assets/icons/delete-node.svg');
+}
+
+.tree-row-actions:has(.add-node-under-map-btn) .delete-tree-item-btn {
+    background-image: url('../assets/icons/delete-map.svg');
+}
+
+.pisi-project-action-icon {
+    width: 22px;
+    height: 22px;
+    display: block;
+    flex: 0 0 22px;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: contain;
+    pointer-events: none;
+}
+
+.pisi-project-action-icon-map {
+    background-image: url('../assets/icons/create-map.svg');
+}
+
+.pisi-project-action-icon-node {
+    background-image: url('../assets/icons/create-node.svg');
+}
+
+.pisi-project-action-icon-project {
+    background-image: url('../assets/icons/change-project.svg');
+}
+
+.add-node-under-map-btn .tree-action-img,
+.add-node-under-map-btn .tree-action-fallback,
+.delete-tree-item-btn .tree-action-fallback {
+    display: none;
+}
+
+/* The tree keeps the regular arrow cursor, including draggable/action rows. */
+#left-panel,
+#left-panel * {
+    cursor: default;
+}
+
+#left-panel input,
+#left-panel textarea,
+#left-panel [contenteditable='true'],
+#left-panel [contenteditable='plaintext-only'] {
+    cursor: text;
+}
+
+/* ===== Source: styles/96-light-white-surfaces.css ===== */
+/* The workspace behind the center views: white paper with the grid by day, the old dark grid at night (the map canvas has
+   its own Tezhip paper in 10-shell-map-panels.css). */
+html[data-pisi-skin='tezhip'] body #workspace {
+    background: var(--pisi-tone-workspace-background);
+    background-size: 28px 28px;
+}
+
+/* ===== Source: styles/100-map-task-count-badge.css ===== */
+.map-node-box > .map-node-open {
+    display: none;
+}
+
+.pisi-map-task-count-badge {
+    position: absolute;
+    top: 5px;
+    right: 7px;
+    z-index: 5;
+    min-width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    border-radius: 999px;
+    font-size: 10px;
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+}
+
+/* ===== Source: styles/101-node-modal-close.css ===== */
+#node-modal > #node-modal-header {
+    position: relative;
+    padding: 0 48px 0 14px;
+}
+
+#node-modal #node-modal-close {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: 0 13px 0 8px;
+    background: transparent;
+    box-shadow: none;
+    color: #a8a8a8;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1;
+}
+
+#node-modal #node-modal-close:hover {
+    background: rgba(231, 76, 60, 0.14);
+    color: #ffffff;
+}
+
+#node-modal #node-modal-close:focus-visible {
+    outline: 2px solid #f39c12;
+    outline-offset: -3px;
+}
+
+/* ===== Source: styles/103-map-edge-menu.css ===== */
+.map-edge-menu-trigger {
+    opacity: 0;
+    pointer-events: none;
+    transition:
+        opacity 0.12s ease,
+        transform 0.12s ease;
+}
+
+.map-edge-group:hover .map-edge-menu-trigger,
+.map-edge-group.selected .map-edge-menu-trigger {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.map-edge-menu-hit {
+    stroke-width: 1.5px;
+    cursor: pointer;
+}
+
+.map-edge-menu-dots {
+    font-size: 16px;
+    font-weight: 900;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+    user-select: none;
+}
+
+.map-edge-menu-trigger:hover .map-edge-menu-hit,
+.map-edge-menu-trigger:focus .map-edge-menu-hit,
+.map-edge-menu-trigger[aria-expanded='true'] .map-edge-menu-hit {
+    fill: rgba(58, 58, 62, 1);
+    stroke: #f39c12;
+    stroke-width: 2px;
+}
+
+.map-edge-menu-trigger:focus {
+    outline: none;
+}
+
+.pisi-map-edge-menu {
+    position: fixed;
+    z-index: 16000;
+    width: 206px;
+    display: grid;
+    gap: 4px;
+    padding: 7px;
+    border: 1px solid #4a4a4f;
+    border-radius: 10px;
+    backdrop-filter: blur(10px);
+}
+
+.pisi-map-edge-menu-label {
+    padding: 4px 7px 5px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.pisi-map-edge-menu-option {
+    width: 100%;
+    min-height: 34px;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 18px;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    font:
+        650 12px/1.2 'Segoe UI',
+        Tahoma,
+        sans-serif;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pisi-map-edge-menu-option:hover,
+.pisi-map-edge-menu-option:focus-visible {
+    border-color: rgba(243, 156, 18, 0.55);
+    background: rgba(243, 156, 18, 0.11);
+    outline: none;
+}
+
+.pisi-map-edge-menu-type.current::after {
+    content: '✓';
+    color: #f39c12;
+    font-size: 13px;
+    font-weight: 900;
+    text-align: center;
+}
+
+.pisi-map-edge-menu-swatch {
+    position: relative;
+    width: 30px;
+    height: 12px;
+    display: block;
+}
+
+.pisi-map-edge-menu-swatch::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    right: 4px;
+    top: 5px;
+    border-top: 2px solid currentColor;
+}
+
+.pisi-map-edge-menu-swatch::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 2px;
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-left: 6px solid currentColor;
+}
+
+.pisi-map-edge-menu-swatch.down-hub {
+    color: var(--pisi-map-downhub-color);
+}
+
+.pisi-map-edge-menu-swatch.co-level {
+    color: var(--pisi-map-colevel-color);
+}
+
+.pisi-map-edge-menu-swatch.co-level::before {
+    right: 1px;
+}
+
+.pisi-map-edge-menu-swatch.co-level::after {
+    border: 0;
+    left: 0;
+    right: auto;
+    top: 2px;
+    width: 0;
+    height: 0;
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    border-right: 6px solid currentColor;
+}
+
+.pisi-map-edge-menu-swatch.stream {
+    color: var(--pisi-map-stream-color);
+}
+
+.pisi-map-edge-menu-separator {
+    height: 1px;
+    margin: 3px 4px;
+}
+
+.pisi-map-edge-menu-delete {
+    grid-template-columns: 1fr;
+}
+
+.pisi-map-edge-menu-delete:hover,
+.pisi-map-edge-menu-delete:focus-visible {
+    border-color: rgba(231, 76, 60, 0.68);
+    background: rgba(231, 76, 60, 0.14);
+}
+
+html[data-pisi-skin='tezhip'] .map-edge-menu-hit {
+    fill: var(--pisi-tone-map-edge-menu-hit-fill);
+    stroke: var(--pisi-tone-map-edge-menu-hit-stroke);
+}
+
+html[data-pisi-skin='tezhip'] .map-edge-menu-dots {
+    fill: var(--pisi-tone-map-edge-menu-dots-fill);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu {
+    border-color: var(--pisi-tone-map-edge-menu-border-color);
+    background: var(--pisi-tone-map-edge-menu-background);
+    color: var(--pisi-tone-map-edge-menu-color);
+    box-shadow: var(--pisi-tone-map-edge-menu-box-shadow);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu-label {
+    color: var(--pisi-tone-map-edge-menu-label-color);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu-option {
+    color: var(--pisi-tone-map-edge-menu-color);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu-option:where(.pisi-map-edge-menu-delete) {
+    color: var(--pisi-tone-map-edge-menu-option-color);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu-option:where(.pisi-map-edge-menu-type.current) {
+    color: var(--pisi-tone-map-edge-menu-option-color-2);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu-type.current {
+    color: var(--pisi-tone-map-edge-menu-type-current-color);
+    background: var(--pisi-tone-map-edge-menu-type-current-background);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu-separator {
+    background: var(--pisi-tone-map-edge-menu-separator-background);
+}
+
+html[data-pisi-skin='tezhip'] .pisi-map-edge-menu-delete {
+    color: var(--pisi-tone-map-edge-menu-delete-color);
+}
+
+/* ===== Source: styles/109-light-map-zoom.css ===== */
+html[data-pisi-skin='tezhip'] body #map-zoom-in.map-zoom-btn,
+html[data-pisi-skin='tezhip'] body #map-zoom-out.map-zoom-btn {
+    color: var(--pisi-tone-map-zoom-in-map-zoom-btn-color);
+    background: var(--pisi-tone-map-zoom-in-map-zoom-btn-background);
+    border-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-border-color);
+    box-shadow: var(--pisi-tone-map-zoom-in-map-zoom-btn-box-shadow);
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-in.map-zoom-btn:where(.map-zoom-btn:hover) {
+    background: var(--pisi-tone-map-zoom-in-map-zoom-btn-background-2);
+    border-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-border-color-2);
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-out.map-zoom-btn:where(.map-zoom-btn:hover) {
+    background: var(--pisi-tone-map-zoom-in-map-zoom-btn-background-2);
+    border-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-border-color-2);
+}
+
+html[data-pisi-skin='tezhip']
+    body
+    #map-zoom-in.map-zoom-btn:where(:root[data-pisi-skin='tezhip'] body :is(.pisi-office-formula-item:hover:not(:disabled), .pisi-office-formula-save:hover)) {
+    background: var(--pisi-tone-map-zoom-in-map-zoom-btn-background-3);
+    border-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-border-color-3);
+}
+
+html[data-pisi-skin='tezhip']
+    body
+    #map-zoom-out.map-zoom-btn:where(:root[data-pisi-skin='tezhip'] body :is(.pisi-office-formula-item:hover:not(:disabled), .pisi-office-formula-save:hover)) {
+    background: var(--pisi-tone-map-zoom-in-map-zoom-btn-background-3);
+    border-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-border-color-3);
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-in.map-zoom-btn:hover,
+html[data-pisi-skin='tezhip'] body #map-zoom-out.map-zoom-btn:hover {
+    color: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-color);
+    background: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-background);
+    border-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-border-color);
+    outline-width: medium;
+    outline-style: none;
+    outline-color: currentcolor;
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-in.map-zoom-btn:focus-visible,
+html[data-pisi-skin='tezhip'] body #map-zoom-out.map-zoom-btn:focus-visible {
+    color: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-color);
+    background: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-background);
+    border-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-border-color);
+    outline-width: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-outline-width);
+    outline-style: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-outline-style);
+    outline-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-outline-color);
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-in.map-zoom-btn:focus-visible:where(.map-zoom-btn:hover) {
+    outline-width: medium;
+    outline-style: none;
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-out.map-zoom-btn:focus-visible:where(.map-zoom-btn:hover) {
+    outline-width: medium;
+    outline-style: none;
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-in.map-zoom-btn:hover:where(:root[data-pisi-skin='tezhip'] body :focus-visible) {
+    outline-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-outline-color);
+}
+
+html[data-pisi-skin='tezhip'] body #map-zoom-out.map-zoom-btn:hover:where(:root[data-pisi-skin='tezhip'] body :focus-visible) {
+    outline-color: var(--pisi-tone-map-zoom-in-map-zoom-btn-hover-outline-color);
+}
+
+/* ===== Source: styles/111-mindmap-focus-menu.css ===== */
+#pisi-map-operational-depth {
+    display: none;
+}
+
+#pisi-map-operational-focus[data-pisi-focus-degree-menu='1']::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 0;
+    height: 0;
+    border-left: 3px solid transparent;
+    border-right: 3px solid transparent;
+    border-top: 4px solid currentColor;
+    opacity: 0.78;
+    pointer-events: none;
+}
+
+.pisi-map-focus-degree-menu {
+    position: fixed;
+    z-index: 2500;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 138px;
+    padding: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+}
+
+.pisi-map-focus-degree-menu[hidden] {
+    display: none;
+}
+
+.pisi-map-focus-degree-menu button {
+    width: 100%;
+    min-height: 30px;
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pisi-map-focus-degree-menu button:hover,
+.pisi-map-focus-degree-menu button:focus-visible,
+.pisi-map-focus-degree-menu button[aria-checked='true'] {
+    outline: none;
+}
+
+html[data-pisi-skin='tezhip'] body #pisi-map-operational-focus[data-pisi-focus-degree-menu='1'][aria-expanded='true'] {
+    border-color: var(--pisi-tone-pisi-map-operational-focus-data-pisi-focus-degre-border-color);
+    background: var(--pisi-tone-pisi-map-operational-focus-data-pisi-focus-degre-background);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-map-focus-degree-menu {
+    border-color: var(--pisi-tone-map-focus-degree-menu-border-color);
+    background: var(--pisi-tone-map-focus-degree-menu-background);
+    box-shadow: var(--pisi-tone-map-focus-degree-menu-box-shadow);
+}
+
+html[data-pisi-skin='tezhip'] body .pisi-map-focus-degree-menu button:hover,
+html[data-pisi-skin='tezhip'] body .pisi-map-focus-degree-menu button:focus-visible,
+html[data-pisi-skin='tezhip'] body .pisi-map-focus-degree-menu button[aria-checked='true'] {
+    background: var(--pisi-tone-pisi-map-operational-focus-data-pisi-focus-degre-background);
+}
+
+/* ===== Source: styles/112-mindmap-task-scope-retired.css ===== */
+#pisi-map-operational-scope {
+    display: none;
+}
+
+/* ===== Source: styles/113-mindmap-relationship-menu.css ===== */
+#pisi-map-operational-relation {
+    display: none;
+}
+
+#right-tab-mindmap .pisi-mindmap-icon-button[data-pisi-tool-icon='relationship'] {
+    --pisi-map-tool-icon-position: 21.428571%;
+}
+
+#pisi-map-operational-relationship-button::after {
+    content: '';
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 0;
+    height: 0;
+    border-left: 3px solid transparent;
+    border-right: 3px solid transparent;
+    border-top: 4px solid currentColor;
+    opacity: 0.78;
+    pointer-events: none;
+}
+
+.pisi-map-relationship-menu {
+    min-width: 150px;
+}
+
+html[data-pisi-skin='tezhip'] body #right-tab-mindmap #pisi-map-operational-relationship-button[aria-expanded='true'],
+html[data-pisi-skin='tezhip'] body #right-tab-mindmap #pisi-map-operational-relationship-button[aria-pressed='true'] {
+    border-color: var(--pisi-tone-pisi-map-operational-focus-data-pisi-focus-degre-border-color);
+    background: var(--pisi-tone-pisi-map-operational-focus-data-pisi-focus-degre-background);
+}
+
+/* ===== Source: styles/114-right-panel-inner-width.css ===== */
+/* Give every right-panel tab a little more usable horizontal space. */
+#main-layout > #right-panel {
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+/* Keep enough room for seven 32px Mind Map actions with 6px gaps. */
+@media (max-width: 1000px) {
+    #main-layout {
+        grid-template-columns: 220px minmax(260px, 1fr) 280px;
+    }
+}
+
+/* ===== Source: styles/115-mindmap-actions-single-row.css ===== */
+/* Keep the seven Mind Map primary actions on one compact row. */
+#right-tab-mindmap .pisi-mindmap-icon-actions.pisi-mindmap-icon-actions {
+    flex-wrap: nowrap;
+    gap: 2px;
+}
+
+#right-tab-mindmap .pisi-mindmap-icon-actions > .pisi-mindmap-icon-button {
+    flex: 0 0 30px;
+    width: 30px;
+    min-width: 30px;
+    max-width: 30px;
+    min-height: 30px;
+    height: 30px;
+}
+
+/* Dim Filtered owns the far-right slot of the primary row. */
+#right-tab-mindmap #pisi-map-dim-filtered.pisi-mindmap-icon-button {
+    margin-left: auto;
+}
+
+/* Layout select + Save + Restore + Delete + Reset. Reset stays under Dim. */
+#right-tab-mindmap .pisi-mindmap-layout-row.pisi-mindmap-layout-row {
+    grid-template-columns: minmax(0, 1fr) repeat(4, 32px);
+}
+
+#right-tab-mindmap .pisi-mindmap-layout-row #pisi-map-operational-reset {
+    justify-self: end;
+}
+
+/* ===== Source: styles/116-right-panel-top-polish.css ===== */
+/* Give the Todo top action row a little breathing room from the tab strip. */
+#right-tab-missions.right-tab-page > .pisi-todo-panel-actions-host {
+    min-height: 42px;
+    padding-top: 4px;
+}
+
+/* Remove the divider between the right-side tab strip and its content area. */
+#right-panel.panel > #right-panel-tabs {
+    box-shadow: none;
+}
+
+#right-panel.panel > #right-panel-content {
+    border-top: 0;
+    box-shadow: none;
+}
+
+#right-panel.panel > #right-panel-tabs::after,
+#right-panel.panel > #right-panel-content::before {
+    display: none;
+}
+
+/* ===== Source: styles/117-center-divider-polish.css ===== */
+/* Keep the center tab strip visually continuous with the workspace. */
+#center-panel > #center-toolbar {
+    border-bottom: 0;
+    box-shadow: none;
+}
+
+#center-panel > #workspace {
+    border-top: 0;
+    box-shadow: none;
+}
+
+/* ===== Source: styles/118-center-dynamic-divider.css ===== */
+/* Dynamic center divider: only reaches the last open center tab. */
+#center-panel > div#center-toolbar {
+    position: relative;
+}
+
+#center-panel > div#center-toolbar::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: var(--pisi-center-divider-width, 0px);
+    height: 1px;
+    pointer-events: none;
+}

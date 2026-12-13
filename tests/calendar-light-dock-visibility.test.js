@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -19,23 +20,22 @@ const rendererRuntimeFiles = [
 const readRendererRuntime = () => rendererRuntimeFiles.map(read).join('\n');
 
 test('calendar drag exposes equal left and right dock targets slightly larger than the calendar', () => {
-    const base = read('styles/92-compatibility.css');
-    const fix = read('styles/105-feature-polish.css');
+    const css = readGlobalCss();
     const runtime = readRendererRuntime();
-    const entry = read('style.css');
 
-    assert.match(base, /#right-panel > \.pisi-calendar-dock-zone\[data-calendar-dock-zone=["\']right["\']\] \{[\s\S]*?height: 0;[\s\S]*?overflow: hidden;/);
+    assert.match(css, /#right-panel > \.pisi-calendar-dock-zone\[data-calendar-dock-zone=["\']right["\']\] \{[\s\S]*?height: 0;[\s\S]*?overflow: hidden;/);
     assert.match(runtime, /document\.body\.classList\.add\('pisi-calendar-is-dragging'\)/);
     assert.match(
-        fix,
+        css,
         /body\.pisi-calendar-is-dragging #left-panel > \.pisi-calendar-dock-zone\[data-calendar-dock-zone=["\']left["\']\]:not\(\.has-calendar\),[\s\S]*?body\.pisi-calendar-is-dragging #right-panel > \.pisi-calendar-dock-zone\[data-calendar-dock-zone=["\']right["\']\]:not\(\.has-calendar\) \{[\s\S]*?z-index: 7000;[\s\S]*?width: 238px;[\s\S]*?height: 270px;[\s\S]*?min-height: 270px;[\s\S]*?max-height: 270px;[\s\S]*?overflow: visible;/
     );
-    assert.match(fix, /max-width: calc\(100% - 4px\);/);
-    assert.match(fix, /\.active-drop-target,[\s\S]*?\.active-drop-target \{[\s\S]*?z-index: 7001;/);
+    assert.match(css, /max-width: calc\(100% - 4px\);/);
+    assert.match(css, /\.active-drop-target,[\s\S]*?\.active-drop-target \{[\s\S]*?z-index: 7001;/);
 
-    const baseIndex = entry.indexOf('92-compatibility.css');
-    const fixIndex = entry.indexOf('105-feature-polish.css');
-    assert.ok(baseIndex >= 0 && fixIndex > baseIndex);
+    // The drag targets come after the resting zone in the cascade.
+    const restIndex = css.indexOf("#right-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='right'] {");
+    const dragIndex = css.indexOf('body.pisi-calendar-is-dragging #left-panel');
+    assert.ok(restIndex >= 0 && dragIndex > restIndex);
 });
 
 test('calendar day cells are square and diary indicators are centered in bottom space', () => {

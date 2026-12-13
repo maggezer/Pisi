@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 const focusMenu = read('renderer/map/pisi-map-focus-menu.mjs');
 const bootstrap = read('renderer/bootstrap.mjs');
-const css = read('styles/105-feature-polish.css');
+const css = readGlobalCss();
 
 test('standalone hop control is retired at runtime and Focus neighbors owns the degree menu', () => {
     assert.match(bootstrap, /\.\/map\/pisi-map-focus-menu\.mjs/);

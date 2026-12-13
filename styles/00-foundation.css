@@ -855,3 +855,30 @@ body {
         animation: none;
     }
 }
+
+/* ===== Source: styles/105-bundled-vincendo.css ===== */
+/* Optional bundled Vincendo editor/map font. The application default is set separately. */
+@font-face {
+    font-family: 'Vincendo';
+    src: url('../assets/fonts/vincendo-regular.woff2') format('woff2');
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+/* ===== Source: styles/107-verdana-default.css ===== */
+/* Pisi global UI typeface. */
+html,
+body,
+button,
+input,
+select,
+textarea {
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}
+
+#center-node-editor-content,
+#node-modal-content,
+.pisi-rich-editor {
+    font-family: Verdana, Geneva, Tahoma, sans-serif;
+}

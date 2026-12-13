@@ -15,9 +15,7 @@ const expectedImports = [
     './styles/50-productivity.css',
     './styles/58-workspaces-platform.css',
     './styles/65-shared-ui.css',
-    './styles/90-themes.css',
-    './styles/92-compatibility.css',
-    './styles/105-feature-polish.css'
+    './styles/90-themes.css'
 ];
 
 test('global CSS uses the consolidated bundle manifest', () => {

@@ -4,12 +4,13 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const edgeSource = fs.readFileSync(path.join(root, 'renderer/map/pisi-map-edges.mjs'), 'utf8');
 const dismissSource = fs.readFileSync(path.join(root, 'renderer/map/pisi-map-edge-selection-dismiss.mjs'), 'utf8');
 const relationshipSource = fs.readFileSync(path.join(root, 'main/functions/relationship-store.js'), 'utf8');
-const menuStyleSource = fs.readFileSync(path.join(root, 'styles/92-compatibility.css'), 'utf8');
+const menuStyleSource = readGlobalCss();
 
 test('selected map edge exposes a three-type connection menu instead of an x delete button', () => {
     assert.match(edgeSource, /type:\s*'down-hub'[\s\S]*sourceRole:\s*'down-hub'[\s\S]*targetRole:\s*'up-hub'/);

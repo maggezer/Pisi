@@ -5,5 +5,3 @@
 @import url('./styles/58-workspaces-platform.css') layer(pisi);
 @import url('./styles/65-shared-ui.css') layer(pisi);
 @import url('./styles/90-themes.css') layer(pisi);
-@import url('./styles/92-compatibility.css') layer(pisi);
-@import url('./styles/105-feature-polish.css') layer(pisi);

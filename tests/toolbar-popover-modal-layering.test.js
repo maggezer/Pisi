@@ -4,9 +4,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
-const interactionCss = fs.readFileSync(path.join(root, 'styles/92-compatibility.css'), 'utf8');
+const interactionCss = readGlobalCss();
 const popoverSource = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-toolbar-popovers.mjs'), 'utf8');
 
 function readZIndex(selectorPattern) {
