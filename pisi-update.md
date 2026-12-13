@@ -1,5 +1,13 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Belgeler: tema kaldırma planı tamamlandı (TK4)
+
+- **Değişiklik:** `docs/design-plan.md` (§1.4, §3.6, TD kayıtlarına not), `CLAUDE.md`'nin Tasarım bölümü ve `styles/README.md`
+  (tema bölümü) düz Koyu ve Açık görünümlerin kalktığı son duruma getirildi. Hiçbir stilin okumadığı `html[data-theme]` ve
+  `body.pisi-light-theme` işaretleri artık konmuyor.
+- **Test:** görünüm parmak izi `main` ile birebir aynı; `theme-preferences` testleri geçiyor. `electron-tasks-surfaces-e2e`, proje
+  açıldıktan hemen sonra henüz hazır olmayan (`null`) arama dizinini bir kez okuyup düşebiliyordu; artık dizin hazır olana dek bekliyor.
+
 ## 13-12-2026 — Masaüstü: tembel CSS'lerde eski tema kuralları temizlendi, TK3 bitti
 
 - **Değişiklik (görüntü değişmez, TV10):** `renderer/` altındaki tembel stil dosyalarında Tezhip'in her zaman geçtiği 171 eski

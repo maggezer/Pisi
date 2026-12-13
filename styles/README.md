@@ -14,7 +14,8 @@ must keep the bundle order stable because all global rules share the
 - `58-workspaces-platform.css` — roadmap/workspace, customization, trash,
   integrity and sync surfaces.
 - `65-shared-ui.css` — unified toolbar, document ink and shared components.
-- `90-themes.css` — Tezhip day/night variables (including the `--pisi-tone-*` tones folded from the old light tuning) and the remaining day tuning.
+- `90-themes.css` — Tezhip day/night variables, including the `--pisi-tone-*` tones that carry the day/night differences of
+  surface rules.
 - `92-compatibility.css` — compatibility fixes that must retain their original
   cascade order.
 - `105-feature-polish.css` — late feature polish/overrides that must retain
@@ -30,6 +31,15 @@ CSS files below `renderer/` are intentionally not imported by `style.css`.
 They belong to renderer modules and are loaded on demand by those modules.
 Keep feature-specific, lazy styles next to their owning module rather than
 moving them into the global bundles.
+
+## Themes
+
+The desktop app has one look, Tezhip, by day and at night (`docs/theme-removal-plan.md`). `data-pisi-skin='tezhip'` is always
+set and `data-pisi-theme` (`light`/`dark`) is Tezhip's day/night switch. A surface rule is written once, in the bundle (or lazy
+file) that owns the surface, as `html[data-pisi-skin='tezhip'] …` (or `:root[data-pisi-skin='tezhip'] body …`); a value that differs
+between day and night reads a `--pisi-tone-*` variable set in both `90-themes.css` blocks. Lazy CSS is unlayered and beats every
+rule of the `pisi` layer, so a lazy rule is overridden in its own file. A change that must not alter the look is checked with the
+appearance fingerprint against `main` (TV10, §3.3 of the plan).
 
 ## Rules for future changes
 

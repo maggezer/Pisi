@@ -226,7 +226,12 @@ try {
     // ---- 2. Search (S10, GB11): every task of tasks.json, by its place.
     const searchRecord = async (taskId) =>
         run(`(async () => {
-            const index = await window.ensurePisiEnhancedSearchIndex();
+            // Right after the project opens the index may not be ready yet (null): wait for it.
+            let index = await window.ensurePisiEnhancedSearchIndex();
+            for (let tries = 0; !index && tries < 50; tries += 1) {
+                await new Promise((resolve) => setTimeout(resolve, 200));
+                index = await window.ensurePisiEnhancedSearchIndex();
+            }
             const record = index.records.find((item) => item.id === ${json('task:' + taskId)});
             return record ? { title: record.title, nodeTitle: record.nodeTitle, nodePath: record.nodePath, place: record.place, opensDetail: record.opensDetail } : null;
         })()`);

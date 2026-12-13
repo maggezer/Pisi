@@ -1,6 +1,6 @@
 # Pisi — Koyu ve Açık temanın kaldırılması (yalnız Tezhip)
 
-Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0, TK1 ve TK2 tamam. TK3: `90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform`, `65-shared-ui`, `92-compatibility`, `105-feature-polish` ve tembel CSS'ler tamam (13-12-2026); TK3 bitti.
+Durum: plan onaylandı (12-12-2026; R3: varsayılan Tezhip, R8: Sistem seçeneği kapsam dışı). TK0–TK4 tamam (13-12-2026). TK3'te bütün bundle'lar (`90-themes`, `00-foundation`, `10-shell-map-panels`, `40-editor`, `50-productivity`, `58-workspaces-platform`, `65-shared-ui`, `92-compatibility`, `105-feature-polish`) ve tembel CSS'ler temizlendi.
 
 Kullanıcı kararı (12-12-2026): masaüstündeki düz **Koyu** ve **Açık** görünümler kaldırılır, yalnız Tezhip görünümleri kalır. Bu plan
 `docs/design-plan.md`'nin (Tezhip) devamıdır; oradaki kurallar (TV1–TV6, TV8, TV9) geçerlidir, TV7 bu planla kalkar (§2).
@@ -328,6 +328,11 @@ TK2'de kuruldu. Ayrı bir E2E yerine Tezhip'in var olan E2E'leri ölçer, çünk
   (`:not([data-pisi-skin='tezhip'])`) gibi artık geçersiz cümleler düzeltilir.
 - `styles/README.md` ve kabul listelerindeki tema adımları güncellenir.
 - Bu iş her fazın kendi PR'ında, dokunduğu yer için yapılır. TK4 kalanları toplar.
+
+**Yapıldı (13-12-2026).** `docs/design-plan.md` §1.4 ve §3.6 güncellendi, TD fazlarının TV7 kayıtlarının başına bu plana bağlantı
+veren bir not kondu (kayıtlar yazıldıkları günün kuralı olarak kalır). `CLAUDE.md`'nin Tasarım bölümü son duruma indirildi,
+`styles/README.md`'ye tema bölümü eklendi. Masaüstü kabul listelerinde Koyu ya da Açık adımı yoktu; mobil kabul listesi bu planın
+dışındadır (§5). Hiçbir stilin okumadığı son iki işaret (`html[data-theme]` ve `body.pisi-light-theme`) `applyPisiTheme`'den kalktı.
 
 ## 4. Riskler
 
