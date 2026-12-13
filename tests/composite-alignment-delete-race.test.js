@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -23,7 +24,7 @@ test('Sheet and Canvas use full-width section chrome with aligned inner content'
     const composite = read('renderer/editor/pisi-editor-composite-blocks.mjs');
     const sheetSection = read('renderer/editor/pisi-editor-sheet-section-ui.mjs');
     const canvasSection = read('renderer/editor/pisi-editor-canvas-section-ui.mjs');
-    const css = read('styles/65-shared-ui.css');
+    const css = readGlobalCss();
 
     assert.match(composite, /function normalizePisiCompositeBlockLayout\(block\)/);
     assert.match(composite, /'margin-left'[\s\S]{0,220}'margin-right'/);
@@ -46,7 +47,7 @@ test('Sheet alignment comes from blank chrome, not title/search/table controls',
     const search = read('renderer/editor/pisi-editor-sheet-search-ui.mjs');
     const section = read('renderer/editor/pisi-editor-sheet-section-ui.mjs');
     const composite = read('renderer/editor/pisi-editor-composite-blocks.mjs');
-    const css = read('styles/65-shared-ui.css');
+    const css = readGlobalCss();
 
     assert.match(composite, /function isPisiSheetBlankAlignmentTarget/);
     assert.match(composite, /\.pisi-sheet-table,/);

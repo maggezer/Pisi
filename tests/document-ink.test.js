@@ -4,13 +4,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 const inkSource = read('renderer/editor/pisi-editor-document-ink.mjs');
 const bootstrapSource = read('renderer/bootstrap.mjs');
-const inkCss = read('styles/65-shared-ui.css');
+const inkCss = readGlobalCss();
 const nodeEditorSource = read('renderer/editor/pisi-node-editor.mjs');
 const mapWorkspaceSource = read('renderer/map/pisi-map-workspace.mjs');
 

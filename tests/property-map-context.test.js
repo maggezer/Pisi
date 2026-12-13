@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -55,7 +56,7 @@ test('property şeması ve node seçenekleri yalnız aktif node mapinden alını
 
 test('property adı önerisi türü devralır, değeri temizler ve ikon aksiyonları kullanır', () => {
     const structured = readStructuredViews();
-    const css = read('styles/58-workspaces-platform.css');
+    const css = readGlobalCss();
 
     assert.match(structured, /className = 'pisi-property-suggestions'/);
     assert.match(structured, /normalized\.type = definition\.type/);

@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -25,7 +26,7 @@ test('portability tools are distributed without a command-center portability pag
 
 test('toolbar keeps history, export, and import as a right-aligned vertical stack', () => {
     const toolbar = read('renderer/editor/pisi-editor-unified-toolbar.mjs');
-    const css = read('styles/65-shared-ui.css');
+    const css = readGlobalCss();
     const actions = ['history', 'export', 'import'].map((action) => toolbar.indexOf(`data-pisi-portability-action="${action}"`));
 
     assert.ok(actions.every((position) => position >= 0));

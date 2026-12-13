@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sourceBundle from './source-bundle.js';
+
+const { readGlobalCss } = sourceBundle;
 
 import { normalizePisiCanvasSectionTitle } from '../renderer/editor/pisi-editor-canvas-section-ui.mjs';
 
@@ -20,7 +23,7 @@ test('Canvas uses Sheet-style section chrome and persistent metadata', () => {
     const nodeEditor = fs.readFileSync(path.join(root, 'renderer/editor/pisi-node-editor.mjs'), 'utf8');
     const blocks = fs.readFileSync(path.join(root, 'renderer/tags/pisi-editor-blocks.mjs'), 'utf8');
     const blockEditor = fs.readFileSync(path.join(root, 'renderer/editor/pisi-block-editor.mjs'), 'utf8');
-    const css = fs.readFileSync(path.join(root, 'styles/65-shared-ui.css'), 'utf8');
+    const css = readGlobalCss();
 
     assert.match(paint, /ensurePisiCanvasSectionHeader/);
     assert.match(paint, /block\.dataset\.pisiCanvasTitle = 'Canvas'/);

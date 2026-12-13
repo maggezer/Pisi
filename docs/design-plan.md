@@ -364,7 +364,7 @@ Düğüm (kâğıt yüzey, ince kenar), merkez düğüm (lacivert kenar + altın
 yakınlaştırma kutuları. Dışa aktarma görüntüsü de Tezhip'e uyar.
 
 **Yapıldı (09-12-2026, tek PR; kullanıcı kararları: düğümde önizleme kalır, bağlantılar Tezhip'te düz/kesik/noktalı):** kurallar
-`:root[data-pisi-skin='tezhip'] body …` altındadır (`styles/10-shell-map-panels.css`, durum noktaları `renderer/map/pisi-map-operational.css`);
+`:root[data-pisi-skin='tezhip'] body …` altındadır (`styles/30-shell-panels.css`; 13-12-2026'dan önce `10-shell-map-panels.css`, durum noktaları `renderer/map/pisi-map-operational.css`);
 koyu ve açık temanın ekran görüntüsü `main` ile aynıdır (TV7; yalnız ok uçlarında çalıştırmadan çalıştırmaya değişen 1 düzeylik kenar
 yumuşatması). Tuval kâğıt zeminde, ızgara noktaları `--pisi-theme-grid`. Düğüm kâğıt yüzeyde, ince koyu kenarlı, 3 px köşeli, gölgesiz ve sol
 şeritsiz; başlık EB Garamond ve metin renginde, bantsız; önizleme soluk metin. Merkez düğüm (hiyerarşi çocuğu olan) lacivert kenarlı ve altın
@@ -426,7 +426,7 @@ global arama, çalışma merkezi (Ayarlar, Tercihler ve öteki sekmeler), Bases-
 Kâğıt sayfa, küçük köşeler ve üst kenarda altın çift çizgi; Garamond başlık ve altında ince çizgi; yuvarlak kapatma düğmesi; içeride kart yok
 (bölümler çizgiyle ayrılır); birincil düğme mürekkep hap (§3.1); odak halkası lacivert. Ayarlar'da İngilizce kalan metinler çevrilir.
 
-**Yapıldı (10-12-2026, tek PR):** ortak kurallar `styles/58-workspaces-platform.css`'teki "Tezhip windows" bölümündedir; global arama
+**Yapıldı (10-12-2026, tek PR):** ortak kurallar `styles/56-windows.css`'teki (13-12-2026'ya dek `58-workspaces-platform.css`) "Tezhip windows" bölümündedir; global arama
 `styles/50-productivity.css`'te, görev ayrıntısı, proje ekleme, senkron, tercih düğmeleri, editör komutları ve rozetler kendi tembel CSS'lerinde.
 Birincil düğmenin renkleri §3.2'deki üçlüdür: `--pisi-theme-primary` / `-on-primary` / `-primary-edge` (açıkta mürekkep, gecede lacivert); kâğıt
 renkli boşluk ve altın halka `box-shadow` ile çizilir. İkincil düğmeler metin renginde çerçeveli hap, tehlikeli olanlar zencefre; devre dışı
@@ -446,8 +446,9 @@ Sheet'in turuncu sütun/satır başlıkları, ızgarası, seçimi, formül çubu
 bloğu; Paint'in tuval çerçevesi ve araç çubuğu Tezhip'e geçer. Tuvalin beyaz zemini kalır (çizim rengi). Koyu ve Açık değişmez (TV7;
 düz temalar sonra kaldırıldı, bkz. [`docs/theme-removal-plan.md`](theme-removal-plan.md)).
 
-**Yapıldı (10-12-2026, tek PR):** Sheet ve Canvas kuralları `styles/65-shared-ui.css`'in sonundaki "Tezhip Sheet and Paint" bölümünde, araç
-çubuğu açılır pencereleri (renk, şekil, kalem boyu, tablo, formül) aynı dosyanın araç çubuğu bölümünde, Rollup `styles/58-workspaces-platform.css`'te
+**Yapıldı (10-12-2026, tek PR):** Sheet ve Canvas kuralları `styles/70-components.css`'in sonundaki "Tezhip Sheet and Paint" bölümünde, araç
+çubuğu açılır pencereleri (renk, şekil, kalem boyu, tablo, formül) `styles/65-toolbar.css`'in araç çubuğu bölümünde, Rollup `styles/59-platform.css`'te
+(üçü 13-12-2026'ya dek `65-shared-ui.css` ve `58-workspaces-platform.css`'teydi)
 Rollup kurallarının hemen altındadır. Sheet cetvelli bir defter gibidir: ince çizgiler, sıcak bantta Garamond sütun harfleri ve satır numaraları,
 seçili başlık ve etkin hücre lacivert; formül çubuğundaki `fx` lacivert italik Garamond. Sütun menüsü, görünüm kuralları ve Rollup düzenleyicisi
 TD7'nin pencere çerçevesini (altın çift çizgi) taşır; hücre menüsü ve değer seçicileri düz kâğıt menüdür; grup başlıkları Garamond küçük büyük harf.
@@ -465,8 +466,8 @@ geçen arama satırı; Koyu'da turuncu Sheet; Açık'ta koşullu renkler, başl�
 Bases ve yapılandırılmış görünümler (tablo, kart, pano) ile sağ panelin Özellikler, Zihin haritası, Etiketler, Bağlantılar ve Arama sekmeleri ve
 görev çalışma alanının başlıkları Tezhip'e geçer. Bittiğinde Tercihler'deki Tezhip kartlarından "Geliştiriliyor: bazı yüzeyler henüz…" notu kalkar.
 
-**Yapıldı (10-12-2026, tek PR):** Bases ve özellik kuralları `styles/58-workspaces-platform.css`'te TD7'nin "Tezhip windows" bölümünün sonunda
-("Tezhip Bases and node properties"), Etiketler sekmesi `styles/10-shell-map-panels.css`'te sağ panel kurallarının altında, Arama ve Bağlantılar
+**Yapıldı (10-12-2026, tek PR):** Bases ve özellik kuralları `styles/56-windows.css`'te TD7'nin "Tezhip windows" bölümünün sonunda
+("Tezhip Bases and node properties"), Etiketler sekmesi `styles/30-shell-panels.css`'te sağ panel kurallarının altında, Arama ve Bağlantılar
 sekmeleri `styles/50-productivity.css`'te global aramanın Tezhip kurallarının altında; tembel CSS'teki yüzeyler kendi dosyalarındadır: görev
 çalışma alanı `renderer/tasks/pisi-task-panel.css`, Zihin haritası sekmesi `renderer/map/pisi-map-right-panel.css`. Kayıtlar (Bases kartları,
 özellik satırları, etiket sonuçları, bağlantılar, arama sonuçları, Kanban/zaman çizelgesi görevleri, ilerleme rakamları) dolu kart yerine

@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 
@@ -127,7 +128,7 @@ test('Sheet Database 1. aşama DOM dışı state ve view model kullanır', () =>
     const interactions = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-sheet-interactions.mjs'), 'utf8');
     const formulaReference = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-sheet-formula-reference.mjs'), 'utf8');
     const keyboard = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-sheet-keyboard.mjs'), 'utf8');
-    const componentsCss = fs.readFileSync(path.join(root, 'styles/65-shared-ui.css'), 'utf8');
+    const componentsCss = readGlobalCss();
     const nodeEditor = fs.readFileSync(path.join(root, 'renderer/editor/pisi-node-editor.mjs'), 'utf8');
     const structure = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-sheet-structure.mjs'), 'utf8');
     const toolbar = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-paint.mjs'), 'utf8');

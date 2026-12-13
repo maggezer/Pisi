@@ -6,7 +6,7 @@ import { getPisiMapZoomPercent } from './pisi-map-zoom-core.mjs';
 // with: hierarchy solid, flow dashed, peer dotted), and between the zoom
 // buttons the current zoom in percent. Both only show what is on the map; they
 // are in the DOM under every appearance and drawn only under Tezhip
-// (styles/10-shell-map-panels.css), so dark and light stay as before (TV7).
+// (styles/30-shell-panels.css), so dark and light stay as before (TV7).
 
 const PISI_MAP_KEY_TYPES = [
     ['down-hub', 'Hiyerarşi'],

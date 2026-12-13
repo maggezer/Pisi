@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -15,7 +16,7 @@ const preload = read('preload.js');
 const rendererDomain = read('renderer/domain/pisi-domain-client.mjs');
 const rendererTrash = read('renderer/shell/pisi-trash.mjs');
 const bootstrap = read('renderer/bootstrap.mjs');
-const trashCss = read('styles/58-workspaces-platform.css');
+const trashCss = readGlobalCss();
 
 test('project delete commands are rebound to project-local reversible Trash', () => {
     assert.match(domain, /pisiDomainCommands\.set\('project\.item\.delete\.v1'/);

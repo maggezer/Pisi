@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -65,7 +66,7 @@ test('Araştırma yüzeyi ve web yakalama hattı ilk sürümden çıkarılmışt
     const search = read('renderer/search/pisi-search-index.mjs');
     const editor = read('renderer/editor/pisi-node-editor.mjs');
     const portability = read('main/functions/portability.js');
-    const roadmapCss = read('styles/58-workspaces-platform.css');
+    const roadmapCss = readGlobalCss();
     const rendererManifest = JSON.parse(read('renderer/module-manifest.json'));
     const mainManifest = JSON.parse(read('main/module-manifest.json'));
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
@@ -113,7 +114,7 @@ test('Plugins ve Team altyapıları ilk sürümden tamamen çıkarılmıştır',
     const runtime = read('main/runtime.js');
     const mainEntry = read('main.mjs');
     const toolbar = read('renderer/editor/pisi-editor-unified-toolbar.mjs');
-    const platformStyles = read('styles/58-workspaces-platform.css');
+    const platformStyles = readGlobalCss();
     const rendererManifest = JSON.parse(read('renderer/module-manifest.json'));
     const mainManifest = JSON.parse(read('main/module-manifest.json'));
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
@@ -147,7 +148,7 @@ test('editör imleci otomatik kayıtta korunur, Enter yeni satıra bırakılır 
     const blocks = read('renderer/editor/pisi-block-editor.mjs');
     const routing = read('renderer/editor/pisi-editor-command-routing.mjs');
     const tabs = read('renderer/shell/pisi-tabs.mjs');
-    const platformStyles = read('styles/58-workspaces-platform.css');
+    const platformStyles = readGlobalCss();
 
     assert.match(nodeEditor, /clearPisiEditorCaret/);
     assert.doesNotMatch(nodeEditor, /focusPisiEditorAtEnd/);
@@ -169,7 +170,7 @@ test('Pisi geçmişi gizlenir ve yeniden adlandırma alanları klavyeyi korur', 
     const tree = read('renderer/tree/pisi-tree-rename.mjs');
     const map = read('renderer/map/pisi-map-workspace.mjs');
     const commands = read('renderer/core/pisi-command-registry.mjs');
-    const styles = read('styles/10-shell-map-panels.css');
+    const styles = readGlobalCss();
     const focusHelper = startup.match(/function focusPisiTextInput\(input, shouldSelect = true\) \{[\s\S]*?\n\}/)?.[0] || '';
 
     assert.match(operations, /entry\.name\.toLowerCase\(\) === '\.pisi-history'/);
@@ -209,7 +210,7 @@ test('map portu kendi alt node ağacını ve bu ağa bağlı çizgileri daraltı
     const hubInteractions = read('renderer/map/pisi-map-hub-interactions.mjs');
     const canvasInteractions = read('renderer/map/pisi-map-canvas-interactions.mjs');
     const edges = read('renderer/map/pisi-map-edges.mjs');
-    const styles = read('styles/10-shell-map-panels.css');
+    const styles = readGlobalCss();
 
     assert.match(hubInteractions, /collectPisiCollapsedHubNodeIds/);
     assert.match(hubInteractions, /pisi-hub-descendant-hidden/);
@@ -225,8 +226,8 @@ test('map ok uçları ve çizgileri node zoom oranını izler', () => {
     const connectionInteractions = read('renderer/map/pisi-map-connection-interactions.mjs');
     const cameraInteractions = read('renderer/map/pisi-map-camera-interactions.mjs');
     const edges = read('renderer/map/pisi-map-edges.mjs');
-    const mapStyles = read('styles/10-shell-map-panels.css');
-    const interactionStyles = read('styles/10-shell-map-panels.css');
+    const mapStyles = readGlobalCss();
+    const interactionStyles = readGlobalCss();
     const html = read('index.html');
 
     // Connections are drawn in world coordinates and follow the zoom through the
@@ -260,7 +261,7 @@ test('mantıksal, metin ve bilimsel tablo formülleri etkin hesap motoruna bağl
     const sheet = read('renderer/editor/pisi-editor-sheet.mjs');
     const formulaCore = read('renderer/editor/pisi-editor-sheet-formula-core.mjs');
     const menus = read('renderer/editor/pisi-editor-toolbar-menus.mjs');
-    const styles = read('styles/65-shared-ui.css');
+    const styles = readGlobalCss();
 
     assert.match(sheet, /import \{ evaluatePisiFormulaExpression \}/);
     assert.match(sheet, /formatPisiSheetValue\(result\.value\)/);

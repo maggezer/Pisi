@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -25,7 +26,7 @@ test('Bases-lite Workspace Center yerine map sağ üst düğmesinden açılır',
 });
 
 test('map Bases-lite düğmesi zoom kontrolleriyle aynı sağ çizgide ve üsttedir', () => {
-    const css = read('styles/10-shell-map-panels.css');
+    const css = readGlobalCss();
     const creation = read('renderer/map/pisi-map-creation.mjs');
     const interactions = read('renderer/map/pisi-map-canvas-interactions.mjs');
 
@@ -40,7 +41,7 @@ test('özel Bases-lite penceresi sağlamlaştırılmış ortak projection görü
     const dialog = read('renderer/data/pisi-bases-dialog.mjs');
     const view = read('renderer/data/pisi-bases-view.mjs');
     const core = read('renderer/data/pisi-bases-core.mjs');
-    const css = read('styles/58-workspaces-platform.css');
+    const css = readGlobalCss();
 
     assert.match(dialog, /className = 'pisi-bases-dialog'/);
     assert.match(dialog, /setAttribute\('aria-modal', 'true'\)/);
@@ -57,8 +58,8 @@ test('özel Bases-lite penceresi sağlamlaştırılmış ortak projection görü
 });
 
 test('Bases-lite düğmesi, penceresi ve özel ikonu tanımlıdır', () => {
-    const dark = read('styles/58-workspaces-platform.css');
-    const mapCss = read('styles/10-shell-map-panels.css');
+    const dark = readGlobalCss();
+    const mapCss = readGlobalCss();
     const icon = read('assets/icons/bases-lite.svg');
     const icons = JSON.parse(read('assets/icons/icons.json'));
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
