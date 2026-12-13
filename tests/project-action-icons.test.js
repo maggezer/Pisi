@@ -32,9 +32,8 @@ test('yeni proje eylemi SVG assetleri güvenli ve ortak geometri kullanır', () 
     }
 });
 
-test('proje eylem butonları odak ve basma durumlarını taşır', () => {
+// Their Tezhip size and hover look are measured by scripts/electron-appearance-e2e.mjs (appearance fingerprint).
+test('proje eylem butonları odak durumunu taşır', () => {
     const foundation = read('styles/00-foundation.css');
-    assert.match(foundation, /\.project-action-btn \{[\s\S]*width: 32px;[\s\S]*height: 32px/);
-    assert.match(foundation, /\.project-action-btn:hover \{[\s\S]*border-color: #f39c12/);
     assert.match(foundation, /\.project-action-btn:focus-visible/);
 });

@@ -1,5 +1,13 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: `00-foundation.css`'te Tezhip'in her zaman geçtiği eski bildirimler silindi (TK3)
+
+- **Değişiklik (görüntü değişmez, TV10):** Tezhip'te hiçbir öğede kazanamayan 60 eski koyu tema bildirimi silindi
+  (`css-theme-cleanup.mjs dead`). Bunlar pencere çerçevesinin, Gezgin'in, proje eylem düğmelerinin ve gün cetvelinin bildirimleriydi;
+  11 kural bütün olarak gitti. Bundle'da Açık kapılı kural yoktu. Eski TV7 yorumları güncellendi.
+- **Test:** silinen bildirimleri regex ile arayan iki eski test iddiası kaldırıldı (`calendar-links-layout`, `project-action-icons`);
+  yüzeyler parmak izi E2E'lerinde ölçülüyor. Parmak izi `main` ile birebir aynı (5 dosya); durum denetimi aynı.
+
 ## 13-12-2026 — Masaüstü: `90-themes.css`'te Açık kapılı kural kalmadı (TK3, 2. adım tamam)
 
 - **Değişiklik (görüntü değişmez, TV10):** kalan 203 gündüz bildiriminden 163'ü yerinde Tezhip kuralı oldu, 34'ü hiçbir kodun

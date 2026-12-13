@@ -27,12 +27,10 @@ test('sol panele dock edilen takvim merkez sekmelerin arkasında kalmaz', () => 
 });
 
 test('sag panel Search ve dock edilmis takvimi ayri layout satirlarinda tutar', () => {
-    const foundation = read('styles/00-foundation.css');
     const styles = read('styles/92-compatibility.css');
     const runtime = readRendererRuntime();
     const windowModule = read('renderer/shell/pisi-window.mjs');
 
-    assert.match(foundation, /#right-panel \{[\s\S]*?display: grid;[\s\S]*?grid-template-rows: auto minmax\(0, 1fr\) auto;[\s\S]*?overflow: hidden;/);
     assert.doesNotMatch(styles, /#right-panel \{/);
     assert.doesNotMatch(styles, /!important\b/);
     assert.match(styles, /#right-panel > #right-panel-content \{[\s\S]*?height: 100%;[\s\S]*?overflow: hidden;/);
