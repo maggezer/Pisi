@@ -59,7 +59,7 @@ async function waitUntil(label, probe, timeoutMs = 15000) {
     const started = Date.now();
     let lastValue = null;
     while (Date.now() - started < timeoutMs) {
-        if (child.exitCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs);
+        if (child.exitCode !== null || child.signalCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs);
         try {
             lastValue = await probe();
             if (lastValue) return lastValue;
@@ -296,10 +296,10 @@ try {
         '[E2E] External links passed: Mod+Shift+K, toolbar and /link editors, scheme refusal, hover hint, Ctrl+click open, window guards and read-only click.'
     );
 } finally {
-    if (child.exitCode === null) {
+    if (child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
         await sleep(400);
-        if (child.exitCode === null) child.kill('SIGKILL');
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     }
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

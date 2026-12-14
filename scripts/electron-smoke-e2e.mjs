@@ -62,7 +62,7 @@ const PISI_E2E_STARTUP_TIMEOUT_MS = 60000;
 async function waitForPage(timeoutMs = PISI_E2E_STARTUP_TIMEOUT_MS) {
     const started = Date.now();
     while (Date.now() - started < timeoutMs) {
-        if (child.exitCode !== null) {
+        if (child.exitCode !== null || child.signalCode !== null) {
             throw new Error('Electron exited before renderer became available.\n' + logs);
         }
         try {
@@ -4373,10 +4373,10 @@ try {
     console.log('[E2E] Electron startup, watcher filtering, last-project restore, Sheet toolbar and right-panel interaction passed.');
 } finally {
     cdp?.close();
-    if (child.exitCode === null) {
+    if (child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
         await sleep(400);
-        if (child.exitCode === null) child.kill('SIGKILL');
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     }
     await fs.rm(tempRoot, {
         recursive: true,

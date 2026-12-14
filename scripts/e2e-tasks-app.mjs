@@ -83,7 +83,8 @@ export function createPisiTasksE2E({ tempRoot, port, inspectPort }) {
         const started = Date.now();
         let lastValue = null;
         while (Date.now() - started < timeoutMs) {
-            if (child?.exitCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
+            if (child?.exitCode !== null || child?.signalCode != null)
+                throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
             try {
                 lastValue = await probe();
                 if (lastValue) return lastValue;
@@ -173,15 +174,15 @@ export function createPisiTasksE2E({ tempRoot, port, inspectPort }) {
      * SIGTERM ends the process at once and a device preference written just before is lost.
      */
     async function stop({ graceful = false } = {}) {
-        if (graceful && app?.cdp && child && child.exitCode === null) {
+        if (graceful && app?.cdp && child && child.exitCode === null && child.signalCode === null) {
             await app.cdp.evaluate('window.electronWindow.close(); true').catch(() => {});
-            await waitUntil('Electron exit after closing the window', async () => child.exitCode !== null, 10000).catch(() => {});
+            await waitUntil('Electron exit after closing the window', async () => child.exitCode !== null || child.signalCode !== null, 10000).catch(() => {});
         }
         app?.cdp?.close();
         app?.main?.close();
-        if (child && child.exitCode === null) {
+        if (child && child.exitCode === null && child.signalCode === null) {
             child.kill('SIGTERM');
-            await waitUntil('Electron exit', async () => child.exitCode !== null, 8000).catch(() => child.kill('SIGKILL'));
+            await waitUntil('Electron exit', async () => child.exitCode !== null || child.signalCode !== null, 8000).catch(() => child.kill('SIGKILL'));
         }
         app = null;
     }

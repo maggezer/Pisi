@@ -101,7 +101,7 @@ async function waitUntil(label, probe, timeoutMs = 20000) {
     const started = Date.now();
     let lastValue = null;
     while (Date.now() - started < timeoutMs) {
-        if (child.exitCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
+        if (child.exitCode !== null || child.signalCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
         try {
             lastValue = await probe();
             if (lastValue) return lastValue;
@@ -527,10 +527,10 @@ try {
     throw error;
 } finally {
     cdp?.close();
-    if (child.exitCode === null) {
+    if (child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
         await sleep(400);
-        if (child.exitCode === null) child.kill('SIGKILL');
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     }
     await server.stop();
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

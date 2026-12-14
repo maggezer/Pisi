@@ -136,7 +136,7 @@ export async function startDesktop({ projectPath, userDataPath, env = {} }) {
         const started = Date.now();
         let lastValue = null;
         while (Date.now() - started < timeoutMs) {
-            if (child.exitCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
+            if (child.exitCode !== null || child.signalCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
             try {
                 lastValue = await probe();
                 if (lastValue) return lastValue;
@@ -403,10 +403,10 @@ export async function startDesktop({ projectPath, userDataPath, env = {} }) {
         async stop() {
             cdp.close();
             mainCdp?.close();
-            if (child.exitCode === null) {
+            if (child.exitCode === null && child.signalCode === null) {
                 child.kill('SIGTERM');
                 await sleep(500);
-                if (child.exitCode === null) child.kill('SIGKILL');
+                if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
             }
         }
     };

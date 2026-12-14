@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Electron E2E: Windows'ta kapanışta 8 sn bekleme kalktı
+
+- **Düzeltme:** E2E betikleri Electron'u `SIGTERM` ile kapatıp `child.exitCode`'un dolmasını en çok 8 sn bekliyordu. Windows'ta
+  `SIGTERM` süreci doğrudan sonlandırır ve Node çıkışı sinyal olarak kaydeder: `exitCode` `null` kalır, `signalCode` dolar. Bekleme
+  bu yüzden her betikte süresini dolduruyordu: Windows işinde 35 betik × 8 sn ≈ 287 sn, işin yaklaşık üçte biri. Linux'ta Electron
+  `SIGTERM`'ü yakalayıp kod 0 ile çıktığından görünmüyordu.
+- **Kod:** Electron süreci yöneten betikler (`scripts/electron-*.mjs`, `e2e-tasks-app.mjs`, `sync-e2e/desktop.mjs`) süreci
+  `exitCode` ya da `signalCode` dolunca bitmiş sayar. Bu, bekleyen bir adımda sinyalle çöken Electron'u da hemen bildirir.
+  Normal kapanışın kod 0 ile bitmesi denetimi (`electron-critical-regressions-e2e.mjs`) aynı kaldı.
+
 ## 14-12-2026 — Sürüm 0.82.0 hazırlığı
 
 - Sürüm 0.82.0: `package.json`, `mobile/package.json` ve iki `package-lock.json`; sürüm notları `docs/releases/v0.82.0.md`.

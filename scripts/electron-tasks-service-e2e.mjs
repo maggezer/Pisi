@@ -43,7 +43,7 @@ async function waitUntil(label, probe, timeoutMs = 15000) {
     const started = Date.now();
     let lastValue = null;
     while (Date.now() - started < timeoutMs) {
-        if (child?.exitCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
+        if (child?.exitCode !== null || child?.signalCode != null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs.slice(-4000));
         try {
             lastValue = await probe();
             if (lastValue) return lastValue;
@@ -174,9 +174,9 @@ async function launch(project) {
 async function stop(app) {
     app?.cdp?.close();
     app?.main?.close();
-    if (child && child.exitCode === null) {
+    if (child && child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
-        await waitUntil('Electron exit', async () => child.exitCode !== null, 8000).catch(() => child.kill('SIGKILL'));
+        await waitUntil('Electron exit', async () => child.exitCode !== null || child.signalCode !== null, 8000).catch(() => child.kill('SIGKILL'));
     }
 }
 

@@ -69,7 +69,7 @@ async function waitUntil(label, probe, timeoutMs = 15000) {
     const started = Date.now();
     let lastValue = null;
     while (Date.now() - started < timeoutMs) {
-        if (child.exitCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs);
+        if (child.exitCode !== null || child.signalCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs);
         try {
             lastValue = await probe();
             if (lastValue) return lastValue;
@@ -307,10 +307,10 @@ try {
     console.log('[E2E] Project reload passed: the open note survives idle typing, pending saves flush before reload, tabs and caret survive.');
 } finally {
     cdp?.close();
-    if (child.exitCode === null) {
+    if (child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
         await sleep(400);
-        if (child.exitCode === null) child.kill('SIGKILL');
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     }
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

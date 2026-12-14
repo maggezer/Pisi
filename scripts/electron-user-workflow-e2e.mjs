@@ -67,7 +67,7 @@ async function waitUntil(label, probe, timeoutMs = 15000) {
     let lastValue = null;
 
     while (Date.now() - started < timeoutMs) {
-        if (child.exitCode !== null) {
+        if (child.exitCode !== null || child.signalCode !== null) {
             throw new Error('Electron exited while waiting for ' + label + '.\n' + logs);
         }
 
@@ -401,10 +401,10 @@ try {
     console.log('[E2E] User workflow passed: create node, type/save, close/reopen, create map, drag node into map, move layout, and reopen persistence.');
 } finally {
     cdp?.close();
-    if (child.exitCode === null) {
+    if (child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
         await sleep(400);
-        if (child.exitCode === null) child.kill('SIGKILL');
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     }
     await fs.rm(tempRoot, {
         recursive: true,
