@@ -1,9 +1,9 @@
 // Task view rules shared by desktop and mobile: which bucket a task date
 // falls into (overdue / today / upcoming / later / undated), the date filters
-// built on it and what a todo tag says about a task. Option labels are the
+// built on it. Option labels are the
 // desktop's source strings. A version 2 task's day is its `dueDate` (below).
 
-import { getPisiTaskDaysBetween, getPisiTodoPriorityOption, normalizePisiTaskDay, normalizePisiTodoTagValue } from './task-model.mjs';
+import { getPisiTaskDaysBetween, normalizePisiTaskDay } from './task-model.mjs';
 import { getPisiTaskCalendarSummary } from './task-diary.mjs';
 
 export const PISI_TODO_FILTER_OPTIONS = Object.freeze([
@@ -13,78 +13,6 @@ export const PISI_TODO_FILTER_OPTIONS = Object.freeze([
     Object.freeze({ value: 'overdue', label: 'Geciken' }),
     Object.freeze({ value: 'undated', label: 'Tarihsiz' })
 ]);
-
-export function getPisiTodoFilterOption(value) {
-    const normalized = String(value || '')
-        .trim()
-        .toLowerCase();
-    return PISI_TODO_FILTER_OPTIONS.find((item) => item.value === normalized) || PISI_TODO_FILTER_OPTIONS[0];
-}
-
-export function getPisiTodoDateBucket(finishDate, now = new Date()) {
-    if (!(finishDate instanceof Date) || Number.isNaN(finishDate.getTime())) {
-        return 'undated';
-    }
-
-    const today = new Date(now);
-    today.setHours(0, 0, 0, 0);
-
-    const due = new Date(finishDate);
-    due.setHours(0, 0, 0, 0);
-
-    const daysLeft = Math.floor((due.getTime() - today.getTime()) / 86400000);
-    if (daysLeft < 0) return 'overdue';
-    if (daysLeft === 0) return 'today';
-    if (daysLeft <= 7) return 'upcoming';
-    return 'later';
-}
-
-export function matchesPisiTodoFilter(todo, filterValue, now = new Date()) {
-    const filter = getPisiTodoFilterOption(filterValue).value;
-    if (filter === 'all') return true;
-    return getPisiTodoDateBucket(todo?.finishDate, now) === filter;
-}
-
-export function parsePisiTodoTagValue(tag, now = new Date()) {
-    const normalized = normalizePisiTodoTagValue(tag);
-    const match = normalized.match(/^todo\.([1-9])\.(?:(\d{2})-(\d{2})-(\d{2}|\d{4})|none)$/);
-
-    if (!match) return null;
-
-    const rawPriority = Number(match[1]);
-    const priority = Math.min(rawPriority, 5);
-    const priorityOption = getPisiTodoPriorityOption(priority);
-    let finishDate = null;
-
-    if (match[2]) {
-        const day = Number(match[2]);
-        const month = Number(match[3]);
-        const year = match[4].length === 2 ? 2000 + Number(match[4]) : Number(match[4]);
-        finishDate = new Date(year, month - 1, day);
-
-        if (finishDate.getFullYear() !== year || finishDate.getMonth() !== month - 1 || finishDate.getDate() !== day) {
-            return null;
-        }
-
-        finishDate.setHours(0, 0, 0, 0);
-    }
-
-    const today = new Date(now);
-    today.setHours(0, 0, 0, 0);
-    const daysLeft = finishDate ? Math.floor((finishDate.getTime() - today.getTime()) / 86400000) : null;
-
-    return {
-        tag: normalized,
-        rawPriority,
-        priority,
-        priorityLabel: priorityOption.label,
-        legacyPriority: rawPriority > 5,
-        finishDate,
-        daysLeft,
-        dateBucket: getPisiTodoDateBucket(finishDate, now),
-        workorder: finishDate ? daysLeft / priority : Number.POSITIVE_INFINITY
-    };
-}
 
 // ---------------------------------------------------------------------------
 // Version 2 views (docs/task-plan.md §3.6). A task's day is its `dueDate` and

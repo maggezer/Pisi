@@ -59,7 +59,7 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - **İncele (2):** `stripPisiTaskBlocks` ve onun kullandığı `isDiarySection`, `makePisiSyncConflictContent` ile karşılaştırılır.
 - **Kalsın (27):** test ya da E2E kancaları, sürüm aracı, test sürücüleri ve verisi. **Sadeleştir (1):** okunmayan `installedBridge` değişkeni.
 
-### CL3: Görev sürüm 1 dilbilgisinin yalnız testlerde kalan parçaları (orta risk)
+### CL3: Görev sürüm 1 dilbilgisinin yalnız testlerde kalan parçaları (orta risk) — yapıldı (14-12-2026)
 
 `shared/task-model.mjs` ve `shared/task-views.mjs` içinde üretimden erişilemeyen sürüm 1 işlevleri (CL2'nin parçası, ayrı PR):
 `normalizePisiTaskRecord`, `normalizePisiTaskSource`, `normalizePisiFirstClass*` (4), `formatPisiTodoTag`, `parsePisiTodoIsoDate`,
@@ -69,7 +69,7 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - **Kalan:** `.pisi/tasks.json` sürüm 1 dosyalarını **okuyan** yol (`task-store.js`: "Versions 1 and 2 are read") ve masaüstü ile mobilin
   kullandığı her şey. Silmeden önce her işlev için masaüstü, mobil ve `shared/` içinde dolaylı kullanım da (aynı modül içinden) denetlenir.
   Bir işlevin tek kullanıcısı silinen başka bir işlevse o da silinir.
-- `scripts/generate-project-fixture.mjs`'in sürüm 1 görev kipi kalkar ve varsayılan `taskModel: 2` olur. `taskModel` vermeyen çağıranlar
+- `scripts/generate-project-fixture.mjs`'in sürüm 1 görev kipi kalkar; üreteç her zaman sürüm 2 yazar ve `taskModel` seçeneği kalkar. `taskModel` vermeyen çağıranlar
   (harita ölçümü, senkron aktarım ölçümü ve benzerleri) bir kez gözden geçirilir.
 - Kalkan testler: `tests/todo-tag.test.js`, `tests/pisi-todo-blocks.test.mjs`, ayrıca `shared-task-model`, `shared-task-views` ve
   `project-fixture-generator` testlerinin sürüm 1 bölümleri.

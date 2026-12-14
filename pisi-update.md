@@ -1,5 +1,21 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL3: görev sürüm 1 dilbilgisinin kalan parçaları silindi
+
+- **Silinen (`docs/cleanup-plan.md` CL3, `docs/cleanup-functions.md` §1):** üretimde çağrılmayan, yalnız testlerin ve ölçüm
+  üretecinin kullandığı sürüm 1 görev işlevleri:
+    - `shared/task-model.mjs`: `todo.<öncelik>.<tarih>` etiketinin yazıcısı ve okuyucuları (`formatPisiTodoTag`, `parsePisiTodoIsoDate`,
+      `parsePisiTaskPriority`, `parsePisiTaskDueDateFromTag`, `getPisiTodoStatusOption`), sürüm 1 kayıt normalleştiricisi
+      `normalizePisiTaskRecord` ve onun yardımcıları (`normalizePisiTaskSource`, dört `normalizePisiFirstClass*`).
+    - `shared/task-views.mjs`: etiketten görünüm bilgisi ve tarih filtresi (`parsePisiTodoTagValue`, `matchesPisiTodoFilter`,
+      `getPisiTodoDateBucket`, `getPisiTodoFilterOption`).
+    - Zincirleme açığa çıkan `getPisiTodoPriorityOption`, `normalizePisiTodoTagValue` ve `normalizePisiTaskId` (`shared/ids.mjs`).
+- **Ölçüm üreteci:** `scripts/generate-project-fixture.mjs` her zaman sürüm 2 `tasks.json` ve günlük görev bölümleri yazar;
+  `taskModel` seçeneği kalktı. Senkron aktarım ölçümü gibi seçeneği vermeyen çağıranlar artık sürüm 2 görev alır.
+- **Davranış değişmez.** `.pisi/tasks.json` sürüm 1 dosyaları `readPisiTaskStore` ve `readPisiTask` ile okunmaya devam eder.
+- **Testler:** `tests/todo-tag.test.js` ve `tests/pisi-todo-blocks.test.mjs` kalktı; `shared-task-model`, `shared-task-views` ve
+  `shared-ids` testlerinin sürüm 1 bölümleri silindi; `project-fixture-generator` testi sürüm 2 kayıtları ve günlükleri sınar.
+
 ## 14-12-2026 — Temizlik CL2: üretimde çalışmayan kod silindi
 
 - **Silinen (`docs/cleanup-plan.md` CL2, `docs/cleanup-functions.md` §1):** üretimde hiçbir yerden çağrılmayan 59 bildirim

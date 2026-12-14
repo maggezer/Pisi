@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatPisiBlockId, formatPisiDocumentId, formatPisiTaskId, isPisiTaskId, normalizePisiId, normalizePisiTaskId } from '../shared/ids.mjs';
+import { formatPisiBlockId, formatPisiDocumentId, formatPisiTaskId, isPisiTaskId, normalizePisiId } from '../shared/ids.mjs';
 
 const UUID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
 
@@ -35,18 +35,13 @@ test('normalizePisiId tür önekini, uzunluğu ve karakter kümesini denetler', 
     assert.equal(normalizePisiId(`${longest}a`, '.node'), null);
 });
 
-test('görev kimliği: geçerli olan kırpılarak korunur, geçersiz olan reddedilir', () => {
-    assert.equal(normalizePisiTaskId('  task_abcd  '), 'task_abcd');
-    assert.equal(normalizePisiTaskId('task_source_640e449a1418dc29'), 'task_source_640e449a1418dc29');
-    assert.equal(normalizePisiTaskId('task_a.b:c-d'), 'task_a.b:c-d');
-    assert.equal(normalizePisiTaskId('task_abc'), null);
-    assert.equal(normalizePisiTaskId('node_abcd'), null);
-    assert.equal(normalizePisiTaskId('task_ab cd'), null);
-    assert.equal(normalizePisiTaskId(`task_${'a'.repeat(181)}`), null);
-    assert.equal(normalizePisiTaskId(''), null);
-    assert.equal(normalizePisiTaskId(undefined), null);
-
+test('görev kimliği: yalnız task_ ile başlayan, boşluksuz kimlik geçerlidir', () => {
     assert.equal(isPisiTaskId('task_abcd'), true);
     assert.equal(isPisiTaskId(' task_abcd'), false);
     assert.equal(isPisiTaskId(null), false);
+    assert.equal(isPisiTaskId('task_a.b:c-d'), true);
+    assert.equal(isPisiTaskId('task_abc'), false);
+    assert.equal(isPisiTaskId('node_abcd'), false);
+    assert.equal(isPisiTaskId('task_ab cd'), false);
+    assert.equal(isPisiTaskId(`task_${'a'.repeat(181)}`), false);
 });

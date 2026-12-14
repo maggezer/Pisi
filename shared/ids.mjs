@@ -26,12 +26,6 @@ function isPisiTaskId(value) {
     return PISI_TASK_ID.test(String(value || ''));
 }
 
-/** The trimmed id when it is a valid task id, otherwise null. */
-function normalizePisiTaskId(value) {
-    const raw = String(value || '').trim();
-    return PISI_TASK_ID.test(raw) ? raw : null;
-}
-
 function formatPisiTaskId(token) {
     return `task_${token}`;
 }
@@ -40,4 +34,4 @@ function formatPisiBlockId(token) {
     return `blk_${token}`;
 }
 
-export { formatPisiBlockId, formatPisiDocumentId, formatPisiTaskId, isPisiTaskId, normalizePisiId, normalizePisiTaskId };
+export { formatPisiBlockId, formatPisiDocumentId, formatPisiTaskId, isPisiTaskId, normalizePisiId };

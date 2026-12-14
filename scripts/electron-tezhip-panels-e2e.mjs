@@ -250,7 +250,7 @@ const check = (condition, message, detail) => {
 };
 
 try {
-    await generatePisiProjectFixture(projectPath, { notes: 6, perMap: 3, tasks: 6, taskModel: 2, relationships: false, today: getPisiTodayIsoDate() });
+    await generatePisiProjectFixture(projectPath, { notes: 6, perMap: 3, tasks: 6, relationships: false, today: getPisiTodayIsoDate() });
     const files = await fs.readdir(projectPath);
     const folder = files.find((name) => name.startsWith('nd_'));
     mapPath = path.join(

@@ -737,7 +737,7 @@ async function choose(id) {
 }
 
 try {
-    await generatePisiProjectFixture(projectPath, { notes: 4, perMap: 2, tasks: 2, taskModel: 2, relationships: true, today: getPisiTodayIsoDate() });
+    await generatePisiProjectFixture(projectPath, { notes: 4, perMap: 2, tasks: 2, relationships: true, today: getPisiTodayIsoDate() });
     const folder = (await fs.readdir(projectPath)).find((name) => name.startsWith('nd_'));
     notePath = path.join(
         projectPath,

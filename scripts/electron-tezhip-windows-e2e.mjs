@@ -125,7 +125,7 @@ async function choose(id) {
 }
 
 try {
-    await generatePisiProjectFixture(projectPath, { notes: 6, perMap: 3, tasks: 4, taskModel: 2, relationships: false, today: getPisiTodayIsoDate() });
+    await generatePisiProjectFixture(projectPath, { notes: 6, perMap: 3, tasks: 4, relationships: false, today: getPisiTodayIsoDate() });
     await generatePisiProjectFixture(mergeSource, { notes: 2, perMap: 2, relationships: false });
     process.env.PISI_TEST_MERGE_SOURCE_DIR = mergeSource;
     mapPath = path.join(

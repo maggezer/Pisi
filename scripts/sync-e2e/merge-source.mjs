@@ -35,7 +35,6 @@ export async function makeMergeSource(folder, { today, tomorrow }) {
         perMap: 4,
         relationships: true,
         tasks: 8,
-        taskModel: 2,
         diaryDays: 2,
         images: 2,
         imageBytes: 6 * 1024,
