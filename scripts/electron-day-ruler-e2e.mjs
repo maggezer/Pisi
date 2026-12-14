@@ -127,7 +127,8 @@ try {
     if (!day(await ruler(), yesterday)) {
         await click('#pisi-day-ruler [data-day-ruler-action="previous"]');
         state = await waitUntil('the previous week', () => ruler().then((value) => (day(value, yesterday) ? value : null)));
-        assert(state.todayHidden === false, '"Today" is offered once today is not shown', state);
+        // On a Monday the week before still holds today (the two weeks start on this week's Monday), so "Today" stays hidden then.
+        assert(state.todayHidden === Boolean(day(state, today)), '"Today" is offered exactly when today is not shown', state);
     }
     state = await waitUntil('the late mark', () => ruler().then((value) => (day(value, yesterday)?.classes.includes('is-late') ? value : null)));
     assert(day(state, yesterday).label.includes('Gecikmiş görev var'), "the late day's name says so", day(state, yesterday));
