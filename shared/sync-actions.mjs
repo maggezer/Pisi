@@ -11,7 +11,7 @@
 // merged result on disk then reads as a local change and is pushed with
 // baseSeq = the remote seq — in this turn, or in the next one if the push fails.
 //
-// Shared by the desktop (main/functions/sync-client-actions.js) and the phone
+// Run by shared/sync-engine.mjs on the desktop (main/functions/sync-client-engine.js) and the phone
 // (mobile/src/sync/). A phone does not hold every attachment (they are fetched
 // when opened, S6): a conflict copy's attachment it lacks is pushed with the
 // blob the server already has (`ctx.knownBlob(path)`), without the bytes.

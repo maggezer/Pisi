@@ -1,8 +1,7 @@
 // Pure string rules for note-to-note links: link markup, title identity, rename
 // and repair rewrites (used by the main process) and trigger detection, menu
-// items and the Markdown source form (used by the renderer). main/functions/
-// wiki-link-core.js and renderer/editor/pisi-wiki-link-core.mjs re-export this
-// file; the mobile app imports it directly.
+// items and the Markdown source form (used by the renderer). The main
+// process, the renderer and the mobile app import this file directly.
 //
 // Canonical link:  <a class="pisi-wiki-link" data-pisi-node-id="node_…"
 //                     data-pisi-node-title="Başlık" [data-pisi-link-block="blk_…"]

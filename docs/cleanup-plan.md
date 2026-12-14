@@ -25,7 +25,7 @@ Temiz çıkanlar (dokunulmayacak):
 
 Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 
-### CL1: Ölü dosyalar, varlıklar ve boş sarmalayıcılar (düşük risk)
+### CL1: Ölü dosyalar, varlıklar ve boş sarmalayıcılar (düşük risk) — yapıldı (14-12-2026)
 
 - `assets/editor-paint.svg`, `editor-table.svg`, `editor-text.svg`, `assets/todo/completed.svg`, `filter.svg`, `status-filter.svg`,
   `workspace.svg`, `assets/pisi-source.png` (yaklaşık 252 KB). Hiçbir kod, CSS, `icons.json` ya da build ayarı bunlara başvurmuyor.

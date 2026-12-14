@@ -364,9 +364,7 @@ try {
 for (const file of walk('renderer', '.mjs')) {
     const lines = read(file).split(/\r?\n/).length;
     const limit =
-        file.startsWith('renderer/tags/pisi-todo-third-') ||
-        file.startsWith('renderer/data/pisi-structured-view') ||
-        file.startsWith('renderer/calendar/pisi-calendar-')
+        file.startsWith('renderer/data/pisi-structured-view') || file.startsWith('renderer/calendar/pisi-calendar-')
             ? 650
             : file.startsWith('renderer/runtime')
               ? 300

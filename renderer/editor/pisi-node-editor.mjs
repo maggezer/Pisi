@@ -1,7 +1,7 @@
 import { safePisiPasteHref } from '../tags/pisi-paste-sanitize.mjs';
 import { isPisiImageBlockAttributeAllowed, isPisiImageElementAttributeAllowed } from './pisi-editor-image-policy.mjs';
 import { isPisiFileBlockAttributeAllowed } from './pisi-editor-file-policy.mjs';
-import { isPisiWikiLinkAttributeAllowed } from './pisi-wiki-link-core.mjs';
+import { isPisiWikiLinkAttributeAllowed } from '../../shared/wiki-link-core.mjs';
 import {
     getPisiNodeRecoveryWarning,
     applyPisiEditorRecoveryState,

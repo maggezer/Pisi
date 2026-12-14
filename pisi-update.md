@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL1: ölü dosyalar ve boş sarmalayıcılar silindi
+
+- **Silinen (`docs/cleanup-plan.md` CL1):** hiçbir yerden başvurulmayan 8 görsel (`assets/editor-paint.svg`, `editor-table.svg`,
+  `editor-text.svg`, `assets/todo/completed.svg`, `filter.svg`, `status-filter.svg`, `workspace.svg`, `assets/pisi-source.png`),
+  `pinegrow.json`, S5'ten beri import edilmeyen `main/functions/sync-client-actions.js` ve yalnız bir testin okuduğu
+  `renderer/productivity/pisi-date-parser.mjs`.
+- **Sarmalayıcılar:** `shared/`'dan aldığını aynen dışa veren `main/functions/wiki-link-core.js`,
+  `renderer/editor/pisi-wiki-link-core.mjs` ve `renderer/map/pisi-map-collapse-core.mjs` kalktı; kullanıcıları
+  `shared/wiki-link-core.mjs` ve `shared/map-view.mjs`'i doğrudan import eder. Hiçbiri global kayıt değildi; davranış değişmez.
+- **Kural:** `check:architecture`'daki var olmayan `renderer/tags/pisi-todo-third-*` dosyalarının satır sınırı kalktı.
+- **Testler:** `tests/shared-desktop-wrappers.test.mjs`'in yalnız sarmalayıcıları karşılaştıran testi ve `shared-map-view`'daki
+  sarmalayıcı karşılaştırması kalktı; `wiki-link-store` ve `pisi-map-collapse-core` testleri shared modülü doğrudan sınar.
+
 ## 14-12-2026 — Test: gün cetveli E2E'si Pazartesi günleri düşmüyor
 
 - **Düzeltme (yalnız test):** `scripts/electron-day-ruler-e2e.mjs` dünün görev işaretini görmek için önceki haftaya geçince "Bugün"ün hep

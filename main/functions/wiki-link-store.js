@@ -1,6 +1,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import { isPisiWikiNodeId, normalizePisiWikiTitle, repairPisiWikiLinks, rewritePisiWikiLinksForRename } from './wiki-link-core.js';
+import { isPisiWikiNodeId, normalizePisiWikiTitle, repairPisiWikiLinks, rewritePisiWikiLinksForRename } from '../../shared/wiki-link-core.mjs';
 
 // Project-wide link maintenance over live .node files. No Electron imports:
 // callers pass `writeDocument`, so the same code runs inside the domain

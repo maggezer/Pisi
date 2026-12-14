@@ -10,16 +10,11 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
-import * as sharedDateParser from '../shared/date-parser.mjs';
 import * as sharedDiaryRules from '../shared/diary-rules.mjs';
 import * as sharedDocumentModel from '../shared/document-model.mjs';
 import * as sharedDocumentNaming from '../shared/document-naming.mjs';
 import * as sharedIds from '../shared/ids.mjs';
 import * as sharedTaskModel from '../shared/task-model.mjs';
-import * as sharedWikiLinkCore from '../shared/wiki-link-core.mjs';
-import * as rendererDateParser from '../renderer/productivity/pisi-date-parser.mjs';
-import * as rendererWikiLinkCore from '../renderer/editor/pisi-wiki-link-core.mjs';
-import * as mainWikiLinkCore from '../main/functions/wiki-link-core.js';
 
 const require = createRequire(import.meta.url);
 const { loadPisiMainStores } = require('./main-store-harness.cjs');
@@ -44,25 +39,6 @@ function assertSameBindings(wrapper, shared, names, label) {
         assert.equal(wrapper[name], shared[name], `${label}: ${name} is not the shared implementation`);
     }
 }
-
-test('renderer ve main sarmalayıcıları shared fonksiyonlarının kendisini dışa aktarır', () => {
-    assertSameBindings(rendererDateParser, sharedDateParser, Object.keys(rendererDateParser), 'pisi-date-parser.mjs');
-    assert.deepEqual(Object.keys(rendererDateParser).sort(), Object.keys(sharedDateParser).sort());
-
-    assertSameBindings(rendererWikiLinkCore, sharedWikiLinkCore, Object.keys(rendererWikiLinkCore), 'pisi-wiki-link-core.mjs');
-    assertSameBindings(mainWikiLinkCore, sharedWikiLinkCore, Object.keys(mainWikiLinkCore), 'wiki-link-core.js');
-    // Main and renderer used to keep two copies of these; now there is one.
-    for (const name of [
-        'isPisiWikiNodeId',
-        'isPisiWikiBlockId',
-        'escapePisiWikiHtml',
-        'normalizePisiWikiTitle',
-        'parsePisiWikiTarget',
-        'makePisiWikiLinkHtml'
-    ]) {
-        assert.equal(mainWikiLinkCore[name], rendererWikiLinkCore[name], name);
-    }
-});
 
 test('main registry adlandırma ve kimlik kurallarını shared üzerinden sunar', () => {
     const naming = [

@@ -60,7 +60,6 @@ renderer/search/pisi-search-core.mjs  Arama puanlama ve ilişki modeli
 renderer/search/pisi-search-index.mjs Yerel proje arama indeksi
 renderer/search/pisi-global-search.mjs Hızlı geçiş penceresi ve map odağı
 renderer/search/pisi-links-panel.mjs  Backlink/ilişki sağ paneli
-renderer/productivity/                Quick Add ve Türkçe tarih ayrıştırma
 renderer/data/                        Node özellikleri, Bases ve rollup arayüzleri
 renderer/portability/                 Geçmiş, içe/dışa aktarma ve kurtarma arayüzü
 style.css                             Uygulama stilleri

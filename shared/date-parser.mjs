@@ -1,5 +1,4 @@
-// Turkish natural-date parsing for Quick Add. Shared by the desktop renderer
-// (renderer/productivity/pisi-date-parser.mjs re-exports it) and the mobile app.
+// Turkish natural-date parsing for Quick Add. Used by the mobile app.
 // shared/ modules use only the language built-ins: see scripts/shared-purity.js.
 
 const PISI_TURKISH_MONTHS = Object.freeze({

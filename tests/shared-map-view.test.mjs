@@ -5,7 +5,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import * as sharedMapView from '../shared/map-view.mjs';
-import * as rendererCollapseCore from '../renderer/map/pisi-map-collapse-core.mjs';
 import * as rendererInteractionHelpers from '../renderer/map/pisi-map-interaction-helpers.mjs';
 import { getPortPoint, makeConnectionPathFromBoxes } from '../renderer/map/pisi-map-connection-interactions.mjs';
 import { PISI_MAP_CONNECTION_BASE_METRICS } from '../renderer/map/pisi-map-zoom-core.mjs';
@@ -40,7 +39,6 @@ const stream = (sourceId, targetId) => ({
 });
 
 test('masaüstü harita dosyaları shared kurallarının kendisini dışa aktarır', () => {
-    for (const name of Object.keys(rendererCollapseCore)) assert.equal(rendererCollapseCore[name], sharedMapView[name], name);
     for (const name of ['getPortDirection', 'offsetPoint', 'getDistance']) assert.equal(rendererInteractionHelpers[name], sharedMapView[name], name);
     // The zoom-1 metrics of the desktop are the shared geometry.
     for (const [name, value] of Object.entries(PISI_MAP_CONNECTION_GEOMETRY)) assert.equal(PISI_MAP_CONNECTION_BASE_METRICS[name], value, name);
