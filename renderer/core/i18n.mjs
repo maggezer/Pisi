@@ -165,4 +165,4 @@ await initializePisiSupplementalTranslations().catch((error) => {
     console.error('[Pisi] Renderer supplemental localization could not initialize:', error);
 });
 
-export { applyPisiSupplementalRoot, translatePisiSupplementalText, translatePisiUiText };
+export { applyPisiSupplementalRoot, translatePisiUiText };

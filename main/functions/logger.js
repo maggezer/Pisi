@@ -115,9 +115,7 @@ function installPisiLogger() {
 const moduleApi = {
     logPisiEvent,
     getPisiLogDirectory,
-    handlePisiRendererReport,
-    installPisiProcessHandlers,
-    installPisiLogger
+    installPisiProcessHandlers
 };
 
 registerMainModule('main.logger', moduleApi);

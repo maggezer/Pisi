@@ -376,12 +376,9 @@ function initializePisiNodePropertiesUi() {
 }
 
 const moduleApi = {
-    pisiNodePropertiesUiState,
-    installPisiNodePropertyDrawers,
     togglePisiNodePropertiesDrawer,
     renderPisiNodePropertiesInfo,
-    syncPisiNodePropertiesTab,
-    initializePisiNodePropertiesUi
+    syncPisiNodePropertiesTab
 };
 
 registerModule('data.nodePropertiesUi', moduleApi);
@@ -394,11 +391,4 @@ if (document.readyState === 'loading') {
     initializePisiNodePropertiesUi();
 }
 
-export {
-    initializePisiNodePropertiesUi,
-    installPisiNodePropertyDrawers,
-    pisiNodePropertiesUiState,
-    renderPisiNodePropertiesInfo,
-    syncPisiNodePropertiesTab,
-    togglePisiNodePropertiesDrawer
-};
+export { renderPisiNodePropertiesInfo, syncPisiNodePropertiesTab, togglePisiNodePropertiesDrawer };

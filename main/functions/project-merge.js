@@ -25,7 +25,7 @@ import { isPisiMergeSkippedPath, PISI_MERGE_STORE_PATHS, planPisiProjectMerge } 
 import * as storageLayer from './storage.js';
 import { snapshotPisiNodeVersionBounded } from './version-history-core.js';
 
-export const PISI_MERGE_MAX_ENTRIES = 200000;
+const PISI_MERGE_MAX_ENTRIES = 200000;
 // Room kept free on the disk besides what the merge adds (the journal and the stores' backups).
 const PISI_MERGE_SPACE_MARGIN_BYTES = 64 * 1024 * 1024;
 const READ_BATCH = 32;
@@ -102,7 +102,7 @@ async function hasPendingMutations(root) {
  * lock state. `role` 'source' also lists symbolic links; for the open project
  * ('target') a link only takes its name, and the history is listed one level deep.
  */
-export async function readPisiProjectMergeSnapshot(folder, { role = 'source' } = {}) {
+async function readPisiProjectMergeSnapshot(folder, { role = 'source' } = {}) {
     const root = await fsPromises.realpath(path.resolve(String(folder || '')));
     if (!(await fsPromises.stat(root)).isDirectory()) throw mergeError('NOT_A_DIRECTORY', 'Seçilen yol bir klasör değil.');
     const entries = [];

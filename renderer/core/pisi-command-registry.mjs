@@ -443,39 +443,24 @@ function initializePisiCommandRegistry() {
 }
 
 const moduleApi = {
-    PISI_SHORTCUT_STORAGE_KEY,
-    normalizePisiShortcut,
-    getPisiEventShortcut,
     registerPisiCommand,
-    listPisiCommands,
     runPisiCommand,
     getPisiCommandShortcut,
     formatPisiShortcutForDisplay,
     findPisiShortcutConflict,
-    setPisiCommandShortcut,
-    resetPisiCommandShortcut,
     openPisiCommandPalette,
-    closePisiCommandPalette,
-    renderPisiShortcutSettings,
-    initializePisiCommandRegistry
+    closePisiCommandPalette
 };
 
 registerModule('core.commands', moduleApi);
 initializePisiCommandRegistry();
 
 export {
-    PISI_SHORTCUT_STORAGE_KEY,
     closePisiCommandPalette,
     findPisiShortcutConflict,
     formatPisiShortcutForDisplay,
     getPisiCommandShortcut,
-    getPisiEventShortcut,
-    listPisiCommands,
-    normalizePisiShortcut,
     openPisiCommandPalette,
     registerPisiCommand,
-    renderPisiShortcutSettings,
-    resetPisiCommandShortcut,
-    runPisiCommand,
-    setPisiCommandShortcut
+    runPisiCommand
 };

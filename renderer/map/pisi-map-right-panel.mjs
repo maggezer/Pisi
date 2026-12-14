@@ -381,4 +381,4 @@ registerModule('map.rightPanel', {
     setMindMapFilterMenuOpen
 });
 
-export { enhanceMindMapToolbar, installMindMapRightPanel, moveMindMapToolbarToRightPanel, refreshMindMapRightPanel, setMindMapFilterMenuOpen };
+export { enhanceMindMapToolbar };

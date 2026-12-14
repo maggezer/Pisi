@@ -432,14 +432,7 @@ function initializePisiSyncPanel() {
 }
 
 const moduleApi = {
-    pisiSyncPanelState,
-    describePisiSyncCode,
-    formatPisiSyncProgress,
-    refreshPisiSyncPanel,
-    rejoinPisiSyncFromPanel,
-    disconnectPisiSyncFromPanel,
-    renderPisiSyncPanel,
-    initializePisiSyncPanel
+    describePisiSyncCode
 };
 
 registerModule('sync.panel', moduleApi);

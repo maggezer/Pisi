@@ -497,11 +497,9 @@ function initializePisiRollupBlocks() {
 
 const moduleApi = {
     pisiRollupBlockState,
-    hydratePisiRollupBlocks,
     insertPisiRollupBlock,
     openPisiRollupDialog,
-    renderPisiRollupBlock,
-    initializePisiRollupBlocks
+    renderPisiRollupBlock
 };
 
 registerModule('data.rollupBlocks', moduleApi);
@@ -512,4 +510,4 @@ if (document.readyState === 'loading') {
     initializePisiRollupBlocks();
 }
 
-export { hydratePisiRollupBlocks, initializePisiRollupBlocks, insertPisiRollupBlock, openPisiRollupDialog, pisiRollupBlockState, renderPisiRollupBlock };
+export { insertPisiRollupBlock, openPisiRollupDialog, pisiRollupBlockState, renderPisiRollupBlock };

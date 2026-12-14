@@ -378,12 +378,6 @@ function findExistingSidecarById(dir, ext, id) {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    normalizePisiCustomizationColor: {
-        enumerable: true,
-        get() {
-            return normalizePisiCustomizationColor;
-        }
-    },
     normalizePisiMapNodeCustomization: {
         enumerable: true,
         get() {

@@ -3,7 +3,7 @@
 import { PISI_DIARY_TASKS_BLOCK_TYPE, findPisiElements, listPisiTaskBlocks, makePisiTaskBlockHtml } from '../../shared/task-blocks.mjs';
 import { makePisiTaskCopyFields } from '../../shared/task-model.mjs';
 
-export const PISI_MAP_COPY_SUFFIX = ' (kopya)';
+const PISI_MAP_COPY_SUFFIX = ' (kopya)';
 
 /**
  * The content of a note's copy and the tasks it needs (docs/task-plan.md §3.3,

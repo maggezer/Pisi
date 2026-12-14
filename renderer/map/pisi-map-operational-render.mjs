@@ -296,12 +296,4 @@ registerModule('map.operationalRender', {
     syncPisiOperationalTaskDependencies
 });
 
-export {
-    clearPisiOperationalMapRender,
-    getPisiOperationalTasks,
-    getPisiRelationshipLabelsPreference,
-    renderPisiOperationalMap,
-    setPisiRelationshipLabelsPreference,
-    syncPisiOperationalRelationshipLabels,
-    syncPisiOperationalTaskDependencies
-};
+export { clearPisiOperationalMapRender, getPisiRelationshipLabelsPreference, renderPisiOperationalMap, setPisiRelationshipLabelsPreference };

@@ -458,13 +458,4 @@ const moduleApi = {
 registerModule('editor.commandRouting', moduleApi);
 initializePisiEditorTokenRouting();
 
-export {
-    buildPisiFinalCommandItems,
-    buildPisiHashTagItems,
-    getPisiTokenAtCaret,
-    initializePisiEditorTokenRouting,
-    openPisiHashTagMenu,
-    refreshPisiEditorTokenRouting,
-    renderPisiRoutedUnifiedMenu,
-    routePisiEditorToken
-};
+export { buildPisiFinalCommandItems, buildPisiHashTagItems, getPisiTokenAtCaret, renderPisiRoutedUnifiedMenu, routePisiEditorToken };

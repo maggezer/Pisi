@@ -41,7 +41,7 @@ export const PISI_STORE_HISTORY_FILES = Object.freeze({
 
 const PISI_MAP_ID = /^map_[A-Za-z0-9_-]{1,80}$/;
 
-export function getPisiStoreHistoryDirectory(projectFolder, key) {
+function getPisiStoreHistoryDirectory(projectFolder, key) {
     return path.join(path.resolve(projectFolder), '.pisi-history', 'stores', key);
 }
 
@@ -95,7 +95,7 @@ export function summarizePisiStoreContent(kind, data) {
     return '';
 }
 
-export function getPisiStoreHistoryBudget(kind) {
+function getPisiStoreHistoryBudget(kind) {
     return PISI_STORE_HISTORY_BUDGETS[kind] || PISI_STORE_HISTORY_BUDGETS.map;
 }
 

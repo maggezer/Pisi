@@ -359,13 +359,4 @@ function searchPisiAdvancedIndex(index, query = '', options = {}) {
         }));
 }
 
-export {
-    PISI_SEARCH_QUERY_FIELD_WEIGHTS,
-    boundedPisiEditDistance,
-    normalizePisiSearchKind,
-    parsePisiSearchQuery,
-    recordPassesPisiSearchFilters,
-    scorePisiAdvancedSearchRecord,
-    searchPisiAdvancedIndex,
-    tokenizeQuotedPisiSearchQuery
-};
+export { boundedPisiEditDistance, parsePisiSearchQuery, searchPisiAdvancedIndex };

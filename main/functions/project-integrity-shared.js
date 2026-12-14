@@ -115,8 +115,6 @@ export {
     absolutePath,
     readJson,
     walkProjectDocuments,
-    pushIssue,
-    setRepair,
     issue,
     extractLocalAttachmentCandidates,
     makeRepairPlan

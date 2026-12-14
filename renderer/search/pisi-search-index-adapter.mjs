@@ -64,10 +64,4 @@ function buildPisiDisposableSearchSnapshot(records = [], options = {}) {
     });
 }
 
-export {
-    PISI_SEARCH_INDEX_SCHEMA_VERSION,
-    PISI_SEARCH_MEMORY_DRIVER_ID,
-    createPisiSearchMemoryIndexDriver,
-    createPisiRebuildableSearchIndex,
-    buildPisiDisposableSearchSnapshot
-};
+export { PISI_SEARCH_MEMORY_DRIVER_ID, createPisiSearchMemoryIndexDriver, createPisiRebuildableSearchIndex, buildPisiDisposableSearchSnapshot };

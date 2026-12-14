@@ -244,12 +244,4 @@ const moduleApi = {
 
 registerModule('editor.unifiedCommandFormatting', moduleApi);
 
-export {
-    PISI_WRITING_COMMANDS,
-    PISI_WRITING_CATEGORY_ORDER,
-    applyPisiNativeWritingCommand,
-    applyPisiWritingCommand,
-    buildPisiWritingCommandItems,
-    comparePisiExtendedUnifiedItems,
-    runPisiExtendedUnifiedCommandItem
-};
+export { buildPisiWritingCommandItems, comparePisiExtendedUnifiedItems, runPisiExtendedUnifiedCommandItem };

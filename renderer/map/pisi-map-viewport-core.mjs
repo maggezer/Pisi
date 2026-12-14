@@ -2,8 +2,8 @@
 // rectangles, the world rectangle the camera shows (plus a margin), which
 // connections can be visible, and the zoom tier. No DOM; unit-tested directly.
 
-export const PISI_MAP_INDEX_CELL = 512;
-export const PISI_MAP_VIEWPORT_MARGIN = 0.25;
+const PISI_MAP_INDEX_CELL = 512;
+const PISI_MAP_VIEWPORT_MARGIN = 0.25;
 export const PISI_MAP_TIER_TITLE = 0.6;
 export const PISI_MAP_TIER_FAR = 0.3;
 

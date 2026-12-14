@@ -8,16 +8,16 @@ import { getPisiSyncPathKey } from './sync-paths.mjs';
 
 export const PISI_SYNC_PROTOCOL_VERSION = 1;
 export const PISI_SYNC_KEY_EPOCH = 1;
-export const PISI_SYNC_ENVELOPE_VERSION = 1;
-export const PISI_SYNC_ENVELOPE_HEADER_BYTES = 22;
-export const PISI_SYNC_TAG_BYTES = 16;
-export const PISI_SYNC_NONCE_BYTES = 12;
-export const PISI_SYNC_MIN_PADDED_BYTES = 256;
+const PISI_SYNC_ENVELOPE_VERSION = 1;
+const PISI_SYNC_ENVELOPE_HEADER_BYTES = 22;
+const PISI_SYNC_TAG_BYTES = 16;
+const PISI_SYNC_NONCE_BYTES = 12;
+const PISI_SYNC_MIN_PADDED_BYTES = 256;
 const ENVELOPE_MAGIC = Object.freeze([0x50, 0x49, 0x53, 0x45]); // "PISE"
 const FLAG_GZIP = 1;
 const FLAG_PADDED = 2;
 // Which subkey seals each purpose (§4.2). Pairing purposes are sealed with the KEK.
-export const PISI_SYNC_ENVELOPE_PURPOSES = Object.freeze({
+const PISI_SYNC_ENVELOPE_PURPOSES = Object.freeze({
     blob: 'content',
     meta: 'meta',
     'space-name': 'label',
@@ -25,7 +25,7 @@ export const PISI_SYNC_ENVELOPE_PURPOSES = Object.freeze({
     'pair-label': 'kek',
     'pair-key': 'kek'
 });
-export const PISI_SYNC_SUBKEYS = Object.freeze(['content', 'meta', 'label', 'fid', 'blob']);
+const PISI_SYNC_SUBKEYS = Object.freeze(['content', 'meta', 'label', 'fid', 'blob']);
 const BASE64URL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
 
 /** A sync failure with one of the client codes of docs/sync-protocol.md §9.3. */
@@ -101,7 +101,7 @@ export function toBytes(value) {
     throw new TypeError('Bayt dizisi bekleniyordu.');
 }
 
-export function concatBytes(...parts) {
+function concatBytes(...parts) {
     const arrays = parts.map(toBytes);
     const out = new Uint8Array(arrays.reduce((sum, part) => sum + part.length, 0));
     let offset = 0;
@@ -113,7 +113,7 @@ export function concatBytes(...parts) {
 }
 
 /** Comparison whose time does not depend on where the inputs differ. */
-export function bytesEqual(left, right) {
+function bytesEqual(left, right) {
     const a = toBytes(left);
     const b = toBytes(right);
     let difference = a.length ^ b.length;
@@ -122,7 +122,7 @@ export function bytesEqual(left, right) {
 }
 
 /** Constant-time comparison of two strings (tokens, proofs). */
-export function stringsEqual(left, right) {
+function stringsEqual(left, right) {
     return bytesEqual(utf8Encode(left), utf8Encode(right));
 }
 
@@ -184,7 +184,7 @@ export async function sha256Hex(subtle, bytes) {
 }
 
 /** HKDF-SHA256: `length` bytes from `ikm`, `salt` and `info` (strings are UTF-8). */
-export async function hkdfSha256(subtle, ikm, salt, info, length) {
+async function hkdfSha256(subtle, ikm, salt, info, length) {
     const key = await subtle.importKey('raw', toBytes(ikm), 'HKDF', false, ['deriveBits']);
     const asBytes = (value) => (typeof value === 'string' ? utf8Encode(value) : toBytes(value));
     const bits = await subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt: asBytes(salt), info: asBytes(info) }, key, length * 8);
@@ -192,7 +192,7 @@ export async function hkdfSha256(subtle, ikm, salt, info, length) {
 }
 
 /** HMAC-SHA256 with a raw key (bytes) or an imported HMAC CryptoKey. */
-export async function hmacSha256(subtle, key, data) {
+async function hmacSha256(subtle, key, data) {
     const cryptoKey = key instanceof Uint8Array ? await importHmacKey(subtle, key) : key;
     return new Uint8Array(await subtle.sign('HMAC', cryptoKey, typeof data === 'string' ? utf8Encode(data) : toBytes(data)));
 }
@@ -274,7 +274,7 @@ export function getPisiSyncPaddedLength(length) {
 }
 
 /** ISO/IEC 7816-4 padding: data ‖ 0x80 ‖ 0x00… to getPisiSyncPaddedLength. */
-export function padPisiSyncPayload(input) {
+function padPisiSyncPayload(input) {
     const bytes = toBytes(input);
     const out = new Uint8Array(getPisiSyncPaddedLength(bytes.length));
     out.set(bytes);
@@ -282,7 +282,7 @@ export function padPisiSyncPayload(input) {
     return out;
 }
 
-export function unpadPisiSyncPayload(input) {
+function unpadPisiSyncPayload(input) {
     const bytes = toBytes(input);
     let index = bytes.length - 1;
     while (index >= 0 && bytes[index] === 0) index -= 1;
@@ -308,7 +308,7 @@ function makeHeader(flags, keyEpoch, nonce) {
 }
 
 /** AAD = header ‖ UTF8("pisi-sync/1|" + spaceId + "|" + purpose + "|" + binding). */
-export function getPisiSyncEnvelopeAad(header, spaceId, purpose, binding) {
+function getPisiSyncEnvelopeAad(header, spaceId, purpose, binding) {
     return concatBytes(header, utf8Encode(`pisi-sync/1|${spaceId}|${purpose}|${binding}`));
 }
 
@@ -318,7 +318,7 @@ export function getPisiSyncMetaBinding(fid, op, blob) {
 }
 
 /** Reads the 22-byte header. Unknown magic, version or flag bits throw DECRYPT_FAILED. */
-export function parsePisiSyncEnvelopeHeader(envelope) {
+function parsePisiSyncEnvelopeHeader(envelope) {
     const bytes = toBytes(envelope);
     if (bytes.length < PISI_SYNC_ENVELOPE_HEADER_BYTES + PISI_SYNC_TAG_BYTES) throw new PisiSyncError('DECRYPT_FAILED', 'Zarf çok kısa.');
     if (ENVELOPE_MAGIC.some((byte, index) => bytes[index] !== byte)) throw new PisiSyncError('DECRYPT_FAILED', 'Zarf sihirli değeri bilinmiyor.');

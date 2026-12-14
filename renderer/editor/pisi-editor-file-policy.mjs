@@ -6,7 +6,7 @@
 
 import { isPisiImageFileTypeAccepted } from './pisi-editor-image-policy.mjs';
 
-export const PISI_FILE_REFERENCE_PATTERN = /^file\/[a-f0-9]{64}\.[a-z0-9]{1,16}$/;
+const PISI_FILE_REFERENCE_PATTERN = /^file\/[a-f0-9]{64}\.[a-z0-9]{1,16}$/;
 export const PISI_FILE_MAX_BYTES = 20 * 1024 * 1024;
 const PISI_FILE_NAME_MAX = 255;
 
@@ -20,7 +20,7 @@ const PISI_FILE_KIND_EXTENSIONS = Object.freeze({
     video: ['mp4', 'mov', 'mkv', 'avi', 'webm', 'm4v'],
     image: ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'tif', 'tiff', 'heic', 'ico']
 });
-export const PISI_FILE_KINDS = Object.freeze([...Object.keys(PISI_FILE_KIND_EXTENSIONS), 'executable', 'file']);
+const PISI_FILE_KINDS = Object.freeze([...Object.keys(PISI_FILE_KIND_EXTENSIONS), 'executable', 'file']);
 
 // Mirrors PISI_EXECUTABLE_FILE_EXTENSIONS in main/functions/editor-file-asset-store.js.
 const PISI_EXECUTABLE_EXTENSIONS = new Set(
@@ -64,7 +64,7 @@ export function normalizePisiFileName(value) {
     return name || 'dosya';
 }
 
-export function normalizePisiFileSize(value) {
+function normalizePisiFileSize(value) {
     const size = Number(value);
     return Number.isSafeInteger(size) && size >= 0 && size <= PISI_FILE_MAX_BYTES ? size : 0;
 }

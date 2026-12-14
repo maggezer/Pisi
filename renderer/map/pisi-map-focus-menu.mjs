@@ -299,4 +299,4 @@ registerModule('map.focusMenu', {
 
 initializeFocusDegreeMenu();
 
-export { applyFocusDegree, closeFocusMenu, collectConnectedNodeIds, initializeFocusDegreeMenu, installFocusDegreeMenu };
+export { collectConnectedNodeIds };

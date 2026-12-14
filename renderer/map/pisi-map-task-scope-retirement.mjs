@@ -112,5 +112,3 @@ registerModule('map.taskScopeRetirement', {
 });
 
 installTaskScopeRetirement();
-
-export { installTaskScopeRetirement, removeTaskScopeControl, retireTaskStatusScope };

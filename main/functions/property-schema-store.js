@@ -322,7 +322,6 @@ const moduleApi = {
     collectPisiPropertyCarriers,
     savePisiDatabaseTemplateStable,
     applyPisiDatabaseTemplateStable,
-    stabilizeTemplateProperties,
     propertySchemaContract: contract
 };
 
@@ -336,7 +335,6 @@ export {
     collectPisiPropertyCarriers,
     savePisiDatabaseTemplateStable,
     applyPisiDatabaseTemplateStable,
-    stabilizeTemplateProperties,
     contract as propertySchemaContract
 };
 export const PISI_PROPERTY_SCHEMA_VERSION = contract.PISI_PROPERTY_SCHEMA_VERSION;

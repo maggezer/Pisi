@@ -243,11 +243,7 @@ function installPisiStoreHistory() {
 }
 
 const moduleApi = {
-    handlePisiStoreHistoryWrite,
-    flushPisiStoreHistory,
-    restorePisiStoreHistoryForPayload,
-    restorePisiTaskDiarySections,
-    installPisiStoreHistory
+    flushPisiStoreHistory
 };
 
 registerMainModule('main.storeHistory', moduleApi);

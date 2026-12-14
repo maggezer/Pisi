@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL7 (kalan): global kayıtlar ve kullanılmayan export'lar
+
+- **Global kayıtlar:** `renderer/` altındaki kalan klasörlerde (tags, portability, sync, data, core, search, tasks, navigation,
+  calendar) 87 ve `main/functions` altında 74 kayıt globalden çıktı. Bu adları başka hiçbir üretim dosyası, test, betik ya da E2E
+  kullanmıyordu. Fonksiyonlar modül içinde kaldı; kayıt nesnesinden ve manifestten çıktılar. CL7'nin global kayıt bölümü böylece
+  bitti: 1.149 kaydın 361'i.
+- **Export'lar:** `main/`, `renderer/` ve `shared/` içinde başka hiçbir dosyanın (test ve mobil dahil) adını anmadığı 292 `export`'ta
+  yalnız `export` sözcüğü kalktı. Tanımların hepsi kendi dosyasında kullanılmaya devam ediyor.
+- Davranış değişmez.
+
 ## 14-12-2026 — Temizlik CL7 (shell ve Gezgin): yalnız kendi dosyasında kullanılan global kayıtlar
 
 - **Değişen:** `renderer/shell` (9 modül, 38 kayıt) ve `renderer/tree` (3 modül, 19 kayıt) altındaki kayıtlar globalden çıktı. Bu

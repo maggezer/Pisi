@@ -538,8 +538,7 @@ const moduleApi = {
     renderPisiTaskPanel,
     mountPisiTaskPanel,
     renderPisiTaskSurface,
-    getPisiTaskPanelSurface,
-    dropPisiTaskCard
+    getPisiTaskPanelSurface
 };
 
 registerModule('tasks.panel', moduleApi);

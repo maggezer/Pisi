@@ -191,11 +191,4 @@ registerModule('editor.commandPreferences', {
     setPisiLatexCommandsPreference
 });
 
-export {
-    bindPisiEditorCommandPreferences,
-    getPisiDoubleDotCommandsPreference,
-    getPisiLatexCommandsPreference,
-    installPisiEditorCommandPreferenceRows,
-    setPisiDoubleDotCommandsPreference,
-    setPisiLatexCommandsPreference
-};
+export { getPisiDoubleDotCommandsPreference, getPisiLatexCommandsPreference, setPisiDoubleDotCommandsPreference, setPisiLatexCommandsPreference };

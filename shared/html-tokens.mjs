@@ -7,7 +7,7 @@ import { getPisiHtmlNamedEntity } from './html-entities.mjs';
 const TAG_NAME = /^<\/?([A-Za-z][A-Za-z0-9-]*)/;
 
 /** End index (exclusive) of the tag that starts at `start`, honouring quoted attribute values; -1 when unterminated. */
-export function findTagEnd(html, start) {
+function findTagEnd(html, start) {
     let quote = '';
     for (let index = start + 1; index < html.length; index += 1) {
         const char = html[index];

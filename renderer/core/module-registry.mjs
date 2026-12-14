@@ -115,7 +115,7 @@ export function registerModule(moduleName, api) {
     return api;
 }
 
-export function getRendererOwnershipSnapshot() {
+function getRendererOwnershipSnapshot() {
     return Object.freeze({
         sealed: registrySealed,
         modules: Object.freeze([...moduleNames].sort()),

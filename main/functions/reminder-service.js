@@ -182,13 +182,9 @@ function startPisiReminderService() {
 }
 
 const moduleApi = {
-    getPisiReminderSettings,
-    updatePisiReminderSettings,
     handlePisiReminderTasksChanged,
     handlePisiReminderProjectChanged,
-    shouldPisiHideWindowOnClose,
-    startPisiReminderService,
-    installPisiReminderDomainContracts
+    shouldPisiHideWindowOnClose
 };
 
 registerMainModule('main.reminderService', moduleApi);

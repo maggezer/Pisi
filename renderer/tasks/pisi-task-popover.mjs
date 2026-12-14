@@ -202,8 +202,6 @@ export function openPisiTaskPopover(anchor, { kind, task = null, items = [], onP
     return element;
 }
 
-export { closePisiTaskPopover };
-
 document.addEventListener(
     'mousedown',
     (event) => {

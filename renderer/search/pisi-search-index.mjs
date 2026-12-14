@@ -801,12 +801,6 @@ Object.defineProperties(moduleApi, {
             return invalidatePisiSearchIndex;
         }
     },
-    createPisiSearchDocumentRecord: {
-        enumerable: true,
-        get() {
-            return createPisiSearchDocumentRecord;
-        }
-    },
     getPisiSearchCurrentNodePath: {
         enumerable: true,
         get() {
@@ -824,29 +818,8 @@ Object.defineProperties(moduleApi, {
         get() {
             return getPisiSearchCacheStats;
         }
-    },
-    getPisiSearchMetadataSignature: {
-        enumerable: true,
-        get() {
-            return getPisiSearchMetadataSignature;
-        }
-    },
-    getPisiSearchDocumentSignature: {
-        enumerable: true,
-        get() {
-            return getPisiSearchDocumentSignature;
-        }
     }
 });
 registerModule('search.index', moduleApi);
 
-export {
-    ensurePisiSearchIndex,
-    invalidatePisiSearchIndex,
-    createPisiSearchDocumentRecord,
-    getPisiSearchCurrentNodePath,
-    getPisiSearchLiveIndex,
-    getPisiSearchCacheStats,
-    getPisiSearchMetadataSignature,
-    getPisiSearchDocumentSignature
-};
+export { ensurePisiSearchIndex, invalidatePisiSearchIndex, getPisiSearchCurrentNodePath, getPisiSearchLiveIndex, getPisiSearchCacheStats };

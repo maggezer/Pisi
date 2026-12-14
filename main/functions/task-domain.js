@@ -148,10 +148,4 @@ function bindPisiTaskIpc() {
 installPisiTaskDomainContracts();
 bindPisiTaskIpc();
 
-const moduleApi = {
-    PISI_TASK_COMMANDS,
-    installPisiTaskDomainContracts,
-    bindPisiTaskIpc
-};
-
-registerMainModule('main.taskDomain', moduleApi);
+registerMainModule('main.taskDomain', {});

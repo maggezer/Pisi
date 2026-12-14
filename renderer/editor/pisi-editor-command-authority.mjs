@@ -603,11 +603,8 @@ registerModule('editor.commandAuthority', {
 });
 
 export {
-    applyPisiAuthoritativeInlineCommand,
     clearPisiAuthorityTypingStyles,
     getPisiAuthorityCommandActive,
-    getPisiAuthorityTypingStyle,
-    initializePisiEditorCommandAuthority,
     isPisiInlineTextCommand,
     runPisiAuthoritativeMenuInlineCommand,
     syncPisiAuthorityToolbarState,

@@ -147,8 +147,8 @@ async function openPisiTagBlockResult(input = {}) {
     });
 }
 
-const moduleApi = { openPisiTagBlockResult, highlightPisiEditorBlock, findPisiEditorBlockById };
+const moduleApi = { openPisiTagBlockResult, highlightPisiEditorBlock };
 
 registerModule('navigation.block', moduleApi);
 
-export { openPisiTagBlockResult, highlightPisiEditorBlock, findPisiEditorBlockById };
+export { openPisiTagBlockResult, highlightPisiEditorBlock };

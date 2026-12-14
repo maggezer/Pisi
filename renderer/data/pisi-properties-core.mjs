@@ -266,12 +266,9 @@ export {
     collectPisiPropertyColumns,
     computePisiRollupValue,
     filterPisiPropertyDocuments,
-    getPisiDocumentPropertyValue,
-    matchesPisiPropertyClause,
     matchesPisiPropertyQuery,
     materializePisiDatabaseDocuments,
     normalizePisiPropertyCollection,
-    normalizePisiPropertySearch,
     parsePisiPropertyQuery,
     resolvePisiRelationDocuments
 };

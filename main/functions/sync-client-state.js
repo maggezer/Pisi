@@ -13,8 +13,8 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 
-export const PISI_SYNC_STATE_VERSION = 1;
-export const PISI_SYNC_CONFLICT_LOG_LIMIT = 200;
+const PISI_SYNC_STATE_VERSION = 1;
+const PISI_SYNC_CONFLICT_LOG_LIMIT = 200;
 
 export class PisiSyncStateError extends Error {
     constructor(code, message) {

@@ -164,12 +164,4 @@ function installPisiProjectMergeContracts() {
 
 installPisiProjectMergeContracts();
 
-const moduleApi = {
-    PISI_PROJECT_MERGE_FIELDS,
-    choosePisiProjectMergeSource,
-    inspectPisiProjectMergeContract,
-    applyPisiProjectMergeContract,
-    listPisiMergeSourceFindings
-};
-
-registerMainModule('main.projectMergeDomain', moduleApi);
+registerMainModule('main.projectMergeDomain', {});

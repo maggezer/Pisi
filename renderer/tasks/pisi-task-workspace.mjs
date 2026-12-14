@@ -76,7 +76,6 @@ function renderPisiTaskWorkspaceTab(tabsElement) {
 document.addEventListener('pisi:workspace-navigation', () => closePisiTaskWorkspace());
 
 const moduleApi = {
-    pisiTaskWorkspaceState,
     openPisiTaskWorkspace,
     closePisiTaskWorkspace,
     renderPisiTaskWorkspaceTab

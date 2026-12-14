@@ -21,7 +21,7 @@ export const PISI_DIARY_TASKS_CLASS = 'pisi-diary-tasks';
 const BLOCK_ID = /^blk_[A-Za-z0-9_-]{1,160}$/;
 const VOID_TAGS = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
 
-export const isPisiBlockId = (value) => BLOCK_ID.test(String(value ?? ''));
+const isPisiBlockId = (value) => BLOCK_ID.test(String(value ?? ''));
 
 const hasClass = (attributes, name) =>
     String(attributes.class || '')

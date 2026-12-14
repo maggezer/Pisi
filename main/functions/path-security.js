@@ -431,18 +431,6 @@ function normalizeConnectionRole(role) {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    getInternalFileChangeSignature: {
-        enumerable: true,
-        get() {
-            return getInternalFileChangeSignature;
-        }
-    },
-    pruneExpiredInternalFileChanges: {
-        enumerable: true,
-        get() {
-            return pruneExpiredInternalFileChanges;
-        }
-    },
     markInternalFileChange: {
         enumerable: true,
         get() {
@@ -503,22 +491,10 @@ Object.defineProperties(moduleApi, {
             return writeSettings;
         }
     },
-    getDefaultWindowState: {
-        enumerable: true,
-        get() {
-            return getDefaultWindowState;
-        }
-    },
     getSavedWindowState: {
         enumerable: true,
         get() {
             return getSavedWindowState;
-        }
-    },
-    keepWindowStateInsideDisplay: {
-        enumerable: true,
-        get() {
-            return keepWindowStateInsideDisplay;
         }
     },
     saveWindowState: {

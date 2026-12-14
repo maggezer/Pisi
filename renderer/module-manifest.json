@@ -369,34 +369,17 @@
     {
         "module": "sync.live",
         "path": "renderer/sync/pisi-sync-live.mjs",
-        "bindings": [
-            "pisiSyncLiveState",
-            "collectPisiSyncDirtyPaths",
-            "handlePisiSyncFlushRequest",
-            "applyPisiSyncRemoteNoteBlocks",
-            "updatePisiCenterNoteFromDisk",
-            "handlePisiSyncApplied",
-            "initializePisiSyncLive"
-        ]
+        "bindings": ["applyPisiSyncRemoteNoteBlocks"]
     },
     {
         "module": "sync.pairing",
         "path": "renderer/sync/pisi-sync-pairing.mjs",
-        "bindings": ["pisiSyncPairingState", "openPisiSyncPairingDialog", "closePisiSyncPairingDialog", "ensurePisiSyncStyles"]
+        "bindings": ["openPisiSyncPairingDialog", "closePisiSyncPairingDialog", "ensurePisiSyncStyles"]
     },
     {
         "module": "sync.panel",
         "path": "renderer/sync/pisi-sync-panel.mjs",
-        "bindings": [
-            "pisiSyncPanelState",
-            "describePisiSyncCode",
-            "formatPisiSyncProgress",
-            "refreshPisiSyncPanel",
-            "rejoinPisiSyncFromPanel",
-            "disconnectPisiSyncFromPanel",
-            "renderPisiSyncPanel",
-            "initializePisiSyncPanel"
-        ]
+        "bindings": ["describePisiSyncCode"]
     },
     {
         "module": "shell.customizations",
@@ -533,54 +516,35 @@
     {
         "module": "tags.editorBlocks",
         "path": "renderer/tags/pisi-editor-blocks.mjs",
-        "bindings": [
-            "makePisiBlockId",
-            "isPisiEditorBlockElement",
-            "decoratePisiEditorBlock",
-            "ensurePisiEditorBlocks",
-            "getPisiBlockElementsFromContainer",
-            "createPisiInertHtmlTemplate",
-            "handlePisiEditorPaste"
-        ]
+        "bindings": ["makePisiBlockId", "decoratePisiEditorBlock", "ensurePisiEditorBlocks", "getPisiBlockElementsFromContainer", "createPisiInertHtmlTemplate"]
     },
     {
         "module": "tags.index",
         "path": "renderer/tags/pisi-tag-index.mjs",
         "bindings": [
             "bindPisiBlockIndexControls",
-            "bindPisiTagPickerOutsideClose",
-            "extractPisiTagsFromBlock",
             "refreshPisiTagsPanelSoon",
             "isPisiTagsPanelRefreshIdle",
             "resetPisiTagsForProject",
             "refreshPisiTagsPanel",
-            "normalizeClientPathForTags",
-            "samePisiPathForTags",
-            "getPisiTagsActiveMapPath",
-            "getPisiTagsActiveMapNodes",
-            "collectPisiDiaryTagNodeItems",
-            "extractPisiTagBlocksForNodeItem",
-            "buildPisiTagBlockIndex",
-            "extractPisiTagBlocksFromHtmlDetailed"
+            "buildPisiTagBlockIndex"
         ]
     },
     {
         "module": "tags.panels",
         "path": "renderer/tags/pisi-tag-panels.mjs",
-        "bindings": ["ensurePisiTagsPanelDom", "renderPisiTagsPanel"]
+        "bindings": ["renderPisiTagsPanel"]
     },
     {
         "module": "navigation.block",
         "path": "renderer/navigation/pisi-block-navigation.mjs",
-        "bindings": ["openPisiTagBlockResult", "highlightPisiEditorBlock", "findPisiEditorBlockById"]
+        "bindings": ["openPisiTagBlockResult", "highlightPisiEditorBlock"]
     },
     {
         "module": "tags.editor",
         "path": "renderer/tags/pisi-tag-editor.mjs",
         "bindings": [
             "bindPisiTagControls",
-            "bindPisiTagControlsForEditor",
-            "collectPisiUserTagsFromEditor",
             "collectPisiUserTagSuggestions",
             "openPisiTagMenuForEditor",
             "applyPisiTagMenuItem",
@@ -593,24 +557,13 @@
             "getPisiCurrentEditorBlock",
             "placeCaretAtEnd",
             "positionPisiTagMenuAtSelection",
-            "getSelectionClientRect",
-            "pisiEscapeHtml",
             "escapeHtml"
         ]
     },
     {
         "module": "search.index",
         "path": "renderer/search/pisi-search-index.mjs",
-        "bindings": [
-            "ensurePisiSearchIndex",
-            "invalidatePisiSearchIndex",
-            "createPisiSearchDocumentRecord",
-            "getPisiSearchCurrentNodePath",
-            "getPisiSearchLiveIndex",
-            "getPisiSearchCacheStats",
-            "getPisiSearchMetadataSignature",
-            "getPisiSearchDocumentSignature"
-        ]
+        "bindings": ["ensurePisiSearchIndex", "invalidatePisiSearchIndex", "getPisiSearchCurrentNodePath", "getPisiSearchLiveIndex", "getPisiSearchCacheStats"]
     },
     {
         "module": "search.global",
@@ -620,17 +573,17 @@
     {
         "module": "search.rightPanel",
         "path": "renderer/search/pisi-search-panel.mjs",
-        "bindings": ["installPisiRightSearchPanel", "activatePisiRightSearchPanel"]
+        "bindings": ["activatePisiRightSearchPanel"]
     },
     {
         "module": "search.linksPanel",
         "path": "renderer/search/pisi-links-panel.mjs",
-        "bindings": ["installPisiLinksPanel", "refreshPisiLinksPanel", "schedulePisiLinksPanelRefresh"]
+        "bindings": ["refreshPisiLinksPanel"]
     },
     {
         "module": "tasks.quickAdd",
         "path": "renderer/tasks/pisi-task-quick-add.mjs",
-        "bindings": ["pisiQuickAddState", "openPisiQuickAddModal", "closePisiQuickAddModal"]
+        "bindings": ["openPisiQuickAddModal", "closePisiQuickAddModal"]
     },
     {
         "module": "data.structuredViews",
@@ -651,33 +604,17 @@
     {
         "module": "data.basesDialog",
         "path": "renderer/data/pisi-bases-dialog.mjs",
-        "bindings": [
-            "pisiBasesDialogState",
-            "closePisiBasesDialog",
-            "ensurePisiBasesDialog",
-            "initializePisiBasesDialog",
-            "installPisiBasesMapTrigger",
-            "openPisiBasesDialog",
-            "renderPisiBasesDialogBody",
-            "syncPisiBasesMapTrigger"
-        ]
+        "bindings": ["closePisiBasesDialog", "installPisiBasesMapTrigger", "openPisiBasesDialog"]
     },
     {
         "module": "data.propertyTemplates",
         "path": "renderer/data/pisi-property-templates.mjs",
-        "bindings": ["renderPisiPropertyTemplatesPage", "initializePisiPropertyTemplates"]
+        "bindings": []
     },
     {
         "module": "data.rollupBlocks",
         "path": "renderer/data/pisi-rollup-blocks.mjs",
-        "bindings": [
-            "pisiRollupBlockState",
-            "hydratePisiRollupBlocks",
-            "insertPisiRollupBlock",
-            "openPisiRollupDialog",
-            "renderPisiRollupBlock",
-            "initializePisiRollupBlocks"
-        ]
+        "bindings": ["pisiRollupBlockState", "insertPisiRollupBlock", "openPisiRollupDialog", "renderPisiRollupBlock"]
     },
     {
         "module": "editor.imageBlocks",
@@ -692,28 +629,12 @@
     {
         "module": "tags.reminders",
         "path": "renderer/tags/pisi-reminder-panel.mjs",
-        "bindings": [
-            "pisiReminderState",
-            "refreshPisiReminderEntries",
-            "renderPisiReminderPanel",
-            "completePisiReminderTask",
-            "renderPisiReminderSettings",
-            "initializePisiReminderPanel"
-        ]
+        "bindings": []
     },
     {
         "module": "tasks.store",
         "path": "renderer/tasks/pisi-task-store.mjs",
-        "bindings": [
-            "pisiTaskStoreState",
-            "getPisiTasks",
-            "getPisiTask",
-            "isPisiTaskStoreReadOnly",
-            "isPisiTaskStoreLoaded",
-            "loadPisiTaskStore",
-            "applyPisiTasksChanged",
-            "rememberPisiTaskRecords"
-        ]
+        "bindings": ["getPisiTasks", "getPisiTask", "isPisiTaskStoreReadOnly", "isPisiTaskStoreLoaded", "loadPisiTaskStore", "rememberPisiTaskRecords"]
     },
     {
         "module": "tasks.actions",
@@ -753,7 +674,6 @@
         "module": "tasks.editing",
         "path": "renderer/tasks/pisi-task-editing.mjs",
         "bindings": [
-            "commitPisiTaskTitle",
             "flushPisiTaskTitles",
             "updatePisiTaskFromEditor",
             "deletePisiTaskFromEditor",
@@ -785,12 +705,12 @@
     {
         "module": "tasks.panel",
         "path": "renderer/tasks/pisi-task-panel.mjs",
-        "bindings": ["pisiTaskPanelState", "renderPisiTaskPanel", "mountPisiTaskPanel", "renderPisiTaskSurface", "getPisiTaskPanelSurface", "dropPisiTaskCard"]
+        "bindings": ["pisiTaskPanelState", "renderPisiTaskPanel", "mountPisiTaskPanel", "renderPisiTaskSurface", "getPisiTaskPanelSurface"]
     },
     {
         "module": "tasks.workspace",
         "path": "renderer/tasks/pisi-task-workspace.mjs",
-        "bindings": ["pisiTaskWorkspaceState", "openPisiTaskWorkspace", "closePisiTaskWorkspace", "renderPisiTaskWorkspaceTab"]
+        "bindings": ["openPisiTaskWorkspace", "closePisiTaskWorkspace", "renderPisiTaskWorkspaceTab"]
     },
     {
         "module": "tasks.detail",
@@ -820,62 +740,27 @@
     {
         "module": "data.nodePropertiesUi",
         "path": "renderer/data/pisi-node-properties-ui.mjs",
-        "bindings": [
-            "pisiNodePropertiesUiState",
-            "installPisiNodePropertyDrawers",
-            "togglePisiNodePropertiesDrawer",
-            "renderPisiNodePropertiesInfo",
-            "syncPisiNodePropertiesTab",
-            "initializePisiNodePropertiesUi"
-        ]
+        "bindings": ["togglePisiNodePropertiesDrawer", "renderPisiNodePropertiesInfo", "syncPisiNodePropertiesTab"]
     },
     {
         "module": "portability.storeHistory",
         "path": "renderer/portability/pisi-store-history-panel.mjs",
-        "bindings": ["formatPisiStoreHistoryDiff", "restorePisiStoreHistoryVersion", "renderPisiHistoryTabs"]
+        "bindings": ["renderPisiHistoryTabs"]
     },
     {
         "module": "portability.backupSettings",
         "path": "renderer/portability/pisi-backup-settings.mjs",
-        "bindings": [
-            "pisiBackupSettingsState",
-            "runPisiBackupNow",
-            "restorePisiProjectFromBackup",
-            "renderPisiBackupSettings",
-            "checkPisiBackupWarning",
-            "initializePisiBackupSettings"
-        ]
+        "bindings": ["pisiBackupSettingsState", "restorePisiProjectFromBackup", "checkPisiBackupWarning"]
     },
     {
         "module": "portability.projectMerge",
         "path": "renderer/portability/pisi-project-merge.mjs",
-        "bindings": [
-            "pisiProjectMergeState",
-            "renderPisiProjectMergeSettings",
-            "startPisiProjectMerge",
-            "inspectPisiProjectMergeSource",
-            "applyPisiProjectMergeFromPreview",
-            "closePisiProjectMergeDialog",
-            "initializePisiProjectMerge"
-        ]
+        "bindings": ["startPisiProjectMerge", "closePisiProjectMergeDialog"]
     },
     {
         "module": "portability.panel",
         "path": "renderer/portability/pisi-portability-panel.mjs",
-        "bindings": [
-            "makePisiSimpleDiff",
-            "showPisiHistoryPreview",
-            "renderPisiHistory",
-            "renderPisiBackups",
-            "renderPisiExportActions",
-            "renderPisiIntegrityReport",
-            "renderPisiIntegritySettings",
-            "openPisiHistoryDialog",
-            "openPisiExportDialog",
-            "runPisiImportAction",
-            "handlePisiPortabilityAction",
-            "initializePisiPortabilityActions"
-        ]
+        "bindings": ["renderPisiHistory", "renderPisiBackups", "renderPisiIntegritySettings", "openPisiHistoryDialog", "openPisiExportDialog"]
     },
     {
         "module": "editor.preview",
@@ -1006,7 +891,7 @@
     {
         "module": "calendar.day-ruler",
         "path": "renderer/calendar/pisi-day-ruler.mjs",
-        "bindings": ["getPisiDayRulerShown", "setPisiDayRulerPreference", "renderPisiDayRuler"]
+        "bindings": ["getPisiDayRulerShown", "setPisiDayRulerPreference"]
     },
     {
         "module": "shell.pet-corner",
@@ -1027,20 +912,12 @@
         "module": "core.commands",
         "path": "renderer/core/pisi-command-registry.mjs",
         "bindings": [
-            "PISI_SHORTCUT_STORAGE_KEY",
-            "normalizePisiShortcut",
-            "getPisiEventShortcut",
             "registerPisiCommand",
-            "listPisiCommands",
             "runPisiCommand",
             "getPisiCommandShortcut",
             "findPisiShortcutConflict",
-            "setPisiCommandShortcut",
-            "resetPisiCommandShortcut",
             "openPisiCommandPalette",
             "closePisiCommandPalette",
-            "renderPisiShortcutSettings",
-            "initializePisiCommandRegistry",
             "formatPisiShortcutForDisplay"
         ]
     },

@@ -20,7 +20,7 @@ const completionsOf = (task) => (Array.isArray(task?.completions) ? task.complet
  * The day a task that does not repeat was completed on: `completedOn`, else
  * (a version 1 record) the local day of `completedAt`. Null when not done.
  */
-export function getPisiTaskCompletedDay(task) {
+function getPisiTaskCompletedDay(task) {
     if (task?.status !== 'done') return null;
     return normalizePisiTaskDay(task.completedOn) ?? getPisiLocalDay(task.completedAt);
 }

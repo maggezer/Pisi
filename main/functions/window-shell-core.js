@@ -3,9 +3,9 @@
 
 export const PISI_ZOOM_MIN = 0.8;
 export const PISI_ZOOM_MAX = 2;
-export const PISI_ZOOM_STEP = 0.1;
-export const PISI_ZOOM_DEFAULT = 1;
-export const PISI_SPELLING_SUGGESTION_LIMIT = 5;
+const PISI_ZOOM_STEP = 0.1;
+const PISI_ZOOM_DEFAULT = 1;
+const PISI_SPELLING_SUGGESTION_LIMIT = 5;
 
 /** Clamps a zoom factor to 80–200 % on the 10 % grid; anything invalid is 100 %. */
 export function clampPisiZoomFactor(value) {

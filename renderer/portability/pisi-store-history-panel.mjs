@@ -238,11 +238,9 @@ async function renderPisiHistoryTabs(body, renderNoteTab, initialTab = 'note') {
 }
 
 const moduleApi = {
-    formatPisiStoreHistoryDiff,
-    restorePisiStoreHistoryVersion,
     renderPisiHistoryTabs
 };
 
 registerModule('portability.storeHistory', moduleApi);
 
-export { formatPisiStoreHistoryDiff, renderPisiHistoryTabs, restorePisiStoreHistoryVersion };
+export { renderPisiHistoryTabs };

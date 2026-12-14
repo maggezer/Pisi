@@ -24,7 +24,7 @@ import {
 } from '../../shared/sync-crypto.mjs';
 import { formatPisiSyncPairingCode, formatPisiSyncPairingUri, makePisiSyncKeyPackage, makePisiSyncLabel, parsePisiSyncLabel } from '../../shared/sync-meta.mjs';
 
-export const PISI_SYNC_DESKTOP_PLATFORMS = Object.freeze(['windows', 'macos', 'linux']);
+const PISI_SYNC_DESKTOP_PLATFORMS = Object.freeze(['windows', 'macos', 'linux']);
 
 /** Pisi's platform name for a Node platform. */
 export function getPisiSyncPlatform(platform = process.platform) {
@@ -32,7 +32,7 @@ export function getPisiSyncPlatform(platform = process.platform) {
 }
 
 /** The role a paired device gets: desktops are admins, everything else a member (S3 decision). */
-export function getPisiSyncRoleForPlatform(platform) {
+function getPisiSyncRoleForPlatform(platform) {
     return PISI_SYNC_DESKTOP_PLATFORMS.includes(platform) ? 'admin' : 'member';
 }
 
@@ -64,7 +64,7 @@ export async function createPisiSyncSpace({ subtle, http, setupKey, spaceName, d
 }
 
 /** Opens a sealed device label; null when it does not open. */
-export async function openPisiSyncDeviceLabel({ subtle, keys, deviceId, envelope }) {
+async function openPisiSyncDeviceLabel({ subtle, keys, deviceId, envelope }) {
     if (!envelope) return null;
     try {
         return parsePisiSyncLabel(

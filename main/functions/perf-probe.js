@@ -48,7 +48,5 @@ function installPisiPerfProbe() {
     return true;
 }
 
-const moduleApi = { readPisiPerfProbe, installPisiPerfProbe };
-
-registerMainModule('main.perfProbe', moduleApi);
+registerMainModule('main.perfProbe', {});
 installPisiPerfProbe();

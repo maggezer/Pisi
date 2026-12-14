@@ -167,7 +167,6 @@ function isPisiReminderStateEqual(a, b) {
 }
 
 export {
-    PISI_REMINDER_STATE_VERSION,
     PISI_REMINDER_DEFAULT_TIME,
     PISI_REMINDER_SNOOZE_MINUTES,
     PISI_REMINDER_MAX_WAIT_MS,

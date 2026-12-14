@@ -826,10 +826,4 @@ installPisiSyncClientContracts();
 bindPisiSyncClientIpc();
 startPisiSyncTriggers();
 
-const moduleApi = {
-    getPisiSyncClientStatus,
-    requestPisiSyncClientTurn,
-    isPisiSyncClientBound
-};
-
-registerMainModule('main.syncClient', moduleApi);
+registerMainModule('main.syncClient', {});

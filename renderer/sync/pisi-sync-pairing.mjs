@@ -228,7 +228,6 @@ async function openPisiSyncPairingDialog() {
 }
 
 const moduleApi = {
-    pisiSyncPairingState,
     openPisiSyncPairingDialog,
     closePisiSyncPairingDialog,
     ensurePisiSyncStyles

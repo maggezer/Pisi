@@ -593,13 +593,8 @@ function initializePisiProjectMerge() {
 }
 
 const moduleApi = {
-    pisiProjectMergeState,
-    renderPisiProjectMergeSettings,
     startPisiProjectMerge,
-    inspectPisiProjectMergeSource,
-    applyPisiProjectMergeFromPreview,
-    closePisiProjectMergeDialog,
-    initializePisiProjectMerge
+    closePisiProjectMergeDialog
 };
 
 registerModule('portability.projectMerge', moduleApi);

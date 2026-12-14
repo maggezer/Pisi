@@ -148,10 +148,5 @@ function installPisiMapNodeCopyContracts() {
     domain.PISI_ATOMIC_DOMAIN_COMMANDS.add('map.nodes.duplicate.v1');
 }
 
-const moduleApi = {
-    duplicatePisiMapNodes,
-    installPisiMapNodeCopyContracts
-};
-
-registerMainModule('main.mapNodeCopy', moduleApi);
+registerMainModule('main.mapNodeCopy', {});
 installPisiMapNodeCopyContracts();

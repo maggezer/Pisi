@@ -7,7 +7,7 @@ import { normalizePisiTaskTitleDraft } from './pisi-task-edit-core.mjs';
 // note never contains it (GV2). The title field keeps what the user types as
 // a draft until tasks.json has it, so a redraw never takes text away.
 
-export const PISI_TASK_VIEW_ATTR = 'data-pisi-task-view';
+const PISI_TASK_VIEW_ATTR = 'data-pisi-task-view';
 export const PISI_TASK_TITLE_SELECTOR = '[data-pisi-task-title]';
 
 /** Title text the user typed that tasks.json does not have yet, by task id. */
@@ -100,7 +100,7 @@ const PISI_TASK_REMINDER_LABELS = Object.freeze({
     'three-days-before': 'Üç gün önce'
 });
 
-export function getPisiTaskReminderLabel(mode) {
+function getPisiTaskReminderLabel(mode) {
     return pisiTaskViewTranslate(PISI_TASK_REMINDER_LABELS[mode] || PISI_TASK_REMINDER_LABELS.none);
 }
 

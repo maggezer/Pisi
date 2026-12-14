@@ -478,22 +478,15 @@ function getPisiSheetViewItemRecords(database, view, now = new Date()) {
 }
 
 export {
-    PISI_SHEET_FILTER_LOGICS,
     PISI_SHEET_FILTER_OPERATORS,
-    PISI_SHEET_SORT_DIRECTIONS,
-    PISI_SHEET_CONDITIONAL_COLOR_TARGETS,
     PISI_SHEET_CONDITIONAL_COLOR_TONES,
-    comparePisiSheetSortValues,
     createPisiSheetViewRuleId,
-    evaluatePisiSheetFilterCondition,
     evaluatePisiSheetFilterTree,
     getPisiSheetConditionalColorMatches,
-    getPisiSheetComparableValue,
     getPisiSheetFilterOperatorsForType,
     getPisiSheetViewItemRecords,
     makePisiSheetEmptyFilterTree,
     matchesPisiSheetSearchQuery,
-    normalizePisiSheetFilterCondition,
     normalizePisiSheetSearchQuery,
     normalizePisiSheetFilterTree,
     normalizePisiSheetConditionalColors,

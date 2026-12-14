@@ -580,12 +580,6 @@ function createWindow() {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    startProjectWatcher: {
-        enumerable: true,
-        get() {
-            return startProjectWatcher;
-        }
-    },
     folderExistsAndIsDirectory: {
         enumerable: true,
         get() {
@@ -602,12 +596,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return isSameOrInsidePath;
-        }
-    },
-    assertNoSymbolicLinksBetween: {
-        enumerable: true,
-        get() {
-            return assertNoSymbolicLinksBetween;
         }
     },
     assertProjectPath: {

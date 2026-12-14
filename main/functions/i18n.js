@@ -112,7 +112,6 @@ function translatePisiMain(source, language = getPisiLanguage()) {
 }
 
 registerMainModule('main.i18n', {
-    normalizePisiLanguage,
     getPisiLanguage,
     setPisiLanguage,
     translatePisiMain

@@ -53,4 +53,4 @@ function resolvePisiInlineTextMutation(command, style = {}) {
     return null;
 }
 
-export { PISI_INLINE_TEXT_COMMANDS, isPisiInlineTextCommand, parsePisiFontWeight, parsePisiTextDecorations, resolvePisiInlineTextMutation };
+export { isPisiInlineTextCommand, parsePisiTextDecorations, resolvePisiInlineTextMutation };

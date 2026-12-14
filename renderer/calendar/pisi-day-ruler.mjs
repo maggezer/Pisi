@@ -286,12 +286,6 @@ Object.defineProperties(moduleApi, {
         get() {
             return setPisiDayRulerPreference;
         }
-    },
-    renderPisiDayRuler: {
-        enumerable: true,
-        get() {
-            return renderPisiDayRuler;
-        }
     }
 });
 

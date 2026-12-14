@@ -248,16 +248,4 @@ async function openPisiSearchResult(result, options = {}) {
     return Boolean(opened);
 }
 
-export {
-    clearPisiSearchMapFocus,
-    findPisiSearchEditorTarget,
-    focusPisiSearchMapBox,
-    getPisiSearchMapItem,
-    getPisiSearchNodeItem,
-    highlightPisiSearchEditorTarget,
-    openPisiSearchResult,
-    openPisiSearchSource,
-    selectPisiSearchMapMembership,
-    showPisiSearchResultOnMap,
-    waitForPisiSearchMapBox
-};
+export { focusPisiSearchMapBox, highlightPisiSearchEditorTarget, openPisiSearchResult };

@@ -630,12 +630,6 @@ Object.defineProperties(moduleApi, {
             return getUniqueDirectoryPath;
         }
     },
-    isPathInsideDirectory: {
-        enumerable: true,
-        get() {
-            return isPathInsideDirectory;
-        }
-    },
     movePisiItem: {
         enumerable: true,
         get() {

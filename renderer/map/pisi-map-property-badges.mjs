@@ -452,11 +452,8 @@ registerModule('map.propertyBadges', {
 });
 
 export {
-    bindPisiMapPropertyBadges,
     getPisiBadgePropertyValues,
     getPisiMapPropertyBadgeSelections,
-    installPisiPropertyBadgePreferences,
-    normalizePisiMapPropertyBadgeSelections,
     savePisiMapPropertyBadgeSelections,
     syncPisiMapPropertyBadgeForNode,
     syncPisiMapPropertyBadges

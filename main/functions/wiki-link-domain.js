@@ -126,12 +126,5 @@ function installPisiWikiLinkDomainContracts() {
     domain.registerPisiDomainCommandPreparer?.('project.item.rename.v1', preparePisiRenameWikiLinks);
 }
 
-const moduleApi = {
-    getPisiWikiRenameImpactForPayload,
-    wrapPisiRenameWithWikiLinks,
-    repairPisiWikiLinksForPayload,
-    installPisiWikiLinkDomainContracts
-};
-
-registerMainModule('main.wikiLinkDomain', moduleApi);
+registerMainModule('main.wikiLinkDomain', {});
 installPisiWikiLinkDomainContracts();

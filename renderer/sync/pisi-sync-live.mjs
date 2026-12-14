@@ -316,13 +316,7 @@ function initializePisiSyncLive() {
 }
 
 const moduleApi = {
-    pisiSyncLiveState,
-    collectPisiSyncDirtyPaths,
-    handlePisiSyncFlushRequest,
-    applyPisiSyncRemoteNoteBlocks,
-    updatePisiCenterNoteFromDisk,
-    handlePisiSyncApplied,
-    initializePisiSyncLive
+    applyPisiSyncRemoteNoteBlocks
 };
 
 registerModule('sync.live', moduleApi);

@@ -302,7 +302,7 @@ registerPisiCommand({
     handler: openPisiQuickAddModal
 });
 
-const moduleApi = { pisiQuickAddState, openPisiQuickAddModal, closePisiQuickAddModal };
+const moduleApi = { openPisiQuickAddModal, closePisiQuickAddModal };
 
 registerModule('tasks.quickAdd', moduleApi);
 

@@ -341,8 +341,6 @@ export {
     buildPisiUnifiedCommandItems,
     closePisiUnifiedCommandMenu,
     insertPisiLatexTemplate,
-    isPisiLatexCommandExecutionEnabled,
-    makePisiUnifiedBlockItems,
     makePisiUnifiedLatexItems,
     pisiUnifiedCommandState,
     runPisiUnifiedCommandItem

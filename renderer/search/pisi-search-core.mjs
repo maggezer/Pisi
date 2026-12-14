@@ -124,7 +124,7 @@ function getPisiSearchCandidates(accelerator, query = '') {
     return indexes.map((index) => accelerator.records[index]).filter(Boolean);
 }
 
-export function scorePisiSearchRecord(record, query = '') {
+function scorePisiSearchRecord(record, query = '') {
     const normalizedQuery = normalizePisiSearchText(query);
     const tokens = tokenizePisiSearchQuery(query);
     const fields = getRecordFields(record);
@@ -426,4 +426,4 @@ export function buildPisiRelationshipModel(index, targetPath, { tasks = [] } = {
     };
 }
 
-export { PISI_SEARCH_FIELD_WEIGHTS, buildPisiSearchAccelerator, getPisiSearchCandidates, makePisiSearchTrigrams };
+export { PISI_SEARCH_FIELD_WEIGHTS, buildPisiSearchAccelerator, getPisiSearchCandidates };

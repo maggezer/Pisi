@@ -11,7 +11,7 @@
 const PISI_FIND_WORD_CHAR = /[\p{L}\p{N}_]/u;
 
 /** Folds one character with Turkish case rules without changing its length. */
-export function foldPisiFindChar(char) {
+function foldPisiFindChar(char) {
     const turkish = char.toLocaleLowerCase('tr-TR');
     if (turkish.length === char.length) return turkish;
     const plain = char.toLowerCase();

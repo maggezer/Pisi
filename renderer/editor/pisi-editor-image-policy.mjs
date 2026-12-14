@@ -2,14 +2,14 @@
 // Persisted HTML only carries a content-addressed reference into the owning
 // note's sidecar folder; the displayed src is a runtime blob: URL.
 
-export const PISI_IMAGE_REFERENCE_PATTERN = /^image\/[a-f0-9]{64}\.(?:png|jpg|gif|webp)$/;
+const PISI_IMAGE_REFERENCE_PATTERN = /^image\/[a-f0-9]{64}\.(?:png|jpg|gif|webp)$/;
 export const PISI_IMAGE_MAX_BYTES = 20 * 1024 * 1024;
-export const PISI_IMAGE_STORED_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
+const PISI_IMAGE_STORED_TYPES = Object.freeze(['image/png', 'image/jpeg', 'image/gif', 'image/webp']);
 // SVG is never stored; it is rasterized to PNG before upload.
 export const PISI_IMAGE_RASTERIZED_TYPES = Object.freeze(['image/svg+xml']);
 export const PISI_IMAGE_PICKER_ACCEPT = [...PISI_IMAGE_STORED_TYPES, ...PISI_IMAGE_RASTERIZED_TYPES].join(',');
-export const PISI_IMAGE_MIN_WIDTH = 40;
-export const PISI_IMAGE_MAX_WIDTH = 4000;
+const PISI_IMAGE_MIN_WIDTH = 40;
+const PISI_IMAGE_MAX_WIDTH = 4000;
 const PISI_IMAGE_ALIGNMENTS = new Set(['left', 'center', 'right']);
 const PISI_IMAGE_ALT_MAX = 500;
 const PISI_LEGACY_IMAGE_SRC = /^(?:data:image\/(?:png|jpeg|gif|webp);base64,|\.{0,2}\/?assets\/)/i;

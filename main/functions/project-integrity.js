@@ -156,9 +156,7 @@ function rebuildPisiDerivedIntegrityState(projectFolder) {
 
 const moduleApi = {
     PISI_INTEGRITY_VERSION: shared.integrityCore.PISI_INTEGRITY_VERSION,
-    walkIntegrityProjectDocuments: shared.walkProjectDocuments,
     extractLocalAttachmentCandidates: shared.extractLocalAttachmentCandidates,
-    collectPisiDocumentInventory: documents.collectDocumentInventory,
     auditPisiProjectIntegrity,
     auditPisiProjectIntegrityAsync,
     repairPisiProjectIntegrity,

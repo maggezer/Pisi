@@ -436,14 +436,4 @@ const moduleApi = {
 
 registerModule('shell.tutorial', moduleApi);
 
-export {
-    PISI_TUTORIAL_COMPLETED_KEY,
-    finishPisiTutorial,
-    isTutorialCompleted,
-    nextPisiTutorialStep,
-    previousPisiTutorialStep,
-    renderPisiTutorialPage,
-    startPisiTutorial,
-    tutorialState,
-    tutorialSteps
-};
+export { PISI_TUTORIAL_COMPLETED_KEY, finishPisiTutorial, startPisiTutorial, tutorialState };

@@ -348,7 +348,5 @@ export {
     ensurePisiSheetPointRendered,
     finalizePisiSheetVirtualRender,
     getPisiSheetVirtualRenderState,
-    refreshPisiSheetVirtualView,
-    setPisiSheetViewPage,
     setPisiSheetViewPageSize
 };

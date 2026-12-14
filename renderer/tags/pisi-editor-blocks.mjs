@@ -582,12 +582,6 @@ Object.defineProperties(moduleApi, {
             return makePisiBlockId;
         }
     },
-    isPisiEditorBlockElement: {
-        enumerable: true,
-        get() {
-            return isPisiEditorBlockElement;
-        }
-    },
     decoratePisiEditorBlock: {
         enumerable: true,
         get() {
@@ -610,12 +604,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return createPisiInertHtmlTemplate;
-        }
-    },
-    handlePisiEditorPaste: {
-        enumerable: true,
-        get() {
-            return handlePisiEditorPaste;
         }
     }
 });

@@ -129,5 +129,3 @@ registerModule('map.labelPreference', {
     installLabelsPreferenceRow,
     syncOperationalLabelsPreference
 });
-
-export { bindLabelsPreference, installLabelsPreferenceRow, syncOperationalLabelsPreference };

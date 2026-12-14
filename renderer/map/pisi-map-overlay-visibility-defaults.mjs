@@ -150,10 +150,4 @@ registerModule('map.overlayVisibilityDefaults', {
     syncPisiOverlayButton
 });
 
-export {
-    applyPisiMindMapOverlayPreferences,
-    bindPisiMindMapOverlayVisibilityDefaults,
-    getPisiStoredOverlayVisibility,
-    setPisiStoredOverlayVisibility,
-    syncPisiOverlayButton
-};
+export { setPisiStoredOverlayVisibility };

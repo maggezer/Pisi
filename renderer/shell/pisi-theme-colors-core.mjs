@@ -31,7 +31,7 @@ export function normalizePisiExplicitThemeColorKeys(value) {
 
 // Keys whose default the Tezhip skin draws itself (styles/90-themes.css): note headings take the text color (TD3);
 // map cards, their titles and the three relationship colors take the paper, the ink and K7 (TD4).
-export const PISI_TEZHIP_THEME_COLOR_KEYS = Object.freeze([
+const PISI_TEZHIP_THEME_COLOR_KEYS = Object.freeze([
     'nodeHeaderColor',
     'mapNodeBoxColor',
     'mapNodeTitleColor',

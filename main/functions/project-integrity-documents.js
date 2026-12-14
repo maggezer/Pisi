@@ -559,4 +559,4 @@ function auditNodeParentMap(context, inventory) {
     }
 }
 
-export { collectDocumentInventory, auditNodeProperties, auditAttachments, resolveMapReference, auditMaps, auditNodeParentMap };
+export { collectDocumentInventory, auditNodeProperties, auditAttachments, auditMaps, auditNodeParentMap };

@@ -3,7 +3,7 @@
 // whether the ruler is shown at all. Dates are `YYYY-MM-DD` strings; the
 // caller passes today, so nothing here reads the clock.
 
-export const PISI_DAY_RULER_DAYS = 14;
+const PISI_DAY_RULER_DAYS = 14;
 export const PISI_DAY_RULER_STORAGE_KEY = 'pisi.dayRuler.v1';
 
 const PISI_DAY_RULER_WEEKDAYS = Object.freeze({

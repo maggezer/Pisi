@@ -1,13 +1,13 @@
 // Pure rules for in-app notifications: kinds, durations, merging of repeated
 // messages, the visible limit and accessibility attributes. No DOM; unit-tested.
 
-export const PISI_NOTIFY_TYPES = Object.freeze(['info', 'success', 'warning', 'error']);
-export const PISI_NOTIFY_DURATIONS = Object.freeze({ info: 4000, success: 4000, warning: 6000, error: 0 });
+const PISI_NOTIFY_TYPES = Object.freeze(['info', 'success', 'warning', 'error']);
+const PISI_NOTIFY_DURATIONS = Object.freeze({ info: 4000, success: 4000, warning: 6000, error: 0 });
 export const PISI_NOTIFY_MAX_VISIBLE = 4;
 const PISI_NOTIFY_MAX_TEXT = 600;
 const PISI_NOTIFY_MAX_DETAIL = 8000;
 
-export function normalizePisiNotifyType(type) {
+function normalizePisiNotifyType(type) {
     return PISI_NOTIFY_TYPES.includes(type) ? type : 'info';
 }
 
@@ -44,7 +44,7 @@ export function normalizePisiNotification(input = {}) {
     return { type, message, detail: detail === message ? '' : detail, duration: getPisiNotifyDuration(type, input.duration), action };
 }
 
-export function getPisiNotifyKey(notification) {
+function getPisiNotifyKey(notification) {
     return `${notification.type}\u0000${notification.message}\u0000${notification.detail}`;
 }
 
