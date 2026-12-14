@@ -323,12 +323,6 @@ function resetPisiKeyboardAndPointerState() {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    beginPisiOpenTabTitleRename: {
-        enumerable: true,
-        get() {
-            return beginPisiOpenTabTitleRename;
-        }
-    },
     selectPisiTreeFileByPath: {
         enumerable: true,
         get() {
@@ -345,12 +339,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return setupProjectStartup;
-        }
-    },
-    createPisiFileInCurrentProject: {
-        enumerable: true,
-        get() {
-            return createPisiFileInCurrentProject;
         }
     },
     refocusPisiRenderer: {

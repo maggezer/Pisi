@@ -729,66 +729,6 @@ Object.defineProperties(moduleApi, {
             return getPisiTreeDragStateItem;
         }
     },
-    setPisiTreeDragStateItem: {
-        enumerable: true,
-        get() {
-            return setPisiTreeDragStateItem;
-        }
-    },
-    clonePisiTreeDragItem: {
-        enumerable: true,
-        get() {
-            return clonePisiTreeDragItem;
-        }
-    },
-    getClientPathBaseName: {
-        enumerable: true,
-        get() {
-            return getClientPathBaseName;
-        }
-    },
-    getAncestorMapItemForTreeNode: {
-        enumerable: true,
-        get() {
-            return getAncestorMapItemForTreeNode;
-        }
-    },
-    isTreeDropInsideDraggedNode: {
-        enumerable: true,
-        get() {
-            return isTreeDropInsideDraggedNode;
-        }
-    },
-    canDropTreeItemOnTarget: {
-        enumerable: true,
-        get() {
-            return canDropTreeItemOnTarget;
-        }
-    },
-    reparentMapNodeFromTreeDrop: {
-        enumerable: true,
-        get() {
-            return reparentMapNodeFromTreeDrop;
-        }
-    },
-    moveTreeItemToFolder: {
-        enumerable: true,
-        get() {
-            return moveTreeItemToFolder;
-        }
-    },
-    handleTreeDrop: {
-        enumerable: true,
-        get() {
-            return handleTreeDrop;
-        }
-    },
-    bindTreeRowDragAndDrop: {
-        enumerable: true,
-        get() {
-            return bindTreeRowDragAndDrop;
-        }
-    },
     bindFileTreeRootDropZone: {
         enumerable: true,
         get() {

@@ -60,10 +60,9 @@ async function restorePisiProjectWorkspace(snapshot) {
 
 const moduleApi = {
     capturePisiProjectWorkspace,
-    doesPisiWorkspaceDocumentExist,
     restorePisiProjectWorkspace
 };
 
 registerModule('tree.projectReload', moduleApi);
 
-export { capturePisiProjectWorkspace, doesPisiWorkspaceDocumentExist, restorePisiProjectWorkspace };
+export { capturePisiProjectWorkspace, restorePisiProjectWorkspace };

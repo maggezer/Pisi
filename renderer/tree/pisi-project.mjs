@@ -365,18 +365,6 @@ Object.defineProperties(moduleApi, {
             return MAP_ZOOM_HOLD_INTERVAL;
         }
     },
-    getPisiProjectTitleFromPath: {
-        enumerable: true,
-        get() {
-            return getPisiProjectTitleFromPath;
-        }
-    },
-    updatePisiProjectTitle: {
-        enumerable: true,
-        get() {
-            return updatePisiProjectTitle;
-        }
-    },
     suppressNextFileSystemRefresh: {
         enumerable: true,
         get() {
@@ -387,42 +375,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return shouldSuppressFileSystemRefresh;
-        }
-    },
-    validateCurrentProject: {
-        enumerable: true,
-        get() {
-            return validateCurrentProject;
-        }
-    },
-    pisiProjectRefreshSequence: {
-        enumerable: true,
-        get() {
-            return pisiProjectRefreshSequence;
-        },
-        set(value) {
-            pisiProjectRefreshSequence = value;
-        }
-    },
-    pisiProjectRefreshTail: {
-        enumerable: true,
-        get() {
-            return pisiProjectRefreshTail;
-        },
-        set(value) {
-            pisiProjectRefreshTail = value;
-        }
-    },
-    pisiProjectRefreshWaiters: {
-        enumerable: true,
-        get() {
-            return pisiProjectRefreshWaiters;
-        }
-    },
-    resolvePisiProjectRefreshWaiters: {
-        enumerable: true,
-        get() {
-            return resolvePisiProjectRefreshWaiters;
         }
     },
     refreshCurrentProjectTree: {
@@ -453,15 +405,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return loadProject;
-        }
-    },
-    pisiTreeRootRenderId: {
-        enumerable: true,
-        get() {
-            return pisiTreeRootRenderId;
-        },
-        set(value) {
-            pisiTreeRootRenderId = value;
         }
     },
     isCurrentPisiTreeRootRender: {

@@ -87,12 +87,5 @@ function initializePisiDiagnostics() {
     return true;
 }
 
-const moduleApi = {
-    reportPisiRendererError,
-    reportPisiRendererRejection,
-    renderPisiDiagnosticsSettings,
-    initializePisiDiagnostics
-};
-
-registerModule('shell.diagnostics', moduleApi);
+registerModule('shell.diagnostics', {});
 initializePisiDiagnostics();

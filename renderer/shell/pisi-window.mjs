@@ -329,12 +329,6 @@ function setupCenterFileTabs() {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    setupPisiAppMenu: {
-        enumerable: true,
-        get() {
-            return setupPisiAppMenu;
-        }
-    },
     setupWindowControls: {
         enumerable: true,
         get() {

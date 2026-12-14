@@ -131,6 +131,8 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
       eder.
     - `renderer/map` — yapıldı (14-12-2026): 11 dosyadan 42 kayıt. Bağlaması boşalan `map.touch` ve `map.key` de adlarını boş bir
       nesneyle kaydeder.
+    - `renderer/shell` ve `renderer/tree` — yapıldı (14-12-2026): 12 dosyadan 57 kayıt (shell 38, tree 19). Bağlaması boşalan
+      `shell.diagnostics` adını boş bir nesneyle kaydeder.
 
 ### CL8: Belgeler (düşük risk, kullanıcı kararı gerekli)
 

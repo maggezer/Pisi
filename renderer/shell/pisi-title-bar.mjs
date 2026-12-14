@@ -92,15 +92,9 @@ Object.defineProperties(moduleApi, {
         get() {
             return setupPisiTitleBar;
         }
-    },
-    getPisiProjectDisplayName: {
-        enumerable: true,
-        get() {
-            return getPisiProjectDisplayName;
-        }
     }
 });
 
 registerModule('shell.title-bar', moduleApi);
 
-export { getPisiProjectDisplayName, setupPisiTitleBar };
+export { setupPisiTitleBar };
