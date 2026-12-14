@@ -560,15 +560,6 @@ if (document.readyState === 'loading') {
 
 registerModule('map.export', {
     escapePisiMapExportXml,
-    collectPisiMapExportNodes,
-    getPisiMapExportBounds,
     makePisiMapExportConnectionPath,
-    buildPisiMapExportSvg,
-    rasterizePisiMapExportSvg,
-    closePisiMapExportMenu,
-    syncPisiMapExportControl,
-    exportCurrentPisiMap,
-    ensurePisiMapExportControl,
-    updatePisiMapExportTranslations,
-    initializePisiMapExport
+    buildPisiMapExportSvg
 });

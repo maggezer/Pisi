@@ -287,18 +287,15 @@ function initializePisiMapViewport() {
 
 const moduleApi = {
     pisiMapViewportState,
-    getPisiMapNodeRect,
     getPisiMapAllNodeRects,
     markPisiMapViewportDirty,
-    syncPisiMapViewport,
     schedulePisiMapViewportSync,
     mountPisiMapViewport,
     isPisiMapEdgeInViewport,
     ensurePisiMapNodeMounted,
     ensurePisiMapNodeMountedByPath,
     revealPisiMapNode,
-    withAllPisiMapNodesMounted,
-    initializePisiMapViewport
+    withAllPisiMapNodesMounted
 };
 
 registerModule('map.viewport', moduleApi);
@@ -307,11 +304,9 @@ initializePisiMapViewport();
 export {
     ensurePisiMapNodeMounted,
     getPisiMapAllNodeRects,
-    getPisiMapNodeRect,
     markPisiMapViewportDirty,
     mountPisiMapViewport,
     revealPisiMapNode,
     schedulePisiMapViewportSync,
-    syncPisiMapViewport,
     withAllPisiMapNodesMounted
 };

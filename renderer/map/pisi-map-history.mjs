@@ -285,11 +285,7 @@ const moduleApi = {
     recordPisiMapHistoryLayout,
     recordPisiMapHistoryEdge,
     recordPisiMapHistoryCollapse,
-    clearPisiMapHistory,
-    undoPisiMapStep,
-    redoPisiMapStep,
-    updatePisiMapHistoryButtons,
-    initializePisiMapHistory
+    clearPisiMapHistory
 };
 
 registerModule('map.history', moduleApi);
@@ -300,15 +296,4 @@ if (document.readyState === 'loading') {
     initializePisiMapHistory();
 }
 
-export {
-    clearPisiMapHistory,
-    initializePisiMapHistory,
-    pisiMapHistoryState,
-    recordPisiMapHistoryCollapse,
-    recordPisiMapHistoryEdge,
-    recordPisiMapHistoryLayout,
-    recordPisiMapStep,
-    redoPisiMapStep,
-    undoPisiMapStep,
-    updatePisiMapHistoryButtons
-};
+export { clearPisiMapHistory, pisiMapHistoryState, recordPisiMapHistoryCollapse, recordPisiMapHistoryEdge, recordPisiMapHistoryLayout, recordPisiMapStep };

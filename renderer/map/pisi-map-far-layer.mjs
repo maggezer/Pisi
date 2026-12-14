@@ -127,8 +127,8 @@ function drawPisiMapFarLayer() {
     pisiMapFarLayerState.lastDraw = { nodes: rects.size, at: performance.now() };
 }
 
-const moduleApi = { pisiMapFarLayerState, drawPisiMapFarLayer };
+const moduleApi = { drawPisiMapFarLayer };
 
 registerModule('map.farLayer', moduleApi);
 
-export { drawPisiMapFarLayer, pisiMapFarLayerState };
+export { drawPisiMapFarLayer };

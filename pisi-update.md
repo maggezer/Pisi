@@ -1,5 +1,11 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL7 (harita): yalnız kendi dosyasında kullanılan global kayıtlar
+
+- **Değişen:** `renderer/map` altındaki 11 modülün 42 kaydı globalden çıktı. Bu adları başka hiçbir üretim dosyası, test, betik ya
+  da E2E kullanmıyordu. Fonksiyonlar modül içinde kaldı; kayıt nesnesinden, manifestten ve yalnız kayıt için konmuş `export`
+  listelerinden çıktılar. Davranış değişmez.
+
 ## 14-12-2026 — Temizlik CL7 (editör): yalnız kendi dosyasında kullanılan global kayıtlar
 
 - **Değişen:** `renderer/editor` altındaki 26 modülün 101 kaydı globalden çıktı. Bu adları başka hiçbir üretim dosyası, test, betik

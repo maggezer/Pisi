@@ -836,12 +836,6 @@ Object.defineProperties(moduleApi, {
             pisiKeyboardConnectionSource = value;
         }
     },
-    notifyPisiMapCustomizationContextChanged: {
-        enumerable: true,
-        get() {
-            return notifyPisiMapCustomizationContextChanged;
-        }
-    },
     selectPisiMapEdge: {
         enumerable: true,
         get() {
@@ -872,43 +866,10 @@ Object.defineProperties(moduleApi, {
             return createMapEdgeDeleteButton;
         }
     },
-    getMapEdgePathMidpoint: {
-        enumerable: true,
-        get() {
-            return getMapEdgePathMidpoint;
-        }
-    },
-    updateMapEdgeDeleteButtonPosition: {
-        enumerable: true,
-        get() {
-            return updateMapEdgeDeleteButtonPosition;
-        }
-    },
-    pisiConnectionDrawFrame: {
-        enumerable: true,
-        get() {
-            return pisiConnectionDrawFrame;
-        },
-        set(value) {
-            pisiConnectionDrawFrame = value;
-        }
-    },
-    getPisiMapEdgeMarkerId: {
-        enumerable: true,
-        get() {
-            return getPisiMapEdgeMarkerId;
-        }
-    },
     ensurePisiMapEdgeMarker: {
         enumerable: true,
         get() {
             return ensurePisiMapEdgeMarker;
-        }
-    },
-    applyPisiMapEdgeCustomization: {
-        enumerable: true,
-        get() {
-            return applyPisiMapEdgeCustomization;
         }
     },
     bindPisiMapEdgeSelection: {
@@ -927,12 +888,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return drawMapConnections;
-        }
-    },
-    drawPisiMapConnectionsForNodes: {
-        enumerable: true,
-        get() {
-            return drawPisiMapConnectionsForNodes;
         }
     },
     scheduleDrawPisiMapConnectionsForNodes: {

@@ -358,18 +358,9 @@ function initializePisiMapEditing() {
 }
 
 const moduleApi = {
-    pisiMapEditingState,
     PISI_MAP_GRID_STEP,
     readPisiMapBoxRect,
-    applyPisiMapLayoutChange,
-    alignSelectedPisiMapNodes,
-    distributeSelectedPisiMapNodes,
-    autoLayoutPisiMap,
-    togglePisiMapSnapToGrid,
-    snapPisiMapDrag,
-    clearPisiMapSnapGuides,
-    showPisiMapNodeContextMenu,
-    initializePisiMapEditing
+    snapPisiMapDrag
 };
 
 registerModule('map.editing', moduleApi);
@@ -380,14 +371,4 @@ if (document.readyState === 'loading') {
     initializePisiMapEditing();
 }
 
-export {
-    alignSelectedPisiMapNodes,
-    applyPisiMapLayoutChange,
-    autoLayoutPisiMap,
-    distributeSelectedPisiMapNodes,
-    initializePisiMapEditing,
-    pisiMapEditingState,
-    readPisiMapBoxRect,
-    snapPisiMapDrag,
-    togglePisiMapSnapToGrid
-};
+export { readPisiMapBoxRect, snapPisiMapDrag };

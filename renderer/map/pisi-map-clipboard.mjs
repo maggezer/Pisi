@@ -250,8 +250,7 @@ const moduleApi = {
     pisiMapClipboardState,
     copyPisiMapSelection,
     pastePisiMapClipboard,
-    duplicatePisiMapSelection,
-    initializePisiMapClipboard
+    duplicatePisiMapSelection
 };
 
 registerModule('map.clipboard', moduleApi);
@@ -262,4 +261,4 @@ if (document.readyState === 'loading') {
     initializePisiMapClipboard();
 }
 
-export { copyPisiMapSelection, duplicatePisiMapSelection, initializePisiMapClipboard, pastePisiMapClipboard, pisiMapClipboardState };
+export { copyPisiMapSelection, duplicatePisiMapSelection, pastePisiMapClipboard, pisiMapClipboardState };
