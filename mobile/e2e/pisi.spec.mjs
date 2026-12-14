@@ -86,12 +86,13 @@ test('menü her ekranı iki dokunuşla açar', async ({ page }) => {
     await expect(menu.locator('[data-menu]')).toHaveText(['Görevler', 'Notlar', 'Takvim', 'Haritalar', 'Ayarlar']);
     await expect(menu.locator('[data-menu] svg')).toHaveCount(5);
     // The picture waits until the sheet has finished rising (Pisi in the corner plays without end and is not waited for).
+    // An animation that is cancelled meanwhile (Pisi's corner changing its state) rejects with AbortError: it is not running any more either.
     await page.evaluate(() =>
         Promise.all(
             document
                 .getAnimations()
                 .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
-                .map((animation) => animation.finished)
+                .map((animation) => animation.finished.catch(() => undefined))
         )
     );
     await shot(page, '12-pisi-menu');

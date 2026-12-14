@@ -3,6 +3,13 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 14-12-2026 — Mobil E2E: menü testinin animasyon beklemesi
+
+- **Sorun:** `main`'deki Mobil iş akışında `e2e/pisi.spec.mjs` "menü her ekranı iki dokunuşla açar" testi bir kez `AbortError` ile
+  düştü. Test, ekran görüntüsünden önce sayfadaki bütün animasyonların `finished` sözünü bekliyordu. Beklerken iptal edilen bir
+  animasyonun (Pisi'nin köşesinin durum değiştirmesi gibi) sözü reddedilir ve bu, testi düşürüyordu.
+- **Düzeltme:** İptal edilen animasyon da artık çalışmadığından ret beklenmiş sayılır. Yalnız test değişti, uygulama değişmedi.
+
 ## 14-12-2026 — Temizlik CL8: belgeler
 
 - **Güncelleme dosyası:** `pisi-update.md` aya göre bölündü. Bu dosya artık yalnız içinde bulunulan ayı tutar; Temmuz–Kasım 2026
