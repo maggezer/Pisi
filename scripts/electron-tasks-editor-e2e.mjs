@@ -341,10 +341,6 @@ try {
         const ids = (await editorBlocks()).filter((block) => block.type === 'task').map((block) => block.taskId);
         assert(ids.length === 2 && ids[0] === toolTaskId && ids[1] !== toolTaskId, 'S15: copy and paste makes a new task', ids);
         assert((await storedTask(projectPath, ids[1]))?.title === 'Araç çubuğu', 'S15: the copy has the title');
-        await run(`window.duplicatePisiBlock(${EDITOR}.querySelector('[data-pisi-task-id="${toolTaskId}"]'))`);
-        await waitSettled();
-        const afterDuplicate = (await editorBlocks()).filter((block) => block.type === 'task').map((block) => block.taskId);
-        assert(new Set(afterDuplicate).size === 3, 'duplicating a task block copies the task', afterDuplicate);
     }
     await assertIntegrityClean(app, 'S15 copy');
     const otherNote = await createNote();

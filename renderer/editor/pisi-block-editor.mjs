@@ -462,77 +462,6 @@ function movePisiBlock(block, delta) {
     commitPisiBlockMutation(editor, block);
     return true;
 }
-function duplicatePisiBlock(block) {
-    if (!block || block.matches?.('.pisi-diary-tasks')) return null;
-    const editor = block.closest?.('.pisi-rich-editor');
-    const children =
-        (block.dataset?.pisiBlockType === 'bullet' ? window.getPisiBulletDescendants?.(editor, block) : window.getPisiHeadingSectionBlocks?.(editor, block)) ||
-        [];
-    const sourceBlocks = [block, ...children];
-    const clones = sourceBlocks.map((item) => item.cloneNode(true));
-    const blockIdMap = new Map();
-    const makeBlockId = () => window.makePisiBlockId?.() || `blk_${Date.now()}_${Math.random().toString(16).slice(2)}`;
-    for (const clone of clones) {
-        const blocks = [clone, ...(clone.querySelectorAll?.('[data-pisi-block-id], .pisi-editor-block') || [])];
-        for (const el of new Set(blocks)) {
-            const oldId = el.dataset?.pisiBlockId;
-            const newId = makeBlockId();
-            if (oldId) blockIdMap.set(oldId, newId);
-            el.dataset.pisiBlockId = newId;
-            if (el.id && oldId && el.id === oldId) el.id = newId;
-        }
-        // A copied task block is a copy of its task: the task service gives it a new id (docs/task-plan.md §3.3).
-        for (const el of new Set([clone, ...(clone.querySelectorAll?.('[data-pisi-task-id]') || [])])) {
-            const oldTaskId = el.dataset?.pisiTaskId;
-            if (!oldTaskId) continue;
-            delete el.dataset.pisiTaskId;
-            el.dataset.pisiTaskCopyOf = oldTaskId;
-        }
-    }
-    const remapAttrs = ['pisiHeadingParent', 'pisiRollupTarget', 'pisiRollupRelation', 'pisiBlockRef', 'pisiDiaryBlockId', 'pisiDiaryParent'];
-    for (const clone of clones) {
-        for (const el of [clone, ...(clone.querySelectorAll?.('*') || [])]) {
-            el.classList?.remove?.('pisi-block-active', 'pisi-heading-collapsed', 'pisi-heading-section-hidden');
-            for (const attr of remapAttrs) if (el.dataset?.[attr] && blockIdMap.has(el.dataset[attr])) el.dataset[attr] = blockIdMap.get(el.dataset[attr]);
-            if (el.tagName === 'A' && el.getAttribute?.('href')) {
-                let href = el.getAttribute('href');
-                for (const [o, n] of blockIdMap) if (href.includes('#' + o)) href = href.split('#' + o).join('#' + n);
-                el.setAttribute('href', href);
-            }
-        }
-    }
-    const lastSource = sourceBlocks[sourceBlocks.length - 1];
-    if (typeof lastSource.after === 'function') lastSource.after(...clones);
-    else if (lastSource.parentNode) {
-        const next = lastSource.nextSibling;
-        clones.forEach((clone) => lastSource.parentNode.insertBefore(clone, next));
-    }
-    commitPisiBlockMutation(editor, clones[0]);
-    void window.settlePisiPastedTasks?.(editor, clones, null);
-    return clones[0];
-}
-function deletePisiBlock(block) {
-    if (!block) return false;
-    const editor = block.closest('.pisi-rich-editor');
-    const focusTarget = block.nextElementSibling || block.previousElementSibling;
-    block.remove();
-    commitPisiBlockMutation(editor, focusTarget || editor?.querySelector('.pisi-editor-block'), { normalize: true });
-    return true;
-}
-function copyPisiBlockReference(block = getPisiActiveBlock()) {
-    const editor = block?.closest('.pisi-rich-editor');
-    if (!editor || !block?.isConnected || !editor.contains(block)) return false;
-    const node = editor.id === 'node-modal-content' ? window.activeModalNode : editor.id === 'center-node-editor-content' ? window.activeCenterNode : null;
-    const blockId = block.dataset?.pisiBlockId;
-    if (!node?.path || !blockId) return false;
-    // Never publish an ambiguous link while pasted/duplicated blocks still
-    // have a duplicate identity. Normalization will repair the IDs.
-    const matches = Array.from(editor.querySelectorAll('[data-pisi-block-id]')).filter((item) => item.dataset.pisiBlockId === blockId);
-    if (matches.length !== 1 || matches[0] !== block) return false;
-    const reference = `${node.path}#${blockId}`;
-    window.pisiClipboard?.writeText?.(reference);
-    return reference;
-}
 function selectPisiBlock(editor, block) {
     if (!editor || !block || !editor.contains(block)) return null;
     pisiBlocksEditorState.editor?.querySelectorAll('.pisi-block-active').forEach((item) => item.classList.remove('pisi-block-active'));
@@ -833,9 +762,6 @@ const moduleApi = {
     movePisiBlock,
     movePisiBlockSectionTo,
     getPisiBlockMoveSection: getPisiMovableBlockSection,
-    duplicatePisiBlock,
-    deletePisiBlock,
-    copyPisiBlockReference,
     selectPisiBlock,
     bindPisiBlocksEditor,
     openPisiMarkdownSource,
@@ -855,10 +781,7 @@ export {
     applyPisiBlockType,
     bindPisiBlocksEditor,
     closePisiMarkdownSource,
-    copyPisiBlockReference,
     decoratePisiBlockTypes,
-    deletePisiBlock,
-    duplicatePisiBlock,
     getPisiActiveBlock,
     getPisiActiveBlocksEditor,
     getPisiBlockType,

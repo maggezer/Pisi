@@ -247,8 +247,6 @@ test('B5 structural block operations share one mutation finalizer', () => {
     assert.match(source, /if \(options\.normalize\) window\.ensurePisiEditorBlocks\?\.\(editor\)/);
     assert.match(source, /function applyPisiBlockType[\s\S]*?commitPisiBlockMutation\(editor, next\)/);
     assert.match(source, /function movePisiBlock[\s\S]*?commitPisiBlockMutation\(editor, block\)/);
-    assert.match(source, /function duplicatePisiBlock[\s\S]*?commitPisiBlockMutation\(editor, clones\[0\]\)/);
-    assert.match(source, /function deletePisiBlock[\s\S]*?commitPisiBlockMutation\(editor, focusTarget/);
     assert.match(source, /function movePisiBlockSectionTo[\s\S]*?commitPisiBlockMutation\(editor, block\)/);
 });
 
@@ -261,14 +259,6 @@ test('B6 heading ownership and folding share a validated section-exit rule', () 
     assert.match(source, /function getPisiHeadingSectionBlocks[\s\S]*?headingBlock\?\.parentElement !== editor/);
     assert.match(source, /function getPisiHeadingSectionBlocks[\s\S]*?getPisiSectionExitLevel\(current\)/);
     assert.match(source, /function syncPisiWordHeadingCollapse[\s\S]*?applyPisiHeadingSectionExit\(activeHeadingStack, el\)/);
-});
-
-test('B8 block references reject detached blocks and duplicate identities', () => {
-    const source = read('renderer/editor/pisi-block-editor.mjs');
-    assert.match(source, /function copyPisiBlockReference\(block = getPisiActiveBlock\(\)\)/);
-    assert.match(source, /!block\?\.isConnected \|\| !editor\.contains\(block\)/);
-    assert.match(source, /matches\.length !== 1 \|\| matches\[0\] !== block/);
-    assert.match(source, /if \(!node\?\.path \|\| !blockId\) return false/);
 });
 
 test('E1 multi-block inline formatting edits selected text nodes, not whole blocks', () => {

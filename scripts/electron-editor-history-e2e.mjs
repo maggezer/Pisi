@@ -44,8 +44,6 @@ export async function testEditorHistory(cdp) {
     states.push(await snapshot());
     await cdp.evaluate(`window.movePisiBlock(document.getElementById('center-node-editor-content').firstElementChild, 1)`);
     states.push(await snapshot());
-    await cdp.evaluate(`window.deletePisiBlock(document.getElementById('center-node-editor-content').lastElementChild)`);
-    states.push(await snapshot());
     for (let i = 1; i < states.length; i += 1) assert.notEqual(states[i], states[i - 1], 'history action must change the document');
     const shortcut = async (redo) => {
         await cdp.evaluate(`document.getElementById('center-node-editor-content').focus()`);

@@ -150,13 +150,6 @@ async function settlePisiPastedTasks(editor, blocks, clipboard = null) {
             changed = true;
             continue;
         }
-        if (block.dataset.pisiTaskCopyOf) {
-            const source = window.getPisiTask?.(block.dataset.pisiTaskCopyOf);
-            if (source) await makePisiCopiedTask(editor, block, makePisiTaskCopyFields({ ...source, title: getPisiTaskTitleText(source) }));
-            else block.remove();
-            changed = true;
-            continue;
-        }
         const taskId = block.dataset.pisiTaskId;
         if (!taskId) continue;
         const liveTask = window.getPisiTask?.(taskId) || null;

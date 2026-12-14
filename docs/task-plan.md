@@ -311,7 +311,7 @@ o gün değiştirildiyse (kullanıcı başka güne taşıdı) yazılmaz. Bu kayd
 | Görev bloğu silinir (Backspace, seçip silme, kesme)                    | Not kaydında ana süreç kayıttan önceki ve sonraki içerikteki görev kimliklerini karşılaştırır. Nottan çıkan ve yeri bu not olan görev aynı mutation'da çöp kutusuna gider ve bütün günlük bölümlerinden çıkar.                        |
 | Günlükte satır silinir                                                 | Yeri bu günlük olan görev çöp kutusuna gider. Yeri başka bir not olan görevin satırı klavyeyle silinmez (§1.4).                                                                                                                       |
 | Kes ve başka nota yapıştır                                             | Yapıştırılan kimlik çöp kutusundaysa geri gelir ve yeri yeni not olur. Kimlik korunur.                                                                                                                                                |
-| Kopyala ve yapıştır, blok çoğaltma                                     | Pano görev kaydını da taşır. Yapıştırılan kimlik canlıysa yeni kimlikle bir kopya görev açılır (bugünkü yapıştırma kimlik kuralı, `docs/editor-paste-rules.md`).                                                                      |
+| Kopyala ve yapıştır                                                    | Pano görev kaydını da taşır. Yapıştırılan kimlik canlıysa yeni kimlikle bir kopya görev açılır (bugünkü yapıştırma kimlik kuralı, `docs/editor-paste-rules.md`).                                                                      |
 | Not içinde blok taşıma                                                 | Görev değişmez.                                                                                                                                                                                                                       |
 | Panelden "Nota taşı"                                                   | `task.move.v1`: eski ve yeni yerin bloğu ya da bölümü ve kaydın yeri birlikte değişir.                                                                                                                                                |
 | Not ya da günlük çöp kutusuna gider                                    | Yeri o not ya da günlük olan görevler aynı çöp kutusu öğesine arşivlenir ve geri yüklemede birlikte döner (bugünkü davranış; yola göre değil yere göre). Silinen günlük, o güne yeni bir görev girene kadar yeniden oluşturulmaz.     |
@@ -535,7 +535,7 @@ yazılması.
    `docs/editor-keyboard-rules.md`'deki görev satırı yeniden yazılır.
 6. Geri al ve yinele: not geçmişi o nottaki görevlerin alanlarını da saklar. Bir adım geri alınınca o adımda değişen alanlar `task.batch.v1` ile
    geri yazılır; silinen blok geri gelince görev çöp kutusundan döner.
-7. Kopyala, kes, yapıştır ve blok çoğaltma (§3.3). Pano görev kaydını taşır (`application/x-pisi-tasks`); başka projeye yapıştırmada yeni kimlik
+7. Kopyala, kes ve yapıştır (§3.3; blok çoğaltma 13-12-2026'da arayüzde girişi olmadığı için kaldırıldı). Pano görev kaydını taşır (`application/x-pisi-tasks`); başka projeye yapıştırmada yeni kimlik
    verilir. `docs/editor-paste-rules.md` güncellenir.
 8. Bul ve değiştir görev başlıklarında çalışır (§3.6).
 9. Açık belgeye dışarıdan gelen değişiklik (başka yüzeyden `task.create`, `task.move`, `task.delete`, günlük bölümünün değişmesi) yerinde
