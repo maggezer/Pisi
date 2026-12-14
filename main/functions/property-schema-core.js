@@ -37,10 +37,6 @@ function isSupportedPropertyType(value) {
     return PISI_PROPERTY_TYPE_SET.has(normalizePropertyType(value));
 }
 
-function isEditablePropertyType(value) {
-    return PISI_EDITABLE_PROPERTY_TYPES.includes(normalizePropertyType(value));
-}
-
 function normalizeStablePropertyId(value = '') {
     const source = String(value || '').trim();
     if (/^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/.test(source)) return source;
@@ -207,7 +203,6 @@ export {
     normalizePropertyNameKey,
     normalizePropertyType,
     isSupportedPropertyType,
-    isEditablePropertyType,
     normalizeStablePropertyId,
     makeDeterministicPropertyId,
     makeNewPropertyId,

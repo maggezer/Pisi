@@ -78,14 +78,6 @@ function getPisiSheetActivePoint(table) {
     return getPisiSheetActivePointForDatabase(getPisiSheetDatabase(table));
 }
 
-function getPisiSelectedSheetCells(table) {
-    return getPisiSelectedSheetPoints(table)
-        .map((point) => {
-            return getPisiSheetCell(table, point.row, point.col);
-        })
-        .filter(Boolean);
-}
-
 function renderPisiSheetSelection(table) {
     const previousCells = pisiRenderedSheetSelectionCells.get(table) || new Set();
     const previousHeaders = pisiRenderedSheetSelectionHeaders.get(table) || new Set();
@@ -276,16 +268,6 @@ function ensurePisiSheetCellVisible(cell) {
     });
 
     return true;
-}
-
-function focusPisiSheetCell(cell) {
-    if (!cell) return;
-
-    cell.focus({ preventScroll: true });
-    cell.scrollIntoView({
-        block: 'nearest',
-        inline: 'nearest'
-    });
 }
 
 function syncPisiSheetFormulaInput(cell) {
@@ -593,12 +575,6 @@ Object.defineProperties(moduleApi, {
             return getPisiSheetCell;
         }
     },
-    getPisiSelectedSheetCells: {
-        enumerable: true,
-        get() {
-            return getPisiSelectedSheetCells;
-        }
-    },
     isPisiSheetCellSelected: {
         enumerable: true,
         get() {
@@ -633,12 +609,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return selectAllPisiSheetCells;
-        }
-    },
-    focusPisiSheetCell: {
-        enumerable: true,
-        get() {
-            return focusPisiSheetCell;
         }
     },
     syncPisiSheetFormulaInput: {

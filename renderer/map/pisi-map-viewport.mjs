@@ -277,10 +277,6 @@ async function withAllPisiMapNodesMounted(task) {
     }
 }
 
-function getPisiMapViewportStats() {
-    return { ...(pisiMapViewportState.lastSync || {}), domBoxes: getMountedPisiMapBoxes().size };
-}
-
 function initializePisiMapViewport() {
     window.addEventListener('resize', schedulePisiMapViewportSync);
     window.addEventListener('mouseup', () => {
@@ -302,7 +298,6 @@ const moduleApi = {
     ensurePisiMapNodeMountedByPath,
     revealPisiMapNode,
     withAllPisiMapNodesMounted,
-    getPisiMapViewportStats,
     initializePisiMapViewport
 };
 

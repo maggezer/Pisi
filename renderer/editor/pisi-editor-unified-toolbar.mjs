@@ -1,16 +1,6 @@
 import { registerModule } from '../core/module-registry.mjs';
 import { getPisiActiveCompositeAlignmentBlock, getPisiCompositeAlignment, setPisiCompositeAlignment } from './pisi-editor-composite-blocks.mjs';
 
-const PISI_FONT_SIZE_LABELS = {
-    1: '8',
-    2: '10',
-    3: '12',
-    4: '14',
-    5: '18',
-    6: '24',
-    7: '32'
-};
-
 const PISI_TOOLBAR_ICON_ROOT = 'assets/toolbar';
 const PISI_TOOLBAR_LIGHT_ICON_ROOT = `${PISI_TOOLBAR_ICON_ROOT}/light`;
 
@@ -519,12 +509,6 @@ function setupPisiUnifiedToolbar(toolbar) {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    PISI_FONT_SIZE_LABELS: {
-        enumerable: true,
-        get() {
-            return PISI_FONT_SIZE_LABELS;
-        }
-    },
     getPisiToolbarIconPath: {
         enumerable: true,
         get() {

@@ -266,28 +266,12 @@ function evaluatePisiSheetFormulaResult(table, formula, stack = new Set()) {
     });
 }
 
-function evaluatePisiSheetFormula(table, formula, stack = new Set()) {
-    const result = evaluatePisiSheetFormulaResult(table, formula, stack);
-    return result.ok ? result.value : NaN;
-}
-
-function evaluatePisiArithmeticExpression(expression) {
-    const result = evaluatePisiFormulaExpression(expression);
-    return result.ok && typeof result.value === 'number' ? result.value : NaN;
-}
-
 function formatPisiSheetValue(value) {
     if (typeof value === 'number') return formatPisiSheetNumber(value);
     if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
     if (typeof value === 'string') return value;
     if (value === null || value === undefined) return '';
     return '#ERR';
-}
-
-function getPisiSheetCellNumericValue(table, ref, stack = new Set()) {
-    const result = getPisiSheetCellValue(table, ref, stack);
-    if (result.error) return NaN;
-    return result.numeric ? result.value : 0;
 }
 
 function getPisiSheetCellValue(table, ref, stack = new Set()) {
@@ -428,19 +412,6 @@ function getPisiSheetRangeCellValues(table, startRef, endRef, stack = new Set())
     };
 }
 
-function getPisiSheetRangeValues(table, startRef, endRef, stack = new Set()) {
-    const range = getPisiSheetRangeCellValues(table, startRef, endRef, stack);
-
-    if (range.error) return range;
-
-    return {
-        values: range.values.filter((value) => {
-            return typeof value === 'number' && Number.isFinite(value);
-        }),
-        error: false
-    };
-}
-
 function parsePisiCellRef(ref) {
     const match = String(ref || '')
         .toUpperCase()
@@ -559,34 +530,10 @@ Object.defineProperties(moduleApi, {
             return recalcPisiSheet;
         }
     },
-    evaluatePisiSheetFormula: {
-        enumerable: true,
-        get() {
-            return evaluatePisiSheetFormula;
-        }
-    },
-    evaluatePisiArithmeticExpression: {
-        enumerable: true,
-        get() {
-            return evaluatePisiArithmeticExpression;
-        }
-    },
-    getPisiSheetCellNumericValue: {
-        enumerable: true,
-        get() {
-            return getPisiSheetCellNumericValue;
-        }
-    },
     getPisiSheetCellValue: {
         enumerable: true,
         get() {
             return getPisiSheetCellValue;
-        }
-    },
-    getPisiSheetRangeValues: {
-        enumerable: true,
-        get() {
-            return getPisiSheetRangeValues;
         }
     },
     parsePisiCellRef: {

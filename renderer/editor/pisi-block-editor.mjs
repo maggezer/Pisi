@@ -6,6 +6,7 @@ import { registerPisiCommand } from '../core/pisi-command-registry.mjs';
 import { makePisiImageBlockHtml, parsePisiImageMarkdownLine, serializePisiImageMarkdown } from './pisi-editor-image-policy.mjs';
 import { makePisiFileBlockHtml, parsePisiFileMarkdownLine, serializePisiFileMarkdown } from './pisi-editor-file-policy.mjs';
 import { replacePisiWikiLinkMarkdown, serializePisiWikiLinkMarkdown } from '../../shared/wiki-link-core.mjs';
+import { isPisiTaskShortcutMarker } from '../tasks/pisi-task-edit-core.mjs';
 const PISI_BLOCK_TYPES = Object.freeze([
     Object.freeze({ id: 'paragraph', label: 'Paragraf', tag: 'div' }),
     Object.freeze({ id: 'heading1', label: 'Başlık 1', tag: 'h1' }),
@@ -515,7 +516,7 @@ function applyPisiMarkdownBlockShortcut(event, block) {
         .replace(/\u200b/g, '')
         .trim();
     // `[]` or `[ ]` and a space make a task (docs/task-plan.md G3.3; the task gets the block's place).
-    if (/^\[[ \u00a0]?\]$/.test(marker) && /^(?:paragraph|bullet|number|quote|heading[1-5])$/.test(getPisiBlockType(block))) {
+    if (isPisiTaskShortcutMarker(marker) && /^(?:paragraph|bullet|number|quote|heading[1-5])$/.test(getPisiBlockType(block))) {
         event.preventDefault();
         event.stopPropagation();
         block.innerHTML = '<br>';

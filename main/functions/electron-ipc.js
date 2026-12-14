@@ -418,10 +418,6 @@ function tryLockProjectFolder(folderPath) {
     }
 }
 
-function lockProjectFolder(folderPath) {
-    return tryLockProjectFolder(folderPath).ok;
-}
-
 function unlockProjectFolder() {
     // Keep the latest state of stores changed since their last snapshot.
     modules['main.storeHistory']?.flushPisiStoreHistory('close');
@@ -654,12 +650,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return tryLockProjectFolder;
-        }
-    },
-    lockProjectFolder: {
-        enumerable: true,
-        get() {
-            return lockProjectFolder;
         }
     },
     unlockProjectFolder: {

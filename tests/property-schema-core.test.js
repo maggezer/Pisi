@@ -6,7 +6,6 @@ const contract = require('../main/functions/property-schema-core');
 
 test('editable property schema is frozen to Text Number Tags and Relation for 1.0', () => {
     assert.deepEqual(contract.PISI_EDITABLE_PROPERTY_TYPES, ['text', 'number', 'multiselect', 'relation']);
-    assert.equal(contract.isEditablePropertyType('rollup'), false);
     assert.equal(contract.isSupportedPropertyType('rollup'), true);
     assert.equal(contract.isSupportedPropertyType('formula'), false);
 });

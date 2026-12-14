@@ -1,6 +1,5 @@
 import { pisiSearchPathKey } from './pisi-search-core.mjs';
 
-const PISI_SEARCH_HISTORY_VERSION = 1;
 const PISI_SEARCH_HISTORY_LIMIT = 32;
 const PISI_SEARCH_HISTORY_PREFIX = 'pisi.search.history.v1:';
 
@@ -87,22 +86,8 @@ function makePisiSearchRecentMap(projectFolder, storage = globalThis.localStorag
     return new Map(readPisiSearchHistory(projectFolder, storage).map((entry) => [entry.id, entry]));
 }
 
-function clearPisiSearchHistory(projectFolder, storage = globalThis.localStorage) {
-    const target = getPisiSearchHistoryStorage(storage);
-    const key = getPisiSearchHistoryKey(projectFolder);
-    if (!target || !key) return false;
-    try {
-        target.removeItem(key);
-        return true;
-    } catch {
-        return false;
-    }
-}
-
 export {
     PISI_SEARCH_HISTORY_LIMIT,
-    PISI_SEARCH_HISTORY_VERSION,
-    clearPisiSearchHistory,
     getPisiSearchHistoryKey,
     makePisiSearchRecentMap,
     normalizePisiSearchHistoryEntry,

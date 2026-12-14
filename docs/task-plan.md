@@ -449,7 +449,7 @@ Her faz: amaç → okunacaklar → yapılacaklar → kabul kriterleri. Madde kim
 4. `task-views.mjs`: görevin günü (`dueDate`), öncelik sırası (gecikenler önce, kalan gün ve öncelik; bugünkü iş sırası), kovalar (geciken, bugün,
    yaklaşan, sonra, tarihsiz), süzgeçler, sıralamalar (öncelik sırası, öncelik, elle sıra), takvim özeti ve ilerleme sayıları.
 5. `task-blocks.mjs`: `makePisiTaskBlockHtml`, `listPisiTaskBlocks(html)`, `diffPisiTaskMembership(before, after)`,
-   `insertPisiTaskBlock(html, block, { afterBlockId })`, `removePisiTaskBlock(html, taskId)`, `stripPisiTaskBlocks(html)` (çakışma kopyası için).
+   `insertPisiTaskBlock(html, block, { afterBlockId })`, `removePisiTaskBlock(html, taskId)`. (Çakışma kopyası için yazılan `stripPisiTaskBlocks` kullanılmadığı için 14-12-2026'da kalktı; kopyayı `shared/sync-conflict.mjs` `makePisiSyncConflictContent` hazırlar.)
 6. `task-diary.mjs`: `listPisiDiaryTaskIds(date, tasks)` (günün görevleri), `getPisiTaskStateOnDay(task, date)` (☑, ☐ ya da tarih çipi; kilit
    bilgisiyle), `makePisiDiaryTaskSectionHtml(date, ids)`, `readPisiDiaryTaskSection(html)`, `replacePisiDiaryTaskSection(html, date, ids)` ve bir
    görev değişikliğinin hangi günleri etkilediğini veren `getPisiTaskDayChanges(before, after)`.
@@ -670,7 +670,7 @@ silmez (V9). Kapanan bulgular: GB5 (mobil tarafı).
 2. Günlük görev bölümü birleştirilmez: iki taraf farklıysa çakışma kopyası açılmaz, bölüm birleşik `tasks.json`'dan yeniden üretilir (GV15).
    Aynı gün için iki cihazda ayrı oluşan günlük (matris senaryosu 4) tek günlük ve tek bölüm bırakır; günlükteki görevlerin yeri (`diaryDate`)
    korunur.
-3. Çakışma kopyası görev bloklarını ve görev bölümünü almaz (`stripPisiTaskBlocks`, §3.3).
+3. Çakışma kopyası görev bloklarını ve görev bölümünü almaz (`shared/sync-conflict.mjs` `makePisiSyncConflictContent`, §3.3).
 4. Matris senaryoları: telefon tekrar eden görevi tamamlar ve masaüstü başlığını değiştirir; iki cihaz aynı tekrarı tamamlar (tek ilerleme);
    masaüstü görev bloğunu siler ve telefon aynı görevi düzenler (silme kazanır, kaybeden değer çakışma günlüğüne yazılır); iki cihaz aynı güne
    çevrimdışı görev ekler (tek günlük, iki satır); telefonda ileri tarihli görev o günün günlüğünü iki cihazda aynı baytlarla oluşturur.

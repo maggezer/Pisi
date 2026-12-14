@@ -6,11 +6,7 @@
             "getPisiToolbarEditor",
             "notifyPisiEditorChanged",
             "runPisiEditorCommand",
-            "buildPisiRichToolbarControls",
-            "buildPisiPaintToolbarControls",
-            "buildPisiExcelToolbarControls",
             "setupPisiRichToolbars",
-            "switchPisiToolbarTab",
             "getPisiPaintState",
             "updatePisiPaintStateFromToolbar",
             "setPisiPaintTool",
@@ -18,7 +14,6 @@
             "runPisiPaintAction",
             "insertPisiCanvasFromToolbar",
             "insertPisiCanvas",
-            "insertHtmlIntoPisiEditor",
             "bindPisiAdvancedEditorDropTargets",
             "movePisiCaretToPoint",
             "initializePisiAdvancedEditorContent",
@@ -89,7 +84,6 @@
         "module": "editor.unifiedToolbar",
         "path": "renderer/editor/pisi-editor-unified-toolbar.mjs",
         "bindings": [
-            "PISI_FONT_SIZE_LABELS",
             "buildPisiUnifiedToolbarMarkup",
             "getPisiUnifiedToolbarActiveTable",
             "runPisiUnifiedTextCommand",
@@ -122,9 +116,6 @@
             "getPisiSheetItem",
             "getPisiSheetCellSource",
             "setPisiSheetCellSource",
-            "setPisiSheetCellFormat",
-            "clearPisiSheetCell",
-            "renamePisiSheetField",
             "setPisiSheetFieldWidth",
             "setPisiSheetFieldHidden",
             "isPisiSheetFieldHidden",
@@ -172,13 +163,7 @@
     {
         "module": "editor.sheetDatabaseDom",
         "path": "renderer/editor/pisi-editor-sheet-database-dom.mjs",
-        "bindings": [
-            "capturePisiSheetCellFormat",
-            "applyPisiSheetCellFormatToDom",
-            "hydratePisiSheetDatabase",
-            "renderPisiSheetDatabase",
-            "renderPisiSheetCellFromDatabase"
-        ]
+        "bindings": ["applyPisiSheetCellFormatToDom", "hydratePisiSheetDatabase", "renderPisiSheetDatabase", "renderPisiSheetCellFromDatabase"]
     },
     {
         "module": "editor.ink",
@@ -201,11 +186,7 @@
             "applyPisiSheetFormula",
             "commitPisiSheetCell",
             "recalcPisiSheet",
-            "evaluatePisiSheetFormula",
-            "evaluatePisiArithmeticExpression",
-            "getPisiSheetCellNumericValue",
             "getPisiSheetCellValue",
-            "getPisiSheetRangeValues",
             "parsePisiCellRef",
             "pisiColumnName",
             "pisiColumnIndex",
@@ -227,7 +208,6 @@
             "getPisiSheetSelectionFocusForDatabase",
             "getPisiSheetActivePointForDatabase",
             "getPisiSheetSelectionRect",
-            "getPisiSelectedSheetPointsForDatabase",
             "getPisiSheetActiveGroupId",
             "pisiSheetHeaderSelections",
             "getPisiSheetHeaderSelectionStateForDatabase",
@@ -265,14 +245,12 @@
             "syncPisiSheetSelectionProjection",
             "getPisiSheetCellPosition",
             "getPisiSheetCell",
-            "getPisiSelectedSheetCells",
             "isPisiSheetCellSelected",
             "renderPisiSheetSelection",
             "setPisiSheetRangeSelection",
             "ensurePisiSheetCellVisible",
             "selectPisiSheetCell",
             "selectAllPisiSheetCells",
-            "focusPisiSheetCell",
             "syncPisiSheetFormulaInput",
             "beginPisiSheetCellEdit",
             "markPisiSheetCellEditFormulaReference",
@@ -295,7 +273,6 @@
             "closePisiSheetFormulaReferenceSession",
             "movePisiSheetFormulaReferenceByKeyboard",
             "isPisiSheetFormulaReferenceKeyboardNavigationActive",
-            "isPisiSheetFormulaReferencePicking",
             "isPisiSheetFormulaInputActive",
             "pisiSheetPointToReference",
             "pisiSheetPointsToReference",
@@ -351,7 +328,6 @@
         "module": "editor.sheetStructure",
         "path": "renderer/editor/pisi-editor-sheet-structure.mjs",
         "bindings": [
-            "setPisiSheetColumnLabel",
             "refreshPisiSheetCellMetadata",
             "getPisiSheetMutationFocus",
             "updatePisiSheetFormulaReferences",
@@ -590,7 +566,6 @@
             "ensureTreeChildrenContainer",
             "setTreeNodeLevelRecursive",
             "dedupeTreeNodeByPisiId",
-            "moveTreeNodeUnderParent",
             "animateTreeRow",
             "appendTreeItemToContainer",
             "makeTreeItemFromCreateResult",
@@ -697,11 +672,9 @@
             "getPisiTagsActiveMapPath",
             "getPisiTagsActiveMapNodes",
             "collectPisiDiaryTagNodeItems",
-            "getPisiTagDocumentCacheStats",
             "extractPisiTagBlocksForNodeItem",
             "buildPisiTagBlockIndex",
-            "extractPisiTagBlocksFromHtmlDetailed",
-            "extractPisiTagBlocksFromHtml"
+            "extractPisiTagBlocksFromHtmlDetailed"
         ]
     },
     {
@@ -744,14 +717,12 @@
         "bindings": [
             "ensurePisiSearchIndex",
             "invalidatePisiSearchIndex",
-            "refreshPisiSearchIndex",
             "createPisiSearchDocumentRecord",
             "getPisiSearchCurrentNodePath",
             "getPisiSearchLiveIndex",
             "getPisiSearchCacheStats",
             "getPisiSearchMetadataSignature",
-            "getPisiSearchDocumentSignature",
-            "applyPisiSearchFilesystemDelta"
+            "getPisiSearchDocumentSignature"
         ]
     },
     {
@@ -1106,8 +1077,6 @@
             "syncHubPortCollapseVisuals",
             "toggleHubConnectionsFromPort",
             "convertEdgeToStream",
-            "targetAlreadyHasUpHub",
-            "enforceSingleParentForTarget",
             "getConnectionClass",
             "getPisiMapBoxWorldRect",
             "getPortPoint",
@@ -1182,7 +1151,6 @@
             "ensurePisiMapNodeMountedByPath",
             "revealPisiMapNode",
             "withAllPisiMapNodesMounted",
-            "getPisiMapViewportStats",
             "initializePisiMapViewport"
         ]
     },

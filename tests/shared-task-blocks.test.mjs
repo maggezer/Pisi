@@ -7,10 +7,8 @@ import {
     listPisiNoteTaskIds,
     listPisiTaskBlocks,
     makePisiTaskBlockHtml,
-    removePisiTaskBlock,
-    stripPisiTaskBlocks
+    removePisiTaskBlock
 } from '../shared/task-blocks.mjs';
-import { makePisiDiaryTaskSectionHtml } from '../shared/task-diary.mjs';
 
 const paragraph = (id, text) => `<div class="pisi-editor-block" data-pisi-block-id="${id}">${text}</div>`;
 const block = (taskId, blockId = `blk_${taskId.slice(5)}`) => makePisiTaskBlockHtml({ blockId, taskId });
@@ -57,7 +55,6 @@ test('okunamayan not boş liste değil null verir; hiçbir görev silinmiş say�
     assert.equal(diffPisiTaskMembership(block('task_aaaa'), broken), null);
     assert.equal(insertPisiTaskBlock(broken, { blockId: 'blk_n', taskId: 'task_nnnn' }), null);
     assert.equal(removePisiTaskBlock(broken, 'task_aaaa'), null);
-    assert.equal(stripPisiTaskBlocks(broken), null);
     assert.equal(
         findPisiElements('<div', () => true),
         null
@@ -86,10 +83,4 @@ test('blok kaldırma yalnız o görevin bloğunu çıkarır; öbür baytlar ayn�
     const html = `${paragraph('blk_a', 'A')}\n${block('task_aaaa')}\n${paragraph('blk_b', 'B &amp; C')}`;
     assert.equal(removePisiTaskBlock(html, 'task_aaaa'), `${paragraph('blk_a', 'A')}\n\n${paragraph('blk_b', 'B &amp; C')}`);
     assert.equal(removePisiTaskBlock(html, 'task_none'), html);
-});
-
-test('çakışma kopyası için görev blokları ve günlük görev bölümü çıkarılır', () => {
-    const section = makePisiDiaryTaskSectionHtml('2026-11-21', ['task_aaaa']);
-    const html = `${paragraph('blk_a', 'A')}${block('task_aaaa')}${OLD_TASK}${section}`;
-    assert.equal(stripPisiTaskBlocks(html), `${paragraph('blk_a', 'A')}${OLD_TASK}`);
 });

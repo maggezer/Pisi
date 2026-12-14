@@ -118,13 +118,6 @@ export function shouldPisiPasteAsImageFiles({ fileTypes = [], html = '' } = {}) 
     return !text;
 }
 
-export function formatPisiImageBytes(bytes) {
-    const value = Number(bytes) || 0;
-    if (value >= 1024 * 1024) return `${(value / (1024 * 1024)).toFixed(1)} MB`;
-    if (value >= 1024) return `${Math.round(value / 1024)} KB`;
-    return `${value} B`;
-}
-
 const PISI_IMAGE_ERROR_MESSAGES = Object.freeze({
     IMAGE_TOO_LARGE: 'Görsel 20 MB sınırını aşıyor.',
     IMAGE_UNSUPPORTED: 'Desteklenmeyen görsel biçimi. PNG, JPEG, GIF, WebP veya SVG kullanın.',

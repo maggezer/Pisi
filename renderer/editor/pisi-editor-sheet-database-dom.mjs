@@ -7,20 +7,6 @@ import { finalizePisiSheetVirtualRender, getPisiSheetVirtualRenderState } from '
 // and an inline `color` would win over them. The model keeps the color as picked.
 const PISI_SHEET_TEXT_COLOR_PROPERTY = '--pisi-sheet-text-color';
 
-function capturePisiSheetCellFormat(cell) {
-    const format = {};
-
-    for (const property of PISI_SHEET_FORMAT_PROPERTIES) {
-        const value = property === 'color' ? cell?.style?.getPropertyValue(PISI_SHEET_TEXT_COLOR_PROPERTY) || cell?.style?.color : cell?.style?.[property];
-
-        if (typeof value === 'string' && value) {
-            format[property] = value;
-        }
-    }
-
-    return format;
-}
-
 function applyPisiSheetCellFormatToDom(cell, format = {}) {
     if (!cell) return;
 
@@ -338,12 +324,6 @@ function renderPisiSheetCellFromDatabase(table, rowIndex, colIndex, displayValue
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    capturePisiSheetCellFormat: {
-        enumerable: true,
-        get() {
-            return capturePisiSheetCellFormat;
-        }
-    },
     applyPisiSheetCellFormatToDom: {
         enumerable: true,
         get() {

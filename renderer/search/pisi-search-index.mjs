@@ -659,11 +659,6 @@ function invalidatePisiSearchIndex(reason = 'filesystem', changedPaths = []) {
     document.dispatchEvent(new CustomEvent('pisi:search-index-invalidated', { detail: { reason, changedPaths: paths } }));
 }
 
-function refreshPisiSearchIndex() {
-    invalidatePisiSearchIndex('refresh');
-    return ensurePisiSearchIndex({ force: true });
-}
-
 const pisiSearchFilesystemDeltaController = createPisiSearchFilesystemDeltaController({
     getBaseIndex: () => pisiSearchIndexCache,
     setBaseIndex: (index) => {
@@ -681,10 +676,6 @@ const pisiSearchFilesystemDeltaController = createPisiSearchFilesystemDeltaContr
     cacheDocument: cachePisiSearchDocument,
     deleteDocumentCache: (key) => pisiSearchDocumentCache.delete(key)
 });
-
-function applyPisiSearchFilesystemDelta(classification) {
-    return pisiSearchFilesystemDeltaController.apply(classification);
-}
 
 function getPisiSearchCurrentNodePath() {
     return activeModalNode?.path || activeCenterNode?.path || null;
@@ -810,18 +801,6 @@ Object.defineProperties(moduleApi, {
             return invalidatePisiSearchIndex;
         }
     },
-    refreshPisiSearchIndex: {
-        enumerable: true,
-        get() {
-            return refreshPisiSearchIndex;
-        }
-    },
-    applyPisiSearchFilesystemDelta: {
-        enumerable: true,
-        get() {
-            return applyPisiSearchFilesystemDelta;
-        }
-    },
     createPisiSearchDocumentRecord: {
         enumerable: true,
         get() {
@@ -864,8 +843,6 @@ registerModule('search.index', moduleApi);
 export {
     ensurePisiSearchIndex,
     invalidatePisiSearchIndex,
-    refreshPisiSearchIndex,
-    applyPisiSearchFilesystemDelta,
     createPisiSearchDocumentRecord,
     getPisiSearchCurrentNodePath,
     getPisiSearchLiveIndex,

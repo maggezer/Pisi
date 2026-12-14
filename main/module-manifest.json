@@ -51,10 +51,8 @@
             "normalizeMapEdge",
             "isHierarchyEdge",
             "convertEdgeToStream",
-            "enforceSingleParentForTargetInMap",
             "getPisiEdgeSemanticKey",
             "wouldCreatePisiHierarchyCycle",
-            "normalizePisiMapEdges",
             "getPisiSidecarName",
             "createPisiDocumentData",
             "readJsonFileResult",
@@ -116,8 +114,7 @@
             "listNodesForMap",
             "saveMapNodeLayout",
             "saveMapCamera",
-            "saveNodeContent",
-            "getAllNodeDocsInMap"
+            "saveNodeContent"
         ]
     },
     {
@@ -180,7 +177,7 @@
     {
         "module": "main.taskRepair",
         "path": "main/functions/task-repair.js",
-        "bindings": ["PISI_TASK_REPAIR_ACTIONS", "isPisiTaskRepairAction", "applyPisiTaskRepair"]
+        "bindings": ["isPisiTaskRepairAction", "applyPisiTaskRepair"]
     },
     {
         "module": "main.structuredNodes",
@@ -218,9 +215,7 @@
             "readPisiPropertySchema",
             "ensurePisiPropertySchema",
             "getPisiPropertySchemaDefinitions",
-            "registerPisiSystemPropertyDefinitions",
             "collectPisiPropertyCarriers",
-            "savePisiNodePropertiesStable",
             "savePisiDatabaseTemplateStable",
             "applyPisiDatabaseTemplateStable",
             "stabilizeTemplateProperties",
@@ -292,7 +287,6 @@
             "isProcessAlive",
             "acquireProjectLock",
             "tryLockProjectFolder",
-            "lockProjectFolder",
             "unlockProjectFolder",
             "createWindow"
         ]

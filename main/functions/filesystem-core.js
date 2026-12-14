@@ -96,34 +96,6 @@ function convertEdgeToStream(edge) {
     };
 }
 
-function enforceSingleParentForTargetInMap(newEdge, existingEdges = []) {
-    if (!isHierarchyEdge(newEdge)) {
-        return newEdge;
-    }
-
-    const targetAlreadyHasParent = existingEdges.some((existingEdge) => {
-        const normalizedExisting = normalizeMapEdge(existingEdge);
-
-        if (!normalizedExisting) return false;
-        if (!isHierarchyEdge(normalizedExisting)) return false;
-
-        // Burada kritik nokta targetId kontrolü.
-        // Aynı child node ikinci parent alamaz.
-        if (normalizedExisting.targetId !== newEdge.targetId) return false;
-
-        // Aynı source-target bağlantısını güncelliyorsak engel sayma.
-        if (normalizedExisting.sourceId === newEdge.sourceId) return false;
-
-        return true;
-    });
-
-    if (!targetAlreadyHasParent) {
-        return newEdge;
-    }
-
-    return convertEdgeToStream(newEdge);
-}
-
 function getPisiEdgeSemanticKey(edge) {
     const normalized = normalizeMapEdge(edge);
     if (!normalized) return '';
@@ -147,54 +119,6 @@ function wouldCreatePisiHierarchyCycle(parentByChild, parentId, childId) {
     }
 
     return false;
-}
-
-function normalizePisiMapEdges(rawEdges = [], validNodeIds = null) {
-    const cleanEdges = [];
-    const seenSemanticEdges = new Set();
-    const parentByChild = new Map();
-    const warnings = [];
-
-    for (const rawEdge of Array.isArray(rawEdges) ? rawEdges : []) {
-        let edge = normalizeMapEdge(rawEdge);
-        if (!edge) {
-            warnings.push('Geçersiz veya self-loop bağlantı atlandı.');
-            continue;
-        }
-
-        if (validNodeIds && (!validNodeIds.has(edge.sourceId) || !validNodeIds.has(edge.targetId))) {
-            warnings.push(`Eksik node referanslı bağlantı atlandı: ${edge.id}`);
-            continue;
-        }
-
-        if (isHierarchyEdge(edge)) {
-            const existingParentId = parentByChild.get(edge.targetId);
-
-            if (existingParentId && existingParentId !== edge.sourceId) {
-                edge = convertEdgeToStream(edge);
-                warnings.push(`İkinci parent bağlantısı stream olarak kurtarıldı: ${edge.id}`);
-            } else if (!existingParentId && wouldCreatePisiHierarchyCycle(parentByChild, edge.sourceId, edge.targetId)) {
-                edge = convertEdgeToStream(edge);
-                warnings.push(`Döngü oluşturan bağlantı stream olarak kurtarıldı: ${edge.id}`);
-            } else if (!existingParentId) {
-                parentByChild.set(edge.targetId, edge.sourceId);
-            }
-        }
-
-        const semanticKey = getPisiEdgeSemanticKey(edge);
-        if (!semanticKey || seenSemanticEdges.has(semanticKey)) {
-            warnings.push(`Tekrarlanan bağlantı atlandı: ${edge.id}`);
-            continue;
-        }
-
-        seenSemanticEdges.add(semanticKey);
-        cleanEdges.push(edge);
-    }
-
-    return {
-        edges: cleanEdges,
-        warnings
-    };
 }
 
 // The document skeleton and the sidecar name rule live in shared/ (also used by
@@ -490,12 +414,6 @@ Object.defineProperties(moduleApi, {
             return convertEdgeToStream;
         }
     },
-    enforceSingleParentForTargetInMap: {
-        enumerable: true,
-        get() {
-            return enforceSingleParentForTargetInMap;
-        }
-    },
     getPisiEdgeSemanticKey: {
         enumerable: true,
         get() {
@@ -506,12 +424,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return wouldCreatePisiHierarchyCycle;
-        }
-    },
-    normalizePisiMapEdges: {
-        enumerable: true,
-        get() {
-            return normalizePisiMapEdges;
         }
     },
     getPisiSidecarName: {

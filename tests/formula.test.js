@@ -13,12 +13,8 @@ const formulaCorePath = path.resolve(__dirname, '..', 'renderer/editor/pisi-edit
 const formulaFunctionNames = [
     'getPisiSheetFormulaLocale',
     'evaluatePisiSheetFormulaResult',
-    'evaluatePisiSheetFormula',
-    'evaluatePisiArithmeticExpression',
-    'getPisiSheetCellNumericValue',
     'getPisiSheetCellValue',
     'getPisiSheetRangeCellValues',
-    'getPisiSheetRangeValues',
     'parsePisiCellRef',
     'pisiColumnName',
     'pisiColumnIndex'
@@ -29,8 +25,7 @@ const formulaTestApiPromise = import(pathToFileURL(formulaCorePath).href).then((
             const PISI_SHEET_MAX_RANGE_CELLS = 80 * 26;
             ${formulaFunctionNames.map((name) => extractFunction(appSource, name)).join('\n')}
             globalThis.pisiFormulaTestApi = {
-                evaluatePisiSheetFormula,
-                evaluatePisiArithmeticExpression
+                evaluatePisiSheetFormulaResult
             };
         `;
     const formulaContext = {
@@ -108,16 +103,17 @@ function makeTable(values, rowCount = 2, colCount = 2) {
 }
 
 test('aritmetik ayrıştırıcı öncelik ve parantezleri güvenli hesaplar', async () => {
-    const { evaluatePisiArithmeticExpression } = await formulaTestApiPromise;
+    const { evaluatePisiFormulaExpression } = await import(pathToFileURL(formulaCorePath).href);
 
-    assert.equal(evaluatePisiArithmeticExpression('2 + 3 * 4'), 14);
-    assert.equal(evaluatePisiArithmeticExpression('(2 + 3) * -4'), -20);
-    assert.ok(Number.isNaN(evaluatePisiArithmeticExpression('1 / 0')));
-    assert.ok(Number.isNaN(evaluatePisiArithmeticExpression('globalThis.process')));
+    assert.deepEqual(evaluatePisiFormulaExpression('2 + 3 * 4'), { ok: true, value: 14 });
+    assert.deepEqual(evaluatePisiFormulaExpression('(2 + 3) * -4'), { ok: true, value: -20 });
+    assert.equal(evaluatePisiFormulaExpression('1 / 0').ok, false);
+    assert.equal(evaluatePisiFormulaExpression('globalThis.process').ok, false);
 });
 
 test('SUM, COUNT ve AVG boş hücreleri doğru ele alır', async () => {
-    const { evaluatePisiSheetFormula } = await formulaTestApiPromise;
+    const { evaluatePisiSheetFormulaResult } = await formulaTestApiPromise;
+    const evaluate = (table, formula) => evaluatePisiSheetFormulaResult(table, formula).value;
     const table = makeTable({
         A1: '2',
         A2: '',
@@ -125,13 +121,13 @@ test('SUM, COUNT ve AVG boş hücreleri doğru ele alır', async () => {
         B2: 'metin'
     });
 
-    assert.equal(evaluatePisiSheetFormula(table, '=SUM(A1:B2)'), 6);
-    assert.equal(evaluatePisiSheetFormula(table, '=COUNT(A1:B2)'), 2);
-    assert.equal(evaluatePisiSheetFormula(table, '=AVG(A1:B2)'), 3);
+    assert.equal(evaluate(table, '=SUM(A1:B2)'), 6);
+    assert.equal(evaluate(table, '=COUNT(A1:B2)'), 2);
+    assert.equal(evaluate(table, '=AVG(A1:B2)'), 3);
 });
 
 test('döngüsel formül ve tablo dışı dev aralık hata üretir', async () => {
-    const { evaluatePisiSheetFormula } = await formulaTestApiPromise;
+    const { evaluatePisiSheetFormulaResult } = await formulaTestApiPromise;
     const cyclicTable = makeTable({
         A1: { formula: '=B1' },
         B1: { formula: '=A1' },
@@ -145,6 +141,6 @@ test('döngüsel formül ve tablo dışı dev aralık hata üretir', async () =>
         B2: '4'
     });
 
-    assert.ok(Number.isNaN(evaluatePisiSheetFormula(cyclicTable, '=B1', new Set(['A1']))));
-    assert.ok(Number.isNaN(evaluatePisiSheetFormula(smallTable, '=SUM(A1:ZZZ999999)')));
+    assert.equal(evaluatePisiSheetFormulaResult(cyclicTable, '=B1', new Set(['A1'])).ok, false);
+    assert.equal(evaluatePisiSheetFormulaResult(smallTable, '=SUM(A1:ZZZ999999)').ok, false);
 });

@@ -14,6 +14,7 @@
 // The desktop (main/functions/sync-client-http.js) and the phone (mobile/src/sync/)
 // share this client; the platform hands in `fetch`, the timers and AbortController.
 
+import { PISI_SYNC_PROTOCOL_VERSION } from './sync-crypto.mjs';
 import { normalizePisiSyncServerUrl } from './sync-meta.mjs';
 
 export const PISI_SYNC_JSON_TIMEOUT_MS = 20000;
@@ -79,7 +80,7 @@ export function createPisiSyncHttp({
     async function attempt(method, path, options) {
         const { url, loopback } = resolvePisiSyncTransportUrl(baseUrl, path, { allowLoopbackHttp });
         const headers = { 'User-Agent': 'Pisi-Sync/1' };
-        if (path !== '/v1/info') headers['Pisi-Sync-Protocol'] = '1';
+        if (path !== '/v1/info') headers['Pisi-Sync-Protocol'] = String(PISI_SYNC_PROTOCOL_VERSION);
         if (loopback) headers['X-Forwarded-Proto'] = 'https';
         const bearer = options.token === undefined ? currentToken : options.token;
         if (options.auth !== false && bearer) headers.Authorization = `Bearer ${bearer}`;

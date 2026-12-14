@@ -15,7 +15,6 @@ test('filesystem search updates prefer scoped node and map deltas over full proj
 
     assert.match(index, /classifyPisiSearchChangedPaths/);
     assert.match(index, /createPisiSearchFilesystemDeltaController/);
-    assert.match(index, /applyPisiSearchFilesystemDelta/);
     assert.match(service, /resolveNodeDelta/);
     assert.match(service, /applyMapDelta/);
     assert.match(service, /pisi:search-index-delta-applied/);

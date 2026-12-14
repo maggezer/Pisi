@@ -189,7 +189,7 @@ Birleştirmeyi her zaman, gönderimi `STALE_BASE` ile reddedilen cihaz yapar; b�
 - **Çakışma kopyası (`shared/sync-conflict.mjs`):**
     - Başlık: `<başlık> (çakışma DD-MM-YYYY HH.mm <cihaz adı>)`. Dosya adı ve sidecar `shared/document-naming.mjs` kurallarıyla; yeni `node_…` kimliği `shared/ids.mjs` ile.
     - Aynı klasöre ve aynı `parentMap` ile yazılır. Kopyanın başvurduğu ekler, kopyanın sidecar'ına **aynı blob kimliğiyle** yeni yollar olarak eklenir; telefon bunun için baytları indirmez.
-    - Görev blokları ve günlüğün görev bölümü kopyaya girmez (`stripPisiTaskBlocks`, `docs/task-plan.md` §3.3, G9); görevler asıl notta kalır ve aynı görev kimliği iki notta bulunmaz. Bloklar yalnız kimlik taşıdığı için metin kaybı olmaz. Eski işaretli görev bloğu kopyada salt metin paragraf olur. Kopya Project Integrity'de yeni bulgu üretmez (S1 kabulü).
+    - Görev blokları ve günlüğün görev bölümü kopyaya girmez (`shared/sync-conflict.mjs` `makePisiSyncConflictContent`, `docs/task-plan.md` §3.3, G9); görevler asıl notta kalır ve aynı görev kimliği iki notta bulunmaz. Bloklar yalnız kimlik taşıdığı için metin kaybı olmaz. Eski işaretli görev bloğu kopyada salt metin paragraf olur. Kopya Project Integrity'de yeni bulgu üretmez (S1 kabulü).
     - Günlük dosyasında (`diary/YYYY-MM-DD.node`) çakışma kopyası günlük olamaz: proje köküne `Günlük çakışması DD-MM-YYYY (<cihaz>)` adlı normal not olarak yazılır.
 - **Aynı yolda iki yeni dosya (temel yok):**
     - Günlükte aynı gün iki cihazda yazıldıysa uzak dosyanın kimliği korunur, bloklar birleşir (önce uzak, sonra yerel bloklar). Sonda tek görev bölümü kalır (uzaktaki, yoksa yereldeki; masaüstü kuraldan yeniden üretir); yeni günlüğün boş ilk satırı (`<div><br></div>`) çakışma sayılmaz (G9).

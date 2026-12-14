@@ -43,7 +43,7 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - `scripts/check-architecture.js`: var olmayan `renderer/tags/pisi-todo-third-*` dosyaları için konmuş 650 satır sınırı kalkar.
 - CLAUDE.md'de bu dosyaların adları güncellenir.
 
-### CL2: Üretimde ölü kod (düşük-orta risk)
+### CL2: Üretimde ölü kod (düşük-orta risk) — yapıldı (14-12-2026)
 
 [`cleanup-functions.md`](cleanup-functions.md) §1, 105 bildirim. Hepsinin kodu tek tek okundu:
 

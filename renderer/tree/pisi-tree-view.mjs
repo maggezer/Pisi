@@ -7,7 +7,6 @@ import {
     ensureTreeChildrenContainer,
     setTreeNodeLevelRecursive,
     dedupeTreeNodeByPisiId,
-    moveTreeNodeUnderParent,
     animateTreeRow,
     appendTreeItemToContainer
 } from './pisi-tree-dom.mjs';
@@ -88,12 +87,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return dedupeTreeNodeByPisiId;
-        }
-    },
-    moveTreeNodeUnderParent: {
-        enumerable: true,
-        get() {
-            return moveTreeNodeUnderParent;
         }
     },
     animateTreeRow: {

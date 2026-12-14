@@ -190,18 +190,5 @@ export async function cancelPisiSyncPairing({ http, session }) {
     return { state: 'cancelled' };
 }
 
-/** Opens a space's name from `GET /v1/spaces/{space}`. */
-export async function openPisiSyncSpaceName({ subtle, keys, envelope }) {
-    try {
-        return (
-            parsePisiSyncLabel(
-                await openPisiSyncJson({ subtle, key: keys.label, spaceId: keys.spaceId, purpose: 'space-name', binding: keys.spaceId, envelope })
-            )?.name || ''
-        );
-    } catch {
-        return '';
-    }
-}
-
 export { computePisiSyncPairingProof };
 export { claimPisiSyncPairingWithCode, pollPisiSyncJoinResult } from '../../shared/sync-pairing-claim.mjs';

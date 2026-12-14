@@ -300,20 +300,6 @@ function setPisiSheetViewPageSize(table, pageSize) {
     return true;
 }
 
-function resetPisiSheetVirtualScroll(table) {
-    const state = getPisiSheetVirtualState(table);
-    const block = getPisiSheetBlock(table);
-
-    state.page = null;
-    state.start = 0;
-    state.end = 0;
-    state.forcedIndex = null;
-
-    if (block) {
-        block.scrollTop = 0;
-    }
-}
-
 function ensurePisiSheetPointRendered(table, point) {
     if (!table || !point) return null;
 
@@ -363,7 +349,6 @@ export {
     finalizePisiSheetVirtualRender,
     getPisiSheetVirtualRenderState,
     refreshPisiSheetVirtualView,
-    resetPisiSheetVirtualScroll,
     setPisiSheetViewPage,
     setPisiSheetViewPageSize
 };

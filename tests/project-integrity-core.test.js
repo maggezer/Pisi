@@ -120,14 +120,3 @@ test('integrity project path guard rejects traversal outside project', () => {
     assert.equal(integrity.isPisiIntegrityPathInsideProject(root, inside), true);
     assert.equal(integrity.isPisiIntegrityPathInsideProject(root, outside), false);
 });
-
-test('duplicate collector reports later occurrences without losing first owner', () => {
-    const duplicates = integrity.collectDuplicateValues([{ id: 'a' }, { id: 'b' }, { id: 'a' }, { id: 'a' }], (item) => item.id);
-    assert.deepEqual(
-        duplicates.map((item) => [item.value, item.firstIndex, item.index]),
-        [
-            ['a', 0, 2],
-            ['a', 0, 3]
-        ]
-    );
-});

@@ -172,31 +172,6 @@ function parsePisiExplicitDate(expression, now) {
     return { date: result, matched: named[0] };
 }
 
-function getPisiPostponePreset(value, now = new Date()) {
-    const preset = normalizePisiTurkishExpression(value);
-    const date = makePisiLocalDate(now);
-    let includeTime = false;
-
-    if (['tomorrow', 'yarin'].includes(preset)) date.setDate(date.getDate() + 1);
-    else if (['tonight', 'bu aksam'].includes(preset)) {
-        date.setHours(19, 0, 0, 0);
-        includeTime = true;
-    } else if (['weekend', 'hafta sonu'].includes(preset)) {
-        const offset = (6 - date.getDay() + 7) % 7 || 7;
-        date.setDate(date.getDate() + offset);
-    } else if (['next-monday', 'gelecek pazartesi'].includes(preset)) {
-        return pisiLocalIsoDate(getPisiNextWeekday(date, 1, true));
-    } else if (['next-week', 'bir hafta ertele', 'gelecek hafta'].includes(preset)) {
-        date.setDate(date.getDate() + 7);
-    } else if (['remove', 'tarihi kaldir'].includes(preset)) {
-        return null;
-    } else {
-        return null;
-    }
-
-    return pisiLocalIsoDateTime(date, includeTime);
-}
-
 function parsePisiTurkishDateExpression(value, nowValue = new Date()) {
     const expression = normalizePisiTurkishExpression(value);
     const now = new Date(nowValue);
@@ -305,12 +280,4 @@ function parsePisiTurkishDateExpression(value, nowValue = new Date()) {
     return result;
 }
 
-export {
-    PISI_TURKISH_MONTHS,
-    PISI_TURKISH_WEEKDAYS,
-    getPisiPostponePreset,
-    normalizePisiTurkishExpression,
-    parsePisiTurkishDateExpression,
-    parsePisiTurkishNumber,
-    pisiLocalIsoDate
-};
+export { PISI_TURKISH_MONTHS, PISI_TURKISH_WEEKDAYS, normalizePisiTurkishExpression, parsePisiTurkishDateExpression, parsePisiTurkishNumber, pisiLocalIsoDate };

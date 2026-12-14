@@ -1,6 +1,6 @@
 # Pisi — Fonksiyon fonksiyon temizlik planı
 
-Durum: taslak, onay bekliyor (13-12-2026, `main` 52bd925). Kodda hiçbir şey değişmedi. Genel plan ve fazlar: [`cleanup-plan.md`](cleanup-plan.md).
+Durum: §1'in Sil, Sil + test (CL3'ün görev sürüm 1 işlevleri dışında), Üretimde kullan, İncele ve Sadeleştir satırları CL2'de uygulandı (14-12-2026). Tarama `main` 52bd925 üzerinde yapıldı (13-12-2026). Genel plan ve fazlar: [`cleanup-plan.md`](cleanup-plan.md).
 
 Bu belge iki manifestteki 1.186 global kaydı, kayıt dışındaki her `export`'u ve üretim kodundan erişilemeyen her üst düzey bildirimi tek tek listeler. Her satırda kanıt ve karar vardır.
 
@@ -27,36 +27,38 @@ Bu belge iki manifestteki 1.186 global kaydı, kayıt dışındaki her `export`'
 
 Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + test**: ayrıca yalnız bu fonksiyonu sınayan test ya da test bölümü kalkar veya üretimdeki karşılığına çevrilir. **Üretimde kullan**: aynı kural başka yerde elle tekrarlanıyor; tekrar bu fonksiyonla değiştirilir. **Karar**: kullanıcının seçimi gerekiyor. **Silindi**: bu belgeden sonra kaldırıldı. **İncele**: silmeden önce bir karşılaştırma yapılmalı. **Kalsın (…)**: test ya da E2E kancası, sürüm aracı ya da test verisi.
 
+CL2 taraması yeniden çalıştırılınca iki işlev daha erişilemez çıktı ve silindi: `renamePisiSheetField` (`pisi-editor-sheet-database.mjs`; tek çağıranı silinen `setPisiSheetColumnLabel`'dı) ve `getPisiPostponePreset` (`shared/date-parser.mjs`; tek kullanıcısı CL1'de silinen masaüstü sarmalayıcısıydı, testiyle birlikte).
+
 ### `main/functions/electron-ipc.js`
 
-| Ad                  | Satır         | Kim dokunuyor | Karar   | Gerekçe                                                                                |
-| ------------------- | ------------- | ------------- | ------- | -------------------------------------------------------------------------------------- |
-| `lockProjectFolder` | 421 (3 satır) | —             | **Sil** | `tryLockProjectFolder` doğrudan kullanılıyor; bu 3 satırlık sarmalayıcıyı çağıran yok. |
+| Ad                  | Satır         | Kim dokunuyor | Karar             | Gerekçe                                                                                |
+| ------------------- | ------------- | ------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `lockProjectFolder` | 421 (3 satır) | —             | **Silindi (CL2)** | `tryLockProjectFolder` doğrudan kullanılıyor; bu 3 satırlık sarmalayıcıyı çağıran yok. |
 
 ### `main/functions/filesystem-core.js`
 
-| Ad                                  | Satır          | Kim dokunuyor                     | Karar          | Gerekçe                                                                                                                   |
-| ----------------------------------- | -------------- | --------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `enforceSingleParentForTargetInMap` | 99 (27 satır)  | —                                 | **Sil**        | Eski `map.edges` tek-ebeveyn kuralı. İlişkiler artık `.pisi/relationships.json`'da, `map.edges` sözleşme dışı.            |
-| `normalizePisiMapEdges`             | 152 (47 satır) | data-integrity.test.js[kaynak/vm] | **Sil + test** | Eski `map.edges` normalleştirmesi (sözleşme dışı). `data-integrity.test.js` bunu vm'de çağıran bölümüyle birlikte kalkar. |
+| Ad                                  | Satır          | Kim dokunuyor                     | Karar                    | Gerekçe                                                                                                                   |
+| ----------------------------------- | -------------- | --------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------- |
+| `enforceSingleParentForTargetInMap` | 99 (27 satır)  | —                                 | **Silindi (CL2)**        | Eski `map.edges` tek-ebeveyn kuralı. İlişkiler artık `.pisi/relationships.json`'da, `map.edges` sözleşme dışı.            |
+| `normalizePisiMapEdges`             | 152 (47 satır) | data-integrity.test.js[kaynak/vm] | **Silindi + test (CL2)** | Eski `map.edges` normalleştirmesi (sözleşme dışı). `data-integrity.test.js` bunu vm'de çağıran bölümüyle birlikte kalkar. |
 
 ### `main/functions/map-store.js`
 
-| Ad                    | Satır          | Kim dokunuyor | Karar   | Gerekçe                                                             |
-| --------------------- | -------------- | ------------- | ------- | ------------------------------------------------------------------- |
-| `getAllNodeDocsInMap` | 625 (43 satır) | —             | **Sil** | Haritanın yan klasöründeki notları sayan eski okuyucu; çağıran yok. |
+| Ad                    | Satır          | Kim dokunuyor | Karar             | Gerekçe                                                             |
+| --------------------- | -------------- | ------------- | ----------------- | ------------------------------------------------------------------- |
+| `getAllNodeDocsInMap` | 625 (43 satır) | —             | **Silindi (CL2)** | Haritanın yan klasöründeki notları sayan eski okuyucu; çağıran yok. |
 
 ### `main/functions/project-integrity-core.js`
 
-| Ad                       | Satır          | Kim dokunuyor                          | Karar          | Gerekçe                                                                                  |
-| ------------------------ | -------------- | -------------------------------------- | -------------- | ---------------------------------------------------------------------------------------- |
-| `collectDuplicateValues` | 142 (19 satır) | project-integrity-core.test.js[import] | **Sil + test** | Integrity denetimleri bunu kullanmıyor; yalnız `project-integrity-core.test.js` sınıyor. |
+| Ad                       | Satır          | Kim dokunuyor                          | Karar                    | Gerekçe                                                                                  |
+| ------------------------ | -------------- | -------------------------------------- | ------------------------ | ---------------------------------------------------------------------------------------- |
+| `collectDuplicateValues` | 142 (19 satır) | project-integrity-core.test.js[import] | **Silindi + test (CL2)** | Integrity denetimleri bunu kullanmıyor; yalnız `project-integrity-core.test.js` sınıyor. |
 
 ### `main/functions/project-integrity-documents.js`
 
-| Ad                      | Satır          | Kim dokunuyor | Karar   | Gerekçe                                                                                          |
-| ----------------------- | -------------- | ------------- | ------- | ------------------------------------------------------------------------------------------------ |
-| `auditDocumentsAndMaps` | 562 (11 satır) | —             | **Sil** | `project-integrity.js` alt denetimleri tek tek çağırıyor; bu birleşik sarmalayıcı kullanılmıyor. |
+| Ad                      | Satır          | Kim dokunuyor | Karar             | Gerekçe                                                                                          |
+| ----------------------- | -------------- | ------------- | ----------------- | ------------------------------------------------------------------------------------------------ |
+| `auditDocumentsAndMaps` | 562 (11 satır) | —             | **Silindi (CL2)** | `project-integrity.js` alt denetimleri tek tek çağırıyor; bu birleşik sarmalayıcı kullanılmıyor. |
 
 ### `main/functions/project-merge.js`
 
@@ -72,25 +74,25 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `main/functions/property-schema-core.js`
 
-| Ad                       | Satır        | Kim dokunuyor                        | Karar          | Gerekçe                                                      |
-| ------------------------ | ------------ | ------------------------------------ | -------------- | ------------------------------------------------------------ |
-| `isEditablePropertyType` | 40 (3 satır) | property-schema-core.test.js[import] | **Sil + test** | Üretimde çağıran yok; yalnız `property-schema-core.test.js`. |
+| Ad                       | Satır        | Kim dokunuyor                        | Karar                    | Gerekçe                                                      |
+| ------------------------ | ------------ | ------------------------------------ | ------------------------ | ------------------------------------------------------------ |
+| `isEditablePropertyType` | 40 (3 satır) | property-schema-core.test.js[import] | **Silindi + test (CL2)** | Üretimde çağıran yok; yalnız `property-schema-core.test.js`. |
 
 ### `main/functions/property-schema-store.js`
 
-| Ad                                      | Satır          | Kim dokunuyor                       | Karar   | Gerekçe                                                                                                    |
-| --------------------------------------- | -------------- | ----------------------------------- | ------- | ---------------------------------------------------------------------------------------------------------- |
-| `registerPisiSystemPropertyDefinitions` | 209 (20 satır) | —                                   | **Sil** | Çağıran yok, testi de yok.                                                                                 |
-| `collectPropertyUses`                   | 245 (11 satır) | rewritePropertyDefinitionUses (ölü) | **Sil** | Yalnız silinecek `rewritePropertyDefinitionUses` çağırıyor.                                                |
-| `rewritePropertyDefinitionUses`         | 257 (55 satır) | savePisiNodePropertiesStable (ölü)  | **Sil** | Yalnız silinecek `savePisiNodePropertiesStable` çağırıyor.                                                 |
-| `resolveSubmittedProperty`              | 313 (52 satır) | savePisiNodePropertiesStable (ölü)  | **Sil** | Yalnız silinecek `savePisiNodePropertiesStable` çağırıyor.                                                 |
-| `savePisiNodePropertiesStable`          | 366 (71 satır) | —                                   | **Sil** | Yerini `property-schema-mutations.js` `savePisiNodePropertiesBySchema` aldı. Zincirle birlikte ~190 satır. |
+| Ad                                      | Satır          | Kim dokunuyor                       | Karar             | Gerekçe                                                                                                    |
+| --------------------------------------- | -------------- | ----------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
+| `registerPisiSystemPropertyDefinitions` | 209 (20 satır) | —                                   | **Silindi (CL2)** | Çağıran yok, testi de yok.                                                                                 |
+| `collectPropertyUses`                   | 245 (11 satır) | rewritePropertyDefinitionUses (ölü) | **Silindi (CL2)** | Yalnız silinecek `rewritePropertyDefinitionUses` çağırıyor.                                                |
+| `rewritePropertyDefinitionUses`         | 257 (55 satır) | savePisiNodePropertiesStable (ölü)  | **Silindi (CL2)** | Yalnız silinecek `savePisiNodePropertiesStable` çağırıyor.                                                 |
+| `resolveSubmittedProperty`              | 313 (52 satır) | savePisiNodePropertiesStable (ölü)  | **Silindi (CL2)** | Yalnız silinecek `savePisiNodePropertiesStable` çağırıyor.                                                 |
+| `savePisiNodePropertiesStable`          | 366 (71 satır) | —                                   | **Silindi (CL2)** | Yerini `property-schema-mutations.js` `savePisiNodePropertiesBySchema` aldı. Zincirle birlikte ~190 satır. |
 
 ### `main/functions/storage-project-fs-bridge.js`
 
-| Ad                | Satır         | Kim dokunuyor | Karar          | Gerekçe                                                                          |
-| ----------------- | ------------- | ------------- | -------------- | -------------------------------------------------------------------------------- |
-| `installedBridge` | 246 (1 satır) | —             | **Sadeleştir** | Değişken hiç okunmuyor; kurulum çağrısı kalır, `const installedBridge =` kalkar. |
+| Ad                | Satır         | Kim dokunuyor | Karar                    | Gerekçe                                                                          |
+| ----------------- | ------------- | ------------- | ------------------------ | -------------------------------------------------------------------------------- |
+| `installedBridge` | 246 (1 satır) | —             | **Sadeleştirildi (CL2)** | Değişken hiç okunmuyor; kurulum çağrısı kalır, `const installedBridge =` kalkar. |
 
 ### `main/functions/storage.js`
 
@@ -100,15 +102,15 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `main/functions/sync-client-pairing.js`
 
-| Ad                      | Satır          | Kim dokunuyor | Karar   | Gerekçe                                                     |
-| ----------------------- | -------------- | ------------- | ------- | ----------------------------------------------------------- |
-| `openPisiSyncSpaceName` | 194 (11 satır) | —             | **Sil** | Alan adını açan yardımcı; masaüstü de mobil de kullanmıyor. |
+| Ad                      | Satır          | Kim dokunuyor | Karar             | Gerekçe                                                     |
+| ----------------------- | -------------- | ------------- | ----------------- | ----------------------------------------------------------- |
+| `openPisiSyncSpaceName` | 194 (11 satır) | —             | **Silindi (CL2)** | Alan adını açan yardımcı; masaüstü de mobil de kullanmıyor. |
 
 ### `main/functions/task-repair.js`
 
-| Ad                         | Satır         | Kim dokunuyor | Karar   | Gerekçe                                                                                              |
-| -------------------------- | ------------- | ------------- | ------- | ---------------------------------------------------------------------------------------------------- |
-| `PISI_TASK_REPAIR_ACTIONS` | 17 (10 satır) | —             | **Sil** | `isPisiTaskRepairAction` `PISI_TASK_REPAIRS` nesnesine bakıyor; bu liste onun elle yazılmış kopyası. |
+| Ad                         | Satır         | Kim dokunuyor | Karar             | Gerekçe                                                                                              |
+| -------------------------- | ------------- | ------------- | ----------------- | ---------------------------------------------------------------------------------------------------- |
+| `PISI_TASK_REPAIR_ACTIONS` | 17 (10 satır) | —             | **Silindi (CL2)** | `isPisiTaskRepairAction` `PISI_TASK_REPAIRS` nesnesine bakıyor; bu liste onun elle yazılmış kopyası. |
 
 ### `main/functions/task-service.js`
 
@@ -139,21 +141,21 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `mobile/src/data/map-model.mjs`
 
-| Ad                   | Satır        | Kim dokunuyor | Karar   | Gerekçe                                                                                |
-| -------------------- | ------------ | ------------- | ------- | -------------------------------------------------------------------------------------- |
-| `normalizeMapCamera` | 66 (7 satır) | —             | **Sil** | Haritanın kamerası `screens/maps/map-camera.mjs`'te; bu normalleştiriciyi çağıran yok. |
+| Ad                   | Satır        | Kim dokunuyor | Karar             | Gerekçe                                                                                |
+| -------------------- | ------------ | ------------- | ----------------- | -------------------------------------------------------------------------------------- |
+| `normalizeMapCamera` | 66 (7 satır) | —             | **Silindi (CL2)** | Haritanın kamerası `screens/maps/map-camera.mjs`'te; bu normalleştiriciyi çağıran yok. |
 
 ### `mobile/src/data/note-inline.mjs`
 
-| Ad             | Satır         | Kim dokunuyor                | Karar          | Gerekçe                                  |
-| -------------- | ------------- | ---------------------------- | -------------- | ---------------------------------------- |
-| `inlineToText` | 124 (3 satır) | data-blocks.test.mjs[import] | **Sil + test** | Yalnız `data-blocks.test.mjs` çağırıyor. |
+| Ad             | Satır         | Kim dokunuyor                | Karar                    | Gerekçe                                  |
+| -------------- | ------------- | ---------------------------- | ------------------------ | ---------------------------------------- |
+| `inlineToText` | 124 (3 satır) | data-blocks.test.mjs[import] | **Silindi + test (CL2)** | Yalnız `data-blocks.test.mjs` çağırıyor. |
 
 ### `mobile/src/screens/settings/reminders-section.mjs`
 
-| Ad                       | Satır        | Kim dokunuyor | Karar   | Gerekçe                                               |
-| ------------------------ | ------------ | ------------- | ------- | ----------------------------------------------------- |
-| `PISI_REMINDER_OVERLAYS` | 11 (1 satır) | —             | **Sil** | Overlay kimlikleri yönlendiricide; bu dizi okunmuyor. |
+| Ad                       | Satır        | Kim dokunuyor | Karar             | Gerekçe                                               |
+| ------------------------ | ------------ | ------------- | ----------------- | ----------------------------------------------------- |
+| `PISI_REMINDER_OVERLAYS` | 11 (1 satır) | —             | **Silindi (CL2)** | Overlay kimlikleri yönlendiricide; bu dizi okunmuyor. |
 
 ### `mobile/src/ui/contrast.mjs`
 
@@ -178,38 +180,38 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `renderer/editor/pisi-editor-image-policy.mjs`
 
-| Ad                     | Satır         | Kim dokunuyor | Karar   | Gerekçe                                      |
-| ---------------------- | ------------- | ------------- | ------- | -------------------------------------------- |
-| `formatPisiImageBytes` | 121 (6 satır) | —             | **Sil** | Görsel boyutunu yazan yardımcı; çağıran yok. |
+| Ad                     | Satır         | Kim dokunuyor | Karar             | Gerekçe                                      |
+| ---------------------- | ------------- | ------------- | ----------------- | -------------------------------------------- |
+| `formatPisiImageBytes` | 121 (6 satır) | —             | **Silindi (CL2)** | Görsel boyutunu yazan yardımcı; çağıran yok. |
 
 ### `renderer/editor/pisi-editor-paint.mjs`
 
-| Ad                              | Satır          | Kim dokunuyor | Karar   | Gerekçe                                                                                                                         |
-| ------------------------------- | -------------- | ------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `buildPisiRichToolbarControls`  | 47 (52 satır)  | —             | **Sil** | Eski sekmeli Word/Paint/Excel araç çubuğu. Yerini `pisi-editor-unified-toolbar.mjs` aldı. Ona bağlı `pisi-word-*` CSS'i CL5'te. |
-| `buildPisiPaintToolbarControls` | 100 (19 satır) | —             | **Sil** | Eski sekmeli araç çubuğunun Paint sekmesi.                                                                                      |
-| `buildPisiExcelToolbarControls` | 120 (53 satır) | —             | **Sil** | Eski sekmeli araç çubuğunun Excel sekmesi (`pisi-excel-toolbar-controls` CSS'i de ölü).                                         |
-| `switchPisiToolbarTab`          | 182 (11 satır) | —             | **Sil** | Eski araç çubuğu sekmeleri arasında geçiş.                                                                                      |
-| `insertHtmlIntoPisiEditor`      | 313 (13 satır) | —             | **Sil** | `execCommand('insertHTML')` sarmalayıcısı; çağıran yok.                                                                         |
+| Ad                              | Satır          | Kim dokunuyor | Karar             | Gerekçe                                                                                                                         |
+| ------------------------------- | -------------- | ------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `buildPisiRichToolbarControls`  | 47 (52 satır)  | —             | **Silindi (CL2)** | Eski sekmeli Word/Paint/Excel araç çubuğu. Yerini `pisi-editor-unified-toolbar.mjs` aldı. Ona bağlı `pisi-word-*` CSS'i CL5'te. |
+| `buildPisiPaintToolbarControls` | 100 (19 satır) | —             | **Silindi (CL2)** | Eski sekmeli araç çubuğunun Paint sekmesi.                                                                                      |
+| `buildPisiExcelToolbarControls` | 120 (53 satır) | —             | **Silindi (CL2)** | Eski sekmeli araç çubuğunun Excel sekmesi (`pisi-excel-toolbar-controls` CSS'i de ölü).                                         |
+| `switchPisiToolbarTab`          | 182 (11 satır) | —             | **Silindi (CL2)** | Eski araç çubuğu sekmeleri arasında geçiş.                                                                                      |
+| `insertHtmlIntoPisiEditor`      | 313 (13 satır) | —             | **Silindi (CL2)** | `execCommand('insertHTML')` sarmalayıcısı; çağıran yok.                                                                         |
 
 ### `renderer/editor/pisi-editor-sheet-database-dom.mjs`
 
-| Ad                           | Satır         | Kim dokunuyor | Karar   | Gerekçe                                |
-| ---------------------------- | ------------- | ------------- | ------- | -------------------------------------- |
-| `capturePisiSheetCellFormat` | 10 (13 satır) | —             | **Sil** | Sheet hücre biçimi okuma; çağıran yok. |
+| Ad                           | Satır         | Kim dokunuyor | Karar             | Gerekçe                                |
+| ---------------------------- | ------------- | ------------- | ----------------- | -------------------------------------- |
+| `capturePisiSheetCellFormat` | 10 (13 satır) | —             | **Silindi (CL2)** | Sheet hücre biçimi okuma; çağıran yok. |
 
 ### `renderer/editor/pisi-editor-sheet-database.mjs`
 
-| Ad                       | Satır          | Kim dokunuyor | Karar   | Gerekçe                                              |
-| ------------------------ | -------------- | ------------- | ------- | ---------------------------------------------------- |
-| `setPisiSheetCellFormat` | 409 (18 satır) | —             | **Sil** | Sheet hücre biçimi yazma; çağıran yok, testi de yok. |
-| `clearPisiSheetCell`     | 449 (21 satır) | —             | **Sil** | Tek hücre temizleme; çağıran yok, testi de yok.      |
+| Ad                       | Satır          | Kim dokunuyor | Karar             | Gerekçe                                              |
+| ------------------------ | -------------- | ------------- | ----------------- | ---------------------------------------------------- |
+| `setPisiSheetCellFormat` | 409 (18 satır) | —             | **Silindi (CL2)** | Sheet hücre biçimi yazma; çağıran yok, testi de yok. |
+| `clearPisiSheetCell`     | 449 (21 satır) | —             | **Silindi (CL2)** | Tek hücre temizleme; çağıran yok, testi de yok.      |
 
 ### `renderer/editor/pisi-editor-sheet-formula-reference.mjs`
 
-| Ad                                   | Satır         | Kim dokunuyor | Karar   | Gerekçe                                                    |
-| ------------------------------------ | ------------- | ------------- | ------- | ---------------------------------------------------------- |
-| `isPisiSheetFormulaReferencePicking` | 388 (3 satır) | —             | **Sil** | Formül başvurusu seçme durumunu soran getter; çağıran yok. |
+| Ad                                   | Satır         | Kim dokunuyor | Karar             | Gerekçe                                                    |
+| ------------------------------------ | ------------- | ------------- | ----------------- | ---------------------------------------------------------- |
+| `isPisiSheetFormulaReferencePicking` | 388 (3 satır) | —             | **Silindi (CL2)** | Formül başvurusu seçme durumunu soran getter; çağıran yok. |
 
 ### `renderer/editor/pisi-editor-sheet-header-selection.mjs`
 
@@ -219,23 +221,23 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `renderer/editor/pisi-editor-sheet-selection-state.mjs`
 
-| Ad                                      | Satır          | Kim dokunuyor                     | Karar          | Gerekçe                                            |
-| --------------------------------------- | -------------- | --------------------------------- | -------------- | -------------------------------------------------- |
-| `getPisiSelectedSheetPointsForDatabase` | 164 (23 satır) | sheet-overhaul.test.js[kaynak/vm] | **Sil + test** | Yalnız `sheet-overhaul.test.js` (kaynak/vm testi). |
+| Ad                                      | Satır          | Kim dokunuyor                     | Karar                    | Gerekçe                                            |
+| --------------------------------------- | -------------- | --------------------------------- | ------------------------ | -------------------------------------------------- |
+| `getPisiSelectedSheetPointsForDatabase` | 164 (23 satır) | sheet-overhaul.test.js[kaynak/vm] | **Silindi + test (CL2)** | Yalnız `sheet-overhaul.test.js` (kaynak/vm testi). |
 
 ### `renderer/editor/pisi-editor-sheet-selection.mjs`
 
 | Ad                           | Satır         | Kim dokunuyor                                                  | Karar                    | Gerekçe                                     |
 | ---------------------------- | ------------- | -------------------------------------------------------------- | ------------------------ | ------------------------------------------- |
 | `getPisiSheetSelectionState` | 20 (5 satır)  | electron-smoke-e2e.mjs[E2E], sheet-overhaul.test.js[kaynak/vm] | **Kalsın (E2E kancası)** | `electron-smoke-e2e` seçim durumunu okuyor. |
-| `getPisiSelectedSheetCells`  | 81 (7 satır)  | —                                                              | **Sil**                  | Çağıran yok.                                |
-| `focusPisiSheetCell`         | 281 (9 satır) | —                                                              | **Sil**                  | Çağıran yok.                                |
+| `getPisiSelectedSheetCells`  | 81 (7 satır)  | —                                                              | **Silindi (CL2)**        | Çağıran yok.                                |
+| `focusPisiSheetCell`         | 281 (9 satır) | —                                                              | **Silindi (CL2)**        | Çağıran yok.                                |
 
 ### `renderer/editor/pisi-editor-sheet-structure.mjs`
 
-| Ad                        | Satır        | Kim dokunuyor | Karar   | Gerekçe                    |
-| ------------------------- | ------------ | ------------- | ------- | -------------------------- |
-| `setPisiSheetColumnLabel` | 5 (12 satır) | —             | **Sil** | Çağıran yok, testi de yok. |
+| Ad                        | Satır        | Kim dokunuyor | Karar             | Gerekçe                    |
+| ------------------------- | ------------ | ------------- | ----------------- | -------------------------- |
+| `setPisiSheetColumnLabel` | 5 (12 satır) | —             | **Silindi (CL2)** | Çağıran yok, testi de yok. |
 
 ### `renderer/editor/pisi-editor-sheet-view-state.mjs`
 
@@ -249,57 +251,57 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `renderer/editor/pisi-editor-sheet-virtual-scroll.mjs`
 
-| Ad                            | Satır          | Kim dokunuyor | Karar   | Gerekçe                                            |
-| ----------------------------- | -------------- | ------------- | ------- | -------------------------------------------------- |
-| `resetPisiSheetVirtualScroll` | 303 (13 satır) | —             | **Sil** | Sanal kaydırmayı sıfırlayan yardımcı; çağıran yok. |
+| Ad                            | Satır          | Kim dokunuyor | Karar             | Gerekçe                                            |
+| ----------------------------- | -------------- | ------------- | ----------------- | -------------------------------------------------- |
+| `resetPisiSheetVirtualScroll` | 303 (13 satır) | —             | **Silindi (CL2)** | Sanal kaydırmayı sıfırlayan yardımcı; çağıran yok. |
 
 ### `renderer/editor/pisi-editor-sheet.mjs`
 
-| Ad                                 | Satır          | Kim dokunuyor              | Karar          | Gerekçe                                                                                                                                      |
-| ---------------------------------- | -------------- | -------------------------- | -------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `evaluatePisiSheetFormula`         | 269 (4 satır)  | formula.test.js[kaynak/vm] | **Sil + test** | Üretim `evaluatePisiSheetFormulaResult` kullanıyor; `formula.test.js` bu eski NaN döndüren sürümü sınıyor. Test `*Result` sürümüne çevrilir. |
-| `evaluatePisiArithmeticExpression` | 274 (4 satır)  | formula.test.js[kaynak/vm] | **Sil + test** | Aynı durum (`evaluatePisiFormulaExpression` kullanılıyor).                                                                                   |
-| `getPisiSheetCellNumericValue`     | 287 (5 satır)  | formula.test.js[kaynak/vm] | **Sil + test** | Aynı durum (`getPisiSheetCellValue` kullanılıyor).                                                                                           |
-| `getPisiSheetRangeValues`          | 431 (12 satır) | formula.test.js[kaynak/vm] | **Sil + test** | Aynı durum (`getPisiSheetRangeCellValues` kullanılıyor).                                                                                     |
+| Ad                                 | Satır          | Kim dokunuyor              | Karar                    | Gerekçe                                                                                                                                      |
+| ---------------------------------- | -------------- | -------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `evaluatePisiSheetFormula`         | 269 (4 satır)  | formula.test.js[kaynak/vm] | **Silindi + test (CL2)** | Üretim `evaluatePisiSheetFormulaResult` kullanıyor; `formula.test.js` bu eski NaN döndüren sürümü sınıyor. Test `*Result` sürümüne çevrilir. |
+| `evaluatePisiArithmeticExpression` | 274 (4 satır)  | formula.test.js[kaynak/vm] | **Silindi + test (CL2)** | Aynı durum (`evaluatePisiFormulaExpression` kullanılıyor).                                                                                   |
+| `getPisiSheetCellNumericValue`     | 287 (5 satır)  | formula.test.js[kaynak/vm] | **Silindi + test (CL2)** | Aynı durum (`getPisiSheetCellValue` kullanılıyor).                                                                                           |
+| `getPisiSheetRangeValues`          | 431 (12 satır) | formula.test.js[kaynak/vm] | **Silindi + test (CL2)** | Aynı durum (`getPisiSheetRangeCellValues` kullanılıyor).                                                                                     |
 
 ### `renderer/editor/pisi-editor-unified-toolbar.mjs`
 
-| Ad                      | Satır       | Kim dokunuyor | Karar   | Gerekçe                                                                    |
-| ----------------------- | ----------- | ------------- | ------- | -------------------------------------------------------------------------- |
-| `PISI_FONT_SIZE_LABELS` | 4 (9 satır) | —             | **Sil** | `execCommand fontSize` 1–7 düzeyinin etiketleri; kaydı dışında okuyan yok. |
+| Ad                      | Satır       | Kim dokunuyor | Karar             | Gerekçe                                                                    |
+| ----------------------- | ----------- | ------------- | ----------------- | -------------------------------------------------------------------------- |
+| `PISI_FONT_SIZE_LABELS` | 4 (9 satır) | —             | **Silindi (CL2)** | `execCommand fontSize` 1–7 düzeyinin etiketleri; kaydı dışında okuyan yok. |
 
 ### `renderer/map/pisi-map-interactions.mjs`
 
-| Ad                             | Satır         | Kim dokunuyor                      | Karar   | Gerekçe                                                 |
-| ------------------------------ | ------------- | ---------------------------------- | ------- | ------------------------------------------------------- |
-| `targetAlreadyHasUpHub`        | 75 (11 satır) | enforceSingleParentForTarget (ölü) | **Sil** | Eski harita tek-ebeveyn kuralı (renderer).              |
-| `enforceSingleParentForTarget` | 87 (13 satır) | —                                  | **Sil** | Eski harita tek-ebeveyn kuralı (renderer); çağıran yok. |
+| Ad                             | Satır         | Kim dokunuyor                      | Karar             | Gerekçe                                                 |
+| ------------------------------ | ------------- | ---------------------------------- | ----------------- | ------------------------------------------------------- |
+| `targetAlreadyHasUpHub`        | 75 (11 satır) | enforceSingleParentForTarget (ölü) | **Silindi (CL2)** | Eski harita tek-ebeveyn kuralı (renderer).              |
+| `enforceSingleParentForTarget` | 87 (13 satır) | —                                  | **Silindi (CL2)** | Eski harita tek-ebeveyn kuralı (renderer); çağıran yok. |
 
 ### `renderer/map/pisi-map-operational-core.mjs`
 
-| Ad                             | Satır        | Kim dokunuyor | Karar   | Gerekçe      |
-| ------------------------------ | ------------ | ------------- | ------- | ------------ |
-| `normalizePisiOperationalPath` | 12 (4 satır) | —             | **Sil** | Çağıran yok. |
+| Ad                             | Satır        | Kim dokunuyor | Karar             | Gerekçe      |
+| ------------------------------ | ------------ | ------------- | ----------------- | ------------ |
+| `normalizePisiOperationalPath` | 12 (4 satır) | —             | **Silindi (CL2)** | Çağıran yok. |
 
 ### `renderer/map/pisi-map-viewport.mjs`
 
-| Ad                        | Satır         | Kim dokunuyor | Karar   | Gerekçe                    |
-| ------------------------- | ------------- | ------------- | ------- | -------------------------- |
-| `getPisiMapViewportStats` | 280 (3 satır) | —             | **Sil** | Çağıran yok, testi de yok. |
+| Ad                        | Satır         | Kim dokunuyor | Karar             | Gerekçe                    |
+| ------------------------- | ------------- | ------------- | ----------------- | -------------------------- |
+| `getPisiMapViewportStats` | 280 (3 satır) | —             | **Silindi (CL2)** | Çağıran yok, testi de yok. |
 
 ### `renderer/search/pisi-search-history.mjs`
 
-| Ad                            | Satır         | Kim dokunuyor | Karar   | Gerekçe                                         |
-| ----------------------------- | ------------- | ------------- | ------- | ----------------------------------------------- |
-| `PISI_SEARCH_HISTORY_VERSION` | 3 (1 satır)   | —             | **Sil** | Okunmuyor (anahtar önekinde `v1` zaten yazılı). |
-| `clearPisiSearchHistory`      | 90 (11 satır) | —             | **Sil** | Arayüzde "geçmişi temizle" yok; çağıran yok.    |
+| Ad                            | Satır         | Kim dokunuyor | Karar             | Gerekçe                                         |
+| ----------------------------- | ------------- | ------------- | ----------------- | ----------------------------------------------- |
+| `PISI_SEARCH_HISTORY_VERSION` | 3 (1 satır)   | —             | **Silindi (CL2)** | Okunmuyor (anahtar önekinde `v1` zaten yazılı). |
+| `clearPisiSearchHistory`      | 90 (11 satır) | —             | **Silindi (CL2)** | Arayüzde "geçmişi temizle" yok; çağıran yok.    |
 
 ### `renderer/search/pisi-search-index.mjs`
 
 | Ad                               | Satır         | Kim dokunuyor                                      | Karar                    | Gerekçe                                                                   |
 | -------------------------------- | ------------- | -------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------- |
-| `refreshPisiSearchIndex`         | 662 (4 satır) | —                                                  | **Sil**                  | Çağıran yok, testi de yok.                                                |
-| `applyPisiSearchFilesystemDelta` | 685 (3 satır) | search-document-delta-architecture.test.js[import] | **Sil + test**           | Denetleyici doğrudan çağrılıyor; sarmalayıcıyı yalnız regex testi arıyor. |
+| `refreshPisiSearchIndex`         | 662 (4 satır) | —                                                  | **Silindi (CL2)**        | Çağıran yok, testi de yok.                                                |
+| `applyPisiSearchFilesystemDelta` | 685 (3 satır) | search-document-delta-architecture.test.js[import] | **Silindi + test (CL2)** | Denetleyici doğrudan çağrılıyor; sarmalayıcıyı yalnız regex testi arıyor. |
 | `getPisiSearchCacheStats`        | 734 (9 satır) | electron-search-new-note-e2e.mjs[E2E]              | **Kalsın (E2E kancası)** | `electron-search-new-note-e2e` önbelleği ölçüyor.                         |
 
 ### `renderer/shell/pisi-notifications.mjs`
@@ -310,9 +312,9 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `renderer/shell/pisi-pet-corner-core.mjs`
 
-| Ad                     | Satır       | Kim dokunuyor                    | Karar          | Gerekçe                                                                                           |
-| ---------------------- | ----------- | -------------------------------- | -------------- | ------------------------------------------------------------------------------------------------- |
-| `PISI_PET_CORNER_SIZE` | 8 (1 satır) | pet-corner-core.test.mjs[import] | **Sil + test** | Boyut CSS'te (`--pisi-pet-corner-size: 168px`); JS sabiti okunmuyor, yalnız test karşılaştırıyor. |
+| Ad                     | Satır       | Kim dokunuyor                    | Karar                    | Gerekçe                                                                                           |
+| ---------------------- | ----------- | -------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------- |
+| `PISI_PET_CORNER_SIZE` | 8 (1 satır) | pet-corner-core.test.mjs[import] | **Silindi + test (CL2)** | Boyut CSS'te (`--pisi-pet-corner-size: 168px`); JS sabiti okunmuyor, yalnız test karşılaştırıyor. |
 
 ### `renderer/shell/pisi-pet-corner.mjs`
 
@@ -325,14 +327,14 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 | Ad                             | Satır         | Kim dokunuyor                     | Karar                    | Gerekçe                                                       |
 | ------------------------------ | ------------- | --------------------------------- | ------------------------ | ------------------------------------------------------------- |
 | `isPisiTagsPanelRefreshIdle`   | 95 (3 satır)  | electron-tasks-scale-e2e.mjs[E2E] | **Kalsın (E2E kancası)** | `electron-tasks-scale-e2e` panelin durulmasını bekliyor.      |
-| `getPisiTagDocumentCacheStats` | 221 (3 satır) | —                                 | **Sil**                  | Çağıran yok.                                                  |
-| `extractPisiTagBlocksFromHtml` | 383 (3 satır) | —                                 | **Sil**                  | `extractPisiTagBlocksFromHtmlDetailed` doğrudan kullanılıyor. |
+| `getPisiTagDocumentCacheStats` | 221 (3 satır) | —                                 | **Silindi (CL2)**        | Çağıran yok.                                                  |
+| `extractPisiTagBlocksFromHtml` | 383 (3 satır) | —                                 | **Silindi (CL2)**        | `extractPisiTagBlocksFromHtmlDetailed` doğrudan kullanılıyor. |
 
 ### `renderer/tasks/pisi-task-edit-core.mjs`
 
-| Ad                         | Satır        | Kim dokunuyor                   | Karar               | Gerekçe                                                                                                                               |
-| -------------------------- | ------------ | ------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `isPisiTaskShortcutMarker` | 44 (7 satır) | task-edit-core.test.mjs[import] | **Üretimde kullan** | `pisi-block-editor.mjs` `applyPisiMarkdownBlockShortcut` aynı düzenli ifadeyi elle tekrarlıyor; orada bu sınanmış fonksiyon çağrılır. |
+| Ad                         | Satır        | Kim dokunuyor                   | Karar                | Gerekçe                                                                                                                               |
+| -------------------------- | ------------ | ------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `isPisiTaskShortcutMarker` | 44 (7 satır) | task-edit-core.test.mjs[import] | **Kullanıldı (CL2)** | `pisi-block-editor.mjs` `applyPisiMarkdownBlockShortcut` aynı düzenli ifadeyi elle tekrarlıyor; orada bu sınanmış fonksiyon çağrılır. |
 
 ### `renderer/tasks/pisi-task-panel.mjs`
 
@@ -342,29 +344,29 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `renderer/tasks/pisi-task-popover.mjs`
 
-| Ad                      | Satır         | Kim dokunuyor | Karar   | Gerekçe      |
-| ----------------------- | ------------- | ------------- | ------- | ------------ |
-| `isPisiTaskPopoverOpen` | 205 (3 satır) | —             | **Sil** | Çağıran yok. |
+| Ad                      | Satır         | Kim dokunuyor | Karar             | Gerekçe      |
+| ----------------------- | ------------- | ------------- | ----------------- | ------------ |
+| `isPisiTaskPopoverOpen` | 205 (3 satır) | —             | **Silindi (CL2)** | Çağıran yok. |
 
 ### `renderer/tree/pisi-tree-dom.mjs`
 
-| Ad                        | Satır         | Kim dokunuyor | Karar   | Gerekçe                                                                                            |
-| ------------------------- | ------------- | ------------- | ------- | -------------------------------------------------------------------------------------------------- |
-| `moveTreeNodeUnderParent` | 87 (21 satır) | —             | **Sil** | `pisi-tree-dom.mjs` tanımlıyor, `pisi-tree-view.mjs` yalnız kaydediyor; çağıran yok, testi de yok. |
+| Ad                        | Satır         | Kim dokunuyor | Karar             | Gerekçe                                                                                            |
+| ------------------------- | ------------- | ------------- | ----------------- | -------------------------------------------------------------------------------------------------- |
+| `moveTreeNodeUnderParent` | 87 (21 satır) | —             | **Silindi (CL2)** | `pisi-tree-dom.mjs` tanımlıyor, `pisi-tree-view.mjs` yalnız kaydediyor; çağıran yok, testi de yok. |
 
 ### `shared/ids.mjs`
 
-| Ad                              | Satır         | Kim dokunuyor                                             | Karar          | Gerekçe                                                                                                 |
-| ------------------------------- | ------------- | --------------------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------- |
-| `normalizePisiTaskIdentityPath` | 47 (4 satır)  | shared-ids.test.mjs[import]                               | **Sil + test** | Sürüm 1'in "nottan toplanan görev" kimliği (`task_source_…`). Sürüm 2'de kimlik `tasks.json`'dan gelir. |
-| `hashPisiTaskIdentity`          | 52 (13 satır) | formatPisiSourceTaskId (ölü), shared-ids.test.mjs[import] | **Sil**        | Yalnız `formatPisiSourceTaskId` çağırıyor.                                                              |
-| `formatPisiSourceTaskId`        | 71 (4 satır)  | shared-ids.test.mjs[import]                               | **Sil + test** | Aynı gerekçe (`shared-ids.test.mjs` bölümü kalkar).                                                     |
+| Ad                              | Satır         | Kim dokunuyor                                             | Karar                    | Gerekçe                                                                                                 |
+| ------------------------------- | ------------- | --------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `normalizePisiTaskIdentityPath` | 47 (4 satır)  | shared-ids.test.mjs[import]                               | **Silindi + test (CL2)** | Sürüm 1'in "nottan toplanan görev" kimliği (`task_source_…`). Sürüm 2'de kimlik `tasks.json`'dan gelir. |
+| `hashPisiTaskIdentity`          | 52 (13 satır) | formatPisiSourceTaskId (ölü), shared-ids.test.mjs[import] | **Silindi (CL2)**        | Yalnız `formatPisiSourceTaskId` çağırıyor.                                                              |
+| `formatPisiSourceTaskId`        | 71 (4 satır)  | shared-ids.test.mjs[import]                               | **Silindi + test (CL2)** | Aynı gerekçe (`shared-ids.test.mjs` bölümü kalkar).                                                     |
 
 ### `shared/sync-crypto.mjs`
 
 | Ad                           | Satır         | Kim dokunuyor                                                       | Karar                        | Gerekçe                                                                            |
 | ---------------------------- | ------------- | ------------------------------------------------------------------- | ---------------------------- | ---------------------------------------------------------------------------------- |
-| `PISI_SYNC_PROTOCOL_VERSION` | 9 (1 satır)   | —                                                                   | **Üretimde kullan**          | `sync-http.mjs` başlığa `'1'` sabitini elle yazıyor; orada bu sabit kullanılır.    |
+| `PISI_SYNC_PROTOCOL_VERSION` | 9 (1 satır)   | —                                                                   | **Kullanıldı (CL2)**         | `sync-http.mjs` başlığa `'1'` sabitini elle yazıyor; orada bu sabit kullanılır.    |
 | `fromHex`                    | 168 (7 satır) | sync-vectors.test.mjs[import], shared-sync-vectors.test.mjs[import] | **Kalsın (test yardımcısı)** | Masaüstü ve mobil vektör testleri kullanıyor; istenirse test yardımcısına taşınır. |
 
 ### `shared/sync-merge-node.mjs`
@@ -375,17 +377,17 @@ Kararlar: **Sil**: kod, kaydı, manifest satırı ve `export`'u kalkar. **Sil + 
 
 ### `shared/sync-paths.mjs`
 
-| Ad                                 | Satır        | Kim dokunuyor                           | Karar               | Gerekçe                                                             |
-| ---------------------------------- | ------------ | --------------------------------------- | ------------------- | ------------------------------------------------------------------- |
-| `PISI_SYNC_DEFAULT_MAX_BLOB_BYTES` | 14 (1 satır) | —                                       | **Üretimde kullan** | `sync-engine.mjs` aynı değeri `64 * 1024 * 1024` diye elle yazıyor. |
-| `normalizePisiSyncPath`            | 83 (4 satır) | shared-sync-paths-meta.test.mjs[import] | **Sil + test**      | Üretim `checkPisiSyncPath`'i doğrudan kullanıyor.                   |
+| Ad                                 | Satır        | Kim dokunuyor                           | Karar                    | Gerekçe                                                             |
+| ---------------------------------- | ------------ | --------------------------------------- | ------------------------ | ------------------------------------------------------------------- |
+| `PISI_SYNC_DEFAULT_MAX_BLOB_BYTES` | 14 (1 satır) | —                                       | **Kullanıldı (CL2)**     | `sync-engine.mjs` aynı değeri `64 * 1024 * 1024` diye elle yazıyor. |
+| `normalizePisiSyncPath`            | 83 (4 satır) | shared-sync-paths-meta.test.mjs[import] | **Silindi + test (CL2)** | Üretim `checkPisiSyncPath`'i doğrudan kullanıyor.                   |
 
 ### `shared/task-blocks.mjs`
 
-| Ad                    | Satır         | Kim dokunuyor                                                           | Karar      | Gerekçe                                                                                                               |
-| --------------------- | ------------- | ----------------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| `isDiarySection`      | 69 (1 satır)  | stripPisiTaskBlocks (ölü)                                               | **İncele** | Yalnız `stripPisiTaskBlocks` kullanıyor.                                                                              |
-| `stripPisiTaskBlocks` | 160 (5 satır) | shared-sync-merge.test.mjs[import], shared-task-blocks.test.mjs[import] | **İncele** | `makePisiSyncConflictContent` aynı işi kendi yoluyla yapıyor (eski biçimi de ele alıyor). Ya onu kullanır ya silinir. |
+| Ad                    | Satır         | Kim dokunuyor                                                           | Karar             | Gerekçe                                                                                                               |
+| --------------------- | ------------- | ----------------------------------------------------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `isDiarySection`      | 69 (1 satır)  | stripPisiTaskBlocks (ölü)                                               | **Silindi (CL2)** | `makePisiSyncConflictContent` aynı işi eski biçimle birlikte yapıyor; bu ona bir şey katmıyordu, testleriyle silindi. |
+| `stripPisiTaskBlocks` | 160 (5 satır) | shared-sync-merge.test.mjs[import], shared-task-blocks.test.mjs[import] | **Silindi (CL2)** | `makePisiSyncConflictContent` aynı işi eski biçimle birlikte yapıyor; bu ona bir şey katmıyordu, testleriyle silindi. |
 
 ### `shared/task-model.mjs`
 

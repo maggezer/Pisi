@@ -385,10 +385,6 @@ function finishPisiSheetFormulaReferencePick() {
     return true;
 }
 
-function isPisiSheetFormulaReferencePicking(table) {
-    return Boolean(pisiSheetFormulaReferenceSession && pisiSheetFormulaReferenceSession.table === table);
-}
-
 function handlePisiSheetFormulaReferenceKeydown(event) {
     const session = pisiSheetFormulaReferenceSession;
 
@@ -476,12 +472,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return closePisiSheetFormulaReferenceSession;
-        }
-    },
-    isPisiSheetFormulaReferencePicking: {
-        enumerable: true,
-        get() {
-            return isPisiSheetFormulaReferencePicking;
         }
     },
     handlePisiSheetFormulaReferenceKeydown: {
