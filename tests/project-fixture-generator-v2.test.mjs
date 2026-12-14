@@ -1,5 +1,5 @@
-// The project generator's version 2 tasks (scripts/generate-project-fixture.mjs
-// `taskModel: 2`, docs/task-plan.md G7): records in the shared normal form,
+// The project generator's version 2 tasks (scripts/generate-project-fixture.mjs,
+// docs/task-plan.md G7): records in the shared normal form,
 // task blocks in their notes, the diary of every task day with the section
 // the rule gives, every diary's sidecar folder, and no Project Integrity finding
 // (GV14, GV15).
@@ -39,10 +39,8 @@ test('sürüm 2 görevli proje: bloklar notlarda, bölümler günlüklerde; Inte
         tasks: 300,
         diaryDays: 3,
         today: '2026-11-14',
-        taskModel: 2,
         heavyNoteTasks: 25
     });
-    assert.equal(result.taskModel, 2);
     assert.equal(result.tasks, 325);
 
     const store = JSON.parse(fs.readFileSync(path.join(root, '.pisi', 'tasks.json'), 'utf8'));

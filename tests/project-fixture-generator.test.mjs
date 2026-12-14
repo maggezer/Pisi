@@ -13,7 +13,7 @@ import { createNodeFsDriver } from '../mobile/src/data/drivers/node-fs-driver.mj
 import { createProject } from '../mobile/src/data/project-repo.mjs';
 import { generatePisiProjectFixture } from '../scripts/generate-project-fixture.mjs';
 import { getPisiDiaryDateFromFileName } from '../shared/diary-rules.mjs';
-import { normalizePisiTaskRecord } from '../shared/task-model.mjs';
+import { isSamePisiTask, readPisiTask } from '../shared/task-model.mjs';
 
 function snapshot(root) {
     const files = {};
@@ -35,26 +35,20 @@ test('üretici görevleri ve günlükleri ortak kurallarla yazar; mobil projeyi 
         assert.deepEqual([result.notes, result.maps, result.tasks, result.diaryDays], [30, 3, 200, 5]);
 
         const store = JSON.parse(fs.readFileSync(path.join(root, '.pisi', 'tasks.json'), 'utf8'));
-        assert.equal(store.version, 1);
+        assert.equal(store.version, 2);
         assert.equal(store.tasks.length, 200);
         assert.equal(new Set(store.tasks.map((task) => task.id)).size, 200);
-        // Each record is already in the shared normal form: normalizing it again changes nothing.
-        const now = new Date(store.updatedAt);
-        for (const task of store.tasks) {
-            assert.deepEqual(normalizePisiTaskRecord(task, task, { now, makeUuid: () => 'x', normalizeStoredPath: (value) => value }), {
-                ...task,
-                updatedAt: now.toISOString()
-            });
-        }
-        assert.equal(store.tasks.filter((task) => task.dueDate === '2026-11-14').length, 12);
+        // Each record is already in the shared normal form: reading it again changes nothing.
+        for (const task of store.tasks) assert.ok(isSamePisiTask(readPisiTask(task), task), task.id);
+        assert.ok(store.tasks.filter((task) => task.dueDate === '2026-11-14').length >= 12);
         assert.equal(store.tasks.filter((task) => task.status === 'done').length, 38);
-        assert.ok(store.tasks.every((task) => task.todoTag === `todo.${task.priority}.${task.dueDate.split('-').reverse().join('-')}`));
 
+        // The asked days have a diary, and so has every day a task is on.
         const diary = fs.readdirSync(path.join(root, 'diary')).sort();
-        assert.deepEqual(
-            diary.filter((name) => !name.startsWith('inv_')),
-            ['.pisi-diary', '2026-11-10.node', '2026-11-11.node', '2026-11-12.node', '2026-11-13.node', '2026-11-14.node']
-        );
+        const days = diary.filter((name) => name.endsWith('.node'));
+        assert.ok(diary.includes('.pisi-diary'));
+        for (const isoDate of ['2026-11-10', '2026-11-11', '2026-11-12', '2026-11-13', '2026-11-14']) assert.ok(days.includes(`${isoDate}.node`), isoDate);
+        assert.equal(days.length, result.diaries);
         // Every diary has its sidecar folder, as the desktop makes it.
         for (const name of diary.filter((item) => item.endsWith('.node'))) {
             const { sidecar } = JSON.parse(fs.readFileSync(path.join(root, 'diary', name), 'utf8')).pisi;
@@ -85,7 +79,7 @@ test('üretici görevleri ve günlükleri ortak kurallarla yazar; mobil projeyi 
         const notes = project.notes.list();
         assert.equal(listed.tasks.length, 200);
         assert.equal(notes.filter((note) => note.kind === 'note').length, 30);
-        assert.equal(notes.filter((note) => note.kind === 'diary').length, 5);
+        assert.equal(notes.filter((note) => note.kind === 'diary').length, result.diaries);
         assert.equal(project.index.getMaps().length, 3);
         assert.deepEqual(project.getIntegrity(), { healthy: true, readOnlyFiles: [] });
         await project.flush();

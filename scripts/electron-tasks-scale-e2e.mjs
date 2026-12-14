@@ -7,7 +7,7 @@ import { getPisiTodayIsoDate } from '../shared/task-model.mjs';
 
 // The large project measurement of the task system (docs/task-plan.md G7,
 // S8): a project of 2.000 notes and 5.000 version 2 tasks made by
-// scripts/generate-project-fixture.mjs (`taskModel: 2`: task blocks in the
+// scripts/generate-project-fixture.mjs (task blocks in the
 // notes, a diary with its task section for every task day) plus a note with
 // 200 task blocks. It measures, in the real app:
 // - opening the project until the task store is loaded,
@@ -123,7 +123,7 @@ function openNoteMeasured(fullPath, taskBlocks) {
 
 try {
     const today = getPisiTodayIsoDate();
-    const generated = await generatePisiProjectFixture(projectPath, { ...SIZE, relationships: false, today, taskModel: 2 });
+    const generated = await generatePisiProjectFixture(projectPath, { ...SIZE, relationships: false, today });
     const store = await readJson(tasksPath(projectPath));
     const heavyNote = generated.notePaths[0];
     const heavyNoteId = (await readJson(heavyNote)).pisi.id;

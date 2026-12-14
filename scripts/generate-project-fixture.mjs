@@ -5,7 +5,7 @@ import { pathToFileURL } from 'node:url';
 import zlib from 'node:zlib';
 import { PISI_DIARY_MARKER_FILE, PISI_DIARY_MARKER_TEXT, getPisiDiaryNodeKey, makePisiDiaryDocumentData } from '../shared/diary-rules.mjs';
 import { formatPisiDocumentId, formatPisiTaskId } from '../shared/ids.mjs';
-import { formatPisiTodoTag, normalizePisiTask, normalizePisiTaskRecord } from '../shared/task-model.mjs';
+import { normalizePisiTask } from '../shared/task-model.mjs';
 import { makePisiTaskBlockHtml } from '../shared/task-blocks.mjs';
 import { groupPisiTasksByDay, replacePisiDiaryTaskSection } from '../shared/task-diary.mjs';
 
@@ -20,29 +20,26 @@ import { groupPisiTasksByDay, replacePisiDiaryTaskSection } from '../shared/task
 // (each note under the one `floor((i - 1) / 4)` places before it on its map)
 // stored in .pisi/relationships.json, with a view of each relationship on the
 // map; the mobile map viewer's performance test draws such a map.
-// With `tasks: n` the project also has n tasks in .pisi/tasks.json around the
-// day `today` (default 2026-11-14): twelve on that day, the rest spread over
-// the two years around it, every fifth done and every third with a time. With
-// `diaryDays: n` it has a diary entry for each of the n days up to `today`.
-// Task and diary records are made by the shared rules the desktop and the
-// mobile app write them with (shared/task-model.mjs, shared/diary-rules.mjs);
-// the mobile large-project test (mobile/e2e/large-project.spec.mjs) uses them.
-// With `taskModel: 2` the n tasks are version 2 records (docs/task-plan.md
-// §3.1; the mobile large-project test uses it since G8, the default stays
-// version 1 for the older desktop and sync measurements): every
-// fourth lives in its due day's diary, the others in a note, whose content
-// carries their task blocks (§3.2.1); every tenth repeats daily and was done on
-// the days before `today`. Every day a task is on gets its diary with the task
-// section the rule gives (§3.2.2, GV15), so the project has no Integrity
-// finding. `heavyNoteTasks: m` puts m more tasks into the first note (the
-// measurement of a note with many task blocks, G7).
+// With `tasks: n` the project also has n version 2 tasks (docs/task-plan.md
+// §3.1) in .pisi/tasks.json around the day `today` (default 2026-11-14):
+// twelve on that day, the rest spread over the two years around it, every
+// fifth done and every third with a time. Every fourth lives in its due day's
+// diary, the others in a note, whose content carries their task blocks
+// (§3.2.1); every tenth repeats daily and was done on the days before `today`.
+// With `diaryDays: n` it has a diary entry for each of the n days up to
+// `today`; every day a task is on gets its diary too, with the task section the
+// rule gives (§3.2.2, GV15), so the project has no Integrity finding.
+// `heavyNoteTasks: m` puts m more tasks into the first note (the measurement of
+// a note with many task blocks, G7). Task and diary records are made by the
+// shared rules the desktop and the mobile app write them with
+// (shared/task-model.mjs, shared/diary-rules.mjs).
 // With `images: n` (and `imageBytes`, about 700 KB by default) n notes, spread
 // over the project, carry an image block whose PNG lies in the note's sidecar
 // under its content's SHA-256 (pisi-definition.md); the pixels are noise, so the
 // PNG does not compress and the project has the size the sync measurement of
 // docs/sync-plan.md S6 asks for (tests/sync-server-contract-transfer.test.mjs).
 //
-// CLI: node scripts/generate-project-fixture.mjs <projectFolder> [notes=1000] [perMap=250] [relationships=0] [tasks=0] [diaryDays=0] [images=0] [taskModel=1] [heavyNoteTasks=0]
+// CLI: node scripts/generate-project-fixture.mjs <projectFolder> [notes=1000] [perMap=250] [relationships=0] [tasks=0] [diaryDays=0] [images=0] [heavyNoteTasks=0]
 
 function uuid(seed) {
     // Deterministic ids keep runs comparable.
@@ -77,38 +74,14 @@ function shiftDay(isoDate, offset) {
     return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
 }
 
-function makeTasks(count, today) {
-    const now = new Date(STAMP);
-    return Array.from({ length: count }, (_value, index) => {
-        const dueDate = index < 12 ? today : shiftDay(today, (index % 700) - 350 || 1);
-        const priority = (index % 5) + 1;
-        const done = index >= 12 && index % 5 === 4;
-        return normalizePisiTaskRecord(
-            {
-                id: formatPisiTaskId(uuid(`project-task-${index}`)),
-                title: `Görev ${index + 1}`,
-                status: done ? 'done' : 'todo',
-                priority,
-                dueDate,
-                scheduledAt: index % 3 === 0 ? `${dueDate}T${String(8 + (index % 10)).padStart(2, '0')}:00` : dueDate,
-                manualOrder: index,
-                todoTag: formatPisiTodoTag(priority, dueDate),
-                completedAt: done ? STAMP : null
-            },
-            null,
-            { now, makeUuid: () => uuid(`project-task-fallback-${index}`), normalizeStoredPath: (value) => value }
-        );
-    });
-}
-
 /**
- * Version 2 tasks (§3.1) around `today`: the same days, priorities and done
- * share as the version 1 tasks; every fourth lives in its due day's diary,
+ * Version 2 tasks (§3.1) around `today`: twelve on that day, the rest spread
+ * over the two years around it, every fifth done; every fourth lives in its due day's diary,
  * the others in the notes `noteIds` (the first `heavy` extra ones in the
  * first note); every tenth repeats daily and has been done on the three days
  * before `today`.
  */
-function makeTasksV2(count, heavy, today, noteIds) {
+function makeTasks(count, heavy, today, noteIds) {
     const tasks = [];
     for (let index = 0; index < count + heavy; index += 1) {
         const extra = index >= count;
@@ -147,7 +120,7 @@ function makeTasksV2(count, heavy, today, noteIds) {
 }
 
 /** Writes the diary of every day in `days` (a paragraph for `withText` days) with the task section of `byDay`. */
-async function writeDiaryV2(projectFolder, days, withText, byDay) {
+async function writeDiary(projectFolder, days, withText, byDay) {
     await fs.mkdir(path.join(projectFolder, 'diary'), { recursive: true });
     await fs.writeFile(path.join(projectFolder, 'diary', PISI_DIARY_MARKER_FILE), PISI_DIARY_MARKER_TEXT, 'utf8');
     for (const [position, isoDate] of [...days].sort().entries()) {
@@ -211,22 +184,10 @@ async function writeNoteImage(sidecarFolder, index, bytes) {
     };
 }
 
-async function writeDiary(projectFolder, days, today) {
-    await fs.mkdir(path.join(projectFolder, 'diary'), { recursive: true });
-    await fs.writeFile(path.join(projectFolder, 'diary', PISI_DIARY_MARKER_FILE), PISI_DIARY_MARKER_TEXT, 'utf8');
-    for (let offset = 0; offset < days; offset += 1) {
-        const isoDate = shiftDay(today, -offset);
-        const data = makePisiDiaryDocumentData({ isoDate, id: formatPisiDocumentId('.node', uuid(`project-diary-${isoDate}`)), now: STAMP });
-        data.content = `<div class="pisi-editor-block" data-pisi-block-id="blk_diary_${offset}" data-pisi-block-type="paragraph">${isoDate} günlüğü: yürüyüş, okuma ve toplantı.</div>`;
-        await writeJson(path.join(projectFolder, ...getPisiDiaryNodeKey(isoDate).split('/')), data);
-        await fs.mkdir(path.join(projectFolder, 'diary', data.pisi.sidecar), { recursive: true });
-    }
-}
-
 /**
  * @param {string} projectFolder
- * @param {{ notes?: number, perMap?: number, relationships?: boolean, tasks?: number, diaryDays?: number, today?: string, images?: number, imageBytes?: number, taskModel?: number, heavyNoteTasks?: number }} [options]
- * @returns {Promise<{ notes: number, maps: number, relationships: number, tasks: number, taskModel: number, diaryDays: number, diaries: number, images: number, imageBytes: number, directories: number, files: number, notePaths: string[] }>}
+ * @param {{ notes?: number, perMap?: number, relationships?: boolean, tasks?: number, diaryDays?: number, today?: string, images?: number, imageBytes?: number, heavyNoteTasks?: number }} [options]
+ * @returns {Promise<{ notes: number, maps: number, relationships: number, tasks: number, diaryDays: number, diaries: number, images: number, imageBytes: number, directories: number, files: number, notePaths: string[] }>}
  */
 export async function generatePisiProjectFixture(projectFolder, options = {}) {
     const total = Math.max(1, Number(options.notes) || 1000);
@@ -248,11 +209,10 @@ export async function generatePisiProjectFixture(projectFolder, options = {}) {
     const ids = Array.from({ length: total }, (_value, index) => `node_${uuid(`project-node-${index}`)}`);
     const today = options.today || '2026-11-14';
     const taskCount = Math.max(0, Number(options.tasks) || 0);
-    const taskModel = Number(options.taskModel) === 2 ? 2 : 1;
-    const heavyNoteTasks = taskModel === 2 ? Math.max(0, Number(options.heavyNoteTasks) || 0) : 0;
-    const tasksV2 = taskModel === 2 && taskCount + heavyNoteTasks ? makeTasksV2(taskCount, heavyNoteTasks, today, ids) : [];
+    const heavyNoteTasks = Math.max(0, Number(options.heavyNoteTasks) || 0);
+    const tasks = taskCount + heavyNoteTasks ? makeTasks(taskCount, heavyNoteTasks, today, ids) : [];
     const noteTaskIds = new Map();
-    for (const task of tasksV2) {
+    for (const task of tasks) {
         if (!task.noteId) continue;
         if (!noteTaskIds.has(task.noteId)) noteTaskIds.set(task.noteId, []);
         noteTaskIds.get(task.noteId).push(task.id);
@@ -330,37 +290,24 @@ export async function generatePisiProjectFixture(projectFolder, options = {}) {
     await writeJson(path.join(projectFolder, '.pisi', 'relationships.json'), { version: 1, relationships });
     const diaryDays = Math.max(0, Number(options.diaryDays) || 0);
     let diaries = diaryDays;
-    if (taskModel === 2) {
-        if (tasksV2.length) {
-            await writeJson(path.join(projectFolder, '.pisi', 'tasks.json'), { version: 2, updatedAt: STAMP, tasks: tasksV2 });
-            files += 1;
-        }
-        const byDay = groupPisiTasksByDay(tasksV2);
-        const withText = new Set(Array.from({ length: diaryDays }, (_value, offset) => shiftDay(today, -offset)));
-        const days = new Set([...withText, ...byDay.keys()]);
-        diaries = days.size;
-        if (days.size) {
-            await writeDiaryV2(projectFolder, days, withText, byDay);
-            files += days.size + 1;
-            directories += days.size + 1;
-        }
-    } else {
-        if (taskCount) {
-            await writeJson(path.join(projectFolder, '.pisi', 'tasks.json'), { version: 1, updatedAt: STAMP, tasks: makeTasks(taskCount, today) });
-            files += 1;
-        }
-        if (diaryDays) {
-            await writeDiary(projectFolder, diaryDays, today);
-            files += diaryDays + 1;
-            directories += diaryDays + 1;
-        }
+    if (tasks.length) {
+        await writeJson(path.join(projectFolder, '.pisi', 'tasks.json'), { version: 2, updatedAt: STAMP, tasks });
+        files += 1;
+    }
+    const byDay = groupPisiTasksByDay(tasks);
+    const withText = new Set(Array.from({ length: diaryDays }, (_value, offset) => shiftDay(today, -offset)));
+    const days = new Set([...withText, ...byDay.keys()]);
+    diaries = days.size;
+    if (days.size) {
+        await writeDiary(projectFolder, days, withText, byDay);
+        files += days.size + 1;
+        directories += days.size + 1;
     }
     return {
         notes: total,
         maps: mapCount,
         relationships: relationships.length,
-        tasks: taskModel === 2 ? tasksV2.length : taskCount,
-        taskModel,
+        tasks: tasks.length,
         diaryDays,
         diaries,
         images,
@@ -380,8 +327,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
         tasks: Number(process.argv[6]) || 0,
         diaryDays: Number(process.argv[7]) || 0,
         images: Number(process.argv[8]) || 0,
-        taskModel: Number(process.argv[9]) || 1,
-        heavyNoteTasks: Number(process.argv[10]) || 0
+        heavyNoteTasks: Number(process.argv[9]) || 0
     });
     console.log(JSON.stringify({ ...result, notePaths: undefined }, null, 2));
 }

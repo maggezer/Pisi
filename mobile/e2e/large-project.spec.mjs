@@ -15,7 +15,7 @@ import { generatePisiProjectFixture } from '../../scripts/generate-project-fixtu
 import { back, drag, measureFrames, open, openFromMenu, readProjectFolder, seedProjectFiles, shot, TODAY } from './helpers.mjs';
 
 // Version 2 tasks (docs/task-plan.md §3.1, G8): every day a task is on has its diary and task section.
-const SIZE = { notes: 2000, perMap: 250, tasks: 5000, diaryDays: 60, taskModel: 2 };
+const SIZE = { notes: 2000, perMap: 250, tasks: 5000, diaryDays: 60 };
 const QUERIES = ['Not 01234', 'toplantı', 'etiket7', 'ISIK', 'çalışma takvim'];
 
 test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not listesi kaydırma ve arama süreleri ölçülür', async ({ page }, info) => {
@@ -114,7 +114,6 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
         notes: SIZE.notes,
         tasks: SIZE.tasks,
         diaryDays: SIZE.diaryDays,
-        taskModel: SIZE.taskModel,
         pisiScreenMs: Math.round(startup.screen),
         pisiFirstTaskMs: Math.round(startup.tasks),
         projectCountedByMs: Math.round(indexedMs),
