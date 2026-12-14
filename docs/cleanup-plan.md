@@ -1,6 +1,6 @@
 # Pisi — Kod temizliği planı
 
-Durum: taslak, onay bekliyor (13-12-2026). Hiçbir dosya silinmedi. Fonksiyon fonksiyon kararlar ve kanıtlar:
+Durum: CL1–CL8 yapıldı (14-12-2026). Fonksiyon fonksiyon kararlar ve kanıtlar:
 [`cleanup-functions.md`](cleanup-functions.md).
 
 Amaç: uygulamanın davranışını ve görünümünü değiştirmeden kullanılmayan dosyaları, kayıtları, metinleri ve kuralları kaldırmak.
@@ -144,16 +144,19 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - Sonuç: bu son PR'da renderer manifesti 669 → 582, main manifesti 280 → 206 kayıt oldu; CL7 boyunca bütün projede 1.149 kaydın
   361'i globalden çıktı.
 
-### CL8: Belgeler (düşük risk, kullanıcı kararı gerekli)
+### CL8: Belgeler (düşük risk) — yapıldı (14-12-2026)
 
-- `pisi-update.md` 3.424 satır (272 KB). Öneri: son 3 ayı tut, öncesini `docs/changelog/` altına yıl-ay dosyalarına taşı. Git geçmişi zaten
-  her şeyi tutuyor.
-- Tamamlanan planlar (`theme-removal-plan.md` TK0–TK4, `project-merge-plan.md` PB0–PB4): değişmez kurallar (R, BV) ve araç bölümü kalır;
-  faz faz yapılacaklar listesi kısa bir "yapıldı" özetine iner. `task-plan.md`, `sync-plan.md` ve `mobile-plan.md` kurallar (GV, SV)
-  içerdiği için şimdilik dokunulmaz.
-- Hiçbir yerden başvurulmayan mimari belgeler (`bases-lite-hardening`, `global-search-navigation`, `operational-map`,
-  `rebuildable-index-architecture`): kodla karşılaştırılır. Güncel değilse düzeltilir ya da silinir.
-- CLAUDE.md artık var olmayan dosyalardan arındırılır.
+- `pisi-update.md` (3.424 satır, 182 giriş) aya göre bölündü. Kökte yalnız içinde bulunulan ay kalır (Aralık 2026, 82 giriş); önceki
+  aylar `docs/changelog/YYYY-MM.md` dosyalarındadır (`2026-07`, `2026-09`, `2026-10`, `2026-11`). Taslaktaki "son 3 ay" yerine tek ay
+  seçildi: son 3 ay yine 3.000 satırın üstündeydi. Ay değişince geçen ayın girişleri `docs/changelog/`'a taşınır (CLAUDE.md kural 6).
+  Taşıma metni değiştirmedi: satırlar sıralanıp karşılaştırıldı, giriş sayısı aynı.
+- Tamamlanan planlar kısaldı: `theme-removal-plan.md` 352 → 111 satır, `project-merge-plan.md` 221 → 185 satır. Kararlar (R1–R8),
+  değişmez kurallar (BV1–BV8), TV10 görünüm parmak izi (§3.3) ve kodun başvurduğu bütün bölüm adları kaldı; faz faz yapılacaklar
+  kısa "yapıldı" özetine indi. `task-plan.md`, `sync-plan.md` ve `mobile-plan.md` kurallar (GV, SV) içerdiği için dokunulmadı.
+- Hiçbir yerden başvurulmayan dört mimari belge silindi: `bases-lite-hardening.md`, `global-search-navigation.md`,
+  `operational-map.md`, `rebuildable-index-architecture.md`. Onlara yalnız eski changelog girişleri değiniyordu.
+- CLAUDE.md'deki dosya yolları denetlendi: hepsi var ya da kaldırıldığı açıkça yazılı. Tek düzeltme: mobil büyük proje ölçümünün
+  sonucu (`large-project-timing.json`) depoda değil, CI artifact'ındadır.
 
 ## 3. Kapsam dışı
 

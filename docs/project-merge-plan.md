@@ -2,19 +2,15 @@
 
 Ayarlar → **"Başka bir Pisi projesini bu projeye ekle"**: seçilen bir Pisi proje klasörünün bütün içeriği (notlar, haritalar, günlükler, görevler, ilişkiler, özellikler, ekler, not geçmişi) açık projeye tek bir atomik mutation ile eklenir. Kaynak klasöre dokunulmaz. Senkron bunu sıradan yerel değişiklik olarak gönderir; telefonda bir şey yapmak gerekmez.
 
-Plan 30-11-2026'da onaylandı; verilen kararlar §6'dadır. Birden fazla modüle dokunduğu için kod yazılmadan önce onay beklendi (CLAUDE.md §5).
+Durum: tamamlandı. Plan 30-11-2026'da onaylandı (kararlar §6), PB0–PB4 01-12-2026'da bitti. Belge temizlikte (CL8, 14-12-2026)
+kısaltıldı: kurallar (§2), hedef davranış (§3), mimari (§4) ve sözleşmeler (PB2) aynen kaldı, fazlar kısa özetlere indi; ayrıntılar
+git geçmişinde, `docs/changelog/2026-11.md`'de ve `pisi-update.md`'nin 01-12-2026 girişlerindedir.
 
-## 0. Çalışma biçimi
+## 1. Otoriteler ve birleştirmedeki karşılıkları
 
-- Her faz ayrı dal ve tek PR'dır (PB0 belgesi PB1 ile aynı PR'da gelir). PR açıklamasında faz kodu (ör. `PB2`) ve neyin nasıl sınandığı yazılır.
-- `npm run validate` geçer. Arayüze dokunan fazlarda `xvfb-run -a npm run test:e2e` de geçer.
-- Saf kurallar doğrudan import eden `.mjs` testlerle, kullanıcı akışı `scripts/` altındaki CDP kalıbıyla Electron E2E'si olarak sınanır. Kaynağı regex ile okuyan yeni test yazılmaz.
-- Yeni export edilen her bağlama `main/module-manifest.json` / `renderer/module-manifest.json`'a, her yeni metin TR ve ENG locale'e yazılır. Her faz `pisi-update.md`'ye tarihli girişle yazılır.
-
-## 1. Bugünkü durum (incelenen kod)
-
-- Projeden projeye aktarma yok. Yalnız Markdown dışa/içe aktarma var (`main/functions/portability.js`); o yol haritaları, ilişkileri, özellikleri ve ekleri taşımaz.
-- Bir projenin bilgisi birçok otoriteye dağılmış durumda (`pisi-definition.md` "Canonical otorite matrisi"):
+Bir projenin bilgisi birçok otoriteye dağılmıştır (`pisi-definition.md` "Canonical otorite matrisi"). Atomik mutation
+(`docs/atomic-mutations.md`) yeni yolları "önceden yoktu" diye kaydettiği için büyük bir ekleme tek mutation olabilir: yarıda kalırsa
+geri alma eklenen her şeyi siler. Masaüstü senkronu eklenen dosyaları sonraki turda akışlı gönderimle yollar.
 
 | Otorite                                                                                                                                | Birleştirmede                                                                                                                            |
 | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -27,9 +23,6 @@ Plan 30-11-2026'da onaylandı; verilen kararlar §6'dadır. Birden fazla modüle
 | `.pisi-views.json`, `.pisi-templates.json`                                                                                             | Kimliğe göre birleştirilir.                                                                                                              |
 | `.pisi-history/<node-id>/`                                                                                                             | Kopyalanır.                                                                                                                              |
 | `.pisi/trash/`, `.pisi-history/stores/`, `.pisi/mutations/`, `.pisi/reminder-state.json`, `.pisi.lock`, `.pisi-sync/`, `*.pisi-backup` | Alınmaz (§3.6).                                                                                                                          |
-
-- Atomik mutation (`docs/atomic-mutations.md`) yeni yolları "önceden yoktu" diye kaydeder, değişen dosyaların ise önceki hâlini saklar. Büyük bir içe aktarma bu yüzden tek mutation olabilir: yarıda kalırsa geri alma eklenen her şeyi siler.
-- Masaüstü senkronu her turda proje dosyalarını tarar. Mutation commit edilince eklenen dosyalar sonraki turda akışlı gönderimle gider (S6). Senkron uygulaması da aynı proje kuyruğunda çalıştığı için birleştirme ile senkron turu iç içe geçmez.
 
 ## 2. Değişmez kurallar (BV)
 
@@ -135,82 +128,53 @@ renderer/portability/pisi-project-merge.mjs (Ayarlar bölümü, önizleme, onay,
 - Dosya boyutu sınırı (`main/functions` ≤ 1100 satır) için çekirdek, uygulayıcı ve domain ayrı dosyalardır.
 - Mobile dokunulmaz: biçim değişmiyor, telefon birleşik projeyi senkronla alır.
 
-## 5. Fazlar
+## 5. Fazlar (hepsi yapıldı)
 
-### PB0 — Plan (bu belge)
+### PB0 — Plan
 
-`docs/project-merge-plan.md`, CLAUDE.md'ye kısa bölüm. Kod yok.
+Bu belge ve CLAUDE.md'deki kısa bölüm.
 
-### PB1 — Saf planlayıcı
+### PB1 — Saf planlayıcı (30-11-2026)
 
-- `main/functions/project-merge-core.js`: kaynak doğrulama, kimlik çakışması, yer seçimi ve ad çakışması, `map.references` yeniden yazımı, `tasks.json` / `relationships.json` / `properties.json` / görünüm / şablon birleşimi, günlük birleşimi ve kimlik eşlemesi, rapor.
-- Test: `tests/project-merge-core.test.mjs`. Örnek iki proje `tests/fixtures/` altında kod ile üretilir (`scripts/generate-project-fixture.mjs` seçenekleri).
-- Kabul: birleşik otoriteler masaüstü Project Integrity çekirdeğinden bulgusuz geçer; aynı girdi aynı planı verir.
+`main/functions/project-merge-core.js` (`planPisiProjectMerge`): kaynak doğrulama, kimlik çakışması, yer seçimi ve ad çakışması,
+`map.references` yeniden yazımı, otoritelerin birleşimi, günlük birleşimi ve kimlik eşlemesi, rapor. Test
+`tests/project-merge-core.test.mjs`: birleşik otoriteler masaüstü Project Integrity'sinden bulgusuz geçer, aynı girdi aynı planı verir.
 
-### PB2 — Main servisi ve sözleşmeler
+### PB2 — Main servisi ve sözleşmeler (30-11-2026)
 
-- `project-merge.js`: kaynağı salt okuyarak tarar (sembolik bağlantı reddi, boyut ve sayı), planı tek atomik mutation'da uygular, ilerleme olayları üretir. Hedef günlükler için birleştirme öncesi not geçmişi anlık görüntüsü alınır.
-- `project-merge-domain.js`: üç `*.v1` sözleşmesi. Bilinmeyen alan reddedilir. Önizleme ile uygulama arasında kaynak ya da hedef değişirse uygulama durur (parmak izi).
-- Test: `tests/project-merge-service.test.mjs` (geçici klasörlerle gerçek dosya sistemi). Fault injection: ilk yazmadan sonra, yarıda, commit'ten hemen önce kesilir; sonuç her seferinde tam önceki hâldir. Kaynağın baytları önce ve sonra aynıdır (BV1).
-
-**Yapıldı (30-11-2026).** Sözleşmeler:
+`project-merge.js` kaynağı salt okuyarak tarar, planı tek atomik mutation'da uygular ve ilerleme olayı üretir; değişen günlüklerin
+önceki hâli not geçmişine girer. `project-merge-domain.js` üç sözleşmeyi kaydeder. Test `tests/project-merge-service.test.mjs`
+(gerçek dosya sistemi; fault injection ilk yazmadan sonra, yarıda ve commit'ten hemen önce keser, sonuç her seferinde tam önceki
+hâldir; kaynağın baytları değişmez, BV1). Sözleşmeler:
 
 - `project.merge.source.choose.v1` (command) `{ projectFolder }` → `{ ok, canceled }` ya da `{ ok, sourceFolder, name }`. Seçilen klasör uygulama açık kaldıkça hatırlanır; öteki iki sözleşme yalnız böyle seçilmiş bir klasörü okur (`MERGE_SOURCE_NOT_CHOSEN`). Testte pencere yerine `PISI_TEST_MERGE_SOURCE_DIR`.
 - `project.merge.inspect.v1` (query) `{ projectFolder, sourceFolder, placement?, folderName? }` → `{ ok, canMerge, blockers, warnings, summary, folder, placement, source: { folder, name }, fingerprint, backup: { folderSet } }`. Planlayıcının durduran durumlarına servisinkiler eklenir: `symlinks`, `folder-unreadable`, `too-many-entries` (200.000 girdi), `not-enough-space`, `relationship-invalid` (masaüstünün ilişki deposunun yazarken düşüreceği kayıt, BV4), `source-missing`. Yedek klasörü yoksa `no-backup-folder` uyarısı.
 - `project.merge.apply.v1` (command) `{ projectFolder, sourceFolder, placement?, folderName?, fingerprint }` → `{ ok, folder, summary, warnings, stores, updatedPaths, atomic }` ya da `{ ok: false, code }`: `MERGE_BLOCKED`, `MERGE_PREVIEW_STALE` (yeni `preview` ile), `MERGE_BACKUP_FAILED`, `MERGE_TARGET_CHANGED`, `MERGE_RUNNING`. `updatedPaths` yeniden yazılan, var olan belgelerdir (birleşen günlükler); PB3 açıksa onları editörde yeniler.
 - Bilinmeyen alan her üçünde `INVALID_FIELD` (`field` adıyla) döner.
-- İlerleme `pisi:progress` olayıyla, `operation: 'merge'` olarak gider. Arayüzdeki şerit etiketi PB3'te eklenecek. Görevler commit'ten sonra `pisi:tasks-changed` (`source: 'merge'`) ile duyurulur.
+- İlerleme `pisi:progress` olayıyla, `operation: 'merge'` olarak gider. Şeridin etiketi "Proje ekleme"dir (PB3, `PISI_PROGRESS_LABELS.merge`). Görevler commit'ten sonra `pisi:tasks-changed` (`source: 'merge'`) ile duyurulur.
 - Parmak izi kaynağın her girdisini (yol, tür, boyut, zaman) ve okunan metinleri, açık projenin adlarını ve okunan metinlerini, yerleşim ile klasör adını kapsar. Açık projede yalnız ad ve metin sayılır; arka plandaki yazmalar (`.pisi/` içi, not geçmişinin içi) önizlemeyi eskitmez.
 - Mutation içinde, yazmadan önce, planın oluşturacağı her yolun boş ve yeniden yazacağı her dosyanın önizlemedeki metinle aynı olduğu denetlenir (`MERGE_TARGET_CHANGED`).
 - Kopyalar hedefin yanında geçici dosyaya yazılıp yeniden adlandırılır, böylece atomik günlük her yeni yolu kaydeder.
 
-PB1'de bulunan iki hata da bu fazda düzeltildi:
+### PB3 — Ayarlar arayüzü (30-11-2026)
 
-- Birleşen günlüğün kimlik eşlemesi `relation` değerlerine uygulanmıyordu.
-- `.git`, `node_modules`, `.tmp` ve `~$` dosyaları kopyalanıyordu.
+Ayarlar'da "Başka bir projeyi ekle" bölümü ve proje ekleme penceresi (`renderer/portability/pisi-project-merge.mjs`, lazy CSS, `z-index`
+33000): kaynak, yer seçimi, önizleme (durduran nedenler kırmızı, uyarılar sarı, yedek notu), "Ekle" / "Vazgeç". "Ekle" önce bekleyen
+kayıtları yazar ve açık projede Integrity'yi çalıştırır, sonra `project.merge.apply.v1`'i; eskiyen önizleme yenilenir. Başarıdan sonra
+arama dizini, Explorer, görev deposu, takvim ve `updatedPaths` yenilenir, `pisi:project-merged` olayı gider. Integrity bulguları
+"önceden vardı / kaynaktan geldi / yeni" diye ayrılır (BV8, `classifyPisiMergeFindings`). Saf kurallar
+`pisi-project-merge-core.mjs` (`tests/project-merge-window-core.test.mjs`); E2E `scripts/electron-project-merge-e2e.mjs` (görevler,
+takvim, harita, aynı günün günlüğü, ek, özellik, hatırlatma, kimlik çakışması ve bozuk `tasks.json` reddi), pencere katmanı
+`electron-dialog-layering-e2e.mjs`.
 
-### PB3 — Ayarlar arayüzü
+### PB4 — Senkron ve telefon (01-12-2026)
 
-- `renderer/portability/pisi-project-merge.mjs` (+ lazy CSS): Ayarlar'da bölüm, önizleme penceresi, hedef klasör adı, otomatik yedek, ilerleme, sonuç.
-- Uygulamadan sonra Explorer, görev deposu, ilişkiler, takvim ve arama yenilenir; Integrity sonucu gösterilir.
-- Locale TR/ENG, renderer manifest.
-- E2E: `scripts/electron-project-merge-e2e.mjs`. İki gerçek proje kurulur: notlarda ve günlükte görevler, aynı gün iki günlük, ilişkili harita, ek dosyası, özellik. Senaryo birleştirip şunları denetler: görevler panelde ve takvimde, harita çizgileri, günlük tek ve iki içerikli, ek açılıyor, Integrity temiz, kaynak değişmemiş. Kimlik çakışması ve bozuk `tasks.json` reddi de sınanır. Pencere katmanı `electron-dialog-layering-e2e` ile denetlenir.
-
-**Yapıldı (30-11-2026).**
-
-- Ayarlar'da "Başka bir projeyi ekle" bölümü (`pisi-project-merge.mjs`, `pisi:render-settings-sections`; Yedekleme ile Proje bütünlüğü arasında). Düğme önce `flushPisiPendingSaves` çağırır, sonra klasörü seçtirir.
-- Pencere Ayarlar'ın üstündedir (`z-index` 33000; onay ve bildirim şeritleri üstte kalır). İçinde kaynak, yer seçimi (klasör adı alanı; "Projenin köküne"), önizleme (sayılar, kırmızı durduran nedenler, sarı uyarılar, yedek notu), "Ekle" / "Vazgeç" vardır. Klasör adı yazılınca 400 ms sonra, yer değişince hemen önizleme yenilenir; sonraki istek kazanır.
-- "Ekle":
-    1. bekleyen kayıtlar yeniden yazılır;
-    2. açık projede Project Integrity çalışır (önceki bulgular);
-    3. `project.merge.apply.v1` çalışır;
-    4. `MERGE_PREVIEW_STALE` ya da `MERGE_BLOCKED` gelirse önizleme yenilenip sarı iletiyle gösterilir; öteki hatalar pencerede ve bildirimde gösterilir.
-- Başarıdan sonra şunlar yenilenir: arama dizini, Explorer, görev deposu (`loadPisiTaskStore({ force: true })`), takvimin günlük günleri. `updatedPaths` (ve ilişkiler ya da özellikler değiştiyse etkin harita) `reloadPisiWorkspaceAfterExternalChange` ile yeniden okunur. Ardından `pisi:project-merged` olayı gider.
-- Project Integrity yeniden çalışır. Bulgular üçe ayrılır (`classifyPisiMergeFindings`, BV8): önceden vardı, kaynaktan geldi, yeni. Kaynağın bulguları `project.merge.apply.v1` yanıtındaki `sourceFindings`'tir (kaynak yalnız okunarak denetlenir). Eşleşme kod ve kimlikle, kimlik yoksa eklenen klasörün altındaki aynı yolla yapılır.
-- İlerleme şeridinin etiketi "Proje ekleme"dir (`PISI_PROGRESS_LABELS.merge`).
-- Saf kurallar `renderer/portability/pisi-project-merge-core.mjs` (`tests/project-merge-window-core.test.mjs`).
-- E2E'nin kaynağı masaüstünün yaptığı projedir (`tests/fixtures/desktop-project`, özellik ve 14 Kasım metni eklenir); açık proje veri katmanıyla kurulur. Takvim Kasım 2026'ya çevrilip denetlenir. PDF açılışı `PISI_TEST_CAPTURE_EXTERNAL` günlüğüyle doğrulanır.
-
-### PB4 — Senkron ve telefon
-
-- `tests/sync-server-contract-desktop.test.mjs` ya da S7 matrisine bir senaryo: senkronlu masaüstünde birleştirme yapılır, telefon (mobil derleme) bütün notları, görevleri ve günlükleri alır. İki tarafta Integrity temiz, en çok 4 turda durulur.
-- `docs/sync-qa.md` ve `docs/mobile-qa.md`'ye cihazda kabul maddesi.
-
-**Yapıldı (01-12-2026).**
-
-- S7 matrisine 23. senaryo (`scripts/sync-e2e-matrix.mjs`; matris artık 22 senaryo çalıştırır). Eşleşmiş masaüstünde bugünün günlüğü editörde açıkken Ayarlar → "Başka bir Pisi projesini bu projeye ekle" arayüzden çalışır (`desktop.mergeProject()`, klasör penceresi `PISI_TEST_MERGE_SOURCE_DIR`). Senaryo şunları denetler:
-    - önizleme sayıları kaynağınkilerle aynı; sonuç penceresinde Integrity temiz; proje baştan yüklenmez, açık günlük yerinde yenilenir;
-    - ekleme yalnız eklenen klasöre, `diary/`'ye ve `.pisi/` otoritelerine yazar, hiçbir dosya silinmez;
-    - sunucuya eklenen ve birleşen her dosya **bir kez** gider, başka dosya gitmez; alan ve masaüstünün cihaz kaydı aynı kalır (BV7);
-    - telefon bütün görevleri, bütün günlükleri ve aynı kimlikli tek bugünkü günlüğü alır; Pisi sekmesinde iki projenin günlük metni, Görevler sekmesinde eklenen görev görünür; eklenen görevin hatırlatması telefonda planlanır (§3.3); eklenen harita notlarıyla ve çizgileriyle çizilir, haritadan açılan notun görseli iner;
-    - kaynak klasörün baytları değişmez (BV1); iki tarafta Integrity yeni bulgu vermez ve iki cihaz en çok 4 turda durulur.
-- Kaynak proje `scripts/sync-e2e/merge-source.mjs`'tedir: ölçüm üreteci (iki harita, ilişkiler, iki görsel, sürüm 2 görevler, günlükler) ve mobil veri katmanıyla eklenen günlük satırı ve hatırlatmalı görev. Bugün ve yarın iki projede de günlüklüdür; o iki gün birleşir.
-- Masaüstünde hatırlatma (§3.3): `scripts/electron-project-merge-e2e.mjs` kaynağa bir iki dakika sonrasına hatırlatmalı bir görev ekler; eklemeden sonra masaüstü onu planlar ve bildirimi gösterir.
-- Cihazda kabul: `docs/sync-qa.md` §7.1 ve `docs/mobile-qa.md` §4 "Senkron ve eşleştirme".
-- Bu fazda bulunan ve düzeltilenler:
-    - Proje üreteci (`scripts/generate-project-fixture.mjs`) günlüklerin yan klasörünü (`inv_GG-AA-YYYY__…`) oluşturmuyordu; Project Integrity her günlük için `document-sidecar-missing` veriyordu. Böyle bir kaynak eklenince bulgu hedefe de geçiyordu. Üretilen proje artık hiç bulgu vermez (`tests/project-fixture-generator-v2.test.mjs` bütün raporu denetler).
-    - Matrisin telefon denetimi, henüz inmemiş eki yalnız proje kökündeki notlar için "bekliyor" sayıyordu; alt klasördeki (eklenen projenin) notlarda eksik ek bulgusu sanıyordu.
-    - `sync-server.yml` proje birleştirme dosyaları değişince de çalışır.
+S7 matrisinin 23. senaryosu (`scripts/sync-e2e-matrix.mjs`, kaynak `scripts/sync-e2e/merge-source.mjs`) eşleşmiş masaüstünde
+arayüzden proje ekler ve şunları denetler: ekleme yalnız eklenen klasöre, `diary/`'ye ve `.pisi/` otoritelerine yazar; sunucuya her
+dosya bir kez gider, alan ve eşleşme değişmez (BV7); telefon bütün görevleri, günlükleri ve haritayı alır, eklenen görevin
+hatırlatması planlanır; kaynak değişmez (BV1); iki tarafta Integrity yeni bulgu vermez ve iki cihaz en çok 4 turda durulur. Cihazda
+kabul `docs/sync-qa.md` §7.1 ve `docs/mobile-qa.md` §4. Bu fazda ölçüm üretecinin günlük yan klasörlerini oluşturmaması düzeltildi
+(üretilen proje artık Integrity bulgusu vermez).
 
 ## 6. Verilen kararlar (30-11-2026)
 
