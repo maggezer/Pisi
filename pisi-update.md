@@ -3,7 +3,7 @@
 ## 14-12-2026 — Temizlik CL2: üretimde çalışmayan kod silindi
 
 - **Silinen (`docs/cleanup-plan.md` CL2, `docs/cleanup-functions.md` §1):** üretimde hiçbir yerden çağrılmayan 59 bildirim
-  (~1.100 satır), kayıtları ve manifest satırlarıyla. Başlıcaları:
+  (~1.200 satır), kayıtları ve manifest satırlarıyla. Başlıcaları:
     - Eski sekmeli Word/Paint/Excel araç çubuğu kurucuları (`pisi-editor-paint.mjs`).
     - Eski `map.edges` tek ebeveyn kuralı (`filesystem-core.js`, `pisi-map-interactions.mjs`).
     - `savePisiNodePropertiesStable` zinciri (`property-schema-store.js`).
