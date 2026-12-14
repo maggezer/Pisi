@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import * as atomic from '../main/functions/atomic-mutation-core.js';
-import { makePisiWikiLinkHtml, normalizePisiWikiTitle, repairPisiWikiLinks, rewritePisiWikiLinksForRename } from '../main/functions/wiki-link-core.js';
+import { makePisiWikiLinkHtml, normalizePisiWikiTitle, repairPisiWikiLinks, rewritePisiWikiLinksForRename } from '../shared/wiki-link-core.mjs';
 import { applyPisiWikiRename, applyPisiWikiRepair, getPisiWikiRenameImpact, previewPisiWikiRepair } from '../main/functions/wiki-link-store.js';
 
 const TARGET = 'node_target01';

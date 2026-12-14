@@ -4,7 +4,7 @@ import {
     isPisiHierarchyEdge,
     isPisiMapEdgeHiddenByCollapsedHub,
     makePisiCollapsedHubPortKey
-} from './pisi-map-collapse-core.mjs';
+} from '../../shared/map-view.mjs';
 import { saveActiveMapCameraSoon } from './pisi-map-camera-interactions.mjs';
 
 export function getCollapsedHubPortSet() {

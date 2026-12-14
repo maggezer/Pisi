@@ -5,7 +5,7 @@ import { registerModule } from '../core/module-registry.mjs';
 import { registerPisiCommand } from '../core/pisi-command-registry.mjs';
 import { makePisiImageBlockHtml, parsePisiImageMarkdownLine, serializePisiImageMarkdown } from './pisi-editor-image-policy.mjs';
 import { makePisiFileBlockHtml, parsePisiFileMarkdownLine, serializePisiFileMarkdown } from './pisi-editor-file-policy.mjs';
-import { replacePisiWikiLinkMarkdown, serializePisiWikiLinkMarkdown } from './pisi-wiki-link-core.mjs';
+import { replacePisiWikiLinkMarkdown, serializePisiWikiLinkMarkdown } from '../../shared/wiki-link-core.mjs';
 const PISI_BLOCK_TYPES = Object.freeze([
     Object.freeze({ id: 'paragraph', label: 'Paragraf', tag: 'div' }),
     Object.freeze({ id: 'heading1', label: 'Başlık 1', tag: 'h1' }),

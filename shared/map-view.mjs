@@ -1,6 +1,6 @@
 // How a map is drawn (pisi-definition.md § ".map belgesi"): which notes and
 // connections a collapsed hub hides, and the geometry of a connection between
-// two note boxes. The desktop map (renderer/map/pisi-map-collapse-core.mjs,
+// two note boxes. The desktop map (renderer/map/pisi-map-hub-interactions.mjs,
 // pisi-map-interaction-helpers.mjs, pisi-map-connection-interactions.mjs) and
 // the mobile map viewer use the same rules, so a map looks the same on both.
 //

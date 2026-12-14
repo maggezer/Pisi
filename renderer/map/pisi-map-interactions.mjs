@@ -1,5 +1,5 @@
 import { registerModule } from '../core/module-registry.mjs';
-import { isPisiHierarchyEdge } from './pisi-map-collapse-core.mjs';
+import { isPisiHierarchyEdge } from '../../shared/map-view.mjs';
 import {
     getConnectionDataFromEvent,
     convertEdgeToStream,

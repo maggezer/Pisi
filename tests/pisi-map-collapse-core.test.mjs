@@ -5,7 +5,7 @@ import {
     collectPisiCollapsedHubNodeIds,
     isPisiMapEdgeHiddenByCollapsedHub,
     makePisiCollapsedHubPortKey
-} from '../renderer/map/pisi-map-collapse-core.mjs';
+} from '../shared/map-view.mjs';
 
 test('collapsed hub sayacı port yönündeki bütün gizli torunları sayar', () => {
     const edges = [hierarchyEdge('a-b', 'a', 'b', 'right'), hierarchyEdge('b-c', 'b', 'c', 'right'), hierarchyEdge('b-d', 'b', 'd', 'bottom')];

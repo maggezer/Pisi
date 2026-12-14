@@ -13,7 +13,7 @@ import {
     normalizePisiWikiTitle,
     parsePisiWikiTarget,
     resolvePisiLegacyWikiTitle
-} from './pisi-wiki-link-core.mjs';
+} from '../../shared/wiki-link-core.mjs';
 
 // Note-to-note links. "[[" opens a suggestion list in the shared tag menu (its
 // keyboard ownership already handles arrows, Enter/Tab and Escape and skips IME
