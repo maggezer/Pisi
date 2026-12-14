@@ -1,5 +1,17 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL4: kullanılmayan çeviri metinleri silindi
+
+- **Silinen (`docs/cleanup-plan.md` CL4):** kodda hiçbir yerde kurulmayan 176 çeviri metni, TR ve ENG birlikte:
+  `locales/lang-tr.json` / `lang-eng.json`'dan 147, `locales/ui-translations.json`'dan 29. Çoğu kalkan özelliklerin iletileri:
+  eski "Mission" ve "Diary sync", `parent`/`stream` bağlantı kuralı, görev indeksi, sürüm 1 görev paneli (ertele, sıralama, alt görev),
+  To-do çalışma alanı, eski Excel/Paint araç çubuğu.
+- **Nasıl seçildi:** her aday kaynakta düz metin olarak ve kaynak ağacından kurulan kalıplarla (şablon metinleri, koşullu
+  seçenekler, `+` zincirleri) arandı. Yalnız böyle kurulan 15 metin kullanılıyor çıktı ve kaldı (Project Integrity iletileri,
+  "HTML/PDF/DOCX dışa aktar" düğmeleri).
+- **Davranış değişmez:** arayüzde görünen hiçbir metnin çevirisi kalkmadı.
+- **Testler:** `todo-panel-sync` testi artık kodda olmayan "Görevler eşitlenemedi." metnini aramaz.
+
 ## 14-12-2026 — Temizlik CL3: görev sürüm 1 dilbilgisinin kalan parçaları silindi
 
 - **Silinen (`docs/cleanup-plan.md` CL3, `docs/cleanup-functions.md` §1):** üretimde çağrılmayan, yalnız testlerin ve ölçüm
