@@ -147,16 +147,6 @@ body {
     margin-bottom: 16px;
 }
 
-.panel-placeholder {
-    min-height: 120px;
-    border: 1px dashed #444;
-    border-radius: 8px;
-    padding: 16px;
-    color: #666;
-    font-size: 13px;
-    line-height: 1.5;
-}
-
 /* ORTA ALAN */
 #center-panel {
     min-width: 0;

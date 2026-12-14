@@ -27,35 +27,6 @@
     width: 100%;
 }
 
-.pisi-tags-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-}
-
-.pisi-tag-filter-chip {
-    border: 1px solid rgba(93, 173, 226, 0.45);
-    border-radius: 999px;
-    background: rgba(31, 84, 145, 0.5);
-    color: #dcecff;
-    padding: 5px 9px;
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.pisi-tag-filter-chip:hover,
-.pisi-tag-filter-chip.active {
-    background: rgba(31, 84, 145, 0.95);
-    border-color: #5dade2;
-}
-
-.pisi-tag-count {
-    opacity: 0.72;
-    margin-left: 4px;
-    font-weight: 600;
-}
-
 .pisi-tag-block-results {
     display: flex;
     flex-direction: column;
@@ -79,13 +50,6 @@
 .pisi-tag-result-task.pisi-task-done .pisi-tag-result-text {
     text-decoration: line-through;
     opacity: 0.7;
-}
-
-.pisi-tag-result-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin-top: 7px;
 }
 
 .pisi-editor-block {

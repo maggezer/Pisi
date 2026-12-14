@@ -1255,32 +1255,6 @@ body.pisi-sheet-column-resizing * {
     cursor: default;
 }
 
-.pisi-sheet-toolbar-status {
-    min-width: 58px;
-    height: 28px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid #3a3a3a;
-    border-radius: 7px;
-    background: #202020;
-    padding: 0 7px;
-    font-family: Consolas, monospace;
-    font-size: 11px;
-    white-space: nowrap;
-}
-
-.pisi-excel-toolbar-controls .pisi-word-btn:disabled {
-    opacity: 0.42;
-    cursor: default;
-    border-color: #3a3a3a;
-    color: #777;
-}
-
-.pisi-sheet-fill-color {
-    color: #f39c12;
-}
-
 #node-modal .pisi-editor-toolbar,
 .center-node-editor .pisi-editor-toolbar {
     border-bottom: 1px solid #333;
@@ -1578,10 +1552,6 @@ body.pisi-sheet-column-resizing * {
 :root[data-pisi-skin='tezhip'] body .pisi-sheet-formula-input:focus {
     border-color: var(--pisi-theme-accent);
     box-shadow: 0 0 0 1px var(--pisi-theme-accent);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-sheet-toolbar-status {
-    color: var(--pisi-theme-muted);
 }
 
 /* Search and paging over the sheet: a paper field and a paper strip. */

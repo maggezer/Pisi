@@ -761,10 +761,6 @@ html[data-pisi-skin='tezhip'] .pisi-quick-add-error {
     border-color: transparent;
 }
 
-:root[data-pisi-skin='tezhip'] body .pisi-property-node-title {
-    color: var(--pisi-theme-accent);
-}
-
 :root[data-pisi-skin='tezhip'] body .pisi-property-row input,
 :root[data-pisi-skin='tezhip'] body .pisi-property-row select,
 :root[data-pisi-skin='tezhip'] body .pisi-property-node-picker > summary {

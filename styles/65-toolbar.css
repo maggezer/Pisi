@@ -349,13 +349,6 @@
     text-overflow: clip;
 }
 
-.pisi-ribbon-btn-large,
-.pisi-ribbon-btn-canvas {
-    width: 62px;
-    height: 62px;
-    padding: 6px;
-}
-
 .pisi-icon-tile {
     display: flex;
     flex-direction: column;
@@ -552,20 +545,6 @@
     background: #fff1dc;
 }
 
-.pisi-office-table-grid {
-    display: grid;
-    grid-template-columns: repeat(10, 19px);
-    gap: 3px;
-}
-
-.pisi-office-table-cell {
-    width: 19px;
-    height: 19px;
-    padding: 0;
-    border: 1px solid #9da1a8;
-    cursor: pointer;
-}
-
 .pisi-office-formula-list {
     min-width: 275px;
     max-height: min(520px, calc(100vh - 110px));
@@ -695,15 +674,9 @@
     border-top-color: var(--pisi-theme-border);
 }
 
-:root[data-pisi-skin='tezhip'] body .pisi-office-custom-color input,
-:root[data-pisi-skin='tezhip'] body .pisi-office-table-cell {
+:root[data-pisi-skin='tezhip'] body .pisi-office-custom-color input {
     border-color: var(--pisi-theme-border-strong);
     background: var(--pisi-theme-bg);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-office-table-cell.selected {
-    border-color: var(--pisi-theme-accent);
-    background: var(--pisi-theme-selected);
 }
 
 :root[data-pisi-skin='tezhip'] body :is(.pisi-office-symbol-item, .pisi-office-shape-item, .pisi-office-formula-item, .pisi-office-formula-save) {
