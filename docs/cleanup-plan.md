@@ -102,12 +102,18 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
   ölü seçici çıktı; ardından sonraki bir kuralla tamamen ezilen ilk `.pisi-ribbon-btn-canvas` kuralı da kalktı. Harita araç çubuğunun
   düzeni panellerin Tezhip E2E'sinde ölçülür (`electron-tezhip-panels-e2e.mjs`).
 
-### CL6: Biten geçişlerin tek seferlik araçları (düşük risk, kullanıcı kararı gerekli)
+### CL6: Biten geçişlerin tek seferlik araçları (düşük risk) — yapıldı (14-12-2026)
 
 - `scripts/css-theme-cleanup.mjs` (`dead`/`fold`/`regate`): TK0–TK4 bitti, düz temalar yok. Bu araç ve `css-cascade-core.mjs` içinde
   yalnız onun kullandığı parçalar (`PISI_REGATE_FACTS` vb.) kalkar.
 - `css-move-check.mjs`, `css-theme-states.mjs`, `compare-appearance-fingerprint.mjs` kalır, çünkü `styles/README.md` CSS taşımak için
   bunları kullanıyor. `postcss` bağımlılığı bu yüzden kalır.
+- Yapılan: `css-theme-cleanup.mjs` (713 satır) silindi. `css-cascade-core.mjs` 1.132 satırdan 572'ye indi: `findPisiDeadDeclarations`,
+  `planPisiThemeFold`, `planPisiThemeRegate`, `makePisiSkinGatedSelector`, `makePisiSplitSelector`, `makePisiToneVariableName`,
+  `comparePisiRulePrecedence`, `PISI_SKIN_GATE` ve yalnız onların kullandığı iç fonksiyonlar kalktı. `css-move-check.mjs`'in araçtan
+  aldığı üç yardımcı (`listPisiStylesheets`, `readPisiElementKnowledge`, `readPisiSurfaceDom`) değişmeden `css-project-model.mjs`'e
+  taşındı. `tests/css-cascade-core.test.mjs` kalan işlevlerin beş testini tutar. Denetim: `css-move-check.mjs` eski ve yeni hâliyle
+  aynı girdilerde (`main`'e karşı değişiklik yok; yapay bir sıra değişikliği, `--dom` ile) aynı çıktıyı verdi.
 
 ### CL7: Global yüzeyin ve export'ların daraltılması (orta risk, mekanik, en büyük faz)
 

@@ -1,5 +1,15 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL6: tema geçişinin tek seferlik aracı
+
+- **Silindi:** `scripts/css-theme-cleanup.mjs` (`dead`/`fold`/`regate`, `PISI_REGATE_FACTS`); düz temaların kaldırılması (TK0–TK4)
+  bitti. `scripts/css-cascade-core.mjs` içinde yalnız onun kullandığı çözümleme (ölü bildirim, katlama, yeniden kapılama, ton
+  değişkeni adı) kalktı; dosya 1.132 satırdan 572'ye indi.
+- **Kalan:** CSS taşıma denetimi `scripts/css-move-check.mjs`. Araçtan aldığı stil, öğe ve parmak izi okuyucuları değişmeden
+  `scripts/css-project-model.mjs`'e taşındı. `css-theme-states.mjs` ve `compare-appearance-fingerprint.mjs` değişmedi.
+- **Testler:** `tests/css-cascade-core.test.mjs` silinen işlevlerin testlerini bıraktı, kalan beş test sürer. `css-move-check.mjs`
+  eski ve yeni hâliyle aynı girdilerde aynı çıktıyı verdi (`main`'e karşı; `--dom` ile yapay bir sıra değişikliği).
+
 ## 14-12-2026 — Zihin haritası: süzgeç menüsünün etiketleri değişmez
 
 - **Düzeltme (`pisi-error.md` eski §5t):** süzgeç menüsünün etiketlerini iki modül yazıyordu. Bir eylemden sonra (örn.
