@@ -239,6 +239,7 @@ function installSimplifiedFilterControls() {
     const apply = replaceActionButton('pisi-map-apply-scope', applyPisiFilterPreset);
     const remove = markTextButton('pisi-map-delete-scope');
     const add = markTextButton('pisi-map-add-property-filter');
+    const dim = markTextButton('pisi-map-dim-filtered');
 
     const property = document.getElementById('pisi-map-scope-property');
     const operator = document.getElementById('pisi-map-scope-operator');
@@ -249,7 +250,7 @@ function installSimplifiedFilterControls() {
     const activeLabel = ensureSectionLabel(group, 'active', chips);
     const savedLabel = ensureSectionLabel(group, 'saved', saved);
 
-    orderSimplifiedFilterControlsOnce(group, [property, operator, value, add, activeLabel, chips, savedLabel, saved, save, apply, remove, freeze]);
+    orderSimplifiedFilterControlsOnce(group, [property, operator, value, add, activeLabel, chips, savedLabel, saved, save, apply, remove, freeze, dim]);
 
     setText(add, t('addFilter'));
     syncSavedFilterLabels();

@@ -1346,12 +1346,7 @@ html[data-pisi-skin='tezhip'] body #right-tab-mindmap #pisi-map-operational-rela
     height: 30px;
 }
 
-/* Dim Filtered owns the far-right slot of the primary row. */
-#right-tab-mindmap #pisi-map-dim-filtered.pisi-mindmap-icon-button {
-    margin-left: auto;
-}
-
-/* Layout select + Save + Restore + Delete + Reset. Reset stays under Dim. */
+/* Layout select + Save + Restore + Delete + Reset. Reset stays at the far right. */
 #right-tab-mindmap .pisi-mindmap-layout-row.pisi-mindmap-layout-row {
     grid-template-columns: minmax(0, 1fr) repeat(4, 32px);
 }

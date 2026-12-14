@@ -91,13 +91,13 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 yine "rimraf is not a function" verir; rimraf'ın geri çağırmalı sürümleri (2.x–3.x) güvenlik bildirimli `glob` 7'yi
 getirdiği için Pisi tarafında başka bir zorlama çözüm değildir.
 
-## 5s. Zihin haritası panelinde sekizinci eylem ikinci satıra düşer
+## 5t. Zihin haritası süzgeç menüsünün etiketleri bir tıklamadan sonra eski adlara döner
 
-**[Düşük · görünüm]** Sağ paneldeki Zihin haritası araç çubuğunun eylem satırı yedi 30 px yuvalı bir ızgaradır
-(`renderer/map/pisi-map-right-panel.css`, eski `pisi-map-toolbar-layout-fix.css`). Sonradan eklenen "süzülenleri soluk göster"
-(`#pisi-map-dim-filtered`) sekizinci eylemdir ve ikinci satırın soluna düşer; ilk satır panelin iki ucuna yayılır. 14-12-2026'da
-CL5'in E2E ölçümüyle `main`'de doğrulandı (`scripts/electron-tezhip-panels-e2e.mjs`, ilk satır yedi yuva). Çözüm bir tasarım kararı:
-sekiz yuva, ya da sekizinci eylemin süzgeç menüsüne taşınması.
+**[Düşük · görünüm / metin]** Süzgeç menüsünün etiketlerini iki modül yazar: `pisi-map-filter-simplification.mjs` ("Sonuçları
+Dondur", "Kaydedilmiş Filtreler") ve `pisi-map-scopes.mjs` `syncControls` ("Görünümü dondur", "Kaydedilmiş scope"). Kapsam modülü
+bir eylemden sonra (örn. "Filtrelenenleri soldur") eski etiketleri yeniden yazar; sadeleştirme modülü yalnız denetimler eklenip
+çıkınca çalıştığı için onları geri almaz. 14-12-2026'da `main`'de doğrulandı (gerçek uygulamada tıklama öncesi ve sonrası
+etiketler). Çözüm: etiketleri tek modül yazar.
 
 ## 6. Güncel doğrulama snapshot’ı
 
@@ -158,6 +158,8 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
 - eski §5k: bir cihazın gördüğü gün, görevi öbür cihaz ilerletmiş olsa da açık kalır (cihaz içi kayıt, 12-12-2026),
 - eski §5q: İngilizce arayüzde Project Integrity bulguları İngilizce görünür (12-12-2026),
 - eski §5r: Linux'ta not yeniden adlandırılınca yan klasörün kendi olayı iç değişiklik sayılır (12-12-2026).
+- eski §5s: Zihin haritası panelinde sekizinci eylem ikinci satıra düşüyordu; "Filtrelenenleri soldur" süzgeç menüsüne taşındı,
+  eylem satırı yedi yuvaya sığar (14-12-2026).
 
 Yeni bir kaynak-kod açığı doğrulandığında bu dosyaya ayrı başlık olarak
 eklenmelidir; tarihsel tamamlanmış maddeler yeniden “current issue” gibi

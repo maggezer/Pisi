@@ -244,9 +244,8 @@ const RECORDS = (root, records) => `(() => {
     return record ? { record: getComputedStyle(record).backgroundColor, page: backgroundOf(record.parentElement) } : null;
 })()`;
 
-// The mind map toolbar: the primary actions sit in rows of seven 30 px slots spread over the
+// The mind map toolbar: the seven primary actions are one row of 30 px slots spread over the
 // panel's width, and Reset has its own second-row slot at the far right of the layout row.
-// (An eighth action wraps to a second row: pisi-error.md.)
 const MIND_MAP_TOOLBAR = `(() => {
     const panel = document.querySelector('#right-tab-mindmap .pisi-map-operational-right-panel');
     const actions = panel?.querySelector(':scope > .pisi-mindmap-icon-actions');
@@ -268,6 +267,31 @@ const MIND_MAP_TOOLBAR = `(() => {
         resetBelow: resetBox.top >= layout.getBoundingClientRect().bottom - 1,
         resetRight: Math.round(rowBox.right - resetBox.right)
     };
+})()`;
+
+// Dim filtered sits in the filter menu: hidden until the menu opens, and it still toggles there.
+const DIM_IN_FILTER_MENU = `(async () => {
+    const filter = document.getElementById('pisi-mindmap-filter-button');
+    const menu = document.getElementById('pisi-mindmap-filter-menu');
+    const dim = document.getElementById('pisi-map-dim-filtered');
+    if (!filter || !menu || !dim) return null;
+    const shown = () => dim.getClientRects().length > 0;
+    const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    const result = { inMenu: menu.contains(dim), hiddenWhileClosed: menu.hidden && !shown() };
+    filter.click();
+    await frame();
+    result.shownWhenOpen = !menu.hidden && shown();
+    const before = dim.getAttribute('aria-pressed');
+    dim.click();
+    await frame();
+    result.toggled = dim.getAttribute('aria-pressed');
+    dim.click();
+    await frame();
+    result.restored = dim.getAttribute('aria-pressed');
+    if (before !== 'false') result.before = before;
+    filter.click();
+    await frame();
+    return result;
 })()`;
 
 const failures = [];
@@ -329,12 +353,15 @@ try {
             if (surface.name === 'mind map tab') {
                 const toolbar = await run(MIND_MAP_TOOLBAR);
                 check(
-                    toolbar && toolbar.count >= 7 && toolbar.firstRow === 7 && toolbar.widths.join() === '30',
-                    where + ' shows the actions in rows of seven 30 px slots',
+                    toolbar && toolbar.count === 7 && toolbar.firstRow === 7 && toolbar.widths.join() === '30',
+                    where + ' shows the seven 30 px actions on one row',
                     toolbar
                 );
                 check(toolbar && toolbar.firstLeft === 0 && toolbar.firstRowRight === 0, where + ' spreads the actions over the panel width', toolbar);
                 check(toolbar && toolbar.resetBelow && toolbar.resetRight === 0, where + ' puts Reset on its own row at the far right', toolbar);
+                const dim = await run(DIM_IN_FILTER_MENU);
+                check(dim && dim.inMenu && dim.hiddenWhileClosed && dim.shownWhenOpen, where + ' keeps Dim filtered in the filter menu', dim);
+                check(dim && dim.toggled === 'true' && dim.restored === 'false', where + ' toggles Dim filtered from the filter menu', dim);
             }
             if (surface.records) {
                 const boxes = await run(RECORDS(surface.root, surface.records));

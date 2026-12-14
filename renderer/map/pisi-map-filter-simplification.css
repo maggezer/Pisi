@@ -64,6 +64,13 @@
     justify-self: stretch;
 }
 
+/* Dim filtered belongs to the filters: the last row, under Freeze Results. */
+#right-tab-mindmap .pisi-simplified-filter-controls > #pisi-map-dim-filtered {
+    grid-column: 1 / -1;
+    grid-row: 9;
+    justify-self: stretch;
+}
+
 #right-tab-mindmap .pisi-simplified-filter-controls > [data-pisi-filter-text-button='1'] {
     width: 100%;
     max-width: none;

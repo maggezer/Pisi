@@ -46,18 +46,6 @@ test('Mind Map text action buttons are decorated as icon-only controls', () => {
     assert.match(css, /assets\/map-tools\.svg/);
 });
 
-test('Dim filtered is a top-level Mind Map action while filter settings stay in the menu', () => {
-    const primaryStart = panel.indexOf('const mindMapPrimaryActionIds');
-    const primaryEnd = panel.indexOf('const mindMapFilterControlIds', primaryStart);
-    const primaryBlock = panel.slice(primaryStart, primaryEnd);
-    assert.match(primaryBlock, /'pisi-map-dim-filtered'/);
-
-    const filterStart = primaryEnd;
-    const filterEnd = panel.indexOf('let mindMapPanelObserver', filterStart);
-    const filterBlock = panel.slice(filterStart, filterEnd);
-    assert.doesNotMatch(filterBlock, /'pisi-map-dim-filtered'/);
-});
-
 test('Saved scope actions stay on one three-column row', () => {
     assert.match(css, /#pisi-map-scope-controls\s*\{[^}]*grid-template-columns:\s*repeat\(3, minmax\(0, 1fr\)\)/s);
     assert.match(css, /#pisi-map-save-scope\s*\{[^}]*grid-column:\s*1/s);
