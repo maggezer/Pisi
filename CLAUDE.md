@@ -193,7 +193,7 @@ Other project-local sidecars: `.pisi-history/<node-id>/` (gzip snapshots, max 50
 
 ### Renderer layout
 
-Feature folders under `renderer/`: `core` (registry, i18n, `window.Pisi.state` shared state, command registry), `shell` (window, tabs, dialogs, command center), `tree` (Explorer), `map`, `editor` (block editor, Sheet/formula, Paint/ink, toolbar, history), `tags` (blocks, tags, Tags panel, reminders panel), `navigation` (exact block navigation), `tasks` (task store, editor drawing, actions, panel and workspace, detail window, Quick Add), `search`, `data` (properties, Bases, structured views, rollups), `calendar`, `productivity` (Turkish natural-date parsing; Quick Add is in `tasks`), `portability`, `sync`. Editor behavior specs: `docs/editor-keyboard-rules.md` and `docs/editor-paste-rules.md`.
+Feature folders under `renderer/`: `core` (registry, i18n, `window.Pisi.state` shared state, command registry), `shell` (window, tabs, dialogs, command center), `tree` (Explorer), `map`, `editor` (block editor, Sheet/formula, Paint/ink, toolbar, history), `tags` (blocks, tags, Tags panel, reminders panel), `navigation` (exact block navigation), `tasks` (task store, editor drawing, actions, panel and workspace, detail window, Quick Add), `search`, `data` (properties, Bases, structured views, rollups), `calendar`, `portability`, `sync`. Editor behavior specs: `docs/editor-keyboard-rules.md` and `docs/editor-paste-rules.md`.
 
 ### CSS
 
