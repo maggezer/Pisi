@@ -13,6 +13,14 @@
 - **Testler:** `tests/shared-desktop-wrappers.test.mjs`'in yalnız sarmalayıcıları karşılaştıran testi ve `shared-map-view`'daki
   sarmalayıcı karşılaştırması kalktı; `wiki-link-store` ve `pisi-map-collapse-core` testleri shared modülü doğrudan sınar.
 
+## 14-12-2026 — Test: gün cetveli E2E'si Pazartesi günleri düşmüyor
+
+- **Düzeltme (yalnız test):** `scripts/electron-day-ruler-e2e.mjs` dünün görev işaretini görmek için önceki haftaya geçince "Bugün"ün hep
+  sunulmasını bekliyordu. Cetvel bu haftanın Pazartesisinden başlayan iki haftayı gösterdiği için Pazartesi günü önceki hafta bugünü de
+  içerir ve uygulama "Bugün"ü doğru olarak gizler; test 14-12-2026'da CI'da (`main` ve PR) iki işletim sisteminde düştü. Test artık
+  "Bugün"ün tam olarak bugün görünmediğinde sunulduğunu denetler. Uygulama kodu değişmedi.
+- **Test:** `xvfb-run -a node scripts/electron-day-ruler-e2e.mjs` bir Pazartesi (14-12-2026) önce düştü, düzeltmeden sonra geçti.
+
 ## 13-12-2026 — Masaüstü: büyük CSS bundle'ları bölündü, 2000 satır sınırı
 
 - **Değişiklik (görüntü değişmez, TV10):** `10-shell-map-panels.css` (2.811 satır), `58-workspaces-platform.css` (4.158) ve
