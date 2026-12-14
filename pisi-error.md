@@ -2,7 +2,7 @@
 
 Bu dosya yalnızca güncel `main` dalında doğrulanabilen açıkları, bilinçli
 dağıtım sınırlarını ve repository dışı production bağımlılıklarını listeler.
-Kapatılmış tarihsel bulgular `pisi-update.md` içinde tutulur.
+Kapatılmış tarihsel bulgular `pisi-update.md` ve önceki aylar için `docs/changelog/` içinde tutulur.
 
 Bu kayıt “uygulamada başka bug olamaz” anlamına gelmez; amacı eski migration,
 tamamlanmış roadmap maddeleri veya stale test sayıları yerine **mevcut kaynak
