@@ -553,12 +553,6 @@ Object.defineProperties(moduleApi, {
         get() {
             return pisiColumnIndex;
         }
-    },
-    formatPisiSheetNumber: {
-        enumerable: true,
-        get() {
-            return formatPisiSheetNumber;
-        }
     }
 });
 registerModule('editor.sheet', moduleApi);

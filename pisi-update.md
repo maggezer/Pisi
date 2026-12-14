@@ -1,5 +1,13 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL7 (editör): yalnız kendi dosyasında kullanılan global kayıtlar
+
+- **Değişen:** `renderer/editor` altındaki 26 modülün 101 kaydı globalden çıktı. Bu adları başka hiçbir üretim dosyası, test, betik
+  ya da E2E kullanmıyordu. Fonksiyonlar modül içinde kaldı; kayıt nesnesinden, manifestten ve yalnız kayıt için konmuş `export`
+  listelerinden çıktılar. Davranış değişmez: modül içinde ad her zaman yerel tanıma gider.
+- **Kalan:** öteki klasörler (map, shell+tree, tags+tasks, data+portability+sync, main) ayrı PR'larla gelecek
+  (`docs/cleanup-plan.md` CL7).
+
 ## 14-12-2026 — Electron E2E: Windows'ta kapanışta 8 sn bekleme kalktı
 
 - **Düzeltme:** E2E betikleri Electron'u `SIGTERM` ile kapatıp `child.exitCode`'un dolmasını en çok 8 sn bekliyordu. Windows'ta

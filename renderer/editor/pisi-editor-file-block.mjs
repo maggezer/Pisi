@@ -405,13 +405,7 @@ function initializePisiFileBlocks() {
 }
 
 const moduleApi = {
-    pisiFileState,
-    hydratePisiFilesIn,
-    insertPisiAttachmentFiles,
-    insertPisiDroppedFiles,
-    openPisiFilePicker,
-    openPisiFileBlock,
-    initializePisiFileBlocks
+    pisiFileState
 };
 
 registerModule('editor.fileBlocks', moduleApi);
@@ -422,12 +416,4 @@ if (document.readyState === 'loading') {
     initializePisiFileBlocks();
 }
 
-export {
-    hydratePisiFilesIn,
-    initializePisiFileBlocks,
-    insertPisiAttachmentFiles,
-    insertPisiDroppedFiles,
-    openPisiFileBlock,
-    openPisiFilePicker,
-    pisiFileState
-};
+export { pisiFileState };

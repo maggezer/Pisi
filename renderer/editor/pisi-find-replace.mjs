@@ -482,11 +482,7 @@ const moduleApi = {
     pisiFindState,
     openPisiFind,
     closePisiFind,
-    refreshPisiFind,
-    stepPisiFind,
-    replacePisiFindCurrent,
-    replacePisiFindAll,
-    initializePisiFindReplace
+    replacePisiFindAll
 };
 
 registerModule('editor.findReplace', moduleApi);
@@ -497,4 +493,4 @@ if (document.readyState === 'loading') {
     initializePisiFindReplace();
 }
 
-export { closePisiFind, initializePisiFindReplace, openPisiFind, pisiFindState, refreshPisiFind, replacePisiFindAll, replacePisiFindCurrent, stepPisiFind };
+export { closePisiFind, openPisiFind, pisiFindState, replacePisiFindAll };

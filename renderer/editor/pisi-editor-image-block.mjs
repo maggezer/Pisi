@@ -635,13 +635,7 @@ function initializePisiImageBlocks() {
 }
 
 const moduleApi = {
-    pisiImageState,
-    hydratePisiImagesIn,
-    insertPisiImageFiles,
-    openPisiImagePicker,
-    openPisiImageLightbox,
-    selectPisiImageBlock,
-    initializePisiImageBlocks
+    insertPisiImageFiles
 };
 
 registerModule('editor.imageBlocks', moduleApi);
@@ -652,12 +646,4 @@ if (document.readyState === 'loading') {
     initializePisiImageBlocks();
 }
 
-export {
-    hydratePisiImagesIn,
-    initializePisiImageBlocks,
-    insertPisiImageFiles,
-    openPisiImageLightbox,
-    openPisiImagePicker,
-    pisiImageState,
-    selectPisiImageBlock
-};
+export { insertPisiImageFiles };

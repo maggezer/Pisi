@@ -631,12 +631,6 @@ Object.defineProperties(moduleApi, {
             return PISI_SHEET_MIN_COLUMN_WIDTH;
         }
     },
-    PISI_SHEET_MAX_COLUMN_WIDTH: {
-        enumerable: true,
-        get() {
-            return PISI_SHEET_MAX_COLUMN_WIDTH;
-        }
-    },
     PISI_SHEET_AUTO_FIT_MIN_WIDTH: {
         enumerable: true,
         get() {
@@ -653,18 +647,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return PISI_SHEET_RESIZE_SNAP_PX;
-        }
-    },
-    setPisiSheetColumnWidth: {
-        enumerable: true,
-        get() {
-            return setPisiSheetColumnWidth;
-        }
-    },
-    getPisiSheetColumnAutoFitWidth: {
-        enumerable: true,
-        get() {
-            return getPisiSheetColumnAutoFitWidth;
         }
     },
     autoFitPisiSheetColumn: {

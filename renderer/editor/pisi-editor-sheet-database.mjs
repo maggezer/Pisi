@@ -601,12 +601,6 @@ function transformPisiSheetDatabaseFormulas(table, change) {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    PISI_SHEET_DATABASE_VERSION: {
-        enumerable: true,
-        get() {
-            return PISI_SHEET_DATABASE_VERSION;
-        }
-    },
     PISI_SHEET_DEFAULT_COLUMN_WIDTH: {
         enumerable: true,
         get() {
@@ -677,12 +671,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return getPisiSheetField;
-        }
-    },
-    getPisiSheetItem: {
-        enumerable: true,
-        get() {
-            return getPisiSheetItem;
         }
     },
     getPisiSheetCellSource: {

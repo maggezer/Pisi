@@ -326,10 +326,8 @@ function initializePisiEditorLinks() {
 
 const moduleApi = {
     pisiLinkState,
-    openPisiExternalLink,
     openPisiLinkDialog,
-    closePisiLinkDialog,
-    initializePisiEditorLinks
+    closePisiLinkDialog
 };
 
 registerModule('editor.links', moduleApi);
@@ -340,4 +338,4 @@ if (document.readyState === 'loading') {
     initializePisiEditorLinks();
 }
 
-export { closePisiLinkDialog, initializePisiEditorLinks, openPisiExternalLink, openPisiLinkDialog, pisiLinkState };
+export { closePisiLinkDialog, openPisiLinkDialog, pisiLinkState };

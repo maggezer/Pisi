@@ -171,28 +171,10 @@ bindPisiToolbarPopoverDismissal();
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    PISI_TOOLBAR_COLORS: {
-        enumerable: true,
-        get() {
-            return PISI_TOOLBAR_COLORS;
-        }
-    },
-    PISI_TOOLBAR_SYMBOLS: {
-        enumerable: true,
-        get() {
-            return PISI_TOOLBAR_SYMBOLS;
-        }
-    },
     closePisiToolbarPopover: {
         enumerable: true,
         get() {
             return closePisiToolbarPopover;
-        }
-    },
-    positionPisiToolbarPopover: {
-        enumerable: true,
-        get() {
-            return positionPisiToolbarPopover;
         }
     },
     createPisiToolbarPopover: {

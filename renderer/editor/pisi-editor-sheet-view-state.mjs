@@ -79,12 +79,6 @@ Object.defineProperties(moduleApi, {
             return setPisiSheetActiveView;
         }
     },
-    refreshPisiSheetActiveView: {
-        enumerable: true,
-        get() {
-            return refreshPisiSheetActiveView;
-        }
-    },
     activatePisiSheetView: {
         enumerable: true,
         get() {

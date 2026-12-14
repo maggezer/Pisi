@@ -582,16 +582,10 @@ function initializePisiWikiLinks() {
 }
 
 const moduleApi = {
-    pisiWikiState,
     applyPisiWikiMenuItem,
     renamePisiItemWithLinkReview,
-    openPisiWikiTarget,
     openPisiWikiTitle,
-    routePisiTaskTitleWikiInput,
-    applyPisiWikiRenameToOpenEditors,
-    repairPisiWikiLinksInProject,
-    refreshPisiWikiDecorations,
-    initializePisiWikiLinks
+    routePisiTaskTitleWikiInput
 };
 
 registerModule('editor.wikiLinks', moduleApi);
@@ -602,4 +596,4 @@ if (document.readyState === 'loading') {
     initializePisiWikiLinks();
 }
 
-export { applyPisiWikiRenameToOpenEditors, initializePisiWikiLinks, openPisiWikiTarget, refreshPisiWikiDecorations, renamePisiItemWithLinkReview };
+export { renamePisiItemWithLinkReview };

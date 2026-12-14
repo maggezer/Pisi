@@ -324,12 +324,6 @@ Object.defineProperties(moduleApi, {
             return setPisiSheetSelectionStateForDatabase;
         }
     },
-    clearPisiSheetSelectionStateForDatabase: {
-        enumerable: true,
-        get() {
-            return clearPisiSheetSelectionStateForDatabase;
-        }
-    },
     getPisiSheetSelectionForDatabase: {
         enumerable: true,
         get() {
@@ -354,22 +348,10 @@ Object.defineProperties(moduleApi, {
             return getPisiSheetSelectionRect;
         }
     },
-    getPisiSheetHeaderSelectionStateForDatabase: {
-        enumerable: true,
-        get() {
-            return getPisiSheetHeaderSelectionStateForDatabase;
-        }
-    },
     setPisiSheetHeaderSelectionStateForDatabase: {
         enumerable: true,
         get() {
             return setPisiSheetHeaderSelectionStateForDatabase;
-        }
-    },
-    clearPisiSheetHeaderSelectionStateForDatabase: {
-        enumerable: true,
-        get() {
-            return clearPisiSheetHeaderSelectionStateForDatabase;
         }
     },
     getPisiSheetHeaderSelectionForDatabase: {

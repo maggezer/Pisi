@@ -130,12 +130,6 @@ Object.defineProperties(moduleApi, {
         get() {
             return handlePisiSheetSelectionKeydown;
         }
-    },
-    handlePisiSheetOutsidePointerDown: {
-        enumerable: true,
-        get() {
-            return handlePisiSheetOutsidePointerDown;
-        }
     }
 });
 registerModule('editor.sheetKeyboard', moduleApi);

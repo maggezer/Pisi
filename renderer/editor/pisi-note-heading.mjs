@@ -101,14 +101,4 @@ function setupPisiNoteHeading() {
 
 setupPisiNoteHeading();
 
-const moduleApi = {};
-Object.defineProperties(moduleApi, {
-    syncPisiNoteHeading: {
-        enumerable: true,
-        get() {
-            return syncPisiNoteHeading;
-        }
-    }
-});
-
-registerModule('editor.note-heading', moduleApi);
+registerModule('editor.note-heading', {});

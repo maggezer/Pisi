@@ -515,12 +515,6 @@ Object.defineProperties(moduleApi, {
             return getPisiSheetDimensions;
         }
     },
-    getPisiSheetSelectionGroupId: {
-        enumerable: true,
-        get() {
-            return getPisiSheetSelectionGroupId;
-        }
-    },
     getPisiSheetSelectionState: {
         enumerable: true,
         get() {
