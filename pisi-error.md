@@ -91,14 +91,6 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 yine "rimraf is not a function" verir; rimraf'ın geri çağırmalı sürümleri (2.x–3.x) güvenlik bildirimli `glob` 7'yi
 getirdiği için Pisi tarafında başka bir zorlama çözüm değildir.
 
-## 5t. Zihin haritası süzgeç menüsünün etiketleri bir tıklamadan sonra eski adlara döner
-
-**[Düşük · görünüm / metin]** Süzgeç menüsünün etiketlerini iki modül yazar: `pisi-map-filter-simplification.mjs` ("Sonuçları
-Dondur", "Kaydedilmiş Filtreler") ve `pisi-map-scopes.mjs` `syncControls` ("Görünümü dondur", "Kaydedilmiş scope"). Kapsam modülü
-bir eylemden sonra (örn. "Filtrelenenleri soldur") eski etiketleri yeniden yazar; sadeleştirme modülü yalnız denetimler eklenip
-çıkınca çalıştığı için onları geri almaz. 14-12-2026'da `main`'de doğrulandı (gerçek uygulamada tıklama öncesi ve sonrası
-etiketler). Çözüm: etiketleri tek modül yazar.
-
 ## 6. Güncel doğrulama snapshot’ı
 
 12 Aralık 2026, `main` (`63ecebe`) + `maggezer/Pisi#259` + bu değişiklik üstünde yerel kontrol:
@@ -160,6 +152,8 @@ Aşağıdakiler artık `pisi-error.md` için açık değildir:
 - eski §5r: Linux'ta not yeniden adlandırılınca yan klasörün kendi olayı iç değişiklik sayılır (12-12-2026).
 - eski §5s: Zihin haritası panelinde sekizinci eylem ikinci satıra düşüyordu; "Filtrelenenleri soldur" süzgeç menüsüne taşındı,
   eylem satırı yedi yuvaya sığar (14-12-2026).
+- eski §5t: Zihin haritası süzgeç menüsünün etiketleri bir eylemden sonra eski adlarına dönüyordu; etiketleri artık yalnız
+  `pisi-map-scopes.mjs` yazar (14-12-2026).
 
 Yeni bir kaynak-kod açığı doğrulandığında bu dosyaya ayrı başlık olarak
 eklenmelidir; tarihsel tamamlanmış maddeler yeniden “current issue” gibi

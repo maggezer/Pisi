@@ -270,17 +270,25 @@ const MIND_MAP_TOOLBAR = `(() => {
 })()`;
 
 // Dim filtered sits in the filter menu: hidden until the menu opens, and it still toggles there.
+// The menu's labels stay the same after its actions (one module writes them).
 const DIM_IN_FILTER_MENU = `(async () => {
     const filter = document.getElementById('pisi-mindmap-filter-button');
     const menu = document.getElementById('pisi-mindmap-filter-menu');
     const dim = document.getElementById('pisi-map-dim-filtered');
     if (!filter || !menu || !dim) return null;
     const shown = () => dim.getClientRects().length > 0;
+    const labels = () => ({
+        freeze: document.getElementById('pisi-map-freeze-scope')?.textContent.trim(),
+        saved: document.querySelector('#pisi-map-saved-scope option[value=""]')?.textContent.trim(),
+        add: document.getElementById('pisi-map-add-property-filter')?.textContent.trim(),
+        save: document.getElementById('pisi-map-save-scope')?.textContent.trim()
+    });
     const frame = () => new Promise((resolve) => requestAnimationFrame(() => resolve()));
     const result = { inMenu: menu.contains(dim), hiddenWhileClosed: menu.hidden && !shown() };
     filter.click();
     await frame();
     result.shownWhenOpen = !menu.hidden && shown();
+    result.labelsBefore = labels();
     const before = dim.getAttribute('aria-pressed');
     dim.click();
     await frame();
@@ -288,6 +296,7 @@ const DIM_IN_FILTER_MENU = `(async () => {
     dim.click();
     await frame();
     result.restored = dim.getAttribute('aria-pressed');
+    result.labelsAfter = labels();
     if (before !== 'false') result.before = before;
     filter.click();
     await frame();
@@ -362,6 +371,21 @@ try {
                 const dim = await run(DIM_IN_FILTER_MENU);
                 check(dim && dim.inMenu && dim.hiddenWhileClosed && dim.shownWhenOpen, where + ' keeps Dim filtered in the filter menu', dim);
                 check(dim && dim.toggled === 'true' && dim.restored === 'false', where + ' toggles Dim filtered from the filter menu', dim);
+                check(
+                    dim &&
+                        JSON.stringify(dim.labelsBefore) ===
+                            JSON.stringify({ freeze: 'Sonuçları Dondur', saved: 'Kaydedilmiş Filtreler', add: 'Filtre Ekle', save: 'Kaydet' }) &&
+                        JSON.stringify(dim.labelsAfter) === JSON.stringify(dim.labelsBefore),
+                    where + ' keeps the filter menu labels after an action',
+                    dim
+                );
+                // Freeze Results and back: the one label writer follows the strategy.
+                const freezeLabel = "document.getElementById('pisi-map-freeze-scope')?.textContent.trim()";
+                await run("(document.getElementById('pisi-mindmap-filter-button').click(), document.getElementById('pisi-map-freeze-scope').click(), true)");
+                await waitUntil(where + ' frozen label', () => run(freezeLabel + " === 'Canlıya Dön'"));
+                await run("document.getElementById('pisi-map-freeze-scope').click(), true");
+                await waitUntil(where + ' live label', () => run(freezeLabel + " === 'Sonuçları Dondur'"));
+                await run("document.getElementById('pisi-mindmap-filter-button').click(), true");
             }
             if (surface.records) {
                 const boxes = await run(RECORDS(surface.root, surface.records));

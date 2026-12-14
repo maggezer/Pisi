@@ -6,13 +6,13 @@ const text = {
     tr: {
         live: 'Canlı scope',
         snapshot: 'Snapshot',
-        freeze: 'Görünümü dondur',
-        refresh: 'Snapshot yenile',
+        freeze: 'Sonuçları Dondur',
+        returnLive: 'Canlıya Dön',
         property: 'Özellik',
         value: 'Değer',
-        add: 'Filtre ekle',
-        saved: 'Kaydedilmiş scope',
-        save: 'Scope kaydet',
+        add: 'Filtre Ekle',
+        saved: 'Kaydedilmiş Filtreler',
+        save: 'Kaydet',
         apply: 'Uygula',
         remove: 'Sil',
         dim: 'Filtrelenenleri soldur',
@@ -33,13 +33,13 @@ const text = {
     eng: {
         live: 'Live scope',
         snapshot: 'Snapshot',
-        freeze: 'Freeze view',
-        refresh: 'Refresh snapshot',
+        freeze: 'Freeze Results',
+        returnLive: 'Return to Live',
         property: 'Property',
         value: 'Value',
-        add: 'Add filter',
-        saved: 'Saved scope',
-        save: 'Save scope',
+        add: 'Add Filter',
+        saved: 'Saved Filters',
+        save: 'Save',
         apply: 'Apply',
         remove: 'Delete',
         dim: 'Dim filtered',
@@ -191,7 +191,11 @@ function syncControls() {
     const dim = document.getElementById('pisi-map-dim-filtered');
     if (strategy) strategy.value = current.scope.strategy || 'live';
     if (freeze) {
-        freeze.textContent = current.scope.strategy === 'snapshot' ? t('refresh') : t('freeze');
+        // The filter menu's freeze button toggles: frozen results go back to live (pisi-map-filter-simplification.mjs).
+        const label = current.scope.strategy === 'snapshot' ? t('returnLive') : t('freeze');
+        if (freeze.textContent !== label) freeze.textContent = label;
+        freeze.title = label;
+        freeze.setAttribute('aria-label', label);
         freeze.setAttribute('aria-pressed', current.scope.strategy === 'snapshot' ? 'true' : 'false');
     }
     if (dim) {
@@ -433,6 +437,7 @@ function bindScopedFilterableMaps() {
 
 registerModule('map.scopedFilters', {
     addPisiPropertyFilter,
+    syncPisiScopeControls: syncControls,
     applyPisiSavedScope,
     bindScopedFilterableMaps,
     capturePisiScopeSnapshot,

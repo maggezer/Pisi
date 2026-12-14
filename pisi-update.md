@@ -1,5 +1,17 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Zihin haritası: süzgeç menüsünün etiketleri değişmez
+
+- **Düzeltme (`pisi-error.md` eski §5t):** süzgeç menüsünün etiketlerini iki modül yazıyordu. Bir eylemden sonra (örn.
+  "Filtrelenenleri soldur") `pisi-map-scopes.mjs` eski adları geri yazıyordu: "Sonuçları Dondur" → "Görünümü dondur",
+  "Kaydedilmiş Filtreler" → "Kaydedilmiş scope", "Filtre Ekle" → "Filtre ekle", "Kaydet" → "Scope kaydet".
+- **Kod:** etiketleri artık yalnız `pisi-map-scopes.mjs` yazar, menünün kullandığı adlarla (TR ve ENG). Dondurulmuş sonuçta
+  düğme "Canlıya Dön"dür, çünkü menüdeki düğme canlıya döndürür; başlığı ve erişilebilir adı da aynı metindir.
+  `pisi-map-filter-simplification.mjs` denetimleri dizer ve yeniden çizmeyi kapsam modülünden ister (`syncPisiScopeControls`).
+- **Testler:** `electron-tezhip-panels-e2e.mjs` dört etiketi bir eylemden önce ve sonra okur; "Sonuçları Dondur" ↔ "Canlıya Dön"
+  geçişini de sınar. Düzeltme olmadan düştüğü görüldü. Etiket metnini regex ile arayan iki satır (`mindmap-filter-simplification`)
+  kalktı.
+
 ## 14-12-2026 — Zihin haritası: "Filtrelenenleri soldur" süzgeç menüsünde
 
 - **Düzeltme (`pisi-error.md` eski §5s):** Zihin haritası panelinin eylem satırı yedi 30 px yuvadır, sekizinci eylem

@@ -17,8 +17,6 @@ test('Mind Map filters expose filters, saved filters and one freeze/live toggle'
     assert.match(moduleSource, /pisi-map-scope-strategy'\)\?\.remove\(\)/);
     assert.match(moduleSource, /activeFilters:\s*'Active Filters'/);
     assert.match(moduleSource, /savedFilters:\s*'Saved Filters'/);
-    assert.match(moduleSource, /freeze:\s*'Freeze Results'/);
-    assert.match(moduleSource, /returnLive:\s*'Return to Live'/);
     assert.match(moduleSource, /strategy:\s*'live'/);
     assert.match(moduleSource, /capturePisiScopeSnapshot/);
 
