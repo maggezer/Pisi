@@ -1812,7 +1812,7 @@ Bu adları başka hiçbir üretim dosyası import etmiyor. Testsiz olanlarda kar
 - `renderer/map/pisi-map-right-panel.mjs`: export kalkar: `installMindMapRightPanel`, `moveMindMapToolbarToRightPanel`, `refreshMindMapRightPanel`, `setMindMapFilterMenuOpen`; test import ediyor, kalır: `enhanceMindMapToolbar`
 - `renderer/map/pisi-map-scopes.mjs`: export kalkar: `addPisiPropertyFilter`, `applyPisiSavedScope`, `bindScopedFilterableMaps`, `deletePisiSavedScope`, `loadScopedMapState`, `savePisiCurrentScope`; test import ediyor, kalır: `refreshPisiScopeSnapshot`
 - `renderer/map/pisi-map-task-scope-retirement.mjs`: export kalkar: `installTaskScopeRetirement`, `removeTaskScopeControl`, `retireTaskStatusScope`
-- `renderer/map/pisi-map-toolbar-layout-fix.mjs`: export kalkar: `ensurePisiMindMapToolbarLayoutFixStyle`
+- `renderer/map/pisi-map-toolbar-layout-fix.mjs`: dosya CL5'te kalktı (kuralları `pisi-map-right-panel.css`'te).
 - `renderer/map/pisi-map-viewport-core.mjs`: export kalkar: `PISI_MAP_INDEX_CELL`, `PISI_MAP_VIEWPORT_MARGIN`; test import ediyor, kalır: `PISI_MAP_TIER_TITLE`, `PISI_MAP_TIER_FAR`
 - `renderer/map/pisi-map-zoom-core.mjs`: test import ediyor, kalır: `normalizePisiMapRenderZoom`, `PISI_MAP_CONNECTION_BASE_METRICS`
 - `renderer/portability/pisi-project-integrity.mjs`: export kalkar: `PISI_INTEGRITY_UI`, `buildPisiExpandedIntegritySection`, `makeIssueRow`; test import ediyor, kalır: `integrityText`, `renderIntegrityReport`, `runIntegrityTransport`

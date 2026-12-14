@@ -804,28 +804,6 @@
     pointer-events: auto;
 }
 
-.map-edge-delete-hit {
-    fill: rgba(231, 76, 60, 0.92);
-    stroke: rgba(255, 255, 255, 0.75);
-    stroke-width: 1.5px;
-    cursor: pointer;
-}
-
-.map-edge-delete-x {
-    fill: white;
-    font-size: 15px;
-    font-weight: 800;
-    text-anchor: middle;
-    dominant-baseline: central;
-    pointer-events: none;
-    user-select: none;
-}
-
-.map-edge-delete:hover .map-edge-delete-hit {
-    fill: rgba(231, 76, 60, 1);
-    stroke: rgba(255, 255, 255, 1);
-}
-
 .map-edge-group:hover .map-edge {
     stroke-width: var(--pisi-map-edge-hover-stroke-width, 4px);
 }

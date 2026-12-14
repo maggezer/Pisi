@@ -86,7 +86,7 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
   kurulan kalıplarla arandı. Kalıpla eşleşen 15 metin kaldı (bütünlük iletileri, örn. `Aynı ${tür} kimliği …`, ve
   `${biçim} dışa aktar` düğmeleri). Silinen: `lang-*.json`'dan 147, `ui-translations.json`'dan 29 metin.
 
-### CL5: Kullanılmayan CSS kuralları ve yama dosyası (orta risk, görünüm)
+### CL5: Kullanılmayan CSS kuralları ve yama dosyası (orta risk, görünüm) — yapıldı (14-12-2026)
 
 - Yaklaşık 51 sınıf hiçbir JS ya da HTML'de geçmiyor: `pisi-third-*` (eski görev planlama/bağımlılık görünümü), `pisi-word-*`,
   `pisi-office-table-*`, `map-edge-delete-*`, `pisi-tags-list`, `pisi-tag-filter-chip` vb. Yalnız bu sınıflara bağlı kurallar silinir.
@@ -96,6 +96,11 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
   davranış ölçümü gelir: harita E2E'sinde araç çubuğu düzeni.
 - TV10: önce ve sonra `PISI_APPEARANCE_FINGERPRINT` ile Tezhip E2E'leri çalıştırılır, `compare-appearance-fingerprint.mjs` fark
   göstermemelidir.
+- Uygulama: `styles/` ve tembel CSS'teki 1.013 sınıftan 59'u kaynakta ne düz ne de `önek-${…}` biçiminde geçiyordu. Bunlardan
+  dördü (`pisi-diary-task-marker`, `pisi-diary-task-text`, `pisi-diary-managed-meta`, `has-parent`) eski günlüklerin dosyaya yazılmış
+  yönetilen bölümünde durur; eski günlükler açılınca hâlâ çizildiği için kaldı. Öteki 55 sınıfın 87 kuralı silindi, iki kuraldan yalnız
+  ölü seçici çıktı; ardından sonraki bir kuralla tamamen ezilen ilk `.pisi-ribbon-btn-canvas` kuralı da kalktı. Harita araç çubuğunun
+  düzeni panellerin Tezhip E2E'sinde ölçülür (`electron-tezhip-panels-e2e.mjs`).
 
 ### CL6: Biten geçişlerin tek seferlik araçları (düşük risk, kullanıcı kararı gerekli)
 

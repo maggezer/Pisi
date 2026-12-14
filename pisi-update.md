@@ -1,5 +1,22 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL5: kullanılmayan CSS kuralları ve harita yama dosyası
+
+- **Silinen (`docs/cleanup-plan.md` CL5):** kodun artık hiç üretmediği 55 sınıfa bağlı 87 CSS kuralı (~640 satır): eski görev
+  planlama/Kanban/zaman çizelgesi görünümü (`pisi-third-*`), eski Word ve Excel araç çubuğu denetimleri (`pisi-word-*`,
+  `pisi-excel-toolbar-controls`, `pisi-sheet-toolbar-status`, `pisi-sheet-fill-color`), tablo boyutu ızgarası (`pisi-office-table-*`),
+  harita bağlantı silme düğmesinin parçaları, eski Etiketler paneli parçaları ve birkaç tek sınıf. Paylaşılan iki kuraldan yalnız ölü
+  seçici çıktı; tamamen ezilen bir `.pisi-ribbon-btn-canvas` kuralı da kalktı.
+- **Kalan:** eski günlüklerin dosyaya yazılmış yönetilen bölümünün sınıfları (`pisi-diary-task-*`, `pisi-diary-managed-meta`,
+  `has-parent`). Bu günlükler açılınca bölüm eskisi gibi görünür.
+- **Harita yama dosyası:** ayrı yüklenen `renderer/map/pisi-map-toolbar-layout-fix.{mjs,css}` kalktı; kuralları sahibi olan
+  `pisi-map-right-panel.css`'in sonuna taşındı. Kaynağı regex ile okuyan `tests/mindmap-toolbar-layout-source.test.js` yerine
+  `electron-tezhip-panels-e2e.mjs` araç çubuğunu ölçer: yedi eylem 30 px ve tek satırda, panelin iki ucuna yayılmış; Sıfırla kendi
+  satırında en sağda.
+- **Davranış ve görünüm değişmez:** Tezhip E2E'lerinin görünüm parmak izi (TV10) değişiklikten önce ve sonra aynı.
+- **Bulunan açık:** ölçüm, araç çubuğunun sekizinci eyleminin (`#pisi-map-dim-filtered`) ikinci satıra düştüğünü gösterdi; `main`'de
+  de böyle. Bu PR görünümü değiştirmediği için `pisi-error.md` §5s'e yazıldı.
+
 ## 14-12-2026 — Temizlik CL4: kullanılmayan çeviri metinleri silindi
 
 - **Silinen (`docs/cleanup-plan.md` CL4):** kodda hiçbir yerde kurulmayan 176 çeviri metni, TR ve ENG birlikte:

@@ -255,11 +255,6 @@ html[data-pisi-theme] .pisi-rich-editor td[data-pisi-hl-tone='dark'][style*='--p
     display: none;
 }
 
-#right-tab-tags .right-panel-section-title {
-    margin-top: 0;
-    margin-bottom: 10px;
-}
-
 /* Tags içeriği yukarıdan aşağıya normal aksın */
 #right-tab-tags #pisi-tags-panel {
     position: relative;

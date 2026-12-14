@@ -10,7 +10,7 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // Tezhip Bases, the right panel and the task workspace (docs/design-plan.md TD9) in the real
 // app over CDP. Under Tezhip and Tezhip gece the Bases table and cards, the node properties
 // (the right panel list, the editor under the toolbar and its template menu), the right panel
-// tabs (mind map, tags, links, search) and every task workspace view use only the theme
+// tabs (mind map with its toolbar layout, tags, links, search) and every task workspace view use only the theme
 // colours, text reads at 4.5:1 and field edges at 3:1, nothing scrolls sideways, the headings
 // are Garamond and the records sit on the page between thin lines (no filled cards).
 
@@ -244,6 +244,32 @@ const RECORDS = (root, records) => `(() => {
     return record ? { record: getComputedStyle(record).backgroundColor, page: backgroundOf(record.parentElement) } : null;
 })()`;
 
+// The mind map toolbar: the primary actions sit in rows of seven 30 px slots spread over the
+// panel's width, and Reset has its own second-row slot at the far right of the layout row.
+// (An eighth action wraps to a second row: pisi-error.md.)
+const MIND_MAP_TOOLBAR = `(() => {
+    const panel = document.querySelector('#right-tab-mindmap .pisi-map-operational-right-panel');
+    const actions = panel?.querySelector(':scope > .pisi-mindmap-icon-actions');
+    const row = panel?.querySelector(':scope > .pisi-mindmap-layout-row');
+    const reset = row?.querySelector('#pisi-map-operational-reset');
+    const layout = row?.querySelector('#pisi-map-operational-layout');
+    if (!actions || !row || !reset || !layout) return null;
+    const buttons = [...actions.children].filter((item) => item.getClientRects().length).map((item) => item.getBoundingClientRect());
+    const first = buttons.filter((item) => Math.round(item.top) === Math.round(buttons[0].top));
+    const box = actions.getBoundingClientRect();
+    const rowBox = row.getBoundingClientRect();
+    const resetBox = reset.getBoundingClientRect();
+    return {
+        count: buttons.length,
+        firstRow: first.length,
+        widths: [...new Set(buttons.map((item) => Math.round(item.width)))],
+        firstLeft: Math.round(first[0].left - box.left),
+        firstRowRight: Math.round(box.right - first[first.length - 1].right),
+        resetBelow: resetBox.top >= layout.getBoundingClientRect().bottom - 1,
+        resetRight: Math.round(rowBox.right - resetBox.right)
+    };
+})()`;
+
 const failures = [];
 const check = (condition, message, detail) => {
     if (!condition) failures.push(message + (detail === undefined ? '' : ': ' + JSON.stringify(detail)));
@@ -299,6 +325,16 @@ try {
             if (surface.name === 'properties editor') {
                 const repeat = await run("getComputedStyle(document.querySelector('#center-node-editor .pisi-property-row select')).backgroundRepeat");
                 check(repeat === 'no-repeat', where + ' draws one chevron in the type select', repeat);
+            }
+            if (surface.name === 'mind map tab') {
+                const toolbar = await run(MIND_MAP_TOOLBAR);
+                check(
+                    toolbar && toolbar.count >= 7 && toolbar.firstRow === 7 && toolbar.widths.join() === '30',
+                    where + ' shows the actions in rows of seven 30 px slots',
+                    toolbar
+                );
+                check(toolbar && toolbar.firstLeft === 0 && toolbar.firstRowRight === 0, where + ' spreads the actions over the panel width', toolbar);
+                check(toolbar && toolbar.resetBelow && toolbar.resetRight === 0, where + ' puts Reset on its own row at the far right', toolbar);
             }
             if (surface.records) {
                 const boxes = await run(RECORDS(surface.root, surface.records));

@@ -246,10 +246,6 @@
     border-radius: 12px;
 }
 
-.pisi-property-node-title {
-    font-size: 13px;
-}
-
 .pisi-property-rows {
     display: grid;
     gap: 7px;
