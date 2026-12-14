@@ -75,13 +75,16 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
   `project-fixture-generator` testlerinin sürüm 1 bölümleri.
 - Doğrulama: kök `npm test` (`mobile-desktop-compat` dahil), `npm --prefix mobile run validate`, görev E2E'leri.
 
-### CL4: Kullanılmayan locale metinleri (düşük-orta risk)
+### CL4: Kullanılmayan locale metinleri (düşük-orta risk) — yapıldı (14-12-2026)
 
 - `locales/lang-tr.json` / `lang-eng.json`: 1.588 metnin yaklaşık 138'i kodda geçmiyor. Bunların çoğu eski "Mission", "Diary sync",
   "parent/stream" bağlantı ve görev indeksi iletileridir.
 - `locales/ui-translations.json`: 186 metnin yaklaşık 29'u kodda geçmiyor (To-do çalışma alanı, Planlama, Eksik bağımlılık vb.).
 - Her aday tek tek doğrulanır: `{value}` parçaları ve birleştirilerek kurulan metinler aranır, ana süreç hata iletileri de taranır.
   TR ve ENG birlikte silinir (`check:i18n`).
+- Uygulama: adaylar önce düz metin olarak, sonra kaynak ağacından (şablon metinleri, `?:` ve `||` seçenekleri, `+` zincirleri)
+  kurulan kalıplarla arandı. Kalıpla eşleşen 15 metin kaldı (bütünlük iletileri, örn. `Aynı ${tür} kimliği …`, ve
+  `${biçim} dışa aktar` düğmeleri). Silinen: `lang-*.json`'dan 147, `ui-translations.json`'dan 29 metin.
 
 ### CL5: Kullanılmayan CSS kuralları ve yama dosyası (orta risk, görünüm)
 
