@@ -8,7 +8,7 @@ const blockSelector = Array.from(blockTags, (tag) => tag.toLowerCase()).join(', 
 /** The attribute that marks text Pisi copied from inside one block (renderer/editor/pisi-editor-clipboard.mjs). */
 export const PISI_INLINE_CLIPBOARD_ATTRIBUTE = 'data-pisi-clipboard';
 
-export function isPisiInternalPaste(html = '') {
+function isPisiInternalPaste(html = '') {
     const template = document.createElement('template');
     template.innerHTML = html;
     return Boolean(template.content.querySelector('.pisi-editor-block[data-pisi-block-id][data-pisi-block-type]'));

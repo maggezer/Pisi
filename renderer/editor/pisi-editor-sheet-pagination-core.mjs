@@ -95,14 +95,4 @@ function computePisiSheetVirtualWindow(options = {}) {
     };
 }
 
-export {
-    PISI_SHEET_DEFAULT_PAGE_SIZE,
-    PISI_SHEET_MAX_PAGE_SIZE,
-    PISI_SHEET_MIN_PAGE_SIZE,
-    PISI_SHEET_VIRTUAL_OVERSCAN,
-    PISI_SHEET_VIRTUAL_ROW_HEIGHT,
-    PISI_SHEET_VIRTUAL_THRESHOLD,
-    computePisiSheetVirtualWindow,
-    normalizePisiSheetPaginationConfig,
-    paginatePisiSheetRecords
-};
+export { computePisiSheetVirtualWindow, normalizePisiSheetPaginationConfig, paginatePisiSheetRecords };

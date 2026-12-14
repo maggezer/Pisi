@@ -787,13 +787,4 @@ Object.defineProperties(moduleApi, {
 });
 registerModule('shell.customizations', moduleApi);
 
-export {
-    applyPisiTheme,
-    getPisiAppearancePreference,
-    getPisiThemePreference,
-    isPisiLightTheme,
-    normalizePisiTheme,
-    renderPisiCustomizationPreferences,
-    setPisiAppearancePreference,
-    setPisiThemePreference
-};
+export { getPisiAppearancePreference, isPisiLightTheme, renderPisiCustomizationPreferences, setPisiAppearancePreference, setPisiThemePreference };

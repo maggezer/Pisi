@@ -203,12 +203,6 @@ document.addEventListener('pisi:task-store-updated', () => {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    ensurePisiTagsPanelDom: {
-        enumerable: true,
-        get() {
-            return ensurePisiTagsPanelDom;
-        }
-    },
     renderPisiTagsPanel: {
         enumerable: true,
         get() {

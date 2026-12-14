@@ -20,7 +20,7 @@ import {
 } from './sync-merge-json.mjs';
 import { resolvePisiSyncTaskFields } from './sync-merge-tasks.mjs';
 
-export const PISI_SYNC_AUTHORITY_LISTS = Object.freeze({
+const PISI_SYNC_AUTHORITY_LISTS = Object.freeze({
     '.pisi/tasks.json': 'tasks',
     '.pisi/relationships.json': 'relationships',
     '.pisi/properties.json': 'definitions'

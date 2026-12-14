@@ -128,16 +128,14 @@ function initializePisiTaskStore() {
 initializePisiTaskStore();
 
 const moduleApi = {
-    pisiTaskStoreState,
     getPisiTasks,
     getPisiTask,
     isPisiTaskStoreReadOnly,
     isPisiTaskStoreLoaded,
     loadPisiTaskStore,
-    applyPisiTasksChanged,
     rememberPisiTaskRecords
 };
 
 registerModule('tasks.store', moduleApi);
 
-export { getPisiTasks, getPisiTask, isPisiTaskStoreReadOnly, isPisiTaskStoreLoaded, loadPisiTaskStore, applyPisiTasksChanged, rememberPisiTaskRecords };
+export { getPisiTasks, getPisiTask, isPisiTaskStoreReadOnly, isPisiTaskStoreLoaded, loadPisiTaskStore, rememberPisiTaskRecords };

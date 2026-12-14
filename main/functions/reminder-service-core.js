@@ -303,4 +303,4 @@ function createPisiReminderService(deps) {
     };
 }
 
-export { PISI_REMINDER_SUMMARY_THRESHOLD, PISI_REMINDER_MISSED_GRACE_MS, createPisiReminderService };
+export { PISI_REMINDER_MISSED_GRACE_MS, createPisiReminderService };

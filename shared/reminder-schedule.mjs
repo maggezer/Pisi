@@ -27,7 +27,7 @@ export function parsePisiLocalDateTime(value) {
     return date;
 }
 
-export function isPisiReminderTaskOpen(task) {
+function isPisiReminderTaskOpen(task) {
     return Boolean(task && typeof task === 'object' && task.status !== 'done' && !task.completedAt && task.completed !== true);
 }
 

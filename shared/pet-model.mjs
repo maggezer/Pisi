@@ -13,8 +13,8 @@
 
 export const PISI_PET_ANIMATIONS = Object.freeze(['idle', 'blink', 'tail', 'sleep', 'happy']);
 export const PISI_PET_SLEEP_AFTER_MS = 5 * 60 * 1000;
-export const PISI_PET_BLINK_EVERY_MS = Object.freeze([4000, 8000]);
-export const PISI_PET_TAIL_EVERY_MS = Object.freeze([15000, 30000]);
+const PISI_PET_BLINK_EVERY_MS = Object.freeze([4000, 8000]);
+const PISI_PET_TAIL_EVERY_MS = Object.freeze([15000, 30000]);
 // `happy` is short; it plays its frames this many times.
 export const PISI_PET_HAPPY_CYCLES = 2;
 

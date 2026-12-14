@@ -200,10 +200,4 @@ function createPisiRebuildableProjectionIndex(options = {}) {
     });
 }
 
-export {
-    PISI_PROJECTION_INDEX_CONTRACT_VERSION,
-    PISI_PROJECTION_INDEX_STATES,
-    createPisiRebuildableProjectionIndex,
-    makePisiProjectionSourceFingerprint,
-    normalizeProjectionDelta
-};
+export { PISI_PROJECTION_INDEX_CONTRACT_VERSION, PISI_PROJECTION_INDEX_STATES, createPisiRebuildableProjectionIndex, makePisiProjectionSourceFingerprint };

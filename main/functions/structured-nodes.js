@@ -436,20 +436,16 @@ function attachPisiMapReference(mapPath, reference = {}, layout = null) {
 
 const moduleApi = {
     normalizePisiPropertyId,
-    normalizePisiPropertyReference,
     normalizePisiPropertyValue,
-    normalizePisiProperties,
     savePisiNodeProperties,
     readPisiSavedViews,
     savePisiSavedView,
     deletePisiSavedView,
-    normalizePisiDatabaseTemplate,
     readPisiDatabaseTemplates,
     savePisiDatabaseTemplate,
     deletePisiDatabaseTemplate,
     applyPisiDatabaseTemplate,
     createPisiPropertyMap,
-    resolvePisiMapReference,
     collectPisiMapReferenceNodes,
     detachPisiMapReference,
     attachPisiMapReference

@@ -383,18 +383,6 @@ Object.defineProperties(moduleApi, {
             return bindPisiBlockIndexControls;
         }
     },
-    bindPisiTagPickerOutsideClose: {
-        enumerable: true,
-        get() {
-            return bindPisiTagPickerOutsideClose;
-        }
-    },
-    extractPisiTagsFromBlock: {
-        enumerable: true,
-        get() {
-            return extractPisiTagsFromBlock;
-        }
-    },
     isPisiTagsPanelRefreshIdle: {
         enumerable: true,
         get() {
@@ -419,52 +407,10 @@ Object.defineProperties(moduleApi, {
             return refreshPisiTagsPanel;
         }
     },
-    normalizeClientPathForTags: {
-        enumerable: true,
-        get() {
-            return normalizeClientPathForTags;
-        }
-    },
-    samePisiPathForTags: {
-        enumerable: true,
-        get() {
-            return samePisiPathForTags;
-        }
-    },
-    getPisiTagsActiveMapPath: {
-        enumerable: true,
-        get() {
-            return getPisiTagsActiveMapPath;
-        }
-    },
-    getPisiTagsActiveMapNodes: {
-        enumerable: true,
-        get() {
-            return getPisiTagsActiveMapNodes;
-        }
-    },
-    collectPisiDiaryTagNodeItems: {
-        enumerable: true,
-        get() {
-            return collectPisiDiaryTagNodeItems;
-        }
-    },
-    extractPisiTagBlocksForNodeItem: {
-        enumerable: true,
-        get() {
-            return extractPisiTagBlocksForNodeItem;
-        }
-    },
     buildPisiTagBlockIndex: {
         enumerable: true,
         get() {
             return buildPisiTagBlockIndex;
-        }
-    },
-    extractPisiTagBlocksFromHtmlDetailed: {
-        enumerable: true,
-        get() {
-            return extractPisiTagBlocksFromHtmlDetailed;
         }
     }
 });

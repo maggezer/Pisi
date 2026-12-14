@@ -211,12 +211,4 @@ function clearPisiProjectStorageCache(projectFolder = null) {
 }
 
 export * from './storage-core.js';
-export {
-    canonicalizePisiStorageRoot,
-    assertPisiStoragePathSafe,
-    createPisiFileStorageDriver,
-    getPisiProjectStorage,
-    clearPisiProjectStorageCache,
-    runPisiStorageDriverIo,
-    isPisiStorageDriverIoActive
-};
+export { assertPisiStoragePathSafe, getPisiProjectStorage, clearPisiProjectStorageCache, runPisiStorageDriverIo, isPisiStorageDriverIoActive };

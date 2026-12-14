@@ -420,7 +420,6 @@ const atomicMutationCore = {
 export {
     atomicMutationCore,
     PISI_ATOMIC_MUTATION_VERSION,
-    PISI_ATOMIC_MUTATION_DIR,
     beginAtomicMutation,
     capturePathBeforeMutation,
     captureRenameBeforeMutation,

@@ -104,4 +104,4 @@ function rebuildDerivedState(projectFolder, auditAfter) {
     };
 }
 
-export { normalizeDocumentMetadata, ensureDocumentSidecar, normalizeMapOperationalState, applySafeRepair, applyRepair, rebuildDerivedState };
+export { applyRepair, rebuildDerivedState };

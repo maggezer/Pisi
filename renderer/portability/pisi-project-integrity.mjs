@@ -425,4 +425,4 @@ const moduleApi = {
 registerModule('portability.integrity', moduleApi);
 initializePisiExpandedIntegrity();
 
-export { PISI_INTEGRITY_UI, buildPisiExpandedIntegritySection, integrityText, makeIssueRow, makeRepairPlan, renderIntegrityReport, runIntegrityTransport };
+export { integrityText, makeRepairPlan, renderIntegrityReport, runIntegrityTransport };

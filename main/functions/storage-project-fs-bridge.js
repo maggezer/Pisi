@@ -245,13 +245,4 @@ function installPisiStorageProjectFsBridge() {
 
 installPisiStorageProjectFsBridge();
 
-export {
-    PISI_STORAGE_FS_BRIDGE_VERSION,
-    getPisiStorageBridgeProjectRoot,
-    runPisiStorageBridgeForProject,
-    isPisiStorageBridgeInfrastructurePath,
-    resolvePisiStorageBridgeTarget,
-    getPisiStorageFsBridgeStats,
-    resetPisiStorageFsBridgeStats,
-    installPisiStorageProjectFsBridge
-};
+export { runPisiStorageBridgeForProject, getPisiStorageFsBridgeStats, resetPisiStorageFsBridgeStats };

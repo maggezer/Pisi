@@ -6,10 +6,10 @@ import * as zlib from 'node:zlib';
 // folder rules, what is left out, and a small ZIP writer and reader (deflate,
 // no ZIP64). No Electron; runs in the project read worker and in tests.
 
-export const PISI_BACKUP_DAILY_MS = 24 * 60 * 60 * 1000;
-export const PISI_BACKUP_STALE_MS = 3 * 24 * 60 * 60 * 1000;
-export const PISI_BACKUP_KEEP_DAYS = 14;
-export const PISI_BACKUP_KEEP_WEEKS = 8;
+const PISI_BACKUP_DAILY_MS = 24 * 60 * 60 * 1000;
+const PISI_BACKUP_STALE_MS = 3 * 24 * 60 * 60 * 1000;
+const PISI_BACKUP_KEEP_DAYS = 14;
+const PISI_BACKUP_KEEP_WEEKS = 8;
 const PISI_ZIP_MAX_ENTRIES = 65535;
 const PISI_ZIP_MAX_BYTES = 0xffffffff;
 

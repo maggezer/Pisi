@@ -10,7 +10,7 @@ function isTextBlock(editor, block) {
 }
 
 // Task blocks are not text blocks: their title is a field of its own (renderer/tasks/pisi-task-editing.mjs).
-export function mergePisiKeyboardBlocks(editor, left, right) {
+function mergePisiKeyboardBlocks(editor, left, right) {
     if (!isTextBlock(editor, left) || !isTextBlock(editor, right) || left.nextElementSibling !== right) return false;
     const target = left;
     if (!target.textContent && target.childNodes.length === 1 && target.firstChild.nodeName === 'BR') target.firstChild.remove();

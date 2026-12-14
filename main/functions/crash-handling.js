@@ -228,10 +228,7 @@ function installPisiDiagnosticsContracts() {
 
 const moduleApi = {
     attachPisiCrashHandling,
-    handlePisiFatalError,
-    createPisiDiagnosticsBundle,
-    openPisiLogFolder,
-    installPisiDiagnosticsContracts
+    handlePisiFatalError
 };
 
 registerMainModule('main.crashHandling', moduleApi);

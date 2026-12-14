@@ -248,14 +248,8 @@ function savePisiNodePropertiesBySchema(projectFolder, nodePath, properties = {}
 }
 
 const moduleApi = {
-    savePisiNodePropertiesBySchema,
-    preparePisiPropertyDefinitionRewrite: prepareDefinitionRewrite,
-    resolveSubmittedPisiPropertyDefinition: resolveSubmittedDefinition
+    savePisiNodePropertiesBySchema
 };
 registerMainModule('main.propertySchemaMutations', moduleApi);
 
-export {
-    savePisiNodePropertiesBySchema,
-    prepareDefinitionRewrite as preparePisiPropertyDefinitionRewrite,
-    resolveSubmittedDefinition as resolveSubmittedPisiPropertyDefinition
-};
+export { savePisiNodePropertiesBySchema };

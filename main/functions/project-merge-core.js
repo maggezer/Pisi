@@ -69,7 +69,7 @@ const clone = (value) => JSON.parse(JSON.stringify(value));
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 /** A project-relative path in one form: '/'-separated, no leading './' or '/', no empty or '.' parts. */
-export function normalizePisiMergePath(value) {
+function normalizePisiMergePath(value) {
     const parts = String(value ?? '')
         .replace(/\\/g, '/')
         .split('/')

@@ -123,11 +123,4 @@ function getPisiSheetDragFillSeriesValue(sourceRect, sourceValues, row, col) {
     return null;
 }
 
-export {
-    getPisiSheetDragFillRect,
-    getPisiSheetDragFillSeriesValue,
-    getPisiSheetDragFillSourcePoint,
-    getPisiSheetLinearSeriesStep,
-    isPisiSheetPointInFillRect,
-    normalizePisiSheetFillRect
-};
+export { getPisiSheetDragFillRect, getPisiSheetDragFillSeriesValue, getPisiSheetDragFillSourcePoint, isPisiSheetPointInFillRect };

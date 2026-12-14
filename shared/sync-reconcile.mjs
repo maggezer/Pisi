@@ -13,7 +13,7 @@
 
 import { checkPisiSyncPath, findPisiSyncPathCollisions, getPisiSyncFileClass, getPisiSyncPathKey, isPisiSyncMergeableClass } from './sync-paths.mjs';
 
-export const PISI_SYNC_MAX_COMMIT_CHANGES = 200;
+const PISI_SYNC_MAX_COMMIT_CHANGES = 200;
 // Apply order inside a turn (§3.6 step 4): attachments, then documents, then authorities.
 const CLASS_RANK = Object.freeze({ asset: 0, marker: 1, other: 1, node: 2, map: 2, json: 2, authority: 3 });
 const PUSH_TYPES = new Set(['push-put', 'push-delete']);
@@ -184,7 +184,7 @@ function decide({ role, fid, base, file, change, fileClass, remoteChanged, remot
 }
 
 /** Applies first (attachments → documents → authorities), then pushes; each group by path. */
-export function sortPisiSyncActions(actions) {
+function sortPisiSyncActions(actions) {
     const rank = (action) => (PUSH_TYPES.has(action.type) ? 10 : 0) + (CLASS_RANK[action.class] ?? 1);
     return [...actions].sort((left, right) => rank(left) - rank(right) || compareText(left.path, right.path) || compareText(left.type, right.type));
 }

@@ -4,7 +4,7 @@
 
 export const PISI_MAP_GRID_STEP = 20;
 export const PISI_MAP_SNAP_THRESHOLD = 6;
-export const PISI_MAP_ALIGN_MODES = Object.freeze(['left', 'center', 'right', 'top', 'middle', 'bottom']);
+const PISI_MAP_ALIGN_MODES = Object.freeze(['left', 'center', 'right', 'top', 'middle', 'bottom']);
 
 function normalizeRect(rect) {
     return {

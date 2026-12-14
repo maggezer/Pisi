@@ -131,11 +131,8 @@ function initializePisiBackupSettings() {
 
 const moduleApi = {
     pisiBackupSettingsState,
-    runPisiBackupNow,
     restorePisiProjectFromBackup,
-    renderPisiBackupSettings,
-    checkPisiBackupWarning,
-    initializePisiBackupSettings
+    checkPisiBackupWarning
 };
 
 registerModule('portability.backupSettings', moduleApi);

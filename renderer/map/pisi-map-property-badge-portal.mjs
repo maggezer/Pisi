@@ -180,4 +180,4 @@ if (document.readyState === 'loading') {
     installPisiBadgePickerPortal();
 }
 
-export { getPisiBadgePickerPortal, installPisiBadgePickerPortal, portalizePisiBadgePicker, positionPisiBadgePickerPortal, syncPisiBadgePickerPortalLayer };
+export { positionPisiBadgePickerPortal, syncPisiBadgePickerPortalLayer };

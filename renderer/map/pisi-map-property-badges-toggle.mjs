@@ -130,10 +130,4 @@ registerModule('map.propertyBadgesToggle', {
     syncPisiPropertyBadgesVisibility
 });
 
-export {
-    bindPisiPropertyBadgesToggle,
-    ensurePisiPropertyBadgesToggleButton,
-    getPisiPropertyBadgesVisible,
-    setPisiPropertyBadgesVisible,
-    syncPisiPropertyBadgesVisibility
-};
+export { getPisiPropertyBadgesVisible, setPisiPropertyBadgesVisible };

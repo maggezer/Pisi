@@ -86,12 +86,4 @@ function makePisiSearchRecentMap(projectFolder, storage = globalThis.localStorag
     return new Map(readPisiSearchHistory(projectFolder, storage).map((entry) => [entry.id, entry]));
 }
 
-export {
-    PISI_SEARCH_HISTORY_LIMIT,
-    getPisiSearchHistoryKey,
-    makePisiSearchRecentMap,
-    normalizePisiSearchHistoryEntry,
-    readPisiSearchHistory,
-    rememberPisiSearchResult,
-    writePisiSearchHistory
-};
+export { PISI_SEARCH_HISTORY_LIMIT, getPisiSearchHistoryKey, makePisiSearchRecentMap, readPisiSearchHistory, rememberPisiSearchResult };

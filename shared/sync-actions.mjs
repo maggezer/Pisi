@@ -24,7 +24,7 @@ import { mergePisiSyncNode } from './sync-merge-node.mjs';
 import { getPisiSyncDiaryDate, getPisiSyncFileClass, getPisiSyncPathKey, isPisiSyncMergeableClass } from './sync-paths.mjs';
 import { makePisiSyncIndexEntry } from './sync-reconcile.mjs';
 
-export class PisiSyncActionError extends Error {
+class PisiSyncActionError extends Error {
     constructor(code, message) {
         super(message || code);
         this.name = 'PisiSyncActionError';
@@ -63,7 +63,7 @@ function indexEntryFor(path, change) {
  * the result differs from the remote and must be pushed, `copy` the local
  * document to keep as a conflict copy (notes only).
  */
-export function mergePisiSyncFile({ path, base, local, remote }) {
+function mergePisiSyncFile({ path, base, local, remote }) {
     const fileClass = getPisiSyncFileClass(path);
     const remoteDoc = parsePisiSyncJsonBytes(remote);
     if (!remoteDoc) throw new PisiSyncActionError('META_INVALID', 'Uzak içerik JSON değil.');

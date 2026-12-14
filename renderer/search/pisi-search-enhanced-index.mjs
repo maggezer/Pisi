@@ -374,13 +374,7 @@ export {
     ensurePisiEnhancedSearchIndex,
     ensurePisiEnhancedLiveSearchIndex,
     getPisiStaleSearchIndex,
-    getPisiRebuildableSearchIndexStatus,
     invalidatePisiEnhancedSearchProjection,
     applyPisiCanonicalTaskSearchDelta,
-    makePisiCanonicalTaskSearchRecord,
-    makePisiEnhancedSearchIndex,
-    makePisiEnhancedSourceFingerprint,
-    makePisiSearchPropertyFields,
-    normalizePisiSearchPropertyValue,
-    schedulePisiSearchWarmup
+    makePisiSearchPropertyFields
 };

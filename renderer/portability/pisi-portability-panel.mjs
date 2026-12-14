@@ -467,30 +467,14 @@ function initializePisiPortabilityActions() {
 }
 
 const moduleApi = {
-    makePisiSimpleDiff,
-    showPisiHistoryPreview,
     renderPisiHistory,
     renderPisiBackups,
-    renderPisiExportActions,
-    renderPisiIntegrityReport,
     renderPisiIntegritySettings,
     openPisiHistoryDialog,
-    openPisiExportDialog,
-    runPisiImportAction,
-    handlePisiPortabilityAction,
-    initializePisiPortabilityActions
+    openPisiExportDialog
 };
 
 registerModule('portability.panel', moduleApi);
 initializePisiPortabilityActions();
 
-export {
-    handlePisiPortabilityAction,
-    makePisiSimpleDiff,
-    openPisiExportDialog,
-    openPisiHistoryDialog,
-    renderPisiHistory,
-    renderPisiIntegritySettings,
-    runPisiImportAction,
-    showPisiHistoryPreview
-};
+export { openPisiExportDialog, openPisiHistoryDialog, renderPisiHistory, renderPisiIntegritySettings };

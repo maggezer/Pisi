@@ -592,30 +592,6 @@ Object.defineProperties(moduleApi, {
             return cleanupDeletedNodeFromParentMap;
         }
     },
-    writePisiDeletionMetadata: {
-        enumerable: true,
-        get() {
-            return writePisiDeletionMetadata;
-        }
-    },
-    createPisiDeletionTransaction: {
-        enumerable: true,
-        get() {
-            return createPisiDeletionTransaction;
-        }
-    },
-    stagePisiDeletionPath: {
-        enumerable: true,
-        get() {
-            return stagePisiDeletionPath;
-        }
-    },
-    rollbackPisiDeletionTransaction: {
-        enumerable: true,
-        get() {
-            return rollbackPisiDeletionTransaction;
-        }
-    },
     deletePisiFile: {
         enumerable: true,
         get() {
@@ -650,12 +626,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return stopProjectWatcher;
-        }
-    },
-    notifyProjectChanged: {
-        enumerable: true,
-        get() {
-            return notifyProjectChanged;
         }
     },
     syncProjectWatchers: {

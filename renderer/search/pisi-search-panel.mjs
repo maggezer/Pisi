@@ -404,9 +404,8 @@ document.addEventListener('pisi:search-history-updated', () => {
 document.addEventListener('pisi:language-changed', rebuildPisiRightSearchPanelForLanguage);
 
 const moduleApi = {
-    installPisiRightSearchPanel,
     activatePisiRightSearchPanel
 };
 registerModule('search.rightPanel', moduleApi);
 
-export { activatePisiRightSearchPanel, installPisiRightSearchPanel };
+export { activatePisiRightSearchPanel };

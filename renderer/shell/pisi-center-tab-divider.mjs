@@ -79,5 +79,3 @@ registerModule('shell.centerTabDivider', {
     schedulePisiCenterTabDividerUpdate,
     updatePisiCenterTabDivider
 });
-
-export { bindPisiCenterTabDivider, schedulePisiCenterTabDividerUpdate, updatePisiCenterTabDivider };

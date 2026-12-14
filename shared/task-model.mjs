@@ -52,7 +52,7 @@ export const PISI_TASK_STORE_VERSION = 2;
 export const PISI_TASK_REMINDER_MODES = Object.freeze(['none', 'due-morning', 'day-before', 'three-days-before']);
 export const PISI_TASK_TITLE_MAX_LENGTH = 500;
 export const PISI_TASK_TAG_LIMIT = 20;
-export const PISI_TASK_TAG_MAX_LENGTH = 64;
+const PISI_TASK_TAG_MAX_LENGTH = 64;
 
 // A task tag follows the note tag rule (renderer/tags/pisi-tag-editor.mjs):
 // letters, digits, `_` and `-`, with `.` between levels; no leading `#`.

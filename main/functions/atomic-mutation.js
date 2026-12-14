@@ -315,9 +315,7 @@ const moduleApi = {
     getActivePisiAtomicMutation,
     onPisiAtomicMutationCommit,
     capturePisiAtomicPathBeforeChange,
-    capturePisiAtomicRenameBeforeChange,
     recoverPisiAtomicMutations,
-    ensurePisiAtomicRecovery,
     runPisiAtomicMutation
 };
 

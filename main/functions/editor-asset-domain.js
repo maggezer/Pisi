@@ -100,15 +100,5 @@ function installPisiEditorAssetDomainContracts() {
     domain.registerPisiDomainQuery('editor.file.stat.v1', statPisiEditorFileAsset);
 }
 
-const moduleApi = {
-    storePisiEditorImageAsset,
-    readPisiEditorImageAsset,
-    storePisiEditorFileAsset,
-    statPisiEditorFileAsset,
-    copyPisiEditorFileAsset,
-    openPisiEditorFileAsset,
-    installPisiEditorAssetDomainContracts
-};
-
-registerMainModule('main.editorAssetDomain', moduleApi);
+registerMainModule('main.editorAssetDomain', {});
 installPisiEditorAssetDomainContracts();

@@ -7,9 +7,9 @@
 import { isPisiManagedSidecarFolder } from './document-naming.mjs';
 
 export const PISI_SYNC_FILE_CLASSES = Object.freeze(['node', 'map', 'authority', 'json', 'marker', 'asset', 'other']);
-export const PISI_SYNC_AUTHORITY_PATHS = Object.freeze(['.pisi/tasks.json', '.pisi/relationships.json', '.pisi/properties.json']);
-export const PISI_SYNC_DIARY_MARKER = 'diary/.pisi-diary';
-export const PISI_SYNC_ASSET_FOLDERS = Object.freeze(['image', 'file', 'paint', 'sheet']);
+const PISI_SYNC_AUTHORITY_PATHS = Object.freeze(['.pisi/tasks.json', '.pisi/relationships.json', '.pisi/properties.json']);
+const PISI_SYNC_DIARY_MARKER = 'diary/.pisi-diary';
+const PISI_SYNC_ASSET_FOLDERS = Object.freeze(['image', 'file', 'paint', 'sheet']);
 // Default of GET /v1/info limits.maxBlobBytes (sealed size).
 export const PISI_SYNC_DEFAULT_MAX_BLOB_BYTES = 64 * 1024 * 1024;
 
@@ -29,7 +29,7 @@ const ASSET_FILE_NAME = /^([0-9a-f]{64})(?:\.[A-Za-z0-9]{1,16})?$/;
 const DIARY_FILE = /^diary\/(\d{4})-(\d{2})-(\d{2})\.node$/;
 
 /** Byte length of a string in UTF-8, without TextEncoder. */
-export function getUtf8ByteLength(value) {
+function getUtf8ByteLength(value) {
     let bytes = 0;
     for (const char of String(value)) {
         const code = char.codePointAt(0);

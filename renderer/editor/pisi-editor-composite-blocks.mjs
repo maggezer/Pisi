@@ -644,7 +644,6 @@ export {
     ensurePisiEditableLineAfter,
     getPisiActiveCompositeAlignmentBlock,
     getPisiCompositeAlignment,
-    insertPisiCompositePayload,
     normalizePisiCompositeBlockLayout,
     parsePisiCompositePayload,
     serializePisiCompositePayload,

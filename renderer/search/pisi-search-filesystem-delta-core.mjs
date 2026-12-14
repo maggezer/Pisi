@@ -110,10 +110,8 @@ function replacePisiSearchMapRecord(records = [], mapPath = '', nextRecord = nul
 export {
     PISI_SEARCH_SCOPED_DELTA_MAX_PATHS,
     classifyPisiSearchChangedPaths,
-    getPisiSearchChangedPathExtension,
     removePisiSearchMapMemberships,
     replacePisiSearchMapRecord,
     replacePisiSearchNodeRecords,
-    uniquePisiSearchPaths,
     upsertPisiSearchMapMembership
 };

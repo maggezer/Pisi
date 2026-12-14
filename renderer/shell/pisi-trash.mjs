@@ -295,4 +295,4 @@ const moduleApi = {
 
 registerModule('shell.trash', moduleApi);
 
-export { PISI_TRASH_TEXT, describePisiTrashConflict, formatPisiTrashDate, makePisiTrashCounts, pisiTrashText, renderPisiTrashPage };
+export { makePisiTrashCounts, pisiTrashText };

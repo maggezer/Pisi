@@ -590,7 +590,6 @@ function initializePisiTaskWork() {
 initializePisiTaskWork();
 
 const moduleApi = {
-    commitPisiTaskTitle,
     flushPisiTaskTitles,
     updatePisiTaskFromEditor,
     deletePisiTaskFromEditor,

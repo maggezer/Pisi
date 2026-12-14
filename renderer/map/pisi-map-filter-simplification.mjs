@@ -292,8 +292,5 @@ export {
     installSimplifiedFilterControls,
     mutationTouchesFilterControls,
     orderSimplifiedFilterControlsOnce,
-    returnPisiFiltersToLive,
-    savePisiFilterPreset,
-    syncSimplifiedFilterControls,
-    togglePisiFrozenResults
+    savePisiFilterPreset
 };

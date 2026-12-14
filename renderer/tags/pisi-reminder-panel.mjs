@@ -216,28 +216,10 @@ function initializePisiReminderPanel() {
     return true;
 }
 
-const moduleApi = {
-    pisiReminderState,
-    refreshPisiReminderEntries,
-    renderPisiReminderPanel,
-    completePisiReminderTask,
-    renderPisiReminderSettings,
-    initializePisiReminderPanel
-};
-
-registerModule('tags.reminders', moduleApi);
+registerModule('tags.reminders', {});
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializePisiReminderPanel, { once: true });
 } else {
     initializePisiReminderPanel();
 }
-
-export {
-    completePisiReminderTask,
-    initializePisiReminderPanel,
-    pisiReminderState,
-    refreshPisiReminderEntries,
-    renderPisiReminderPanel,
-    renderPisiReminderSettings
-};

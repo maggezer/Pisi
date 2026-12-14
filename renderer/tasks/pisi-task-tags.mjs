@@ -9,7 +9,7 @@ import { makePisiTaskView, pisiTaskViewTranslate } from './pisi-task-view.mjs';
 let pisiTaskTagListCount = 0;
 
 /** Tags to suggest: those of every task (tasks.json) and those of notes the editor has seen, sorted. */
-export function listPisiTaskTagSuggestions() {
+function listPisiTaskTagSuggestions() {
     const tags = [];
     for (const task of window.getPisiTasks?.() || []) tags.push(...(Array.isArray(task.tags) ? task.tags : []));
     tags.push(...(window.collectPisiUserTagSuggestions?.() || []));

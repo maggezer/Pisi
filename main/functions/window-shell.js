@@ -173,12 +173,8 @@ function installPisiWindowShellContracts() {
 }
 
 const moduleApi = {
-    getPisiShellSettings,
-    updatePisiShellSettings,
     applyPisiSpellChecker,
-    attachPisiWindowShell,
-    printPisiNode,
-    installPisiWindowShellContracts
+    attachPisiWindowShell
 };
 
 registerMainModule('main.windowShell', moduleApi);

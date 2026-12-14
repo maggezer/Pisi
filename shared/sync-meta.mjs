@@ -18,11 +18,11 @@ import {
 } from './sync-crypto.mjs';
 import { PISI_SYNC_FILE_CLASSES, checkPisiSyncPath, getPisiSyncAssetDigest, getPisiSyncFileClass } from './sync-paths.mjs';
 
-export const PISI_SYNC_META_VERSION = 1;
-export const PISI_SYNC_LABEL_VERSION = 1;
-export const PISI_SYNC_KEY_PACKAGE_VERSION = 1;
-export const PISI_SYNC_PLATFORMS = Object.freeze(['windows', 'macos', 'linux', 'android', 'ios', 'web']);
-export const PISI_SYNC_ID_PATTERNS = Object.freeze({
+const PISI_SYNC_META_VERSION = 1;
+const PISI_SYNC_LABEL_VERSION = 1;
+const PISI_SYNC_KEY_PACKAGE_VERSION = 1;
+const PISI_SYNC_PLATFORMS = Object.freeze(['windows', 'macos', 'linux', 'android', 'ios', 'web']);
+const PISI_SYNC_ID_PATTERNS = Object.freeze({
     space: /^sp_[A-Za-z0-9_-]{22}$/,
     device: /^dv_[A-Za-z0-9_-]{22}$/,
     pairing: /^pr_[A-Za-z0-9_-]{22}$/,

@@ -281,25 +281,13 @@ document.addEventListener('pisi:search-index-invalidated', () => {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    installPisiLinksPanel: {
-        enumerable: true,
-        get() {
-            return installPisiLinksPanel;
-        }
-    },
     refreshPisiLinksPanel: {
         enumerable: true,
         get() {
             return refreshPisiLinksPanel;
         }
-    },
-    schedulePisiLinksPanelRefresh: {
-        enumerable: true,
-        get() {
-            return schedulePisiLinksPanelRefresh;
-        }
     }
 });
 registerModule('search.linksPanel', moduleApi);
 
-export { installPisiLinksPanel, refreshPisiLinksPanel, schedulePisiLinksPanelRefresh };
+export { refreshPisiLinksPanel };

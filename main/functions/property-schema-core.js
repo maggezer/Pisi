@@ -208,7 +208,6 @@ export {
     makeNewPropertyId,
     isEmptyPropertyValue,
     normalizePropertyValue,
-    normalizeRollupValue,
     validatePropertyValue,
     canLosslesslyChangePropertyType,
     normalizePropertyDefinition,

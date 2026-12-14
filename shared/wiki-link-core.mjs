@@ -334,13 +334,8 @@ function rewritePisiWikiTextForRename(text, { oldTitle, newTitle }) {
 }
 
 export {
-    PISI_WIKI_BLOCK_ID,
-    PISI_WIKI_LEGACY_LINK,
     PISI_WIKI_MENU_LIMIT,
-    PISI_WIKI_NODE_ID,
     buildPisiWikiMenuItems,
-    decodePisiWikiEntities,
-    escapePisiWikiHtml,
     findPisiLegacyWikiLinkAt,
     getPisiWikiTrigger,
     hasPisiWikiTextLinkTo,
@@ -349,7 +344,6 @@ export {
     isPisiWikiNodeId,
     listPisiWikiTextLinks,
     makePisiWikiLinkHtml,
-    mapPisiWikiHtml,
     normalizePisiWikiTitle,
     parsePisiWikiTarget,
     repairPisiWikiLinks,

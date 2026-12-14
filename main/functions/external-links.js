@@ -51,8 +51,7 @@ function installPisiExternalLinkIpc() {
 
 const moduleApi = {
     openPisiExternalUrl,
-    guardPisiWindowNavigation,
-    installPisiExternalLinkIpc
+    guardPisiWindowNavigation
 };
 
 registerMainModule('main.externalLinks', moduleApi);

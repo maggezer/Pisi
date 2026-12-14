@@ -40,7 +40,7 @@
 //       one at least once a day.
 
 /** Codes of remote changes that were not applied and are kept in `state.unapplied`. */
-export const PISI_SYNC_UNAPPLIED_CODES = Object.freeze([
+const PISI_SYNC_UNAPPLIED_CODES = Object.freeze([
     'DECRYPT_FAILED',
     'HASH_MISMATCH_LOCAL',
     'META_INVALID',

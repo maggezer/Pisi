@@ -199,11 +199,8 @@ function buildPisiBaseProjection(documents = [], definitions = [], query = '') {
 export {
     PISI_BASE_CARD_COLUMN_LIMIT,
     PISI_BASE_LAYOUTS,
-    PISI_BASE_TABLE_COLUMN_LIMIT,
     buildPisiBaseProjection,
-    canonicalizePisiBaseDocuments,
     collectPisiBaseColumns,
-    comparePisiBaseDocuments,
     formatPisiBasePropertyValue,
     normalizePisiBaseDefinitions,
     normalizePisiBaseLayout,

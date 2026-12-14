@@ -126,4 +126,4 @@ const moduleApi = {
 
 registerModule('domain.client', moduleApi);
 
-export { PISI_DOMAIN_CLIENT_VERSION, commandPisiDomain, queryPisiDomain };
+export { commandPisiDomain, queryPisiDomain };

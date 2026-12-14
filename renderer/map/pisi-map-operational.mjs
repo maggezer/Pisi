@@ -618,12 +618,10 @@ registerModule('map.operational', {
 bindPisiOperationalMap();
 
 export {
-    bindPisiOperationalMap,
     createPisiOperationalLinkedNode,
     loadPisiOperationalMapState,
     operationalState,
     requestPisiName,
-    resetPisiOperationalScope,
     restorePisiOperationalLayout,
     savePisiOperationalLayout,
     schedulePisiOperationalRender

@@ -25,7 +25,7 @@ import { cleanPisiTaskTitle } from './pisi-task-edit-core.mjs';
 
 export const PISI_TASK_PANEL_VIEWS = Object.freeze(['list', 'kanban', 'calendar', 'timeline', 'stats']);
 export const PISI_TASK_KANBAN_STATUSES = Object.freeze(['todo', 'doing', 'waiting', 'blocked']);
-export const PISI_TASK_PANEL_STATUSES = Object.freeze(['all', 'todo', 'doing', 'waiting', 'blocked']);
+const PISI_TASK_PANEL_STATUSES = Object.freeze(['all', 'todo', 'doing', 'waiting', 'blocked']);
 /** Cards drawn at once; "Daha fazla göster" adds as many again. */
 export const PISI_TASK_PANEL_PAGE = 200;
 /** Cards a kanban column draws at once. */

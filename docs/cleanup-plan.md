@@ -115,7 +115,7 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
   taşındı. `tests/css-cascade-core.test.mjs` kalan işlevlerin beş testini tutar. Denetim: `css-move-check.mjs` eski ve yeni hâliyle
   aynı girdilerde (`main`'e karşı değişiklik yok; yapay bir sıra değişikliği, `--dom` ile) aynı çıktıyı verdi.
 
-### CL7: Global yüzeyin ve export'ların daraltılması (orta risk, mekanik, en büyük faz)
+### CL7: Global yüzeyin ve export'ların daraltılması (orta risk, mekanik, en büyük faz) — yapıldı (14-12-2026)
 
 - [`cleanup-functions.md`](cleanup-functions.md) §2: **360 kayıt** yalnız kendi dosyasında kullanılıyor ve hiçbir test ya da E2E
   dokunmuyor. Kayıt nesnesinden ve manifestten çıkar; fonksiyon modül içinde kalır. Her satırda onu çağıran fonksiyonlar yazılı.
@@ -133,6 +133,16 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
       nesneyle kaydeder.
     - `renderer/shell` ve `renderer/tree` — yapıldı (14-12-2026): 12 dosyadan 57 kayıt (shell 38, tree 19). Bağlaması boşalan
       `shell.diagnostics` adını boş bir nesneyle kaydeder.
+    - Kalanlar tek PR'da — yapıldı (14-12-2026): `renderer/` altındaki öteki klasörler (tags 22, portability 17, sync 14, data 12,
+      core 8, search 6, tasks 6, navigation 1, calendar 1) ve `main/functions` (74). Bunların 4'ü başka bir adın takma adıydı
+      (`project-integrity.js`, `property-schema-mutations.js`) ve elle kaldırıldı. Toplam 161 kayıt. Bağlaması boşalan iki renderer ve
+      yedi main modülü adını boş bir nesneyle kaydeder.
+- §4'ün güncel hâli (14-12-2026 taraması): `main/`, `renderer/` ve `shared/` içinde adı başka hiçbir dosyada (üretim, test, betik,
+  E2E, mobil) geçmeyen 292 `export`'ta yalnız `export` sözcüğü kalktı (104 dosya; 74 main, 173 renderer, 45 shared). Her biri kendi
+  dosyasında hâlâ kullanılıyor (`no-unused-vars` bulgu vermedi). Namespace import'larının hepsi adla okunuyor; adı dizgiyle okuyan
+  tek test (`shared-reminder-schedule.test.mjs`) adları açıkça yazıyor.
+- Sonuç: bu son PR'da renderer manifesti 669 → 582, main manifesti 280 → 206 kayıt oldu; CL7 boyunca bütün projede 1.149 kaydın
+  361'i globalden çıktı.
 
 ### CL8: Belgeler (düşük risk, kullanıcı kararı gerekli)
 

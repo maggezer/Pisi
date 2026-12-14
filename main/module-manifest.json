@@ -3,8 +3,6 @@
         "module": "main.pathSecurity",
         "path": "main/functions/path-security.js",
         "bindings": [
-            "getInternalFileChangeSignature",
-            "pruneExpiredInternalFileChanges",
             "markInternalFileChange",
             "sealInternalFileChange",
             "onPisiInternalFileChange",
@@ -15,9 +13,7 @@
             "getSettingsPath",
             "readSettings",
             "writeSettings",
-            "getDefaultWindowState",
             "getSavedWindowState",
-            "keepWindowStateInsideDisplay",
             "saveWindowState",
             "scheduleWindowStateSave",
             "isPisiVisibleFile",
@@ -39,13 +35,12 @@
     {
         "module": "main.i18n",
         "path": "main/functions/i18n.js",
-        "bindings": ["normalizePisiLanguage", "getPisiLanguage", "setPisiLanguage", "translatePisiMain"]
+        "bindings": ["getPisiLanguage", "setPisiLanguage", "translatePisiMain"]
     },
     {
         "module": "main.filesystemCore",
         "path": "main/functions/filesystem-core.js",
         "bindings": [
-            "normalizePisiCustomizationColor",
             "normalizePisiMapNodeCustomization",
             "normalizePisiMapEdgeCustomization",
             "normalizeMapEdge",
@@ -75,9 +70,7 @@
             "getActivePisiAtomicMutation",
             "onPisiAtomicMutationCommit",
             "capturePisiAtomicPathBeforeChange",
-            "capturePisiAtomicRenameBeforeChange",
-            "recoverPisiAtomicMutations",
-            "ensurePisiAtomicRecovery"
+            "recoverPisiAtomicMutations"
         ]
     },
     {
@@ -103,7 +96,6 @@
         "path": "main/functions/map-store.js",
         "bindings": [
             "getUniqueDirectoryPath",
-            "isPathInsideDirectory",
             "movePisiItem",
             "getPisiDocument",
             "stripPreviewText",
@@ -123,17 +115,12 @@
         "bindings": [
             "findParentMapPathForNode",
             "cleanupDeletedNodeFromParentMap",
-            "writePisiDeletionMetadata",
-            "createPisiDeletionTransaction",
-            "stagePisiDeletionPath",
-            "rollbackPisiDeletionTransaction",
             "deletePisiFile",
             "deleteNodeFromMap",
             "deleteProjectPath",
             "isPisiManagedDiaryFolder",
             "safeListFolder",
             "stopProjectWatcher",
-            "notifyProjectChanged",
             "syncProjectWatchers"
         ]
     },
@@ -161,11 +148,9 @@
             "rolloverPisiTasksCommand",
             "movePisiTask",
             "deletePisiTask",
-            "takePisiTasksOut",
             "rewritePisiDiarySectionsForTaskChange",
             "writePisiDiarySections",
             "restorePisiTaskBlocks",
-            "canonicalizePisiTaskBlocks",
             "makePisiTaskCommandContext",
             "savePisiNoteWithTasks",
             "writePisiRestoredNote",
@@ -184,20 +169,16 @@
         "path": "main/functions/structured-nodes.js",
         "bindings": [
             "normalizePisiPropertyId",
-            "normalizePisiPropertyReference",
             "normalizePisiPropertyValue",
-            "normalizePisiProperties",
             "savePisiNodeProperties",
             "readPisiSavedViews",
             "savePisiSavedView",
             "deletePisiSavedView",
-            "normalizePisiDatabaseTemplate",
             "readPisiDatabaseTemplates",
             "savePisiDatabaseTemplate",
             "deletePisiDatabaseTemplate",
             "applyPisiDatabaseTemplate",
             "createPisiPropertyMap",
-            "resolvePisiMapReference",
             "collectPisiMapReferenceNodes",
             "detachPisiMapReference",
             "attachPisiMapReference"
@@ -218,23 +199,20 @@
             "collectPisiPropertyCarriers",
             "savePisiDatabaseTemplateStable",
             "applyPisiDatabaseTemplateStable",
-            "stabilizeTemplateProperties",
             "propertySchemaContract"
         ]
     },
     {
         "module": "main.propertySchemaMutations",
         "path": "main/functions/property-schema-mutations.js",
-        "bindings": ["savePisiNodePropertiesBySchema", "preparePisiPropertyDefinitionRewrite", "resolveSubmittedPisiPropertyDefinition"]
+        "bindings": ["savePisiNodePropertiesBySchema"]
     },
     {
         "module": "main.projectIntegrity",
         "path": "main/functions/project-integrity.js",
         "bindings": [
             "PISI_INTEGRITY_VERSION",
-            "walkIntegrityProjectDocuments",
             "extractLocalAttachmentCandidates",
-            "collectPisiDocumentInventory",
             "auditPisiProjectIntegrity",
             "auditPisiProjectIntegrityAsync",
             "repairPisiProjectIntegrity",
@@ -275,11 +253,9 @@
         "module": "main.electronIpc",
         "path": "main/functions/electron-ipc.js",
         "bindings": [
-            "startProjectWatcher",
             "folderExistsAndIsDirectory",
             "normalizePathForCompare",
             "isSameOrInsidePath",
-            "assertNoSymbolicLinksBetween",
             "assertProjectPath",
             "projectOperation",
             "asyncProjectOperation",
@@ -294,25 +270,17 @@
     {
         "module": "main.taskDomain",
         "path": "main/functions/task-domain.js",
-        "bindings": ["PISI_TASK_COMMANDS", "installPisiTaskDomainContracts", "bindPisiTaskIpc"]
+        "bindings": []
     },
     {
         "module": "main.editorAssetDomain",
         "path": "main/functions/editor-asset-domain.js",
-        "bindings": [
-            "storePisiEditorImageAsset",
-            "readPisiEditorImageAsset",
-            "storePisiEditorFileAsset",
-            "statPisiEditorFileAsset",
-            "copyPisiEditorFileAsset",
-            "openPisiEditorFileAsset",
-            "installPisiEditorAssetDomainContracts"
-        ]
+        "bindings": []
     },
     {
         "module": "main.externalLinks",
         "path": "main/functions/external-links.js",
-        "bindings": ["openPisiExternalUrl", "guardPisiWindowNavigation", "installPisiExternalLinkIpc"]
+        "bindings": ["openPisiExternalUrl", "guardPisiWindowNavigation"]
     },
     {
         "module": "main.projectRead",
@@ -322,90 +290,56 @@
     {
         "module": "main.storeHistory",
         "path": "main/functions/store-history.js",
-        "bindings": [
-            "handlePisiStoreHistoryWrite",
-            "flushPisiStoreHistory",
-            "restorePisiStoreHistoryForPayload",
-            "installPisiStoreHistory",
-            "restorePisiTaskDiarySections"
-        ]
+        "bindings": ["flushPisiStoreHistory"]
     },
     {
         "module": "main.externalBackup",
         "path": "main/functions/external-backup.js",
-        "bindings": [
-            "getPisiBackupStatus",
-            "choosePisiBackupFolder",
-            "runPisiProjectBackup",
-            "restorePisiProjectBackup",
-            "handlePisiBackupProjectOpened",
-            "installPisiExternalBackup"
-        ]
+        "bindings": ["getPisiBackupStatus", "runPisiProjectBackup", "handlePisiBackupProjectOpened"]
     },
     {
         "module": "main.projectMergeDomain",
         "path": "main/functions/project-merge-domain.js",
-        "bindings": [
-            "PISI_PROJECT_MERGE_FIELDS",
-            "choosePisiProjectMergeSource",
-            "inspectPisiProjectMergeContract",
-            "applyPisiProjectMergeContract",
-            "listPisiMergeSourceFindings"
-        ]
+        "bindings": []
     },
     {
         "module": "main.perfProbe",
         "path": "main/functions/perf-probe.js",
-        "bindings": ["readPisiPerfProbe", "installPisiPerfProbe"]
+        "bindings": []
     },
     {
         "module": "main.logger",
         "path": "main/functions/logger.js",
-        "bindings": ["logPisiEvent", "getPisiLogDirectory", "handlePisiRendererReport", "installPisiProcessHandlers", "installPisiLogger"]
+        "bindings": ["logPisiEvent", "getPisiLogDirectory", "installPisiProcessHandlers"]
     },
     {
         "module": "main.crashHandling",
         "path": "main/functions/crash-handling.js",
-        "bindings": ["attachPisiCrashHandling", "handlePisiFatalError", "createPisiDiagnosticsBundle", "openPisiLogFolder", "installPisiDiagnosticsContracts"]
+        "bindings": ["attachPisiCrashHandling", "handlePisiFatalError"]
     },
     {
         "module": "main.windowShell",
         "path": "main/functions/window-shell.js",
-        "bindings": [
-            "getPisiShellSettings",
-            "updatePisiShellSettings",
-            "applyPisiSpellChecker",
-            "attachPisiWindowShell",
-            "printPisiNode",
-            "installPisiWindowShellContracts"
-        ]
+        "bindings": ["applyPisiSpellChecker", "attachPisiWindowShell"]
     },
     {
         "module": "main.reminderService",
         "path": "main/functions/reminder-service.js",
-        "bindings": [
-            "getPisiReminderSettings",
-            "updatePisiReminderSettings",
-            "handlePisiReminderTasksChanged",
-            "handlePisiReminderProjectChanged",
-            "shouldPisiHideWindowOnClose",
-            "startPisiReminderService",
-            "installPisiReminderDomainContracts"
-        ]
+        "bindings": ["handlePisiReminderTasksChanged", "handlePisiReminderProjectChanged", "shouldPisiHideWindowOnClose"]
     },
     {
         "module": "main.mapNodeCopy",
         "path": "main/functions/map-node-copy.js",
-        "bindings": ["duplicatePisiMapNodes", "installPisiMapNodeCopyContracts"]
+        "bindings": []
     },
     {
         "module": "main.wikiLinkDomain",
         "path": "main/functions/wiki-link-domain.js",
-        "bindings": ["getPisiWikiRenameImpactForPayload", "wrapPisiRenameWithWikiLinks", "repairPisiWikiLinksForPayload", "installPisiWikiLinkDomainContracts"]
+        "bindings": []
     },
     {
         "module": "main.syncClient",
         "path": "main/functions/sync-client-desktop.js",
-        "bindings": ["getPisiSyncClientStatus", "requestPisiSyncClientTurn", "isPisiSyncClientBound"]
+        "bindings": []
     }
 ]

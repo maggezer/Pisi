@@ -24,7 +24,7 @@ const MAX_ATTEMPTS = 1000;
 const two = (value) => String(value).padStart(2, '0');
 
 /** "DD-MM-YYYY HH.mm" of a Date in the caller's local time. */
-export function formatPisiSyncConflictStamp(date) {
+function formatPisiSyncConflictStamp(date) {
     return `${two(date.getDate())}-${two(date.getMonth() + 1)}-${date.getFullYear()} ${two(date.getHours())}.${two(date.getMinutes())}`;
 }
 

@@ -11,8 +11,8 @@ async function pipeBytes(bytes, transform) {
     return new Uint8Array(await new Response(stream).arrayBuffer());
 }
 
-export const pisiSyncGzip = (bytes) => pipeBytes(bytes, new CompressionStream('gzip'));
-export const pisiSyncGunzip = (bytes) => pipeBytes(bytes, new DecompressionStream('gzip'));
+const pisiSyncGzip = (bytes) => pipeBytes(bytes, new CompressionStream('gzip'));
+const pisiSyncGunzip = (bytes) => pipeBytes(bytes, new DecompressionStream('gzip'));
 
 /**
  * See shared/sync-engine.mjs; `subtle` defaults to Node's Web Crypto, gzip to CompressionStream.

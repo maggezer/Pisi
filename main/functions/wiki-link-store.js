@@ -179,6 +179,5 @@ export {
     getPisiWikiRenameImpactAsync,
     listPisiWikiNodeFiles,
     previewPisiWikiRepair,
-    readPisiWikiNode,
-    readPisiWikiNodes
+    readPisiWikiNode
 };

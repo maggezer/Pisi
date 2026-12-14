@@ -208,12 +208,5 @@ function initializePisiPropertyTemplates() {
     });
 }
 
-const moduleApi = {
-    renderPisiPropertyTemplatesPage,
-    initializePisiPropertyTemplates
-};
-
-registerModule('data.propertyTemplates', moduleApi);
+registerModule('data.propertyTemplates', {});
 initializePisiPropertyTemplates();
-
-export { initializePisiPropertyTemplates, renderPisiPropertyTemplatesPage };

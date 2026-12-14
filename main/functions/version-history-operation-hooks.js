@@ -88,5 +88,3 @@ function rebindPisiVersionHistoryIpc() {
 }
 
 rebindPisiVersionHistoryIpc();
-
-export { rebindPisiVersionHistoryIpc };

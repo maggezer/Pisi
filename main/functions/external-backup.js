@@ -266,11 +266,8 @@ function handlePisiBackupProjectOpened() {
 
 const moduleApi = {
     getPisiBackupStatus,
-    choosePisiBackupFolder,
     runPisiProjectBackup,
-    restorePisiProjectBackup,
-    handlePisiBackupProjectOpened,
-    installPisiExternalBackup
+    handlePisiBackupProjectOpened
 };
 
 registerMainModule('main.externalBackup', moduleApi);

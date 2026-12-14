@@ -415,8 +415,6 @@ function restorePisiNodeHistoryVersionBounded(nodePath, historyId, options = {})
 
 export {
     PISI_VERSION_HISTORY_FORMAT_VERSION,
-    PISI_VERSION_HISTORY_INDEX_VERSION,
-    PISI_VERSION_HISTORY_MAX_BYTES,
     PISI_VERSION_HISTORY_MAX_VERSIONS,
     getPisiVersionHistoryEntries,
     getPisiNodeHistoryVersionBounded,

@@ -243,5 +243,3 @@ registerModule('map.relationshipMenu', {
 });
 
 installRelationshipMenu();
-
-export { applyRelationship, closeRelationshipMenu, installRelationshipMenu, placeRelationshipButton, syncRelationshipMenu };

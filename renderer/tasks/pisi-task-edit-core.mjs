@@ -10,7 +10,7 @@ import { isPisiTaskId } from '../../shared/ids.mjs';
 export const PISI_TASK_CLIPBOARD_TYPE = 'application/x-pisi-tasks';
 
 /** The fields a note's undo history keeps for each task in it. */
-export const PISI_TASK_HISTORY_FIELDS = Object.freeze([
+const PISI_TASK_HISTORY_FIELDS = Object.freeze([
     'title',
     'status',
     'priority',

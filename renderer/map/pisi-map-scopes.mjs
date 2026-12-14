@@ -449,14 +449,4 @@ registerModule('map.scopedFilters', {
 });
 bindScopedFilterableMaps();
 
-export {
-    addPisiPropertyFilter,
-    applyPisiSavedScope,
-    bindScopedFilterableMaps,
-    capturePisiScopeSnapshot,
-    refreshPisiScopeSnapshot,
-    deletePisiSavedScope,
-    loadScopedMapState,
-    savePisiCurrentScope,
-    scopedMapState
-};
+export { capturePisiScopeSnapshot, refreshPisiScopeSnapshot, scopedMapState };

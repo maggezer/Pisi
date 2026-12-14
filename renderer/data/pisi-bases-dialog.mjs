@@ -215,26 +215,12 @@ function initializePisiBasesDialog() {
 }
 
 const moduleApi = {
-    pisiBasesDialogState,
     closePisiBasesDialog,
-    ensurePisiBasesDialog,
-    initializePisiBasesDialog,
     installPisiBasesMapTrigger,
-    openPisiBasesDialog,
-    renderPisiBasesDialogBody,
-    syncPisiBasesMapTrigger
+    openPisiBasesDialog
 };
 
 registerModule('data.basesDialog', moduleApi);
 initializePisiBasesDialog();
 
-export {
-    closePisiBasesDialog,
-    ensurePisiBasesDialog,
-    initializePisiBasesDialog,
-    installPisiBasesMapTrigger,
-    openPisiBasesDialog,
-    pisiBasesDialogState,
-    renderPisiBasesDialogBody,
-    syncPisiBasesMapTrigger
-};
+export { closePisiBasesDialog, installPisiBasesMapTrigger, openPisiBasesDialog };

@@ -337,18 +337,6 @@ Object.defineProperties(moduleApi, {
             return bindPisiTagControls;
         }
     },
-    bindPisiTagControlsForEditor: {
-        enumerable: true,
-        get() {
-            return bindPisiTagControlsForEditor;
-        }
-    },
-    collectPisiUserTagsFromEditor: {
-        enumerable: true,
-        get() {
-            return collectPisiUserTagsFromEditor;
-        }
-    },
     collectPisiUserTagSuggestions: {
         enumerable: true,
         get() {
@@ -419,18 +407,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return positionPisiTagMenuAtSelection;
-        }
-    },
-    getSelectionClientRect: {
-        enumerable: true,
-        get() {
-            return getSelectionClientRect;
-        }
-    },
-    pisiEscapeHtml: {
-        enumerable: true,
-        get() {
-            return pisiEscapeHtml;
         }
     },
     escapeHtml: {

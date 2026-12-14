@@ -7,12 +7,12 @@ import * as path from 'node:path';
 // paths become project-relative (or masked), and context fields that may carry
 // note or file content are dropped. No Electron; unit-tested with a temp dir.
 
-export const PISI_LOG_MAX_BYTES = 2 * 1024 * 1024;
-export const PISI_LOG_MAX_PARTS_PER_DAY = 5;
-export const PISI_LOG_RETENTION_DAYS = 14;
-export const PISI_LOG_MAX_MESSAGE = 2000;
-export const PISI_LOG_MAX_STACK = 8000;
-export const PISI_LOG_LEVELS = Object.freeze(['debug', 'info', 'warn', 'error', 'fatal']);
+const PISI_LOG_MAX_BYTES = 2 * 1024 * 1024;
+const PISI_LOG_MAX_PARTS_PER_DAY = 5;
+const PISI_LOG_RETENTION_DAYS = 14;
+const PISI_LOG_MAX_MESSAGE = 2000;
+const PISI_LOG_MAX_STACK = 8000;
+const PISI_LOG_LEVELS = Object.freeze(['debug', 'info', 'warn', 'error', 'fatal']);
 const PISI_LOG_FILE_PATTERN = /^pisi-(\d{4}-\d{2}-\d{2})(?:\.(\d+))?\.log$/;
 const PISI_LOG_CONTENT_KEYS = /^(content|html|text|body|data|markdown|value|payload|snapshot)$/i;
 
@@ -26,7 +26,7 @@ export function getPisiLogDate(time) {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export function getPisiLogFileName(date, part = 0) {
+function getPisiLogFileName(date, part = 0) {
     return part > 0 ? `pisi-${date}.${part}.log` : `pisi-${date}.log`;
 }
 
