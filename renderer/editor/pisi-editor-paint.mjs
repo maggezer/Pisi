@@ -514,12 +514,6 @@ Object.defineProperties(moduleApi, {
             return getPisiPaintState;
         }
     },
-    updatePisiPaintStateFromToolbar: {
-        enumerable: true,
-        get() {
-            return updatePisiPaintStateFromToolbar;
-        }
-    },
     setPisiPaintTool: {
         enumerable: true,
         get() {
@@ -538,58 +532,16 @@ Object.defineProperties(moduleApi, {
             return runPisiPaintAction;
         }
     },
-    insertPisiCanvasFromToolbar: {
-        enumerable: true,
-        get() {
-            return insertPisiCanvasFromToolbar;
-        }
-    },
     insertPisiCanvas: {
         enumerable: true,
         get() {
             return insertPisiCanvas;
         }
     },
-    bindPisiAdvancedEditorDropTargets: {
-        enumerable: true,
-        get() {
-            return bindPisiAdvancedEditorDropTargets;
-        }
-    },
-    movePisiCaretToPoint: {
-        enumerable: true,
-        get() {
-            return movePisiCaretToPoint;
-        }
-    },
     initializePisiAdvancedEditorContent: {
         enumerable: true,
         get() {
             return initializePisiAdvancedEditorContent;
-        }
-    },
-    pisiBoundPaintCanvases: {
-        enumerable: true,
-        get() {
-            return pisiBoundPaintCanvases;
-        }
-    },
-    pisiLoadedPaintImages: {
-        enumerable: true,
-        get() {
-            return pisiLoadedPaintImages;
-        }
-    },
-    pisiPendingPaintImages: {
-        enumerable: true,
-        get() {
-            return pisiPendingPaintImages;
-        }
-    },
-    pisiDirtyPaintCanvases: {
-        enumerable: true,
-        get() {
-            return pisiDirtyPaintCanvases;
         }
     },
     resetPisiCanvasToWhite: {
@@ -608,24 +560,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return hydratePisiPaintCanvases;
-        }
-    },
-    bindPisiCanvas: {
-        enumerable: true,
-        get() {
-            return bindPisiCanvas;
-        }
-    },
-    selectPisiCanvas: {
-        enumerable: true,
-        get() {
-            return selectPisiCanvas;
-        }
-    },
-    getPisiCanvasPoint: {
-        enumerable: true,
-        get() {
-            return getPisiCanvasPoint;
         }
     },
     drawPisiCanvasShape: {

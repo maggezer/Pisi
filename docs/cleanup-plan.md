@@ -123,6 +123,12 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
 - §4: başka dosyanın import etmediği 551 `export`'un 329'u testsizdir; bunlarda yalnız `export` kalkar.
 - Klasör klasör ilerlenir: editor, map, shell+tree, tags+tasks, data+portability+sync, main. Gerekirse birkaç PR'a bölünür.
 - Kazanç: daha küçük global ad alanı, daha kısa manifest ve `runtime-globals.d.ts`, çakışma riski daha az.
+- İlerleme: liste her PR'dan önce bugünkü koddan yeniden çıkarılır. Bir kayıt, adı kendi dosyası dışında hiçbir üretim
+  dosyasında, testte, betikte ya da E2E'de geçmiyorsa ve kendi dosyasında yerel olarak tanımlıysa globalden çıkar. 14-12-2026
+  taraması: 1.149 kaydın 361'i.
+    - `renderer/editor` — yapıldı (14-12-2026): 26 dosyadan 101 kayıt. Yalnız kayıt için konmuş `export`'lar da kalktı. Bağlaması
+      boşalan üç modül (`editor.note-heading`, `editor.clipboard`, `editor.block-drag`) adlarını boş bir nesneyle kaydetmeye devam
+      eder.
 
 ### CL8: Belgeler (düşük risk, kullanıcı kararı gerekli)
 

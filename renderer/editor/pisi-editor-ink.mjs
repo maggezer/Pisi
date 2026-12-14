@@ -113,12 +113,6 @@ Object.defineProperties(moduleApi, {
         get() {
             return liftPisiInlineTextColors;
         }
-    },
-    applyPisiHighlightTones: {
-        enumerable: true,
-        get() {
-            return applyPisiHighlightTones;
-        }
     }
 });
 registerModule('editor.ink', moduleApi);

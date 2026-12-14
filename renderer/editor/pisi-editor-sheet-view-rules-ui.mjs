@@ -590,12 +590,6 @@ Object.defineProperties(moduleApi, {
         get() {
             return closePisiSheetViewRulesPanel;
         }
-    },
-    renderPisiSheetViewRulesPanel: {
-        enumerable: true,
-        get() {
-            return renderPisiSheetViewRulesPanel;
-        }
     }
 });
 registerModule('editor.sheetViewRulesUi', moduleApi);

@@ -172,11 +172,5 @@ function initializePisiBlockDrag() {
     document.addEventListener('keydown', hidePisiBlockDragHandle, true);
 }
 
-const moduleApi = {
-    hidePisiBlockDragHandle
-};
-
-registerModule('editor.block-drag', moduleApi);
+registerModule('editor.block-drag', {});
 initializePisiBlockDrag();
-
-export { hidePisiBlockDragHandle };

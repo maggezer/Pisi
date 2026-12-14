@@ -477,58 +477,10 @@ if (document.readyState === 'loading') {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    PISI_DOCUMENT_INK_MAX_WIDTH: {
-        enumerable: true,
-        get() {
-            return PISI_DOCUMENT_INK_MAX_WIDTH;
-        }
-    },
-    PISI_DOCUMENT_INK_MAX_HEIGHT: {
-        enumerable: true,
-        get() {
-            return PISI_DOCUMENT_INK_MAX_HEIGHT;
-        }
-    },
-    getPisiDocumentInkLayer: {
-        enumerable: true,
-        get() {
-            return getPisiDocumentInkLayer;
-        }
-    },
-    getPisiDocumentInkCanvas: {
-        enumerable: true,
-        get() {
-            return getPisiDocumentInkCanvas;
-        }
-    },
     hasPisiEmbeddedPaintCanvas: {
         enumerable: true,
         get() {
             return hasPisiEmbeddedPaintCanvas;
-        }
-    },
-    getPisiDocumentInkExtent: {
-        enumerable: true,
-        get() {
-            return getPisiDocumentInkExtent;
-        }
-    },
-    resizePisiDocumentInkCanvas: {
-        enumerable: true,
-        get() {
-            return resizePisiDocumentInkCanvas;
-        }
-    },
-    ensurePisiDocumentInkLayer: {
-        enumerable: true,
-        get() {
-            return ensurePisiDocumentInkLayer;
-        }
-    },
-    savePisiDocumentInkData: {
-        enumerable: true,
-        get() {
-            return savePisiDocumentInkData;
         }
     },
     savePisiDocumentInkForEditor: {
@@ -537,40 +489,10 @@ Object.defineProperties(moduleApi, {
             return savePisiDocumentInkForEditor;
         }
     },
-    hydratePisiDocumentInk: {
-        enumerable: true,
-        get() {
-            return hydratePisiDocumentInk;
-        }
-    },
-    bindPisiDocumentInkCanvas: {
-        enumerable: true,
-        get() {
-            return bindPisiDocumentInkCanvas;
-        }
-    },
     deactivatePisiDocumentInk: {
         enumerable: true,
         get() {
             return deactivatePisiDocumentInk;
-        }
-    },
-    activatePisiDocumentInk: {
-        enumerable: true,
-        get() {
-            return activatePisiDocumentInk;
-        }
-    },
-    syncPisiDocumentInkForPaintTool: {
-        enumerable: true,
-        get() {
-            return syncPisiDocumentInkForPaintTool;
-        }
-    },
-    bindPisiInkSurfaces: {
-        enumerable: true,
-        get() {
-            return bindPisiInkSurfaces;
         }
     }
 });

@@ -162,6 +162,4 @@ function handlePisiEditorClipboardCopy(event) {
 document.addEventListener('copy', handlePisiEditorClipboardCopy);
 document.addEventListener('cut', handlePisiEditorClipboardCopy);
 
-const moduleApi = { makePisiEditorClipboard };
-
-registerModule('editor.clipboard', moduleApi);
+registerModule('editor.clipboard', {});

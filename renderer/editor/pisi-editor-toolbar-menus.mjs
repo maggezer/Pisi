@@ -155,24 +155,6 @@ Object.defineProperties(moduleApi, {
             return PISI_TOOLBAR_FORMULA_GROUPS;
         }
     },
-    getPisiPersonalFormulas: {
-        enumerable: true,
-        get() {
-            return getPisiPersonalFormulas;
-        }
-    },
-    savePisiPersonalFormula: {
-        enumerable: true,
-        get() {
-            return savePisiPersonalFormula;
-        }
-    },
-    applyPisiToolbarFormula: {
-        enumerable: true,
-        get() {
-            return applyPisiToolbarFormula;
-        }
-    },
     openPisiToolbarFormulaPopover: {
         enumerable: true,
         get() {

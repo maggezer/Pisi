@@ -8,25 +8,14 @@
             "runPisiEditorCommand",
             "setupPisiRichToolbars",
             "getPisiPaintState",
-            "updatePisiPaintStateFromToolbar",
             "setPisiPaintTool",
             "getPisiToolbarNumber",
             "runPisiPaintAction",
-            "insertPisiCanvasFromToolbar",
             "insertPisiCanvas",
-            "bindPisiAdvancedEditorDropTargets",
-            "movePisiCaretToPoint",
             "initializePisiAdvancedEditorContent",
-            "pisiBoundPaintCanvases",
-            "pisiLoadedPaintImages",
-            "pisiPendingPaintImages",
-            "pisiDirtyPaintCanvases",
             "resetPisiCanvasToWhite",
             "ensurePisiCanvasWhiteBackground",
             "hydratePisiPaintCanvases",
-            "bindPisiCanvas",
-            "selectPisiCanvas",
-            "getPisiCanvasPoint",
             "drawPisiCanvasShape",
             "savePisiCanvasData",
             "getEditorForPisiElement"
@@ -35,64 +24,26 @@
     {
         "module": "editor.documentInk",
         "path": "renderer/editor/pisi-editor-document-ink.mjs",
-        "bindings": [
-            "PISI_DOCUMENT_INK_MAX_WIDTH",
-            "PISI_DOCUMENT_INK_MAX_HEIGHT",
-            "getPisiDocumentInkLayer",
-            "getPisiDocumentInkCanvas",
-            "hasPisiEmbeddedPaintCanvas",
-            "getPisiDocumentInkExtent",
-            "resizePisiDocumentInkCanvas",
-            "ensurePisiDocumentInkLayer",
-            "savePisiDocumentInkData",
-            "savePisiDocumentInkForEditor",
-            "hydratePisiDocumentInk",
-            "bindPisiDocumentInkCanvas",
-            "deactivatePisiDocumentInk",
-            "activatePisiDocumentInk",
-            "syncPisiDocumentInkForPaintTool",
-            "bindPisiInkSurfaces"
-        ]
+        "bindings": ["hasPisiEmbeddedPaintCanvas", "savePisiDocumentInkForEditor", "deactivatePisiDocumentInk"]
     },
     {
         "module": "editor.toolbarPopovers",
         "path": "renderer/editor/pisi-editor-toolbar-popovers.mjs",
-        "bindings": [
-            "PISI_TOOLBAR_COLORS",
-            "PISI_TOOLBAR_SYMBOLS",
-            "closePisiToolbarPopover",
-            "positionPisiToolbarPopover",
-            "createPisiToolbarPopover",
-            "openPisiToolbarColorPopover",
-            "openPisiToolbarSymbolPopover"
-        ]
+        "bindings": ["closePisiToolbarPopover", "createPisiToolbarPopover", "openPisiToolbarColorPopover", "openPisiToolbarSymbolPopover"]
     },
     {
         "module": "editor.toolbarMenus",
         "path": "renderer/editor/pisi-editor-toolbar-menus.mjs",
-        "bindings": [
-            "PISI_TOOLBAR_FORMULA_GROUPS",
-            "getPisiPersonalFormulas",
-            "savePisiPersonalFormula",
-            "applyPisiToolbarFormula",
-            "openPisiToolbarFormulaPopover",
-            "openPisiToolbarSizePopover",
-            "openPisiToolbarShapePopover"
-        ]
+        "bindings": ["PISI_TOOLBAR_FORMULA_GROUPS", "openPisiToolbarFormulaPopover", "openPisiToolbarSizePopover", "openPisiToolbarShapePopover"]
     },
     {
         "module": "editor.unifiedToolbar",
         "path": "renderer/editor/pisi-editor-unified-toolbar.mjs",
         "bindings": [
-            "buildPisiUnifiedToolbarMarkup",
-            "getPisiUnifiedToolbarActiveTable",
             "runPisiUnifiedTextCommand",
             "insertPisiToolbarSymbol",
-            "openPisiToolbarTodo",
             "syncPisiUnifiedToolbarContext",
-            "bindPisiUnifiedToolbarEvents",
             "setupPisiUnifiedToolbar",
-            "getPisiToolbarIconPath",
             "syncPisiToolbarIconTheme"
         ]
     },
@@ -100,7 +51,6 @@
         "module": "editor.sheetDatabase",
         "path": "renderer/editor/pisi-editor-sheet-database.mjs",
         "bindings": [
-            "PISI_SHEET_DATABASE_VERSION",
             "PISI_SHEET_DEFAULT_COLUMN_WIDTH",
             "PISI_SHEET_FORMAT_PROPERTIES",
             "pisiSheetDatabases",
@@ -113,7 +63,6 @@
             "getPisiSheetOrderedFields",
             "getPisiSheetDatabaseDimensions",
             "getPisiSheetField",
-            "getPisiSheetItem",
             "getPisiSheetCellSource",
             "setPisiSheetCellSource",
             "setPisiSheetFieldWidth",
@@ -168,7 +117,7 @@
     {
         "module": "editor.ink",
         "path": "renderer/editor/pisi-editor-ink.mjs",
-        "bindings": ["liftPisiInlineTextColors", "applyPisiHighlightTones"]
+        "bindings": ["liftPisiInlineTextColors"]
     },
     {
         "module": "editor.sheet",
@@ -189,8 +138,7 @@
             "getPisiSheetCellValue",
             "parsePisiCellRef",
             "pisiColumnName",
-            "pisiColumnIndex",
-            "formatPisiSheetNumber"
+            "pisiColumnIndex"
         ]
     },
     {
@@ -203,16 +151,13 @@
             "getPisiSheetPointByIndexFromDatabase",
             "getPisiSheetSelectionStateForDatabase",
             "setPisiSheetSelectionStateForDatabase",
-            "clearPisiSheetSelectionStateForDatabase",
             "getPisiSheetSelectionForDatabase",
             "getPisiSheetSelectionFocusForDatabase",
             "getPisiSheetActivePointForDatabase",
             "getPisiSheetSelectionRect",
             "getPisiSheetActiveGroupId",
             "pisiSheetHeaderSelections",
-            "getPisiSheetHeaderSelectionStateForDatabase",
             "setPisiSheetHeaderSelectionStateForDatabase",
-            "clearPisiSheetHeaderSelectionStateForDatabase",
             "getPisiSheetHeaderSelectionForDatabase",
             "clearPisiSheetAllSelectionStateForDatabase"
         ]
@@ -235,7 +180,6 @@
         "path": "renderer/editor/pisi-editor-sheet-selection.mjs",
         "bindings": [
             "getPisiSheetDimensions",
-            "getPisiSheetSelectionGroupId",
             "getPisiSheetSelectionState",
             "setPisiSheetSelectionState",
             "getPisiSheetSelectionFocus",
@@ -274,10 +218,7 @@
             "movePisiSheetFormulaReferenceByKeyboard",
             "isPisiSheetFormulaReferenceKeyboardNavigationActive",
             "isPisiSheetFormulaInputActive",
-            "pisiSheetPointToReference",
             "pisiSheetPointsToReference",
-            "applyPisiSheetFormulaInputOnEnter",
-            "trackPisiSheetFormulaInput",
             "clearPisiSheetFormulaInputSession",
             "handlePisiSheetFormulaReferenceKeydown"
         ]
@@ -285,34 +226,31 @@
     {
         "module": "editor.sheetKeyboard",
         "path": "renderer/editor/pisi-editor-sheet-keyboard.mjs",
-        "bindings": ["handlePisiSheetSelectionKeydown", "handlePisiSheetOutsidePointerDown"]
+        "bindings": ["handlePisiSheetSelectionKeydown"]
     },
     {
         "module": "editor.sheetViewState",
         "path": "renderer/editor/pisi-editor-sheet-view-state.mjs",
-        "bindings": ["clonePisiSheetTableView", "setPisiSheetActiveView", "refreshPisiSheetActiveView", "activatePisiSheetView"]
+        "bindings": ["clonePisiSheetTableView", "setPisiSheetActiveView", "activatePisiSheetView"]
     },
     {
         "module": "editor.sheetViewRulesUi",
         "path": "renderer/editor/pisi-editor-sheet-view-rules-ui.mjs",
-        "bindings": ["openPisiSheetViewRulesPanel", "closePisiSheetViewRulesPanel", "renderPisiSheetViewRulesPanel"]
+        "bindings": ["openPisiSheetViewRulesPanel", "closePisiSheetViewRulesPanel"]
     },
     {
         "module": "editor.sheetColumnReorder",
         "path": "renderer/editor/pisi-editor-sheet-column-reorder.mjs",
-        "bindings": ["movePisiSheetField", "movePisiSheetColumn", "bindPisiSheetColumnReorder", "getPisiSheetColumnDropIndex"]
+        "bindings": ["movePisiSheetColumn", "bindPisiSheetColumnReorder"]
     },
     {
         "module": "editor.sheetColumnProperties",
         "path": "renderer/editor/pisi-editor-sheet-column-properties.mjs",
         "bindings": [
             "PISI_SHEET_MIN_COLUMN_WIDTH",
-            "PISI_SHEET_MAX_COLUMN_WIDTH",
             "PISI_SHEET_AUTO_FIT_MIN_WIDTH",
             "PISI_SHEET_AUTO_FIT_MAX_WIDTH",
             "PISI_SHEET_RESIZE_SNAP_PX",
-            "setPisiSheetColumnWidth",
-            "getPisiSheetColumnAutoFitWidth",
             "autoFitPisiSheetColumn",
             "startPisiSheetColumnResize",
             "closePisiSheetColumnMenu",
@@ -356,7 +294,7 @@
     {
         "module": "editor.note-heading",
         "path": "renderer/editor/pisi-note-heading.mjs",
-        "bindings": ["syncPisiNoteHeading"]
+        "bindings": []
     },
     {
         "module": "shell.tabs",
@@ -795,28 +733,12 @@
     {
         "module": "editor.imageBlocks",
         "path": "renderer/editor/pisi-editor-image-block.mjs",
-        "bindings": [
-            "pisiImageState",
-            "hydratePisiImagesIn",
-            "insertPisiImageFiles",
-            "openPisiImagePicker",
-            "openPisiImageLightbox",
-            "selectPisiImageBlock",
-            "initializePisiImageBlocks"
-        ]
+        "bindings": ["insertPisiImageFiles"]
     },
     {
         "module": "editor.fileBlocks",
         "path": "renderer/editor/pisi-editor-file-block.mjs",
-        "bindings": [
-            "pisiFileState",
-            "hydratePisiFilesIn",
-            "insertPisiAttachmentFiles",
-            "insertPisiDroppedFiles",
-            "openPisiFilePicker",
-            "openPisiFileBlock",
-            "initializePisiFileBlocks"
-        ]
+        "bindings": ["pisiFileState"]
     },
     {
         "module": "tags.reminders",
@@ -904,7 +826,7 @@
     {
         "module": "editor.clipboard",
         "path": "renderer/editor/pisi-editor-clipboard.mjs",
-        "bindings": ["makePisiEditorClipboard"]
+        "bindings": []
     },
     {
         "module": "tasks.clipboard",
@@ -942,37 +864,17 @@
     {
         "module": "editor.findReplace",
         "path": "renderer/editor/pisi-find-replace.mjs",
-        "bindings": [
-            "pisiFindState",
-            "openPisiFind",
-            "closePisiFind",
-            "refreshPisiFind",
-            "stepPisiFind",
-            "replacePisiFindCurrent",
-            "replacePisiFindAll",
-            "initializePisiFindReplace"
-        ]
+        "bindings": ["pisiFindState", "openPisiFind", "closePisiFind", "replacePisiFindAll"]
     },
     {
         "module": "editor.links",
         "path": "renderer/editor/pisi-editor-links.mjs",
-        "bindings": ["pisiLinkState", "openPisiExternalLink", "openPisiLinkDialog", "closePisiLinkDialog", "initializePisiEditorLinks"]
+        "bindings": ["pisiLinkState", "openPisiLinkDialog", "closePisiLinkDialog"]
     },
     {
         "module": "editor.wikiLinks",
         "path": "renderer/editor/pisi-wiki-links.mjs",
-        "bindings": [
-            "pisiWikiState",
-            "applyPisiWikiMenuItem",
-            "renamePisiItemWithLinkReview",
-            "openPisiWikiTarget",
-            "openPisiWikiTitle",
-            "routePisiTaskTitleWikiInput",
-            "applyPisiWikiRenameToOpenEditors",
-            "repairPisiWikiLinksInProject",
-            "refreshPisiWikiDecorations",
-            "initializePisiWikiLinks"
-        ]
+        "bindings": ["applyPisiWikiMenuItem", "renamePisiItemWithLinkReview", "openPisiWikiTitle", "routePisiTaskTitleWikiInput"]
     },
     {
         "module": "data.nodePropertiesUi",
@@ -1037,29 +939,7 @@
     {
         "module": "editor.preview",
         "path": "renderer/editor/pisi-node-preview.mjs",
-        "bindings": [
-            "bindNodeModalControls",
-            "PISI_NODE_PREVIEW_DELAY_MS",
-            "pisiNodePreviewTimer",
-            "pisiNodePreviewRequest",
-            "hidePisiCanvasHints",
-            "parsePisiNodePreviewContent",
-            "findPisiMapNodeForBox",
-            "stylePisiCanvasThumbnail",
-            "refreshPisiMapNodeCanvasPreview",
-            "refreshPisiMapNodePreviewFromDisk",
-            "refreshAllPisiMapNodePreviewsFromDisk",
-            "stylePisiHoverLayer",
-            "getPisiNodePreviewLayer",
-            "hidePisiNodeHoverPreview",
-            "positionPisiNodeHoverPreview",
-            "appendPisiHoverPreviewContent",
-            "showPisiNodeHoverPreview",
-            "schedulePisiNodeHoverPreview",
-            "processPisiPreviewAddedNode",
-            "bindPisiMapNodePreviewEvents",
-            "setupPisiNodePreviews"
-        ]
+        "bindings": ["bindNodeModalControls", "refreshAllPisiMapNodePreviewsFromDisk", "setupPisiNodePreviews"]
     },
     {
         "module": "map.interactions",
@@ -1281,11 +1161,9 @@
             "movePisiBlockSectionTo",
             "getPisiBlockMoveSection",
             "selectPisiBlock",
-            "bindPisiBlocksEditor",
             "openPisiMarkdownSource",
             "closePisiMarkdownSource",
             "addPisiBlockBelow",
-            "initializePisiBlocksEditor",
             "rebasePisiEditorHistory",
             "recordPisiEditorHistory",
             "stepPisiEditorHistory"
@@ -1294,6 +1172,6 @@
     {
         "module": "editor.block-drag",
         "path": "renderer/editor/pisi-block-drag.mjs",
-        "bindings": ["hidePisiBlockDragHandle"]
+        "bindings": []
     }
 ]

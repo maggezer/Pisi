@@ -509,28 +509,10 @@ function setupPisiUnifiedToolbar(toolbar) {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    getPisiToolbarIconPath: {
-        enumerable: true,
-        get() {
-            return getPisiToolbarIconPath;
-        }
-    },
     syncPisiToolbarIconTheme: {
         enumerable: true,
         get() {
             return syncPisiToolbarIconTheme;
-        }
-    },
-    buildPisiUnifiedToolbarMarkup: {
-        enumerable: true,
-        get() {
-            return buildPisiUnifiedToolbarMarkup;
-        }
-    },
-    getPisiUnifiedToolbarActiveTable: {
-        enumerable: true,
-        get() {
-            return getPisiUnifiedToolbarActiveTable;
         }
     },
     runPisiUnifiedTextCommand: {
@@ -545,22 +527,10 @@ Object.defineProperties(moduleApi, {
             return insertPisiToolbarSymbol;
         }
     },
-    openPisiToolbarTodo: {
-        enumerable: true,
-        get() {
-            return openPisiToolbarTodo;
-        }
-    },
     syncPisiUnifiedToolbarContext: {
         enumerable: true,
         get() {
             return syncPisiUnifiedToolbarContext;
-        }
-    },
-    bindPisiUnifiedToolbarEvents: {
-        enumerable: true,
-        get() {
-            return bindPisiUnifiedToolbarEvents;
         }
     },
     setupPisiUnifiedToolbar: {

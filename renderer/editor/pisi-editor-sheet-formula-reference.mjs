@@ -486,34 +486,16 @@ Object.defineProperties(moduleApi, {
             return isPisiSheetFormulaInputActive;
         }
     },
-    trackPisiSheetFormulaInput: {
-        enumerable: true,
-        get() {
-            return trackPisiSheetFormulaInput;
-        }
-    },
     clearPisiSheetFormulaInputSession: {
         enumerable: true,
         get() {
             return clearPisiSheetFormulaInputSession;
         }
     },
-    pisiSheetPointToReference: {
-        enumerable: true,
-        get() {
-            return pisiSheetPointToReference;
-        }
-    },
     pisiSheetPointsToReference: {
         enumerable: true,
         get() {
             return pisiSheetPointsToReference;
-        }
-    },
-    applyPisiSheetFormulaInputOnEnter: {
-        enumerable: true,
-        get() {
-            return applyPisiSheetFormulaInputOnEnter;
         }
     }
 });

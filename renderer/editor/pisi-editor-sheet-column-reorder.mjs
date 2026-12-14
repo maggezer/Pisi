@@ -197,12 +197,6 @@ function bindPisiSheetColumnReorder(table) {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    movePisiSheetField: {
-        enumerable: true,
-        get() {
-            return movePisiSheetField;
-        }
-    },
     movePisiSheetColumn: {
         enumerable: true,
         get() {
@@ -213,12 +207,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return bindPisiSheetColumnReorder;
-        }
-    },
-    getPisiSheetColumnDropIndex: {
-        enumerable: true,
-        get() {
-            return getPisiSheetColumnDropIndex;
         }
     }
 });
