@@ -38,8 +38,7 @@ const mindMapPrimaryActionIds = [
     'pisi-map-operational-linked',
     'pisi-map-operational-deps',
     'pisi-map-operational-labels',
-    'pisi-map-operational-work',
-    'pisi-map-dim-filtered'
+    'pisi-map-operational-work'
 ];
 
 const mindMapFilterControlIds = ['pisi-map-operational-scope', 'pisi-map-operational-relation', 'pisi-map-operational-depth', 'pisi-map-scope-controls'];

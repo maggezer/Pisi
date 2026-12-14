@@ -5,12 +5,7 @@ const filterText = {
     tr: {
         activeFilters: 'Aktif Filtreler',
         savedFilters: 'Kaydedilmiş Filtreler',
-        addFilter: 'Filtre Ekle',
         save: 'Kaydet',
-        apply: 'Uygula',
-        remove: 'Sil',
-        freeze: 'Sonuçları Dondur',
-        returnLive: 'Canlıya Dön',
         saveFilter: 'Filtreyi Kaydet',
         filterName: 'Filtre adı',
         saveFailed: 'Filtre kaydedilemedi.'
@@ -18,12 +13,7 @@ const filterText = {
     eng: {
         activeFilters: 'Active Filters',
         savedFilters: 'Saved Filters',
-        addFilter: 'Add Filter',
         save: 'Save',
-        apply: 'Apply',
-        remove: 'Delete',
-        freeze: 'Freeze Results',
-        returnLive: 'Return to Live',
         saveFilter: 'Save Filter',
         filterName: 'Filter name',
         saveFailed: 'Filter could not be saved.'
@@ -197,27 +187,10 @@ function markTextButton(id) {
     return button;
 }
 
-function syncSavedFilterLabels() {
-    const select = document.getElementById('pisi-map-saved-scope');
-    const placeholder = select?.querySelector('option[value=""]');
-    setText(placeholder, t('savedFilters'));
-
-    setText(document.getElementById('pisi-map-save-scope'), t('save'));
-    setText(document.getElementById('pisi-map-apply-scope'), t('apply'));
-    setText(document.getElementById('pisi-map-delete-scope'), t('remove'));
-    markTextButton('pisi-map-delete-scope');
-}
-
-function syncFreezeButton() {
-    const current = operationalState();
-    const freeze = document.getElementById('pisi-map-freeze-scope');
-    if (!current || !freeze) return;
-    const frozen = current.scope.strategy === 'snapshot';
-    const label = t(frozen ? 'returnLive' : 'freeze');
-    setText(freeze, label);
-    freeze.title = label;
-    freeze.setAttribute('aria-label', label);
-    freeze.setAttribute('aria-pressed', frozen ? 'true' : 'false');
+// The button and placeholder labels are written by one module, the scoped filters
+// (pisi-map-scopes.mjs); this module only orders the controls and asks it to resync.
+function syncScopeControlLabels() {
+    scopedFiltersModule()?.syncPisiScopeControls?.();
 }
 
 function orderSimplifiedFilterControlsOnce(group, elements) {
@@ -239,6 +212,7 @@ function installSimplifiedFilterControls() {
     const apply = replaceActionButton('pisi-map-apply-scope', applyPisiFilterPreset);
     const remove = markTextButton('pisi-map-delete-scope');
     const add = markTextButton('pisi-map-add-property-filter');
+    const dim = markTextButton('pisi-map-dim-filtered');
 
     const property = document.getElementById('pisi-map-scope-property');
     const operator = document.getElementById('pisi-map-scope-operator');
@@ -249,11 +223,9 @@ function installSimplifiedFilterControls() {
     const activeLabel = ensureSectionLabel(group, 'active', chips);
     const savedLabel = ensureSectionLabel(group, 'saved', saved);
 
-    orderSimplifiedFilterControlsOnce(group, [property, operator, value, add, activeLabel, chips, savedLabel, saved, save, apply, remove, freeze]);
+    orderSimplifiedFilterControlsOnce(group, [property, operator, value, add, activeLabel, chips, savedLabel, saved, save, apply, remove, freeze, dim]);
 
-    setText(add, t('addFilter'));
-    syncSavedFilterLabels();
-    syncFreezeButton();
+    syncScopeControlLabels();
     return true;
 }
 
@@ -262,9 +234,7 @@ function syncSimplifiedFilterControls() {
     const group = document.getElementById('pisi-map-scope-controls');
     setText(group?.querySelector('[data-pisi-filter-section="active"]'), t('activeFilters'));
     setText(group?.querySelector('[data-pisi-filter-section="saved"]'), t('savedFilters'));
-    setText(document.getElementById('pisi-map-add-property-filter'), t('addFilter'));
-    syncSavedFilterLabels();
-    syncFreezeButton();
+    syncScopeControlLabels();
     return true;
 }
 

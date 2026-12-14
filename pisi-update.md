@@ -1,5 +1,31 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Zihin haritası: süzgeç menüsünün etiketleri değişmez
+
+- **Düzeltme (`pisi-error.md` eski §5t):** süzgeç menüsünün etiketlerini iki modül yazıyordu. Bir eylemden sonra (örn.
+  "Filtrelenenleri soldur") `pisi-map-scopes.mjs` eski adları geri yazıyordu: "Sonuçları Dondur" → "Görünümü dondur",
+  "Kaydedilmiş Filtreler" → "Kaydedilmiş scope", "Filtre Ekle" → "Filtre ekle", "Kaydet" → "Scope kaydet".
+- **Kod:** etiketleri artık yalnız `pisi-map-scopes.mjs` yazar, menünün kullandığı adlarla (TR ve ENG). Dondurulmuş sonuçta
+  düğme "Canlıya Dön"dür, çünkü menüdeki düğme canlıya döndürür; başlığı ve erişilebilir adı da aynı metindir.
+  `pisi-map-filter-simplification.mjs` denetimleri dizer ve yeniden çizmeyi kapsam modülünden ister (`syncPisiScopeControls`).
+- **Testler:** `electron-tezhip-panels-e2e.mjs` dört etiketi bir eylemden önce ve sonra okur; "Sonuçları Dondur" ↔ "Canlıya Dön"
+  geçişini de sınar. Düzeltme olmadan düştüğü görüldü. Etiket metnini regex ile arayan iki satır (`mindmap-filter-simplification`)
+  kalktı.
+
+## 14-12-2026 — Zihin haritası: "Filtrelenenleri soldur" süzgeç menüsünde
+
+- **Düzeltme (`pisi-error.md` eski §5s):** Zihin haritası panelinin eylem satırı yedi 30 px yuvadır, sekizinci eylem
+  ("Filtrelenenleri soldur", `#pisi-map-dim-filtered`) ikinci satıra düşüyordu. Eylem süzgeç menüsüne taşındı: menünün son
+  satırında, "Sonuçları Dondur"un altında yazılı bir düğmedir; basılıyken çerçeveli ve seçili zeminlidir. Eylem satırı yediye indi
+  ve tek satıra sığar.
+- **Kod:** `pisi-map-right-panel.mjs` düğmeyi eylem satırına taşımaz (düğme kapsam denetimlerinin içinde kalır);
+  `pisi-map-filter-simplification.mjs` onu yazılı düğme yapar ve sona dizer. Satırın sağ ucuna iğneleyen kural
+  (`styles/30-shell-panels.css`) kalktı.
+- **Testler:** `electron-tezhip-panels-e2e.mjs` yedi eylemin tek satırda olduğunu, düğmenin kapalı menüde görünmediğini, menü
+  açılınca göründüğünü ve oradan açılıp kapandığını sınar. Düğmenin eski yerini regex ile okuyan iki test bölümü
+  (`mindmap-tools-compact`, `mindmap-overlay-defaults-layout`) kalktı.
+- **Bulunan açık:** menüdeki bir eylemden sonra etiketler eski adlarına dönüyor; `main`'de de böyle, `pisi-error.md` §5t.
+
 ## 14-12-2026 — Temizlik CL5: kullanılmayan CSS kuralları ve harita yama dosyası
 
 - **Silinen (`docs/cleanup-plan.md` CL5):** kodun artık hiç üretmediği 55 sınıfa bağlı 87 CSS kuralı (~640 satır): eski görev
