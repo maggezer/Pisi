@@ -1,5 +1,13 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Sürüm 0.82.0 hazırlığı
+
+- Sürüm 0.82.0: `package.json`, `mobile/package.json` ve iki `package-lock.json`; sürüm notları `docs/releases/v0.82.0.md`.
+  0.76.8'den sonra 52 değişiklik var (TK3'ün bundle adımları ve CL1–CL6 ayrı ayrı, birleşik girişlerin içindeki düzeltmeler ayrı
+  sayıldı; yalnız belge olan TK0, belge temizliği ve eski sürüm notlarının silinmesi sayılmadı); liste sürüm notlarında.
+- `npm run audit` temiz; `npm --prefix mobile run audit` orta ve üstü bulgu vermiyor (yalnız düşük dereceli bir `minimatch` bildirimi
+  var, eşiğin altında). `npm run validate` geçti.
+
 ## 14-12-2026 — Temizlik CL6: tema geçişinin tek seferlik aracı
 
 - **Silindi:** `scripts/css-theme-cleanup.mjs` (`dead`/`fold`/`regate`, `PISI_REGATE_FACTS`); düz temaların kaldırılması (TK0–TK4)
