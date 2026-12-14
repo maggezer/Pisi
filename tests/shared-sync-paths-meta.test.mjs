@@ -27,8 +27,7 @@ import {
     getPisiSyncAssetDigest,
     getPisiSyncDiaryDate,
     getPisiSyncFileClass,
-    isPisiSyncExcludedPath,
-    normalizePisiSyncPath
+    isPisiSyncExcludedPath
 } from '../shared/sync-paths.mjs';
 
 const subtle = globalThis.crypto.subtle;
@@ -72,8 +71,6 @@ test('senkron dışı yollar ve yol normalizasyonu', () => {
     for (const kept of ['.pisi/tasks.json', '.pisi', 'diary/.pisi-diary', 'notlar/.pisi-history-not.node', 'trash/not.node']) {
         assert.equal(isPisiSyncExcludedPath(kept), false, kept);
     }
-    assert.equal(normalizePisiSyncPath('Çiçek.node'), 'Çiçek.node');
-    assert.equal(normalizePisiSyncPath('../a.node'), null);
     assert.deepEqual(findPisiSyncPathCollisions(['Not.node', 'not.node', 'Başka.node', 'NOT.NODE', 'İ.node', 'i.node']), [
         ['NOT.NODE', 'Not.node', 'not.node']
     ]);

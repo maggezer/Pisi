@@ -200,33 +200,6 @@ function ensurePisiPropertySchema(projectFolder) {
     });
 }
 
-// Adds definitions the app itself writes onto nodes (e.g. the Inbox `systemRole`)
-// to the project schema, so a node property never exists without its canonical
-// definition. Synchronous and without its own atomic mutation: the caller's active
-// mutation (task.capture.v1) covers the write. A definition whose id is already in
-// the schema is left as is; one whose name is taken by another id is skipped.
-// An unreadable schema is never replaced.
-function registerPisiSystemPropertyDefinitions(projectFolder, definitions = []) {
-    const read = readPisiPropertySchema(projectFolder);
-    if (!read.ok) return read;
-    const schema = read.exists ? JSON.parse(JSON.stringify(read.schema)) : { definitions: [], conflicts: [] };
-    const indexes = getPisiPropertyDefinitionIndexes(schema);
-    const added = [];
-    for (const raw of Array.isArray(definitions) ? definitions : []) {
-        const definition = contract.normalizePropertyDefinition({ ...raw, system: true });
-        if (!definition || indexes.byId.has(definition.id)) continue;
-        const nameKey = contract.normalizePropertyNameKey(definition.name);
-        if (indexes.byName.has(nameKey)) continue;
-        schema.definitions.push(definition);
-        indexes.byId.set(definition.id, definition);
-        indexes.byName.set(nameKey, definition);
-        added.push(definition.id);
-    }
-    if (read.exists && !added.length) return { ok: true, created: false, added };
-    const written = writePisiPropertySchema(projectFolder, schema);
-    return { ok: true, created: !read.exists, added, schema: written };
-}
-
 function getPisiPropertyDefinitionIndexes(schema) {
     const byId = new Map();
     const byName = new Map();
@@ -240,199 +213,6 @@ function getPisiPropertyDefinitionIndexes(schema) {
         occupied.add(definition.id);
     }
     return { byId, byName, occupied };
-}
-
-function collectPropertyUses(projectFolder, propertyId) {
-    const uses = [];
-    for (const carrier of collectPisiPropertyCarriers(projectFolder)) {
-        for (const [key, property] of getRawPropertyEntries(carrier.properties)) {
-            const id = contract.normalizeStablePropertyId(property?.id || key);
-            if (id !== propertyId) continue;
-            uses.push({ carrier, key, property });
-        }
-    }
-    return uses;
-}
-
-function rewritePropertyDefinitionUses(projectFolder, definition, previousType = definition.type) {
-    const uses = collectPropertyUses(projectFolder, definition.id);
-    const grouped = new Map();
-    for (const use of uses) {
-        const validation = contract.validatePropertyValue(definition.type, use.property.value);
-        if (!validation.ok && !contract.isEmptyPropertyValue(use.property.value)) {
-            return {
-                ok: false,
-                code: 'PROPERTY_TYPE_CHANGE_CONFLICT',
-                error: `“${definition.name}” property türü veri kaybetmeden değiştirilemiyor.`,
-                conflicts: uses
-                    .filter((item) => !contract.canLosslesslyChangePropertyType(item.property.type || previousType, definition.type, item.property.value))
-                    .map((item) => ({
-                        carrier: item.carrier.kind,
-                        ownerId: item.carrier.ownerId,
-                        path: item.carrier.filePath
-                    }))
-            };
-        }
-        if (
-            previousType !== definition.type &&
-            !contract.canLosslesslyChangePropertyType(use.property.type || previousType, definition.type, use.property.value)
-        ) {
-            return {
-                ok: false,
-                code: 'PROPERTY_TYPE_CHANGE_CONFLICT',
-                error: `“${definition.name}” property türü veri kaybetmeden değiştirilemiyor.`,
-                conflicts: [
-                    {
-                        carrier: use.carrier.kind,
-                        ownerId: use.carrier.ownerId,
-                        path: use.carrier.filePath
-                    }
-                ]
-            };
-        }
-        let record = grouped.get(use.carrier);
-        if (!record) {
-            record = { carrier: use.carrier, properties: { ...use.carrier.properties } };
-            grouped.set(use.carrier, record);
-        }
-        delete record.properties[use.key];
-        record.properties[definition.id] = {
-            ...use.property,
-            id: definition.id,
-            name: definition.name,
-            type: definition.type,
-            value: contract.normalizePropertyValue(definition.type, use.property.value)
-        };
-    }
-    for (const record of grouped.values()) {
-        record.carrier.write(record.properties, 'property-schema-change');
-    }
-    return { ok: true, changedCarriers: grouped.size };
-}
-
-function resolveSubmittedProperty(schema, submitted, indexes) {
-    const name = contract.normalizePropertyName(submitted?.name);
-    const type = contract.normalizePropertyType(submitted?.type || 'text');
-    if (!name) return { ok: false, code: 'PROPERTY_NAME_REQUIRED', error: 'Property adı gerekli.' };
-    if (!contract.isSupportedPropertyType(type)) {
-        return {
-            ok: false,
-            code: 'PROPERTY_TYPE_INVALID',
-            error: `Desteklenmeyen property türü: ${String(submitted?.type || '')}`
-        };
-    }
-    const rawId = contract.normalizeStablePropertyId(submitted?.id);
-    let definition = rawId ? indexes.byId.get(rawId) : null;
-    const byName = indexes.byName.get(contract.normalizePropertyNameKey(name));
-    if (!definition && byName) definition = byName;
-    if (!definition) {
-        const id = rawId && !indexes.occupied.has(rawId) ? rawId : contract.makeNewPropertyId(name, type, indexes.occupied);
-        definition = { id, name, type };
-        schema.definitions.push(definition);
-        indexes.byId.set(id, definition);
-        indexes.byName.set(contract.normalizePropertyNameKey(name), definition);
-        indexes.occupied.add(id);
-        return { ok: true, definition, created: true, previousType: type };
-    }
-    const previousType = definition.type;
-    const nameKey = contract.normalizePropertyNameKey(name);
-    const competing = indexes.byName.get(nameKey);
-    if (competing && competing.id !== definition.id) {
-        return {
-            ok: false,
-            code: 'PROPERTY_NAME_CONFLICT',
-            error: `“${name}” adı başka bir property kimliği tarafından kullanılıyor.`,
-            conflictId: competing.id
-        };
-    }
-    if (definition.name !== name) {
-        indexes.byName.delete(contract.normalizePropertyNameKey(definition.name));
-        definition.name = name;
-        indexes.byName.set(nameKey, definition);
-    }
-    if (definition.type !== type) {
-        if (definition.type === 'rollup' || type === 'rollup') {
-            return {
-                ok: false,
-                code: 'PROPERTY_TYPE_CHANGE_FORBIDDEN',
-                error: 'Rollup property türü property menüsünden dönüştürülemez.'
-            };
-        }
-        definition.type = type;
-    }
-    return { ok: true, definition, previousType };
-}
-
-function savePisiNodePropertiesStable(projectFolder, nodePath, properties = []) {
-    return runPisiAtomicMutation(projectFolder, 'property.node.save.v1', () => {
-        const ensured = ensurePisiPropertySchema(projectFolder);
-        if (ensured?.then) throw new Error('Nested property schema ensure beklenmedik şekilde async döndü.');
-        if (!ensured?.ok) return ensured;
-        const schema = JSON.parse(JSON.stringify(ensured.schema));
-        const indexes = getPisiPropertyDefinitionIndexes(schema);
-        const submittedEntries = getRawPropertyEntries(properties).slice(0, 250);
-        const normalized = {};
-        const changedDefinitions = new Map();
-
-        for (const [key, raw] of submittedEntries) {
-            if (!raw || typeof raw !== 'object') continue;
-            const resolved = resolveSubmittedProperty(schema, { ...raw, id: raw.id || key }, indexes);
-            if (!resolved.ok) return resolved;
-            const { definition, previousType } = resolved;
-            if (normalized[definition.id]) {
-                return {
-                    ok: false,
-                    code: 'PROPERTY_DUPLICATE_ID',
-                    error: `Aynı property bir node içinde iki kez kullanılamaz: ${definition.name}`
-                };
-            }
-            const validation = contract.validatePropertyValue(definition.type, raw.value);
-            if (!validation.ok) {
-                return {
-                    ok: false,
-                    code: validation.code,
-                    error: `“${definition.name}” değeri ${definition.type} türüyle uyumlu değil.`
-                };
-            }
-            normalized[definition.id] = {
-                id: definition.id,
-                name: definition.name,
-                type: definition.type,
-                value: validation.normalized,
-                ...(raw.system === true ? { system: true } : {})
-            };
-            if (previousType !== definition.type || definition.name !== raw.name) {
-                changedDefinitions.set(definition.id, { definition, previousType });
-            }
-        }
-
-        for (const change of changedDefinitions.values()) {
-            const rewrite = rewritePropertyDefinitionUses(projectFolder, change.definition, change.previousType);
-            if (!rewrite.ok) return rewrite;
-        }
-
-        const nodeInfo = ensurePisiFileMetadata(nodePath);
-        if (!nodeInfo.ok || nodeInfo.metadata.type !== 'node') {
-            return { ok: false, error: 'Property yalnız not dosyasına kaydedilebilir.' };
-        }
-        if (typeof globalThis.snapshotPisiNodeVersion === 'function') {
-            const snapshot = globalThis.snapshotPisiNodeVersion(nodePath, 'properties-save');
-            if (!snapshot?.ok) return snapshot;
-        }
-        nodeInfo.data.properties = normalized;
-        nodeInfo.data.pisi.updatedAt = new Date().toISOString();
-        writePisiDocument(nodePath, nodeInfo.data);
-        schema.conflicts = [];
-        const writtenSchema = writePisiPropertySchema(projectFolder, schema);
-        return {
-            ok: true,
-            fullPath: nodePath,
-            metadata: nodeInfo.data.pisi,
-            properties: normalized,
-            propertyDefinitions: writtenSchema.definitions,
-            schemaVersion: writtenSchema.version
-        };
-    });
 }
 
 function stabilizeTemplateProperties(schema, properties) {
@@ -539,9 +319,7 @@ const moduleApi = {
     readPisiPropertySchema,
     ensurePisiPropertySchema,
     getPisiPropertySchemaDefinitions,
-    registerPisiSystemPropertyDefinitions,
     collectPisiPropertyCarriers,
-    savePisiNodePropertiesStable,
     savePisiDatabaseTemplateStable,
     applyPisiDatabaseTemplateStable,
     stabilizeTemplateProperties,
@@ -555,9 +333,7 @@ export {
     readPisiPropertySchema,
     ensurePisiPropertySchema,
     getPisiPropertySchemaDefinitions,
-    registerPisiSystemPropertyDefinitions,
     collectPisiPropertyCarriers,
-    savePisiNodePropertiesStable,
     savePisiDatabaseTemplateStable,
     applyPisiDatabaseTemplateStable,
     stabilizeTemplateProperties,

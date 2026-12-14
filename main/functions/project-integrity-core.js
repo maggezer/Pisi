@@ -135,30 +135,6 @@ function makePisiIntegrityReport(issues = [], counts = {}, extra = {}) {
     };
 }
 
-/**
- * @param {any[]} [items]
- * @param {(item: any, index: number) => any} [getValue]
- */
-function collectDuplicateValues(items = [], getValue = (item, _index) => item) {
-    const seen = new Map();
-    const duplicates = [];
-    items.forEach((item, index) => {
-        const value = getValue(item, index);
-        if (!value) return;
-        if (seen.has(value)) {
-            duplicates.push({
-                value,
-                firstIndex: seen.get(value),
-                index,
-                item
-            });
-        } else {
-            seen.set(value, index);
-        }
-    });
-    return duplicates;
-}
-
 function validPisiIntegrityId(kind, value) {
     const raw = String(value || '');
     if (kind === 'node') return PISI_INTEGRITY_NODE_ID.test(raw);
@@ -181,6 +157,5 @@ export {
     sortPisiIntegrityIssues,
     summarizePisiIntegrityIssues,
     makePisiIntegrityReport,
-    collectDuplicateValues,
     validPisiIntegrityId
 };

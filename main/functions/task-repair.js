@@ -14,17 +14,6 @@ import { formatPisiBlockId } from '../../shared/ids.mjs';
 // Every repair checks again that its finding still holds; one that no longer
 // does changes nothing.
 
-const PISI_TASK_REPAIR_ACTIONS = Object.freeze([
-    'task-restore-orphan',
-    'task-remove-orphan-block',
-    'task-append-block',
-    'task-move-to-block',
-    'task-place-in-today-diary',
-    'task-split-duplicate',
-    'task-remove-dependency',
-    'task-rebuild-diary-section'
-]);
-
 const taskService = () => modules['main.taskService'];
 const taskStore = () => modules['main.taskStore'];
 
@@ -296,11 +285,10 @@ function applyPisiTaskRepair(projectFolder, repair, { openPaths = [] } = {}) {
 }
 
 const moduleApi = {
-    PISI_TASK_REPAIR_ACTIONS,
     isPisiTaskRepairAction,
     applyPisiTaskRepair
 };
 
 registerMainModule('main.taskRepair', moduleApi);
 
-export { PISI_TASK_REPAIR_ACTIONS, isPisiTaskRepairAction, applyPisiTaskRepair };
+export { isPisiTaskRepairAction, applyPisiTaskRepair };

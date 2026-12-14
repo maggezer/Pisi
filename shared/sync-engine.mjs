@@ -22,7 +22,7 @@
 
 import { computePisiSyncFid, openPisiSyncEnvelope, openPisiSyncSpaceKeys, sha256Hex, getPisiSyncSealedSize } from './sync-crypto.mjs';
 import { readPisiSyncChangeMeta, verifyPisiSyncBlobContent } from './sync-meta.mjs';
-import { checkPisiSyncPath, getPisiSyncFileClass, getPisiSyncPathKey, isPisiSyncMergeableClass } from './sync-paths.mjs';
+import { PISI_SYNC_DEFAULT_MAX_BLOB_BYTES, checkPisiSyncPath, getPisiSyncFileClass, getPisiSyncPathKey, isPisiSyncMergeableClass } from './sync-paths.mjs';
 import { checkPisiSyncRemoteOrder, reconcilePisiSyncTurn } from './sync-reconcile.mjs';
 import { parsePisiSyncJsonBytes, preparePisiSyncActions } from './sync-actions.mjs';
 import { createPisiSyncPusher, PisiSyncCancelledError } from './sync-engine-push.mjs';
@@ -50,7 +50,7 @@ export { PisiSyncCancelledError } from './sync-engine-push.mjs';
 
 export const PISI_SYNC_MAX_STALE_ROUNDS = 3;
 const DEFAULT_LIMITS = Object.freeze({
-    maxBlobBytes: 64 * 1024 * 1024,
+    maxBlobBytes: PISI_SYNC_DEFAULT_MAX_BLOB_BYTES,
     partBytes: 4 * 1024 * 1024,
     maxCommitChanges: 200,
     maxChangesPage: 1000,

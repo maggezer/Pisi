@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
     PISI_TURKISH_MONTHS,
     PISI_TURKISH_WEEKDAYS,
-    getPisiPostponePreset,
     normalizePisiTurkishExpression,
     parsePisiTurkishDateExpression,
     parsePisiTurkishNumber,
@@ -42,15 +41,6 @@ test('deadline ve son iş günü planını tek tarih alanına sıkıştırmaz', 
 
     const businessDay = parsePisiTurkishDateExpression('ayın son iş günü', NOW);
     assert.equal(businessDay.scheduledAt, '2026-08-31');
-});
-
-test('hızlı erteleme ön ayarlarını yerel ISO değere dönüştürür', () => {
-    assert.equal(getPisiPostponePreset('tomorrow', NOW), '2026-08-07');
-    assert.equal(getPisiPostponePreset('tonight', NOW), '2026-08-06T19:00');
-    assert.equal(getPisiPostponePreset('weekend', NOW), '2026-08-08');
-    assert.equal(getPisiPostponePreset('next-monday', NOW), '2026-08-10');
-    assert.equal(getPisiPostponePreset('next-week', NOW), '2026-08-13');
-    assert.equal(getPisiPostponePreset('remove', NOW), null);
 });
 
 test('ifade normalizasyonu Türkçe harfleri, kesme işaretini ve boşlukları sadeleştirir', () => {
@@ -139,7 +129,6 @@ test('"gelecek" gün adını gelecek haftaya taşır (hafta pazartesi başlar)',
     const sunday = new Date(2026, 7, 9, 10, 0);
     assert.equal(parsePisiTurkishDateExpression('gelecek pazartesi', sunday).scheduledAt, '2026-08-10');
     assert.equal(parsePisiTurkishDateExpression('gelecek pazar', sunday).scheduledAt, '2026-08-16');
-    assert.equal(getPisiPostponePreset('next-monday', new Date(2026, 7, 10, 9, 0)), '2026-08-17');
 });
 
 test('başlıktaki sayılar tarih sayılmaz (pisi-error §5e): yılsız tarih iki haneli ay ve nokta ya da eğik çizgi ister', () => {

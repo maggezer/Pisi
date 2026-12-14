@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {
     PISI_PET_CORNER_MIN_HEIGHT,
     PISI_PET_CORNER_MIN_WIDTH,
-    PISI_PET_CORNER_SIZE,
     countPisiTaskCompletions,
     isPisiPetCornerPlaying,
     isPisiPetCornerShown,
@@ -35,7 +34,6 @@ test('the corner is there with the day ruler only (TV7)', () => {
 });
 
 test('a small window hides the corner', () => {
-    assert.equal(PISI_PET_CORNER_SIZE, 168);
     const at = (width, height) => isPisiPetCornerShown({ preference: 'on', rulerShown: true, width, height });
     assert.equal(at(PISI_PET_CORNER_MIN_WIDTH, PISI_PET_CORNER_MIN_HEIGHT), true);
     assert.equal(at(PISI_PET_CORNER_MIN_WIDTH - 1, 900), false, 'too narrow for the two weeks beside it');

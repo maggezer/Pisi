@@ -217,11 +217,6 @@ async function collectPisiDiaryTagNodeItems(scanState = null) {
     }));
 }
 
-/** For measurements: files kept by the Tags panel and the read calls it made. */
-function getPisiTagDocumentCacheStats() {
-    return pisiTagDocumentCache.stats();
-}
-
 function bindPisiTagDocumentInvalidation() {
     window.pisiProject?.onFileSystemChanged?.((payload = {}) => {
         pisiTagDocumentCache.invalidate(Array.isArray(payload?.changedPaths) ? payload.changedPaths : []);
@@ -380,10 +375,6 @@ function extractPisiTagBlocksFromHtmlDetailed({ html, nodePath, nodeTitle, mapPa
     };
 }
 
-function extractPisiTagBlocksFromHtml(options) {
-    return extractPisiTagBlocksFromHtmlDetailed(options).blocks;
-}
-
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
     bindPisiBlockIndexControls: {
@@ -458,12 +449,6 @@ Object.defineProperties(moduleApi, {
             return collectPisiDiaryTagNodeItems;
         }
     },
-    getPisiTagDocumentCacheStats: {
-        enumerable: true,
-        get() {
-            return getPisiTagDocumentCacheStats;
-        }
-    },
     extractPisiTagBlocksForNodeItem: {
         enumerable: true,
         get() {
@@ -480,12 +465,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return extractPisiTagBlocksFromHtmlDetailed;
-        }
-    },
-    extractPisiTagBlocksFromHtml: {
-        enumerable: true,
-        get() {
-            return extractPisiTagBlocksFromHtml;
         }
     }
 });

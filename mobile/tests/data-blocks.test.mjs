@@ -3,9 +3,12 @@ import { parseTagAttributes } from '../../shared/html-tokens.mjs';
 import { getNotePlainText, splitNoteBlocks } from '../../shared/note-blocks.mjs';
 import { makePisiTaskBlockHtml } from '../../shared/task-blocks.mjs';
 import { makePisiDiaryTaskSectionHtml } from '../../shared/task-diary.mjs';
-import { inlineToHtml, inlineToText, parseInlineHtml } from '../src/data/note-inline.mjs';
+import { inlineToHtml, parseInlineHtml } from '../src/data/note-inline.mjs';
 import { applyBlockPatch, makeBlockHtml, makeParagraphBlockHtml, reindentOpenTag, retypeOpenTag, textToBlockHtml } from '../src/data/note-patch.mjs';
 import { paragraph } from './data-helpers.mjs';
+
+// The text the parsed nodes hold; a line break is a new line.
+const inlineToText = (nodes) => nodes.map((node) => (node.type === 'br' ? '\n' : node.children ? inlineToText(node.children) : node.text)).join('');
 
 // Shapes copied from notes the desktop app wrote (tests/fixtures/desktop-project).
 const SHEET =

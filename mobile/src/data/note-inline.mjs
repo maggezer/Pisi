@@ -119,8 +119,3 @@ export function inlineToHtml(nodes) {
     const html = write(nodes);
     return html && html !== '<br>' ? html : '<br>';
 }
-
-/** The nodes as plain text; a line break is a new line. */
-export function inlineToText(nodes) {
-    return nodes.map((node) => (node.type === 'br' ? '\n' : node.children ? inlineToText(node.children) : node.text)).join('');
-}

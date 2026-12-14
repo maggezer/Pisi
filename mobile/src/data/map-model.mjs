@@ -63,14 +63,6 @@ export function normalizeMapNodeCustomization(customization = {}) {
     return result;
 }
 
-export function normalizeMapCamera(camera = {}) {
-    return {
-        x: clampNumber(camera?.x, 0, -1000000, 1000000),
-        y: clampNumber(camera?.y, 0, -1000000, 1000000),
-        zoom: clampNumber(camera?.zoom, 1, 0.1, 3)
-    };
-}
-
 // ----- relationships -----
 
 /**

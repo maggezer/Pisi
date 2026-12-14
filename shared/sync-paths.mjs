@@ -79,12 +79,6 @@ export function checkPisiSyncPath(value) {
     return { ok: true, path };
 }
 
-/** The NFC form of a safe, synced path, or null (§4.5). */
-export function normalizePisiSyncPath(value) {
-    const checked = checkPisiSyncPath(value);
-    return checked.ok ? checked.path : null;
-}
-
 /**
  * Whether a path (a file, or a folder given with or without a trailing '/')
  * is kept out of sync by docs/sync-plan.md §3.3. Only the text is judged.

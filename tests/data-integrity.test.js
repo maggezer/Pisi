@@ -50,33 +50,8 @@ function plain(value) {
     return JSON.parse(JSON.stringify(value));
 }
 
-test('edge onarımı self-loop, tekrar, ikinci parent ve döngüyü güvenli temizler', () => {
+test('ilişki normalleştirmesi tür ile rolleri eşler ve rengi küçük harfe çevirir', () => {
     const api = filesystemCore;
-    const hierarchy = (id, sourceId, targetId) => ({
-        id,
-        sourceId,
-        targetId,
-        type: 'down-hub',
-        sourceRole: 'down-hub',
-        targetRole: 'up-hub'
-    });
-    const validIds = new Set(['node_a', 'node_b', 'node_c']);
-    const normalized = api.normalizePisiMapEdges(
-        [
-            hierarchy('edge_ab', 'node_a', 'node_b'),
-            hierarchy('edge_ab_copy', 'node_a', 'node_b'),
-            hierarchy('edge_cb', 'node_c', 'node_b'),
-            hierarchy('edge_ba', 'node_b', 'node_a'),
-            hierarchy('edge_self', 'node_a', 'node_a')
-        ],
-        validIds
-    );
-
-    assert.equal(normalized.edges.length, 3);
-    assert.equal(normalized.edges.filter((edge) => edge.type === 'down-hub').length, 1);
-    assert.equal(normalized.edges.filter((edge) => edge.type === 'stream').length, 2);
-    assert.ok(normalized.warnings.length >= 3);
-
     assert.deepEqual(
         plain(
             api.normalizeMapEdge({

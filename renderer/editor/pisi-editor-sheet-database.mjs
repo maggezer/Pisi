@@ -406,25 +406,6 @@ export function setPisiSheetCellRecordsBatch(table, changes = []) {
     return changed;
 }
 
-function setPisiSheetCellFormat(table, rowIndex, colIndex, format = {}) {
-    const record = getPisiSheetCellRecord(table, rowIndex, colIndex, true);
-    if (!record) return false;
-
-    record.format = {};
-
-    for (const property of PISI_SHEET_FORMAT_PROPERTIES) {
-        const value = format[property];
-
-        if (typeof value === 'string' && value) {
-            record.format[property] = value;
-        }
-    }
-
-    compactPisiSheetCellRecord(table, rowIndex, colIndex);
-    persistPisiSheetDatabase(table);
-    return true;
-}
-
 export function clearPisiSheetCellsBatch(table, points) {
     const database = requirePisiSheetDatabase(table);
     const fields = getPisiSheetOrderedFields(database);
@@ -444,42 +425,6 @@ export function clearPisiSheetCellsBatch(table, points) {
     }
     if (changed) persistPisiSheetDatabase(table);
     return changed;
-}
-
-function clearPisiSheetCell(table, rowIndex, colIndex) {
-    const item = getPisiSheetItem(table, rowIndex);
-    const field = getPisiSheetField(table, colIndex);
-
-    if (!item || !field) return false;
-
-    const record = item.values[field.id];
-
-    if (record?.format && Object.keys(record.format).length) {
-        item.values[field.id] = {
-            value: '',
-            formula: null,
-            format: record.format
-        };
-    } else {
-        delete item.values[field.id];
-    }
-
-    persistPisiSheetDatabase(table);
-    return true;
-}
-
-function renamePisiSheetField(table, colIndex, name) {
-    const field = getPisiSheetField(table, colIndex);
-    if (!field) return null;
-
-    const fallback = pisiSheetDatabaseColumnName(colIndex);
-    field.name =
-        String(name || '')
-            .trim()
-            .slice(0, 80) || fallback;
-
-    persistPisiSheetDatabase(table);
-    return field.name;
 }
 
 function setPisiSheetFieldWidth(table, colIndex, width) {
@@ -750,24 +695,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return setPisiSheetCellSource;
-        }
-    },
-    setPisiSheetCellFormat: {
-        enumerable: true,
-        get() {
-            return setPisiSheetCellFormat;
-        }
-    },
-    clearPisiSheetCell: {
-        enumerable: true,
-        get() {
-            return clearPisiSheetCell;
-        }
-    },
-    renamePisiSheetField: {
-        enumerable: true,
-        get() {
-            return renamePisiSheetField;
         }
     },
     setPisiSheetFieldWidth: {

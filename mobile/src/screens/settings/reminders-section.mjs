@@ -8,7 +8,6 @@ import { renderList, renderListRow } from '../../ui/list.mjs';
 import { renderChoiceSheet } from '../../ui/overlay.mjs';
 
 export const PISI_REMINDER_TIME_CHOICES = Object.freeze(['07:00', '08:00', '09:00', '10:00', '12:00', '18:00', '20:00', '21:00']);
-export const PISI_REMINDER_OVERLAYS = Object.freeze(['reminders-enabled', 'reminders-time']);
 
 function formatNext(time, locale) {
     return new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(time));

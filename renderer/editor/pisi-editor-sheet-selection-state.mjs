@@ -161,30 +161,6 @@ function getPisiSheetSelectionRect(anchor, focus) {
     };
 }
 
-function getPisiSelectedSheetPointsForDatabase(database) {
-    const selection = getPisiSheetSelectionForDatabase(database);
-
-    if (!selection) return [];
-
-    const rect = getPisiSheetSelectionRect(selection.anchor, selection.focus);
-
-    if (!rect) return [];
-
-    const points = [];
-
-    for (let row = rect.rowStart; row <= rect.rowEnd; row += 1) {
-        for (let col = rect.colStart; col <= rect.colEnd; col += 1) {
-            const point = getPisiSheetPointByIndexFromDatabase(database, row, col);
-
-            if (point) {
-                points.push(point);
-            }
-        }
-    }
-
-    return points;
-}
-
 function getPisiSheetHeaderSelectionStateForDatabase(database) {
     const groupId = getPisiSheetSelectionGroupIdFromDatabase(database);
 
@@ -376,12 +352,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return getPisiSheetSelectionRect;
-        }
-    },
-    getPisiSelectedSheetPointsForDatabase: {
-        enumerable: true,
-        get() {
-            return getPisiSelectedSheetPointsForDatabase;
         }
     },
     getPisiSheetHeaderSelectionStateForDatabase: {

@@ -66,8 +66,6 @@ export function findPisiElements(html, matches, hint = '') {
 const isTaskBlock = (attributes) =>
     attributes['data-pisi-block-type'] === PISI_TASK_BLOCK_TYPE && hasClass(attributes, PISI_TASK_BLOCK_CLASS) && isPisiTaskId(attributes['data-pisi-task-id']);
 
-const isDiarySection = (attributes) => attributes['data-pisi-block-type'] === PISI_DIARY_TASKS_BLOCK_TYPE && hasClass(attributes, PISI_DIARY_TASKS_CLASS);
-
 /** The HTML of a task block, byte for byte the same on every platform. Throws on an invalid id. */
 export function makePisiTaskBlockHtml({ blockId, taskId }) {
     if (!isPisiBlockId(blockId)) throw new TypeError(`invalid block id: ${blockId}`);
@@ -150,15 +148,4 @@ export function removePisiTaskBlock(html, taskId) {
         content,
         blocks.filter((block) => block.taskId === taskId)
     );
-}
-
-/**
- * The note without task blocks and without the diary's task section: the
- * content of a sync conflict copy (§3.3), where tasks stay in the original
- * note. Null when unreadable.
- */
-export function stripPisiTaskBlocks(html) {
-    const content = String(html ?? '');
-    const elements = findPisiElements(content, (attributes) => isTaskBlock(attributes) || isDiarySection(attributes), 'pisi-');
-    return elements ? removeRanges(content, elements) : null;
 }

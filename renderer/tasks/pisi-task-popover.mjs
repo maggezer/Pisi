@@ -202,10 +202,6 @@ export function openPisiTaskPopover(anchor, { kind, task = null, items = [], onP
     return element;
 }
 
-export function isPisiTaskPopoverOpen() {
-    return Boolean(pisiTaskPopoverState.element?.isConnected);
-}
-
 export { closePisiTaskPopover };
 
 document.addEventListener(

@@ -22,7 +22,7 @@ import {
 import { mergePisiSyncGenericJson, mergePisiSyncMap, pisiSyncJsonEqual, serializePisiSyncJson, stableStringify } from '../shared/sync-merge-json.mjs';
 import { mergePisiSyncNode, mergePisiSyncNoteContent, splitPisiSyncNoteUnits } from '../shared/sync-merge-node.mjs';
 import { getPisiSyncCompletionKey, mergePisiSyncTaskCompletions } from '../shared/sync-merge-tasks.mjs';
-import { makePisiTaskBlockHtml, stripPisiTaskBlocks } from '../shared/task-blocks.mjs';
+import { makePisiTaskBlockHtml } from '../shared/task-blocks.mjs';
 import { makePisiDiaryTaskSectionHtml, readPisiDiaryTaskSection } from '../shared/task-diary.mjs';
 
 const require = createRequire(import.meta.url);
@@ -605,7 +605,6 @@ test('çakışma kopyası görev bloklarını ve günlük görev bölümünü al
         now: new Date(2026, 10, 16, 9, 0),
         makeUuid: () => 'u2'
     });
-    assert.equal(copy.document.content, stripPisiTaskBlocks(content));
     assert.equal(copy.document.content, `${block('blk_a', 'Metin')}\n\n${block('blk_b', 'Son')}\n`);
 });
 

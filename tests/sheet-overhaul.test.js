@@ -131,7 +131,6 @@ test('Sheet Database 1. aşama DOM dışı state ve view model kullanır', () =>
     const componentsCss = readGlobalCss();
     const nodeEditor = fs.readFileSync(path.join(root, 'renderer/editor/pisi-node-editor.mjs'), 'utf8');
     const structure = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-sheet-structure.mjs'), 'utf8');
-    const toolbar = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-paint.mjs'), 'utf8');
     const popovers = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-toolbar-popovers.mjs'), 'utf8');
     const unifiedToolbar = fs.readFileSync(path.join(root, 'renderer/editor/pisi-editor-unified-toolbar.mjs'), 'utf8');
 
@@ -238,7 +237,6 @@ test('Sheet Database 1. aşama DOM dışı state ve view model kullanır', () =>
     assert.match(selectionState, /pisiActiveSheetGroupId/);
     assert.match(selectionState, /getPisiSheetSelectionStateForDatabase/);
     assert.match(selectionState, /setPisiSheetSelectionStateForDatabase/);
-    assert.match(selectionState, /getPisiSelectedSheetPointsForDatabase/);
     assert.doesNotMatch(selectionState, /querySelector/);
     assert.doesNotMatch(selectionState, /querySelectorAll/);
     assert.doesNotMatch(selectionState, /window\./);
@@ -440,8 +438,6 @@ test('Sheet Database 1. aşama DOM dışı state ve view model kullanır', () =>
     assert.match(sheet, /PISI_SHEET_MAX_ROWS = 10000/);
     assert.match(sheet, /PISI_SHEET_MAX_COLS = 80/);
     assert.match(sheet, /options\.forceFormula === true/);
-    assert.match(toolbar, /max="10000".*data-pisi-excel-rows/);
-    assert.match(toolbar, /max="80".*data-pisi-excel-cols/);
 
     assert.doesNotMatch(popovers, /openPisiToolbarTablePopover/);
     assert.doesNotMatch(popovers, /data-pisi-sheet-popover-action/);

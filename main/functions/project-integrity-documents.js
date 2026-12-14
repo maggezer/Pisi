@@ -559,16 +559,4 @@ function auditNodeParentMap(context, inventory) {
     }
 }
 
-function auditDocumentsAndMaps(projectFolder, context, relationships) {
-    const inventory = collectDocumentInventory(projectFolder, context);
-    for (const doc of inventory.docs) {
-        auditNodeProperties(context, doc);
-        auditAttachments(projectFolder, context, doc);
-    }
-    const relationshipsById = new Map((Array.isArray(relationships) ? relationships : []).filter((item) => item?.id).map((item) => [item.id, item]));
-    auditMaps(projectFolder, context, inventory, relationshipsById);
-    auditNodeParentMap(context, inventory);
-    return inventory;
-}
-
-export { collectDocumentInventory, auditNodeProperties, auditAttachments, resolveMapReference, auditMaps, auditNodeParentMap, auditDocumentsAndMaps };
+export { collectDocumentInventory, auditNodeProperties, auditAttachments, resolveMapReference, auditMaps, auditNodeParentMap };

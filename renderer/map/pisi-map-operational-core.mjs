@@ -9,11 +9,6 @@ const PISI_OPERATIONAL_RELATIONSHIP_TYPES = new Set(['down-hub', 'stream', 'co-l
 
 const PISI_OPERATIONAL_PROPERTY_OPERATORS = new Set(['exists', 'not-empty', 'equals', 'not-equals', 'contains', 'one-of', 'gt', 'gte', 'lt', 'lte']);
 
-function normalizePisiOperationalPath(value = '') {
-    const normalized = String(value || '').replace(/[\\/]+/g, '/');
-    return globalThis.window?.pisiEnvironment?.platform === 'win32' ? normalized.toLowerCase() : normalized;
-}
-
 function normalizePisiOperationalPropertyFilter(raw = {}) {
     const property = String(raw.property || raw.propertyId || raw.name || '')
         .trim()
@@ -401,7 +396,6 @@ export {
     nodeMatchesPisiOperationalPropertyFilter,
     nodeMatchesPisiOperationalPropertyFilters,
     normalizePisiOperationalDisplay,
-    normalizePisiOperationalPath,
     normalizePisiOperationalPropertyFilter,
     normalizePisiOperationalScope,
     rankPisiOperationalNextNodes

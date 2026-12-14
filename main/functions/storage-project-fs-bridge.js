@@ -243,7 +243,7 @@ function installPisiStorageProjectFsBridge() {
     return api;
 }
 
-const installedBridge = installPisiStorageProjectFsBridge();
+installPisiStorageProjectFsBridge();
 
 export {
     PISI_STORAGE_FS_BRIDGE_VERSION,
@@ -253,6 +253,5 @@ export {
     resolvePisiStorageBridgeTarget,
     getPisiStorageFsBridgeStats,
     resetPisiStorageFsBridgeStats,
-    installPisiStorageProjectFsBridge,
-    installedBridge
+    installPisiStorageProjectFsBridge
 };

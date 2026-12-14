@@ -1,5 +1,25 @@
 # PISI Güncelleme Takip Dosyası
 
+## 14-12-2026 — Temizlik CL2: üretimde çalışmayan kod silindi
+
+- **Silinen (`docs/cleanup-plan.md` CL2, `docs/cleanup-functions.md` §1):** üretimde hiçbir yerden çağrılmayan 59 bildirim
+  (~1.100 satır), kayıtları ve manifest satırlarıyla. Başlıcaları:
+    - Eski sekmeli Word/Paint/Excel araç çubuğu kurucuları (`pisi-editor-paint.mjs`).
+    - Eski `map.edges` tek ebeveyn kuralı (`filesystem-core.js`, `pisi-map-interactions.mjs`).
+    - `savePisiNodePropertiesStable` zinciri (`property-schema-store.js`).
+    - Kullanılmayan Sheet yardımcıları ve NaN döndüren eski formül sarmalayıcıları (`pisi-editor-sheet*.mjs`).
+    - Sürüm 1'in `task_source_…` kimlik üreticisi (`shared/ids.mjs`).
+    - `stripPisiTaskBlocks`: çakışma kopyasını `makePisiSyncConflictContent` zaten eski biçimle birlikte hazırlıyor.
+    - Zincirleme açığa çıkan `renamePisiSheetField` ve `getPisiPostponePreset`.
+- **Tekrar kalktı:**
+    - Not editöründeki `[ ]` kısayolu `isPisiTaskShortcutMarker`'ı kullanır.
+    - Senkron HTTP başlığı `PISI_SYNC_PROTOCOL_VERSION`'ı, motorun blob sınırı `PISI_SYNC_DEFAULT_MAX_BLOB_BYTES`'ı kullanır.
+- **Davranış değişmez.** Görev sürüm 1 dilbilgisi ayrı faz (CL3) olarak kalır; `.pisi/tasks.json` sürüm 1 dosyaları okunmaya devam eder.
+- **Testler:**
+    - Yalnız silinen işlevleri sınayan bölümler kalktı.
+    - Formül testleri sonuç döndüren üretim işlevlerini (`evaluatePisiSheetFormulaResult`, `evaluatePisiFormulaExpression`) sınar.
+    - Mobil `data-blocks` testi düğümlerin metnini kendi yardımcısıyla okur.
+
 ## 14-12-2026 — Temizlik CL1: ölü dosyalar ve boş sarmalayıcılar silindi
 
 - **Silinen (`docs/cleanup-plan.md` CL1):** hiçbir yerden başvurulmayan 8 görsel (`assets/editor-paint.svg`, `editor-table.svg`,

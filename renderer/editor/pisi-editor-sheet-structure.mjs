@@ -2,18 +2,6 @@ import { formatPisiSheetSelection } from './pisi-editor-sheet-format-core.mjs';
 import { setPisiSheetCellRecordsBatch, clearPisiSheetCellsBatch } from './pisi-editor-sheet-database.mjs';
 import { getPisiSheetViewAxes, getPisiSheetViewSelectionIndices } from './pisi-editor-sheet-view-selection.mjs';
 import { registerModule } from '../core/module-registry.mjs';
-function setPisiSheetColumnLabel(table, colIndex, value) {
-    const label = renamePisiSheetField(table, colIndex, value);
-    if (!label) return null;
-
-    const labelElement = table.querySelector('thead th[data-col-header="' + colIndex + '"] .pisi-sheet-col-label');
-
-    if (labelElement) {
-        labelElement.textContent = label;
-    }
-
-    return label;
-}
 
 function refreshPisiSheetCellMetadata(table) {
     renderPisiSheetDatabase(table);
@@ -263,12 +251,6 @@ function syncPisiSheetToolbarState(toolbar, table) {
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    setPisiSheetColumnLabel: {
-        enumerable: true,
-        get() {
-            return setPisiSheetColumnLabel;
-        }
-    },
     refreshPisiSheetCellMetadata: {
         enumerable: true,
         get() {

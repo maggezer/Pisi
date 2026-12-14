@@ -44,151 +44,12 @@ function runPisiEditorCommand(toolbar, command, value = null) {
     notifyPisiEditorChanged(editor);
 }
 
-function buildPisiRichToolbarControls(controls) {
-    if (!controls || controls.dataset.rendered === '1') return;
-
-    controls.dataset.rendered = '1';
-    controls.innerHTML = `
-        <select class="pisi-word-select" data-pisi-toolbar-command="fontName" title="Yazı tipi">
-            <option value="Segoe UI">Segoe UI</option>
-            <option value="Arial">Arial</option>
-            <option value="Times New Roman">Times New Roman</option>
-            <option value="Georgia">Georgia</option>
-            <option value="Consolas">Consolas</option>
-        </select>
-
-        <select class="pisi-word-select" data-pisi-toolbar-command="formatBlock" title="Başlık / paragraf">
-            <option value="div">Normal</option>
-            <option value="h2">Başlık 1</option>
-            <option value="h3">Başlık 2</option>
-            <option value="h4">Başlık 3</option>
-            <option value="h5">Alt başlık</option>
-        </select>
-
-        <select class="pisi-word-select pisi-word-size-select" data-pisi-toolbar-command="fontSize" title="Yazı boyutu">
-            <option value="2">Küçük</option>
-            <option value="3" selected>Normal</option>
-            <option value="4">Büyük</option>
-            <option value="5">Çok büyük</option>
-            <option value="6">Dev</option>
-        </select>
-
-        <span class="pisi-word-separator"></span>
-
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="bold" title="Kalın"><b>B</b></button>
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="italic" title="İtalik"><i>I</i></button>
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="underline" title="Altı çizili"><u>U</u></button>
-
-        <label class="pisi-word-color" title="Yazı rengi">
-            A
-            <input type="color" data-pisi-toolbar-command="foreColor" value="#d4d4d4">
-        </label>
-
-        <span class="pisi-word-separator"></span>
-
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="insertUnorderedList" title="Madde işaretleri">• Liste</button>
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="insertOrderedList" title="Numaralı liste">1. Liste</button>
-
-        <span class="pisi-word-separator"></span>
-
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="justifyLeft" title="Sola hizala">☰</button>
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="justifyCenter" title="Ortala">☷</button>
-        <button type="button" class="pisi-word-btn" data-pisi-toolbar-command="justifyRight" title="Sağa hizala">☱</button>
-    `;
-}
-
-function buildPisiPaintToolbarControls(controls) {
-    if (!controls || controls.dataset.rendered === '1') return;
-
-    controls.dataset.rendered = '1';
-    controls.innerHTML = `
-        <button type="button" class="pisi-word-btn pisi-paint-create" data-pisi-paint-action="createCanvas" draggable="true" title="Tuval oluştur; istersen bu butonu editöre sürükle">🎨 Tuval</button>
-        <label class="pisi-toolbar-field">En <input class="pisi-toolbar-number" type="number" min="80" max="1600" step="10" value="520" data-pisi-paint-width></label>
-        <label class="pisi-toolbar-field">Boy <input class="pisi-toolbar-number" type="number" min="60" max="1200" step="10" value="320" data-pisi-paint-height></label>
-        <span class="pisi-word-separator"></span>
-        <button type="button" class="pisi-word-btn active" data-pisi-paint-tool="pencil" title="Kalem">Kalem</button>
-        <button type="button" class="pisi-word-btn" data-pisi-paint-tool="eraser" title="Silgi">Silgi</button>
-        <button type="button" class="pisi-word-btn" data-pisi-paint-tool="line" title="Çizgi">Çizgi</button>
-        <button type="button" class="pisi-word-btn" data-pisi-paint-tool="rect" title="Dikdörtgen">▭</button>
-        <button type="button" class="pisi-word-btn" data-pisi-paint-tool="ellipse" title="Elips">◯</button>
-        <label class="pisi-word-color" title="Çizim rengi">R<input type="color" value="#f39c12" data-pisi-paint-color></label>
-        <label class="pisi-toolbar-field">Fırça <input class="pisi-toolbar-number" type="number" min="1" max="80" step="1" value="4" data-pisi-paint-size></label>
-        <button type="button" class="pisi-word-btn" data-pisi-paint-action="clearCanvas" title="Seçili tuvali temizle">Temizle</button>
-    `;
-}
-
-function buildPisiExcelToolbarControls(controls) {
-    if (!controls || controls.dataset.rendered === '1') return;
-
-    controls.dataset.rendered = '1';
-    controls.innerHTML = `
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="insertTable" title="Tablo ekle">▦ Tablo</button>
-        <label class="pisi-toolbar-field">Satır <input class="pisi-toolbar-number" type="number" min="1" max="10000" step="1" value="5" data-pisi-excel-rows></label>
-        <label class="pisi-toolbar-field">Sütun <input class="pisi-toolbar-number" type="number" min="1" max="80" step="1" value="5" data-pisi-excel-cols></label>
-        <span class="pisi-word-separator"></span>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="addRow" title="Seçili satırın altına satır ekle">+ Satır</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="deleteRow" title="Seçili satırları sil">− Satır</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="addCol" title="Seçili sütunun sağına sütun ekle">+ Sütun</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="deleteCol" title="Seçili sütunları sil">− Sütun</button>
-        <span class="pisi-sheet-toolbar-status" data-pisi-sheet-status>0 × 0</span>
-        <span class="pisi-word-separator"></span>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="toggleBold" title="Kalın"><b>B</b></button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="toggleItalic" title="İtalik"><i>I</i></button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="toggleUnderline" title="Altı çizili"><u>U</u></button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="toggleStrikeThrough" title="Üstü çizili"><s>S</s></button>
-        <select class="pisi-word-select" data-pisi-excel-format-select="fontFamily" title="Hücre yazı tipi">
-            <option value="Segoe UI">Segoe UI</option>
-            <option value="Arial">Arial</option>
-            <option value="Calibri">Calibri</option>
-            <option value="Times New Roman">Times New Roman</option>
-            <option value="Georgia">Georgia</option>
-            <option value="Consolas">Consolas</option>
-        </select>
-        <select class="pisi-word-select" data-pisi-excel-format-select="fontSize" title="Hücre yazı boyutu">
-            <option value="2">10</option>
-            <option value="3" selected>12</option>
-            <option value="4">14</option>
-            <option value="5">18</option>
-            <option value="6">24</option>
-        </select>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="alignLeft" title="Sola hizala">☰</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="alignCenter" title="Ortala">☷</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="alignRight" title="Sağa hizala">☱</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="alignJustify" title="İki yana yasla">≡</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="verticalTop" title="Dikey üst">⇈</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="verticalMiddle" title="Dikey orta">↕</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="verticalBottom" title="Dikey alt">⇊</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="toggleWrap" title="Metni kaydır">↩</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="borderAll" title="Kenarlık ekle">▦</button>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="borderNone" title="Kenarlığı kaldır">□</button>
-        <label class="pisi-word-color" title="Hücre yazı rengi">A<input type="color" value="#d4d4d4" data-pisi-excel-format="textColor"></label>
-        <label class="pisi-word-color pisi-sheet-fill-color" title="Hücre dolgu rengi">■<input type="color" value="#1f1f20" data-pisi-excel-format="fillColor"></label>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="clearFormat" title="Biçimi temizle">Temizle</button>
-        <span class="pisi-word-separator"></span>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="recalc">Hesapla</button>
-        <input class="pisi-excel-formula-input" type="text" placeholder="=SUM(A1:B2), =A1+B1" data-pisi-excel-formula>
-        <button type="button" class="pisi-word-btn" data-pisi-excel-action="applyFormula">Uygula</button>
-    `;
-}
-
 function setupPisiRichToolbars() {
     document.querySelectorAll('.pisi-editor-toolbar, .pisi-word-toolbar').forEach((toolbar) => {
         setupPisiUnifiedToolbar(toolbar);
     });
 
     bindPisiAdvancedEditorDropTargets();
-}
-
-function switchPisiToolbarTab(toolbar, tabName) {
-    toolbar.querySelectorAll('[data-pisi-toolbar-tab]').forEach((button) => {
-        const isActive = button.dataset.pisiToolbarTab === tabName;
-        button.classList.toggle('active', isActive);
-        button.setAttribute('aria-selected', isActive ? 'true' : 'false');
-    });
-
-    toolbar.querySelectorAll('[data-pisi-toolbar-panel]').forEach((panel) => {
-        panel.classList.toggle('active', panel.dataset.pisiToolbarPanel === tabName);
-    });
 }
 
 function getPisiPaintState() {
@@ -308,20 +169,6 @@ function insertPisiCanvas(editor, width = 520, height = 320) {
     initializePisiAdvancedEditorContent(editor);
     notifyPisiEditorChanged(editor, false);
     return block;
-}
-
-function insertHtmlIntoPisiEditor(editor, html) {
-    editor.focus({ preventScroll: true });
-
-    const selection = window.getSelection();
-    const canInsertAtSelection = selection && selection.rangeCount > 0 && editor.contains(selection.anchorNode);
-
-    if (canInsertAtSelection) {
-        document.execCommand('insertHTML', false, html);
-        return;
-    }
-
-    editor.insertAdjacentHTML('beforeend', html);
 }
 
 function bindPisiAdvancedEditorDropTargets() {
@@ -655,34 +502,10 @@ Object.defineProperties(moduleApi, {
             return runPisiEditorCommand;
         }
     },
-    buildPisiRichToolbarControls: {
-        enumerable: true,
-        get() {
-            return buildPisiRichToolbarControls;
-        }
-    },
-    buildPisiPaintToolbarControls: {
-        enumerable: true,
-        get() {
-            return buildPisiPaintToolbarControls;
-        }
-    },
-    buildPisiExcelToolbarControls: {
-        enumerable: true,
-        get() {
-            return buildPisiExcelToolbarControls;
-        }
-    },
     setupPisiRichToolbars: {
         enumerable: true,
         get() {
             return setupPisiRichToolbars;
-        }
-    },
-    switchPisiToolbarTab: {
-        enumerable: true,
-        get() {
-            return switchPisiToolbarTab;
         }
     },
     getPisiPaintState: {
@@ -725,12 +548,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return insertPisiCanvas;
-        }
-    },
-    insertHtmlIntoPisiEditor: {
-        enumerable: true,
-        get() {
-            return insertHtmlIntoPisiEditor;
         }
     },
     bindPisiAdvancedEditorDropTargets: {

@@ -4,8 +4,6 @@
 // when the corner is there, when it plays and when a task change is a cheer.
 
 export const PISI_PET_CORNER_STORAGE_KEY = 'pisi.pet.v1';
-/** The quarter circle's radius in px (§3.5: desktop 168). */
-export const PISI_PET_CORNER_SIZE = 168;
 /**
  * Below this window the corner goes: narrower, and the day ruler's two weeks,
  * "Today" and "Open calendar" no longer fit beside it; lower, and the room it

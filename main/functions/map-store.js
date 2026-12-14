@@ -622,50 +622,6 @@ function saveNodeContent(nodePath, content = '') {
     }
 }
 
-function getAllNodeDocsInMap(mapPath) {
-    const mapInfo = ensurePisiFileMetadata(mapPath);
-
-    if (!mapInfo.ok || !mapInfo.sidecarPath || !fs.existsSync(mapInfo.sidecarPath)) {
-        return {
-            ok: false,
-            error: 'Map node klasörü bulunamadı.',
-            mapInfo,
-            nodesById: new Map()
-        };
-    }
-
-    const nodesById = new Map();
-    const entries = fs.readdirSync(mapInfo.sidecarPath, { withFileTypes: true });
-
-    for (const entry of entries) {
-        if (!entry.isFile() || !entry.name.toLowerCase().endsWith('.node')) {
-            continue;
-        }
-
-        const nodePath = path.join(mapInfo.sidecarPath, entry.name);
-        const nodeInfo = ensurePisiFileMetadata(nodePath);
-
-        if (nodeInfo.ok && nodeInfo.metadata?.id) {
-            if (nodesById.has(nodeInfo.metadata.id)) {
-                return {
-                    ok: false,
-                    error: `Map içinde aynı PISI kimliğine sahip iki node bulundu: ${nodeInfo.metadata.id}`,
-                    mapInfo,
-                    nodesById
-                };
-            }
-
-            nodesById.set(nodeInfo.metadata.id, nodeInfo);
-        }
-    }
-
-    return {
-        ok: true,
-        mapInfo,
-        nodesById
-    };
-}
-
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
     getUniqueDirectoryPath: {
@@ -744,12 +700,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return saveNodeContent;
-        }
-    },
-    getAllNodeDocsInMap: {
-        enumerable: true,
-        get() {
-            return getAllNodeDocsInMap;
         }
     }
 });

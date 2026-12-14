@@ -72,31 +72,6 @@ function getTreeItemDisplayName(item) {
 function isHierarchyEdge(edge) {
     return isPisiHierarchyEdge(edge);
 }
-function targetAlreadyHasUpHub(targetId, edges = [], ignoreSourceId = null) {
-    return edges.some((edge) => {
-        if (!isHierarchyEdge(edge)) return false;
-        if (edge.targetId !== targetId) return false;
-
-        // Aynı source-target bağlantısını güncelliyorsak bunu engel sayma.
-        if (ignoreSourceId && edge.sourceId === ignoreSourceId) return false;
-
-        return true;
-    });
-}
-
-function enforceSingleParentForTarget(edge, edges = []) {
-    if (!isHierarchyEdge(edge)) {
-        return edge;
-    }
-
-    if (targetAlreadyHasUpHub(edge.targetId, edges, edge.sourceId)) {
-        console.warn('[PISI] Hedef notun zaten bir üst bağlantısı var. Yeni bağlantı akış olarak kaydedildi.');
-
-        return convertEdgeToStream(edge);
-    }
-
-    return edge;
-}
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
@@ -170,18 +145,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return convertEdgeToStream;
-        }
-    },
-    targetAlreadyHasUpHub: {
-        enumerable: true,
-        get() {
-            return targetAlreadyHasUpHub;
-        }
-    },
-    enforceSingleParentForTarget: {
-        enumerable: true,
-        get() {
-            return enforceSingleParentForTarget;
         }
     },
     getConnectionClass: {

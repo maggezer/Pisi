@@ -84,28 +84,6 @@ export function dedupeTreeNodeByPisiId(pisiId, keepNode) {
     });
 }
 
-export function moveTreeNodeUnderParent(parentId, childId) {
-    const parentTreeNode = findTreeNodeByPisiId(parentId);
-    const childTreeNode = findTreeNodeByPisiId(childId);
-
-    if (!parentTreeNode || !childTreeNode) {
-        return false;
-    }
-
-    const parentLevel = Number(parentTreeNode.dataset.level || 0);
-    const children = ensureTreeChildrenContainer(parentTreeNode);
-
-    parentTreeNode.classList.add('expanded');
-    expandedTreePaths.add(parentTreeNode.dataset.path);
-
-    children.appendChild(childTreeNode);
-
-    setTreeNodeLevelRecursive(childTreeNode, parentLevel + 1);
-    dedupeTreeNodeByPisiId(childId, childTreeNode);
-
-    return true;
-}
-
 export function animateTreeRow(row) {
     if (!row) return;
 
