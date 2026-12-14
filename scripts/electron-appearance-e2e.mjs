@@ -61,7 +61,7 @@ async function waitUntil(label, probe, timeoutMs = 15000) {
     const started = Date.now();
     let lastValue = null;
     while (Date.now() - started < timeoutMs) {
-        if (child?.exitCode !== null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs);
+        if (child?.exitCode !== null || child?.signalCode != null) throw new Error('Electron exited while waiting for ' + label + '.\n' + logs);
         try {
             lastValue = await probe();
             if (lastValue) return lastValue;
@@ -153,17 +153,17 @@ async function launch() {
 // (a killed process on Windows loses it); SIGTERM only if it is still running
 // (macOS keeps the app alive after the last window closes).
 async function stop(cdp) {
-    if (child && child.exitCode === null && cdp) {
+    if (child && child.exitCode === null && child.signalCode === null && cdp) {
         await cdp.evaluate('window.electronWindow.close(); true').catch(() => {});
         const deadline = Date.now() + 10000;
-        while (child.exitCode === null && Date.now() < deadline) await sleep(100);
+        while (child.exitCode === null && child.signalCode === null && Date.now() < deadline) await sleep(100);
     }
     cdp?.close();
-    if (child && child.exitCode === null) {
+    if (child && child.exitCode === null && child.signalCode === null) {
         child.kill('SIGTERM');
         const deadline = Date.now() + 8000;
-        while (child.exitCode === null && Date.now() < deadline) await sleep(100);
-        if (child.exitCode === null) child.kill('SIGKILL');
+        while (child.exitCode === null && child.signalCode === null && Date.now() < deadline) await sleep(100);
+        if (child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
     }
 }
 

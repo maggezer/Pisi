@@ -101,7 +101,7 @@ async function waitUntil(app, label, probe, timeoutMs = 15000) {
     let lastValue = null;
 
     while (Date.now() - started < timeoutMs) {
-        if (app.child.exitCode !== null) {
+        if (app.child.exitCode !== null || app.child.signalCode !== null) {
             throw new Error('Electron exited while waiting for ' + label + '.\n' + app.logs);
         }
 
@@ -186,16 +186,16 @@ async function stopElectron(app) {
         app.cdp?.close();
     } catch {}
 
-    if (app.child.exitCode === null) {
+    if (app.child.exitCode === null && app.child.signalCode === null) {
         app.child.kill('SIGTERM');
-        for (let index = 0; index < 20 && app.child.exitCode === null; index += 1) {
+        for (let index = 0; index < 20 && app.child.exitCode === null && app.child.signalCode === null; index += 1) {
             await sleep(100);
         }
     }
 
-    if (app.child.exitCode === null) {
+    if (app.child.exitCode === null && app.child.signalCode === null) {
         app.child.kill('SIGKILL');
-        for (let index = 0; index < 20 && app.child.exitCode === null; index += 1) {
+        for (let index = 0; index < 20 && app.child.exitCode === null && app.child.signalCode === null; index += 1) {
             await sleep(100);
         }
     }
@@ -604,8 +604,8 @@ async function testRecoveryDepartureAndClose(app) {
     if (!healthyModalReady) throw new Error('Healthy modal could not open alongside failed recovery.');
     await app.cdp.evaluate('window.electronWindow.close(); true');
     const deadline = Date.now() + 10000;
-    while (app.child.exitCode === null && Date.now() < deadline) await sleep(100);
-    if (app.child.exitCode === null || app.child.exitCode !== 0) throw new Error('Normal application close failed with an unchanged recovery note.');
+    while (app.child.exitCode === null && app.child.signalCode === null && Date.now() < deadline) await sleep(100);
+    if (app.child.exitCode !== 0) throw new Error('Normal application close failed with an unchanged recovery note.');
     if ((await fs.readFile(brokenPath, 'utf8')) !== original) throw new Error('Application close overwrote the damaged document.');
     if (!(await readNodeContent(healthyPath)).includes('RECOVERY_OTHER_NOTE_SAVED_ON_EXIT'))
         throw new Error('Recovery blocked saving the unrelated modal on exit.');
