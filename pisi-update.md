@@ -14,6 +14,8 @@
   `electron-tezhip-panels-e2e.mjs` araç çubuğunu ölçer: yedi eylem 30 px ve tek satırda, panelin iki ucuna yayılmış; Sıfırla kendi
   satırında en sağda.
 - **Davranış ve görünüm değişmez:** Tezhip E2E'lerinin görünüm parmak izi (TV10) değişiklikten önce ve sonra aynı.
+- **Bulunan açık:** ölçüm, araç çubuğunun sekizinci eyleminin (`#pisi-map-dim-filtered`) ikinci satıra düştüğünü gösterdi; `main`'de
+  de böyle. Bu PR görünümü değiştirmediği için `pisi-error.md` §5s'e yazıldı.
 
 ## 14-12-2026 — Temizlik CL4: kullanılmayan çeviri metinleri silindi
 

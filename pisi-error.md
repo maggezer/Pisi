@@ -91,6 +91,14 @@ bırakmıştır: `temp.track()` ve `cleanupSync` çalışır, ama `temp.cleanup(
 yine "rimraf is not a function" verir; rimraf'ın geri çağırmalı sürümleri (2.x–3.x) güvenlik bildirimli `glob` 7'yi
 getirdiği için Pisi tarafında başka bir zorlama çözüm değildir.
 
+## 5s. Zihin haritası panelinde sekizinci eylem ikinci satıra düşer
+
+**[Düşük · görünüm]** Sağ paneldeki Zihin haritası araç çubuğunun eylem satırı yedi 30 px yuvalı bir ızgaradır
+(`renderer/map/pisi-map-right-panel.css`, eski `pisi-map-toolbar-layout-fix.css`). Sonradan eklenen "süzülenleri soluk göster"
+(`#pisi-map-dim-filtered`) sekizinci eylemdir ve ikinci satırın soluna düşer; ilk satır panelin iki ucuna yayılır. 14-12-2026'da
+CL5'in E2E ölçümüyle `main`'de doğrulandı (`scripts/electron-tezhip-panels-e2e.mjs`, ilk satır yedi yuva). Çözüm bir tasarım kararı:
+sekiz yuva, ya da sekizinci eylemin süzgeç menüsüne taşınması.
+
 ## 6. Güncel doğrulama snapshot’ı
 
 12 Aralık 2026, `main` (`63ecebe`) + `maggezer/Pisi#259` + bu değişiklik üstünde yerel kontrol:
