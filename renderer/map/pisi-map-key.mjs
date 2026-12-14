@@ -87,14 +87,4 @@ function setupPisiMapKey() {
 
 setupPisiMapKey();
 
-const moduleApi = {};
-Object.defineProperties(moduleApi, {
-    syncPisiMapZoomLevel: {
-        enumerable: true,
-        get() {
-            return syncPisiMapZoomLevel;
-        }
-    }
-});
-
-registerModule('map.key', moduleApi);
+registerModule('map.key', {});

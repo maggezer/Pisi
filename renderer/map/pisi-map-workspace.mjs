@@ -888,12 +888,6 @@ Object.defineProperties(moduleApi, {
         get() {
             return getPisiEditorContent;
         }
-    },
-    markdownTextToPisiEditorHtml: {
-        enumerable: true,
-        get() {
-            return markdownTextToPisiEditorHtml;
-        }
     }
 });
 registerModule('map.workspace', moduleApi);

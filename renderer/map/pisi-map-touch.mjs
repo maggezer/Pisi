@@ -108,14 +108,10 @@ function initializePisiMapTouch() {
     return true;
 }
 
-const moduleApi = { pisiMapTouchState, initializePisiMapTouch };
-
-registerModule('map.touch', moduleApi);
+registerModule('map.touch', {});
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initializePisiMapTouch, { once: true });
 } else {
     initializePisiMapTouch();
 }
-
-export { initializePisiMapTouch, pisiMapTouchState };

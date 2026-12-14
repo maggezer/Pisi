@@ -129,6 +129,8 @@ Fazlar az riskliden çok riskliye doğru sıralanmıştır.
     - `renderer/editor` — yapıldı (14-12-2026): 26 dosyadan 101 kayıt. Yalnız kayıt için konmuş `export`'lar da kalktı. Bağlaması
       boşalan üç modül (`editor.note-heading`, `editor.clipboard`, `editor.block-drag`) adlarını boş bir nesneyle kaydetmeye devam
       eder.
+    - `renderer/map` — yapıldı (14-12-2026): 11 dosyadan 42 kayıt. Bağlaması boşalan `map.touch` ve `map.key` de adlarını boş bir
+      nesneyle kaydeder.
 
 ### CL8: Belgeler (düşük risk, kullanıcı kararı gerekli)
 

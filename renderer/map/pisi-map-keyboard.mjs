@@ -195,11 +195,7 @@ function initializePisiMapKeyboard() {
 }
 
 const moduleApi = {
-    pisiMapKeyboardState,
-    announcePisiMap,
-    focusPisiMapBox,
-    flushPisiMapNudge,
-    initializePisiMapKeyboard
+    announcePisiMap
 };
 
 registerModule('map.keyboard', moduleApi);
@@ -210,4 +206,4 @@ if (document.readyState === 'loading') {
     initializePisiMapKeyboard();
 }
 
-export { announcePisiMap, flushPisiMapNudge, focusPisiMapBox, initializePisiMapKeyboard, pisiMapKeyboardState };
+export { announcePisiMap };

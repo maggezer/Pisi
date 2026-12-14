@@ -545,8 +545,7 @@
             "saveCurrentMapLayout",
             "startMapNodeTitleEdit",
             "setPisiEditorContent",
-            "getPisiEditorContent",
-            "markdownTextToPisiEditorHtml"
+            "getPisiEditorContent"
         ]
     },
     {
@@ -996,22 +995,15 @@
         "bindings": [
             "persistPisiMapConnection",
             "pisiKeyboardConnectionSource",
-            "notifyPisiMapCustomizationContextChanged",
             "selectPisiMapEdge",
             "resetPisiMapConnectionInteractions",
             "bindMapPortEvents",
             "deleteMapEdge",
             "createMapEdgeDeleteButton",
-            "getMapEdgePathMidpoint",
-            "updateMapEdgeDeleteButtonPosition",
-            "pisiConnectionDrawFrame",
-            "getPisiMapEdgeMarkerId",
             "ensurePisiMapEdgeMarker",
-            "applyPisiMapEdgeCustomization",
             "bindPisiMapEdgeSelection",
             "scheduleDrawMapConnections",
             "drawMapConnections",
-            "drawPisiMapConnectionsForNodes",
             "scheduleDrawPisiMapConnectionsForNodes"
         ]
     },
@@ -1020,24 +1012,21 @@
         "path": "renderer/map/pisi-map-viewport.mjs",
         "bindings": [
             "pisiMapViewportState",
-            "getPisiMapNodeRect",
             "getPisiMapAllNodeRects",
             "markPisiMapViewportDirty",
-            "syncPisiMapViewport",
             "schedulePisiMapViewportSync",
             "mountPisiMapViewport",
             "isPisiMapEdgeInViewport",
             "ensurePisiMapNodeMounted",
             "ensurePisiMapNodeMountedByPath",
             "revealPisiMapNode",
-            "withAllPisiMapNodesMounted",
-            "initializePisiMapViewport"
+            "withAllPisiMapNodesMounted"
         ]
     },
     {
         "module": "map.farLayer",
         "path": "renderer/map/pisi-map-far-layer.mjs",
-        "bindings": ["pisiMapFarLayerState", "drawPisiMapFarLayer"]
+        "bindings": ["drawPisiMapFarLayer"]
     },
     {
         "module": "map.history",
@@ -1049,45 +1038,28 @@
             "recordPisiMapHistoryLayout",
             "recordPisiMapHistoryEdge",
             "recordPisiMapHistoryCollapse",
-            "clearPisiMapHistory",
-            "undoPisiMapStep",
-            "redoPisiMapStep",
-            "updatePisiMapHistoryButtons",
-            "initializePisiMapHistory"
+            "clearPisiMapHistory"
         ]
     },
     {
         "module": "map.editing",
         "path": "renderer/map/pisi-map-editing.mjs",
-        "bindings": [
-            "pisiMapEditingState",
-            "PISI_MAP_GRID_STEP",
-            "readPisiMapBoxRect",
-            "applyPisiMapLayoutChange",
-            "alignSelectedPisiMapNodes",
-            "distributeSelectedPisiMapNodes",
-            "autoLayoutPisiMap",
-            "togglePisiMapSnapToGrid",
-            "snapPisiMapDrag",
-            "clearPisiMapSnapGuides",
-            "showPisiMapNodeContextMenu",
-            "initializePisiMapEditing"
-        ]
+        "bindings": ["PISI_MAP_GRID_STEP", "readPisiMapBoxRect", "snapPisiMapDrag"]
     },
     {
         "module": "map.clipboard",
         "path": "renderer/map/pisi-map-clipboard.mjs",
-        "bindings": ["pisiMapClipboardState", "copyPisiMapSelection", "pastePisiMapClipboard", "duplicatePisiMapSelection", "initializePisiMapClipboard"]
+        "bindings": ["pisiMapClipboardState", "copyPisiMapSelection", "pastePisiMapClipboard", "duplicatePisiMapSelection"]
     },
     {
         "module": "map.keyboard",
         "path": "renderer/map/pisi-map-keyboard.mjs",
-        "bindings": ["pisiMapKeyboardState", "announcePisiMap", "focusPisiMapBox", "flushPisiMapNudge", "initializePisiMapKeyboard"]
+        "bindings": ["announcePisiMap"]
     },
     {
         "module": "map.touch",
         "path": "renderer/map/pisi-map-touch.mjs",
-        "bindings": ["pisiMapTouchState", "initializePisiMapTouch"]
+        "bindings": []
     },
     {
         "module": "calendar.day-ruler",
@@ -1102,25 +1074,12 @@
     {
         "module": "map.key",
         "path": "renderer/map/pisi-map-key.mjs",
-        "bindings": ["syncPisiMapZoomLevel"]
+        "bindings": []
     },
     {
         "module": "map.export",
         "path": "renderer/map/pisi-map-export.mjs",
-        "bindings": [
-            "escapePisiMapExportXml",
-            "collectPisiMapExportNodes",
-            "getPisiMapExportBounds",
-            "makePisiMapExportConnectionPath",
-            "buildPisiMapExportSvg",
-            "rasterizePisiMapExportSvg",
-            "closePisiMapExportMenu",
-            "syncPisiMapExportControl",
-            "exportCurrentPisiMap",
-            "ensurePisiMapExportControl",
-            "updatePisiMapExportTranslations",
-            "initializePisiMapExport"
-        ]
+        "bindings": ["escapePisiMapExportXml", "makePisiMapExportConnectionPath", "buildPisiMapExportSvg"]
     },
     {
         "module": "core.commands",
