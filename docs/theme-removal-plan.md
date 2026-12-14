@@ -130,6 +130,9 @@ Her bundle iki adımda katlanır:
 2. **Kalan gündüz kuralları değişkene çevrilir.** Tezhip gündüzün hâlâ kullandığı Açık kuralları (`html[data-pisi-theme='light'] …`)
    gündüz ve gece için iki değişken takımına taşınır ve kural tema koşulsuz yazılır.
 
+> TK3'ten sonra `scripts/css-theme-cleanup.mjs` ve `css-cascade-core.mjs`'in yalnız ona ait parçaları (`dead`, `fold`, `regate`,
+> `PISI_REGATE_FACTS`) temizlikte kalktı (`docs/cleanup-plan.md` CL6); aşağıdaki komutlar git geçmişindeki araç içindir.
+
 Çözümleme `scripts/css-cascade-core.mjs`'tedir (saf; `tests/css-cascade-core.test.mjs`), komut satırı `scripts/css-theme-cleanup.mjs`:
 
 ```bash

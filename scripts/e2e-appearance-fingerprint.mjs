@@ -90,7 +90,7 @@ const CAPTURE = `((root, properties, pseudoProperties) => {
         });
     };
     walk(host, root);
-    // The markup itself, with the opening tags of its ancestors: scripts/css-theme-cleanup.mjs matches selectors against it.
+    // The markup itself, with the opening tags of its ancestors: scripts/css-move-check.mjs (--dom) matches selectors against it.
     const opening = (element) => element.cloneNode(false).outerHTML.replace(/<\\/[^>]+>$/, '');
     const chain = [];
     for (let parent = host.parentElement; parent; parent = parent.parentElement) chain.unshift(opening(parent));

@@ -13,7 +13,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { findPisiOrderChanges, readPisiStylesheets, stripPisiSelectorStates } from './css-cascade-core.mjs';
-import { listPisiStylesheets, readPisiElementKnowledge, readPisiSurfaceDom } from './css-theme-cleanup.mjs';
+import { listPisiStylesheets, readPisiElementKnowledge, readPisiSurfaceDom } from './css-project-model.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
