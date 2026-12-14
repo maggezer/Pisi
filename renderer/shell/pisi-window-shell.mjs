@@ -179,13 +179,7 @@ function initializePisiWindowShell() {
 }
 
 const moduleApi = {
-    pisiWindowShellState,
-    stepPisiInterfaceZoom,
-    updatePisiWindowShellSettings,
-    refreshPisiWindowShellSettings,
-    printPisiNote,
-    renderPisiWindowShellSettings,
-    initializePisiWindowShell
+    printPisiNote
 };
 
 registerModule('shell.windowShell', moduleApi);

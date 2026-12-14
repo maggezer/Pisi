@@ -736,70 +736,16 @@ applyPisiCustomizationSettings(loadPisiCustomizationSettings());
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
-    PISI_CUSTOMIZATION_STORAGE_KEY: {
-        enumerable: true,
-        get() {
-            return PISI_CUSTOMIZATION_STORAGE_KEY;
-        }
-    },
-    PISI_DEFAULT_CUSTOMIZATION: {
-        enumerable: true,
-        get() {
-            return PISI_DEFAULT_CUSTOMIZATION;
-        }
-    },
-    PISI_CUSTOMIZATION_CSS_VARIABLES: {
-        enumerable: true,
-        get() {
-            return PISI_CUSTOMIZATION_CSS_VARIABLES;
-        }
-    },
-    loadPisiCustomizationSettings: {
-        enumerable: true,
-        get() {
-            return loadPisiCustomizationSettings;
-        }
-    },
-    savePisiCustomizationSettings: {
-        enumerable: true,
-        get() {
-            return savePisiCustomizationSettings;
-        }
-    },
-    isValidPisiHexColor: {
-        enumerable: true,
-        get() {
-            return isValidPisiHexColor;
-        }
-    },
-    normalizePisiSizeValue: {
-        enumerable: true,
-        get() {
-            return normalizePisiSizeValue;
-        }
-    },
     resolvePisiCustomizationValue: {
         enumerable: true,
         get() {
             return resolvePisiCustomizationValue;
         }
     },
-    applyPisiCustomizationSettings: {
-        enumerable: true,
-        get() {
-            return applyPisiCustomizationSettings;
-        }
-    },
     getPisiCustomizationShownColor: {
         enumerable: true,
         get() {
             return getPisiCustomizationShownColor;
-        }
-    },
-    syncPisiCustomizationInputs: {
-        enumerable: true,
-        get() {
-            return syncPisiCustomizationInputs;
         }
     },
     renderPisiCustomizationPreferences: {
@@ -820,22 +766,10 @@ Object.defineProperties(moduleApi, {
             return getPisiMapEdgeCustomizationColor;
         }
     },
-    getPisiMapCustomizationContext: {
-        enumerable: true,
-        get() {
-            return getPisiMapCustomizationContext;
-        }
-    },
     renderPisiMapCustomizationPanel: {
         enumerable: true,
         get() {
             return renderPisiMapCustomizationPanel;
-        }
-    },
-    syncPisiMapCustomizationTab: {
-        enumerable: true,
-        get() {
-            return syncPisiMapCustomizationTab;
         }
     },
     setupPisiCustomizations: {

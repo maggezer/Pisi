@@ -769,22 +769,10 @@ Object.defineProperties(moduleApi, {
             return pisiSameTabPath;
         }
     },
-    getPisiOpenTabType: {
-        enumerable: true,
-        get() {
-            return getPisiOpenTabType;
-        }
-    },
     getPisiOpenTabTitle: {
         enumerable: true,
         get() {
             return getPisiOpenTabTitle;
-        }
-    },
-    clonePisiTabItem: {
-        enumerable: true,
-        get() {
-            return clonePisiTabItem;
         }
     },
     ensurePisiOpenTab: {
@@ -817,12 +805,6 @@ Object.defineProperties(moduleApi, {
             return closePisiOpenTab;
         }
     },
-    removePisiOpenTabByPath: {
-        enumerable: true,
-        get() {
-            return removePisiOpenTabByPath;
-        }
-    },
     resetPisiOpenTabs: {
         enumerable: true,
         get() {
@@ -835,22 +817,10 @@ Object.defineProperties(moduleApi, {
             return updatePisiOpenTabAfterRename;
         }
     },
-    replacePisiClientPathPrefix: {
-        enumerable: true,
-        get() {
-            return replacePisiClientPathPrefix;
-        }
-    },
     applyPisiPathChanges: {
         enumerable: true,
         get() {
             return applyPisiPathChanges;
-        }
-    },
-    isPisiPathAtOrBelow: {
-        enumerable: true,
-        get() {
-            return isPisiPathAtOrBelow;
         }
     },
     removePisiOpenTabsForDeletedPaths: {
@@ -859,43 +829,16 @@ Object.defineProperties(moduleApi, {
             return removePisiOpenTabsForDeletedPaths;
         }
     },
-    pisiClientPathsOverlap: {
-        enumerable: true,
-        get() {
-            return pisiClientPathsOverlap;
-        }
-    },
     getActiveMapTabItemForReload: {
         enumerable: true,
         get() {
             return getActiveMapTabItemForReload;
         }
     },
-    isExternalChangeRelevantToActiveMap: {
-        enumerable: true,
-        get() {
-            return isExternalChangeRelevantToActiveMap;
-        }
-    },
-    confirmPisiExternalReload: {
-        enumerable: true,
-        get() {
-            return confirmPisiExternalReload;
-        }
-    },
     reloadPisiWorkspaceAfterExternalChange: {
         enumerable: true,
         get() {
             return reloadPisiWorkspaceAfterExternalChange;
-        }
-    },
-    pisiFileSystemRefreshTail: {
-        enumerable: true,
-        get() {
-            return pisiFileSystemRefreshTail;
-        },
-        set(value) {
-            pisiFileSystemRefreshTail = value;
         }
     },
     handlePisiExternalFileSystemChange: {

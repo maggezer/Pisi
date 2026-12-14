@@ -284,12 +284,12 @@
     {
         "module": "shell.window",
         "path": "renderer/shell/pisi-window.mjs",
-        "bindings": ["setupWindowControls", "bindRightPanelTabs", "setupCenterFileTabs", "setupPisiAppMenu"]
+        "bindings": ["setupWindowControls", "bindRightPanelTabs", "setupCenterFileTabs"]
     },
     {
         "module": "shell.title-bar",
         "path": "renderer/shell/pisi-title-bar.mjs",
-        "bindings": ["setupPisiTitleBar", "getPisiProjectDisplayName"]
+        "bindings": ["setupPisiTitleBar"]
     },
     {
         "module": "editor.note-heading",
@@ -302,27 +302,18 @@
         "bindings": [
             "getPisiOpenTabsState",
             "pisiSameTabPath",
-            "getPisiOpenTabType",
             "getPisiOpenTabTitle",
-            "clonePisiTabItem",
             "ensurePisiOpenTab",
             "openPisiFileTab",
             "activatePisiOpenTab",
             "cyclePisiOpenTabs",
             "closePisiOpenTab",
-            "removePisiOpenTabByPath",
             "resetPisiOpenTabs",
             "updatePisiOpenTabAfterRename",
-            "replacePisiClientPathPrefix",
             "applyPisiPathChanges",
-            "isPisiPathAtOrBelow",
             "removePisiOpenTabsForDeletedPaths",
-            "pisiClientPathsOverlap",
             "getActiveMapTabItemForReload",
-            "isExternalChangeRelevantToActiveMap",
-            "confirmPisiExternalReload",
             "reloadPisiWorkspaceAfterExternalChange",
-            "pisiFileSystemRefreshTail",
             "handlePisiExternalFileSystemChange",
             "renamePisiOpenTabTitle"
         ]
@@ -331,11 +322,9 @@
         "module": "shell.startup",
         "path": "renderer/shell/pisi-startup.mjs",
         "bindings": [
-            "beginPisiOpenTabTitleRename",
             "selectPisiTreeFileByPath",
             "renderPisiOpenTabs",
             "setupProjectStartup",
-            "createPisiFileInCurrentProject",
             "refocusPisiRenderer",
             "focusPisiTextInput",
             "escapePisiConfirmText",
@@ -346,7 +335,6 @@
         "module": "shell.notifications",
         "path": "renderer/shell/pisi-notifications.mjs",
         "bindings": [
-            "pisiNotificationState",
             "pisiNotifyProgress",
             "pisiNotify",
             "pisiNotifyInfo",
@@ -354,14 +342,13 @@
             "pisiNotifyWarning",
             "pisiNotifyError",
             "pisiNotifyNoteSaveError",
-            "dismissPisiNotification",
             "clearPisiNotifications"
         ]
     },
     {
         "module": "shell.diagnostics",
         "path": "renderer/shell/pisi-diagnostics.mjs",
-        "bindings": ["reportPisiRendererError", "reportPisiRendererRejection", "renderPisiDiagnosticsSettings", "initializePisiDiagnostics"]
+        "bindings": []
     },
     {
         "module": "shell.dialogs",
@@ -373,12 +360,10 @@
         "path": "renderer/shell/pisi-command-center.mjs",
         "bindings": [
             "pisiCommandCenterState",
-            "ensurePisiCommandCenter",
             "registerPisiCommandCenterPage",
             "renderPisiCommandCenterPage",
             "openPisiCommandCenter",
-            "closePisiCommandCenter",
-            "initializePisiCommandCenter"
+            "closePisiCommandCenter"
         ]
     },
     {
@@ -417,23 +402,12 @@
         "module": "shell.customizations",
         "path": "renderer/shell/pisi-customizations.mjs",
         "bindings": [
-            "PISI_CUSTOMIZATION_STORAGE_KEY",
-            "PISI_DEFAULT_CUSTOMIZATION",
-            "PISI_CUSTOMIZATION_CSS_VARIABLES",
-            "loadPisiCustomizationSettings",
-            "savePisiCustomizationSettings",
-            "isValidPisiHexColor",
-            "normalizePisiSizeValue",
             "resolvePisiCustomizationValue",
-            "applyPisiCustomizationSettings",
             "getPisiCustomizationShownColor",
-            "syncPisiCustomizationInputs",
             "renderPisiCustomizationPreferences",
             "applyPisiMapNodeCustomization",
             "getPisiMapEdgeCustomizationColor",
-            "getPisiMapCustomizationContext",
             "renderPisiMapCustomizationPanel",
-            "syncPisiMapCustomizationTab",
             "setupPisiCustomizations",
             "isPisiLightTheme"
         ]
@@ -446,21 +420,13 @@
             "MAP_ZOOM_MIN",
             "MAP_ZOOM_MAX",
             "MAP_ZOOM_HOLD_INTERVAL",
-            "getPisiProjectTitleFromPath",
-            "updatePisiProjectTitle",
             "suppressNextFileSystemRefresh",
             "shouldSuppressFileSystemRefresh",
-            "validateCurrentProject",
-            "pisiProjectRefreshSequence",
-            "pisiProjectRefreshTail",
-            "pisiProjectRefreshWaiters",
-            "resolvePisiProjectRefreshWaiters",
             "refreshCurrentProjectTree",
             "showProjectModal",
             "hideProjectModal",
             "chooseAndLoadProject",
             "loadProject",
-            "pisiTreeRootRenderId",
             "isCurrentPisiTreeRootRender",
             "renderFolderTree"
         ]
@@ -468,28 +434,12 @@
     {
         "module": "tree.projectReload",
         "path": "renderer/tree/pisi-project-reload.mjs",
-        "bindings": ["capturePisiProjectWorkspace", "doesPisiWorkspaceDocumentExist", "restorePisiProjectWorkspace"]
+        "bindings": ["capturePisiProjectWorkspace", "restorePisiProjectWorkspace"]
     },
     {
         "module": "tree.dragDrop",
         "path": "renderer/tree/pisi-tree-dnd.mjs",
-        "bindings": [
-            "getPisiTreeDragStateItem",
-            "setPisiTreeDragStateItem",
-            "clonePisiTreeDragItem",
-            "getClientPathBaseName",
-            "getAncestorMapItemForTreeNode",
-            "isTreeDropInsideDraggedNode",
-            "canDropTreeItemOnTarget",
-            "reparentMapNodeFromTreeDrop",
-            "moveTreeItemToFolder",
-            "handleTreeDrop",
-            "bindTreeRowDragAndDrop",
-            "bindFileTreeRootDropZone",
-            "createTreeNode",
-            "deleteTreePisiItem",
-            "handleDeletedMapFromTree"
-        ]
+        "bindings": ["getPisiTreeDragStateItem", "bindFileTreeRootDropZone", "createTreeNode", "deleteTreePisiItem", "handleDeletedMapFromTree"]
     },
     {
         "module": "tree.view",
@@ -850,15 +800,7 @@
     {
         "module": "shell.windowShell",
         "path": "renderer/shell/pisi-window-shell.mjs",
-        "bindings": [
-            "pisiWindowShellState",
-            "stepPisiInterfaceZoom",
-            "updatePisiWindowShellSettings",
-            "refreshPisiWindowShellSettings",
-            "printPisiNote",
-            "renderPisiWindowShellSettings",
-            "initializePisiWindowShell"
-        ]
+        "bindings": ["printPisiNote"]
     },
     {
         "module": "editor.findReplace",

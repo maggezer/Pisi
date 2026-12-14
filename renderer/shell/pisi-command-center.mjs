@@ -391,23 +391,14 @@ function initializePisiCommandCenter() {
 
 const moduleApi = {
     pisiCommandCenterState,
-    ensurePisiCommandCenter,
     registerPisiCommandCenterPage,
     renderPisiCommandCenterPage,
     openPisiCommandCenter,
-    closePisiCommandCenter,
-    initializePisiCommandCenter
+    closePisiCommandCenter
 };
 
 registerPisiApplicationPages();
 registerModule('shell.commandCenter', moduleApi);
 initializePisiCommandCenter();
 
-export {
-    closePisiCommandCenter,
-    ensurePisiCommandCenter,
-    openPisiCommandCenter,
-    pisiCommandCenterState,
-    registerPisiCommandCenterPage,
-    renderPisiCommandCenterPage
-};
+export { closePisiCommandCenter, openPisiCommandCenter, pisiCommandCenterState, registerPisiCommandCenterPage, renderPisiCommandCenterPage };

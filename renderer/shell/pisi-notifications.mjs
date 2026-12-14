@@ -237,7 +237,6 @@ window.pisiProgress?.onProgress?.((payload = {}) => {
 });
 
 const moduleApi = {
-    pisiNotificationState,
     pisiNotifyProgress,
     pisiNotify,
     pisiNotifyInfo,
@@ -245,7 +244,6 @@ const moduleApi = {
     pisiNotifyWarning,
     pisiNotifyError,
     pisiNotifyNoteSaveError,
-    dismissPisiNotification,
     clearPisiNotifications
 };
 
