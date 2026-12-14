@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
-const { collect, readMainSource, readRendererSource, readMany } = require('./source-bundle');
+const { collect, readMainSource, readRendererSource, readMany, readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (filePath) => fs.readFileSync(path.join(root, filePath), 'utf8');
@@ -104,7 +104,7 @@ test('kullanılmayan production paketleri geri eklenmez', () => {
 
 test('editör iki görünümde güncel altı bölümlü toolbarı kullanır', () => {
     const html = read('index.html');
-    const css = read('styles/65-shared-ui.css');
+    const css = readGlobalCss();
     const toolbarSource = read('renderer/editor/pisi-editor-unified-toolbar.mjs');
 
     assert.equal((html.match(/pisi-unified-toolbar-root/g) || []).length, 2);

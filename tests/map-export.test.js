@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -60,7 +61,7 @@ test('PNG yüksek çözünürlükte rasterize edilir, PDF SVG vektörünü korur
 });
 
 test('export düğmesi, menüsü, ikonu ve metinleri iki temada tanımlıdır', () => {
-    const mapCss = read('styles/10-shell-map-panels.css');
+    const mapCss = readGlobalCss();
     const icon = read('assets/icons/export-map.svg');
     const icons = JSON.parse(read('assets/icons/icons.json'));
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;

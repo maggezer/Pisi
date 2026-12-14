@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8').replace(/\r\n/g, '\n');
@@ -19,8 +20,8 @@ const readStructuredViews = () => structuredViewFiles.map(read).join('\n');
 
 test('property drawer yalnız alt-sağ template seçici ile add/save ikonlarını gösterir', () => {
     const structured = readStructuredViews();
-    const styles = read('styles/58-workspaces-platform.css');
-    const legacyStyles = read('styles/58-workspaces-platform.css');
+    const styles = readGlobalCss();
+    const legacyStyles = readGlobalCss();
     const icon = read('assets/properties/template.svg');
 
     assert.match(structured, /className = 'pisi-property-footer'/);

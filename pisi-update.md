@@ -1,5 +1,18 @@
 # PISI Güncelleme Takip Dosyası
 
+## 13-12-2026 — Masaüstü: büyük CSS bundle'ları bölündü, 2000 satır sınırı
+
+- **Değişiklik (görüntü değişmez, TV10):** `10-shell-map-panels.css` (2.811 satır), `58-workspaces-platform.css` (4.158) ve
+  `65-shared-ui.css` (3.268) kendi kaynak bölümlerinin sınırlarından, aynı sırayla ardışık dosyalara bölündü: `10-shell-map` +
+  `30-shell-panels`; `55-workspaces` + `56-windows` + `59-platform` + `61-system`; `65-toolbar` + `70-components` + `75-shared-ui`.
+  Hiçbir kural değişmedi ya da yer değiştirmedi; `style.css` 13 bundle'ı yükler. Her yeni dosya ne tuttuğunu yazan bir başlık
+  yorumuyla başlar.
+- **Kural:** `check:architecture` 2000 satırı geçen global bundle'ı reddeder; büyüyen bundle önce bölümlerinden bölünür
+  (`styles/README.md`).
+- **Testler:** eski dosya adlarını okuyan 24 test `readGlobalCss()` ile bütün stili okur; `css-consolidation` yeni içe aktarma
+  listesini sınar.
+- **Doğrulama:** `css-move-check` `main`'e karşı 2.023 kuralın hepsini eşledi, sırası dönen çift ve ayrı çift yok.
+
 ## 13-12-2026 — Masaüstü: arayüzde girişi olmayan blok çoğaltma, silme ve blok bağlantısı kopyalama kaldırıldı
 
 - **Değişiklik:** `pisi-block-editor.mjs`'teki `duplicatePisiBlock`, `deletePisiBlock` ve `copyPisiBlockReference` kaldırıldı

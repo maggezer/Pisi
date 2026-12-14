@@ -10,7 +10,7 @@ const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 
 test('map yanındaki yeni node aksiyonu delete map ile aynı buton yapısını kullanır', () => {
-    const treeCss = read('styles/10-shell-map-panels.css');
+    const treeCss = readGlobalCss();
     const iconCss = readGlobalCss();
 
     assert.match(iconCss, /\.add-node-under-map-btn,\s*\.delete-tree-item-btn\s*\{[\s\S]*?width: 22px;[\s\S]*?height: 22px;[\s\S]*?\}/);

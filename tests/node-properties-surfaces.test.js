@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
+const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
@@ -43,8 +44,8 @@ test('sağ Properties sekmesi yalnız aktif node bilgisini gösterir', () => {
 });
 
 test('Properties yüzeyleri koyu ve açık tema ile özel sekme ikonuna sahiptir', () => {
-    const systemCss = read('styles/58-workspaces-platform.css');
-    const tabCss = read('styles/10-shell-map-panels.css');
+    const systemCss = readGlobalCss();
+    const tabCss = readGlobalCss();
     const icon = read('assets/right-tabs/properties.svg');
     const tr = JSON.parse(read('locales/lang-tr.json')).strings;
     const eng = JSON.parse(read('locales/lang-eng.json')).strings;

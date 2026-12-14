@@ -14,7 +14,8 @@ test('sağ panel sekme içerikleri yinelenen turuncu adları göstermez', () => 
         'renderer/search/pisi-links-panel.mjs',
         'renderer/search/pisi-search-panel.mjs',
         'renderer/tasks/pisi-task-panel.mjs',
-        'styles/10-shell-map-panels.css',
+        'styles/10-shell-map.css',
+        'styles/30-shell-panels.css',
         'styles/90-themes.css'
     ];
 

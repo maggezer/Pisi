@@ -39,7 +39,7 @@ test('Rollup ana toolbar üzerinden property paneli açmadan node bloğu ekler',
 
 test('Rollup blok içinde hesaplanır ve çift tıklamayla yeniden düzenlenir', () => {
     const rollupBlocks = read('renderer/data/pisi-rollup-blocks.mjs');
-    const styles = read('styles/58-workspaces-platform.css');
+    const styles = readGlobalCss();
 
     for (const label of ['Relation özelliği', 'Hedef property', 'Hesaplama', 'Rollup bloğunu düzenle', 'Rollup bloğunu kaydet']) {
         assert.ok(rollupBlocks.includes(label), label);

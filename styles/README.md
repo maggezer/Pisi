@@ -7,22 +7,36 @@ must keep the bundle order stable because all global rules share the
 
 ## Global bundles
 
-- `00-foundation.css` — reset, variables, window frame and base layout.
-- `10-shell-map-panels.css` — app menu, tree, map interactions and shell panels.
-- `40-editor.css` — base rich-text/editor styling.
-- `50-productivity.css` — tags, missions, Todo, search and links.
-- `58-workspaces-platform.css` — roadmap/workspace, customization, trash,
-  integrity and sync surfaces.
-- `65-shared-ui.css` — unified toolbar, document ink and shared components.
+In `style.css` order:
+
+- `00-foundation.css` — fonts, reset, variables, window frame and base layout.
+- `10-shell-map.css` — app menu, Explorer tree, map and map interactions.
+- `30-shell-panels.css` — side panels and tabs, center tabs, the late tree, map, Mind map and node-window rules, and their
+  Tezhip rules.
+- `40-editor.css` — base rich-text/editor styling and the editor command menu.
+- `50-productivity.css` — tags, tasks, search and links, right-panel search and the calendar.
+- `55-workspaces.css` — command center, Bases, properties and property templates, version history and export.
+- `56-windows.css` — Quick Add, the shared Tezhip window frame ("Tezhip windows", TD7) and the Tezhip Bases and node
+  properties (TD9).
+- `59-platform.css` — block editor platform (blocks, drag, Rollup) and customization.
+- `61-system.css` — trash, Project Integrity and the Tezhip rules of the workspace and platform surfaces.
+- `65-toolbar.css` — unified toolbar (with its Tezhip popovers) and the document ink layer.
+- `70-components.css` — Canvas and Sheet sections, Sheet menus and dialogs, Paint, and "Tezhip Sheet and Paint" (TD8).
+- `75-shared-ui.css` — popup layering, toolbar data stack, tutorial and the Tezhip rules of the toolbar and Sheet.
 - `90-themes.css` — Tezhip day/night variables only: the skin's own values and the `--pisi-tone-*` tones that carry the
   day/night differences of surface rules. It holds no surface rule.
 
-The late override bundles `92-compatibility.css` and `105-feature-polish.css` were folded into the bundles above (13-12-2026):
-each of their sections now closes the bundle that owns its surface (the tree, map, right panel and center tabs in
-`10-shell-map-panels.css`, the editor and its command menu in `40-editor.css`, right-panel search and the calendar in
-`50-productivity.css`, popup layering, the toolbar and the tutorial in `65-shared-ui.css`, fonts in `00-foundation.css`).
-The Tezhip surface rules that `90-themes.css` used to hold (Preferences, the window frame, dialogs, toolbar, Sheet, Rollup,
-menus and inputs) moved the same way: each bundle ends with a `90-tezhip-*` section of its own Tezhip rules.
+A bundle holds at most 2000 lines (`check:architecture`). One that would grow past it is split along its source sections into
+consecutive files, in the same order and with the next free number, so no rule changes its place in the cascade (13-12-2026:
+`10-shell-map-panels.css` became `10` and `30`, `58-workspaces-platform.css` became `55`, `56`, `59` and `61`, `65-shared-ui.css`
+became `65`, `70` and `75`).
+
+The late override bundles `92-compatibility.css` and `105-feature-polish.css` were folded into the bundles that own their surfaces
+(13-12-2026): each of their sections closes that bundle's part (the tree, map, right panel and center tabs in `30-shell-panels.css`,
+the editor and its command menu in `40-editor.css`, right-panel search and the calendar in `50-productivity.css`, popup layering,
+the toolbar and the tutorial in `75-shared-ui.css`, fonts in `00-foundation.css`). The Tezhip surface rules that `90-themes.css`
+used to hold (Preferences, the window frame, dialogs, toolbar, Sheet, Rollup, menus and inputs) moved the same way: each former
+bundle ends with a `90-tezhip-*` section of its own Tezhip rules.
 
 The source-section comments inside consolidated bundles preserve the old file
 boundaries for easier blame/search while avoiding dozens of global stylesheet
