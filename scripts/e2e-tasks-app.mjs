@@ -97,7 +97,7 @@ export function createPisiTasksE2E({ tempRoot, port, inspectPort }) {
     }
 
     /** Starts Pisi on `project`. `keepSettings` keeps the settings an earlier launch wrote (a restart), else they start empty. */
-    async function launch(project, { keepSettings = false } = {}) {
+    async function launch(project, { keepSettings = false, args: extraArgs = [] } = {}) {
         await fs.mkdir(userDataPath, { recursive: true });
         const settingsPath = path.join(userDataPath, 'pisi-settings.json');
         const kept = keepSettings ? await fs.readFile(settingsPath, 'utf8').then(JSON.parse, () => ({})) : {};
@@ -106,6 +106,7 @@ export function createPisiTasksE2E({ tempRoot, port, inspectPort }) {
             '--remote-debugging-port=' + port,
             '--inspect=' + inspectPort,
             ...PISI_E2E_CHROMIUM_FLAGS,
+            ...extraArgs,
             ...(process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : []),
             repoRoot
         ];

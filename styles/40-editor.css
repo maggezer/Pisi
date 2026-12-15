@@ -643,9 +643,11 @@ html[data-pisi-theme] .pisi-rich-editor td[data-pisi-hl-tone='dark'][style*='--p
     display: none;
 }
 
-/* A selection paints each line as tall as its line box. A fractional line height (15px × 1.55 = 23.25px) left a
-   thin unpainted line between some selected lines, at every screen scale. Text blocks round their line height to
-   a whole pixel. Text with its own font size (the toolbar's font size, pasted text) keeps its 1.55 line. */
+/* A selection paints each line as tall as its line box. A line boundary between two screen pixels (15px × 1.55 =
+   23.25px; 23px × 1.25 = 28.75 screen pixels) left a light or dark line between some selected lines. Text blocks
+   round their line height to whole screen pixels: `--pisi-dpr` is the screen's pixel ratio
+   (renderer/editor/pisi-editor-pixel-ratio.mjs). Text with its own font size (the toolbar's, pasted) keeps its
+   1.55 line. */
 .pisi-rich-editor.pisi-block-system
     > .pisi-editor-block:is(
         [data-pisi-block-type='paragraph'],
@@ -653,7 +655,7 @@ html[data-pisi-theme] .pisi-rich-editor td[data-pisi-hl-tone='dark'][style*='--p
         [data-pisi-block-type='number'],
         [data-pisi-block-type='quote']
     ) {
-    line-height: round(nearest, 1.55em, 1px);
+    line-height: calc(round(nearest, 1.55em * var(--pisi-dpr, 1), 1px) / var(--pisi-dpr, 1));
 }
 
 .pisi-rich-editor.pisi-block-system
