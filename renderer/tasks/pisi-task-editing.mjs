@@ -315,12 +315,17 @@ async function createPisiTaskInEditor(
 
 const PISI_TASK_SOURCE_TYPES = /^(?:paragraph|heading[1-5]|quote|bullet|number)$/;
 
-/** Turns a text block into a task whose title is the block's text (§G3.3). Returns the promise of the task. */
-function convertPisiBlockToTask(block, { title = null } = {}) {
+/**
+ * Turns a text block into a task whose title is the block's text (§G3.3). Returns the promise of the task.
+ * A block that cannot become a task (a code block) is kept; with `orAfter` an empty task is made after it.
+ */
+function convertPisiBlockToTask(block, { title = null, orAfter = false } = {}) {
     const editor = block?.closest?.('#center-node-editor-content, #node-modal-content');
     if (!editor || block.parentElement !== editor) return Promise.resolve(null);
     if (block.matches(`.${PISI_TASK_BLOCK_CLASS}`) || block.matches(`.${PISI_DIARY_TASKS_CLASS}`)) return Promise.resolve(null);
-    if (!PISI_TASK_SOURCE_TYPES.test(block.dataset.pisiBlockType || 'paragraph')) return Promise.resolve(null);
+    if (!PISI_TASK_SOURCE_TYPES.test(block.dataset.pisiBlockType || 'paragraph')) {
+        return orAfter ? createPisiTaskInEditor(editor, { anchor: block }) : Promise.resolve(null);
+    }
     const text = title ?? cleanPisiTaskTitle(block.textContent || '');
     return createPisiTaskInEditor(editor, { replace: block, title: text, caret: text.length });
 }

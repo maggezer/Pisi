@@ -309,7 +309,8 @@ function openPisiToolbarTodo(toolbar) {
     if (!editor) return false;
     const block = window.getPisiSelectionBlock?.(editor);
     if (block && block.parentElement === editor && !block.matches('.pisi-task-block, .pisi-diary-tasks') && block.getAttribute('contenteditable') !== 'false') {
-        void window.convertPisiBlockToTask?.(block);
+        // A block that cannot become a task (a code block) gets an empty task after it.
+        void window.convertPisiBlockToTask?.(block, { orAfter: true });
         return true;
     }
     const anchor =
