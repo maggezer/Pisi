@@ -212,9 +212,14 @@ function adoptPisiPendingTitle(taskId, sent, typed) {
     schedulePisiTaskTitleCommit(taskId, 0);
 }
 
-/** A new task the caret is in shows its empty chips (date, priority…) until the caret leaves it. */
-function showPisiNewTaskChips(row) {
-    if (row?.isConnected && row.contains(document.activeElement)) row.classList.add(PISI_TASK_CHIPS_FRESH);
+/**
+ * A new task the caret is in shows its empty chips (date, priority…) until the caret leaves it. With `askFields`
+ * (`..todo`, `/todo`) its priority, date and tags windows open one after another (pisi-task-block.mjs).
+ */
+function showPisiNewTaskChips(row, { askFields = false } = {}) {
+    if (!row?.isConnected || !row.contains(document.activeElement)) return;
+    row.classList.add(PISI_TASK_CHIPS_FRESH);
+    if (askFields) window.openPisiTaskChipSequence?.(row);
 }
 
 async function finishPisiCreatedTask(editor, result, { complete }) {
@@ -222,7 +227,7 @@ async function finishPisiCreatedTask(editor, result, { complete }) {
     if (complete) await window.runPisiTaskCommand?.('task.complete.v1', { taskId: result.task.id });
 }
 
-async function createPisiNoteTask(editor, note, { anchor, replace, title, fields, caret, focus, complete }) {
+async function createPisiNoteTask(editor, note, { anchor, replace, title, fields, caret, focus, complete, askFields }) {
     if (!note.noteId) {
         window.pisiNotifyError?.(pisiTaskWorkTranslate('Görevin notu bulunamadı.'));
         return null;
@@ -260,13 +265,13 @@ async function createPisiNoteTask(editor, note, { anchor, replace, title, fields
     if (!block.isConnected) return result.task;
     adoptPisiPendingTitle(result.task.id, sent, field?.textContent || '');
     await finishPisiCreatedTask(editor, result, { complete });
-    showPisiNewTaskChips(block);
+    showPisiNewTaskChips(block, { askFields });
     notifyPisiEditorTaskChange(editor);
     await window.flushPisiPendingSaves?.();
     return result.task;
 }
 
-async function createPisiDiaryTask(editor, note, { anchorRow, replace, title, fields, caret, focus, complete }) {
+async function createPisiDiaryTask(editor, note, { anchorRow, replace, title, fields, caret, focus, complete, askFields }) {
     const day = note.diaryDate;
     window.syncPisiDiaryTaskSectionIn?.(editor, day);
     const section = editor.querySelector(`:scope > .${PISI_DIARY_TASKS_CLASS}`);
@@ -293,7 +298,7 @@ async function createPisiDiaryTask(editor, note, { anchorRow, replace, title, fi
     if (hadFocus || focus) {
         const next = section.querySelector(`:scope > [data-pisi-task-row="${CSS.escape(result.task.id)}"] ${PISI_TASK_TITLE_SELECTOR}`);
         focusPisiTaskTitleField(next, typedCaret ?? caret);
-        showPisiNewTaskChips(next?.closest('[data-pisi-task-row]'));
+        showPisiNewTaskChips(next?.closest('[data-pisi-task-row]'), { askFields });
     }
     notifyPisiEditorTaskChange(editor);
     await window.flushPisiPendingSaves?.();
@@ -303,12 +308,13 @@ async function createPisiDiaryTask(editor, note, { anchorRow, replace, title, fi
 /**
  * Makes a task in an open editor. In a note the block goes after `anchor`
  * (or in place of `replace`, or at the end); in a diary the task goes into the
- * day's section. `fields` are extra task fields; `complete` completes it.
+ * day's section. `fields` are extra task fields; `complete` completes it; `askFields` opens its priority, date
+ * and tags windows one after another.
  * Resolves to the new task, or null.
  */
 async function createPisiTaskInEditor(
     editor,
-    { anchor = null, anchorRow = null, replace = null, title = '', fields = {}, caret = null, focus = true, complete = false } = {}
+    { anchor = null, anchorRow = null, replace = null, title = '', fields = {}, caret = null, focus = true, complete = false, askFields = false } = {}
 ) {
     const note = getPisiNoteOfEditor(editor);
     if (!note) return null;
@@ -317,7 +323,7 @@ async function createPisiTaskInEditor(
         return null;
     }
     window.rebasePisiEditorHistory?.(editor);
-    const options = { anchor, anchorRow, replace, title: normalizePisiTaskTitleDraft(title), fields, caret, focus, complete };
+    const options = { anchor, anchorRow, replace, title: normalizePisiTaskTitleDraft(title), fields, caret, focus, complete, askFields };
     return note.diaryDate ? createPisiDiaryTask(editor, note, options) : createPisiNoteTask(editor, note, options);
 }
 
@@ -326,16 +332,17 @@ const PISI_TASK_SOURCE_TYPES = /^(?:paragraph|heading[1-5]|quote|bullet|number)$
 /**
  * Turns a text block into a task whose title is the block's text (§G3.3). Returns the promise of the task.
  * A block that cannot become a task (a code block) is kept; with `orAfter` an empty task is made after it.
+ * `askFields` (the command menu) opens the new task's priority, date and tags windows one after another.
  */
-function convertPisiBlockToTask(block, { title = null, orAfter = false } = {}) {
+function convertPisiBlockToTask(block, { title = null, orAfter = false, askFields = false } = {}) {
     const editor = block?.closest?.('#center-node-editor-content, #node-modal-content');
     if (!editor || block.parentElement !== editor) return Promise.resolve(null);
     if (block.matches(`.${PISI_TASK_BLOCK_CLASS}`) || block.matches(`.${PISI_DIARY_TASKS_CLASS}`)) return Promise.resolve(null);
     if (!PISI_TASK_SOURCE_TYPES.test(block.dataset.pisiBlockType || 'paragraph')) {
-        return orAfter ? createPisiTaskInEditor(editor, { anchor: block }) : Promise.resolve(null);
+        return orAfter ? createPisiTaskInEditor(editor, { anchor: block, askFields }) : Promise.resolve(null);
     }
     const text = title ?? cleanPisiTaskTitle(block.textContent || '');
-    return createPisiTaskInEditor(editor, { replace: block, title: text, caret: text.length });
+    return createPisiTaskInEditor(editor, { replace: block, title: text, caret: text.length, askFields });
 }
 
 // ---- Keys in a title (docs/editor-keyboard-rules.md) ----------------------------------------

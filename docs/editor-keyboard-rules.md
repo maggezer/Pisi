@@ -29,6 +29,15 @@ IME composition. A task is made with `/todo` (also `/görev`), `[ ]` or `[]`
 followed by a space at the start of a block, the "task" block type and the
 toolbar's task button; the block's text becomes the title.
 
+A task made from the command menu (`/todo` or `..todo`, with Enter or Tab)
+then opens its chip windows one after another: the priority, the due day (not
+in a diary row, whose task is of that day) and the tags. Enter on a choice, or
+in the day field, goes to the next window; in the tags window Enter adds the
+typed tag and Enter in the empty field closes it. After the last window, or
+on Escape in any of them, the caret is in the title. `[ ]`, the block type,
+the toolbar and Enter in a title open no window, so the title can be typed at
+once.
+
 | Key in a title            | Note task block                                           | Diary row                                                                       |
 | ------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | Enter                     | New task below, same note                                 | New task of the same day; in the "add a task" field, makes the task             |

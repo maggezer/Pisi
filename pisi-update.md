@@ -3,6 +3,21 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 15-12-2026 — `..todo` ve `/todo` görevin öncelik, tarih ve etiket pencerelerini sırayla açar
+
+- **İstek:** `..todo` yazıp Tab'a basınca görev oluşuyor ama yalnız boş çipler görünüyordu (önceki girişteki 1. seçenek).
+  Kullanıcı, Tab'ın çip pencerelerini açmasını daha mantıklı buldu ve pencerelerin sırayla açılmasını (2. seçenek) seçti.
+- **Değişen:** Komut menüsünden (`..todo` ya da `/todo`, Enter veya Tab ile) oluşan görevde sırayla **Öncelik**, **Tarih** ve
+  **Etiketler** pencereleri açılır. Günlük satırında Tarih penceresi açılmaz, çünkü görev o günündür. Bir seçeneğe ya da tarih
+  alanında Enter'a basınca sonraki pencere gelir. Etiket penceresinde Enter yazılan etiketi ekler; boş alanda Enter pencereyi
+  kapatır (bu her etiket penceresinde geçerlidir). Son pencereden sonra ya da herhangi birinde Esc'e basınca imleç başlığa döner.
+  `[ ]`, blok türü, araç çubuğu ve başlıkta Enter pencere açmaz; başlık hemen yazılabilir, boş çipler önceki gibi görünür.
+- **Test:** `scripts/electron-tasks-editor-e2e.mjs`.
+    - S13: `/todo` ile üç pencere yalnız klavyeyle geçilir; öncelik, gün ve etiket `tasks.json`'a yazılır, imleç başlığa döner.
+    - S13: `..todo`+Tab'da Esc dizinin kalanını kapatır.
+    - S12: günlükte `..todo`+Tab'da Öncelik ve Etiketler pencereleri açılır.
+    - Değişiklik olmadan düşüyor. Belgeler: `docs/editor-keyboard-rules.md`, `docs/task-qa.md`.
+
 ## 15-12-2026 — Görev çipi pencereleri Tezhip renklerinde
 
 - **Sorun:** Editörde bir görevin Tarih, Öncelik, Tekrar, Hatırlatma ve Etiket çipine tıklayınca sağda açılan pencereler ve

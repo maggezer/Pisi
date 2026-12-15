@@ -267,16 +267,26 @@ async function handlePisiTaskCheckActivate(box) {
     if (editor && result?.ok) window.recordPisiEditorHistory?.(editor);
 }
 
-function handlePisiTaskChipActivate(chip) {
+/**
+ * Opens the window of a chip. `next` are the chips whose windows open after it, one after another, while each closes
+ * with a choice; Escape or a click elsewhere ends the row of windows.
+ */
+function handlePisiTaskChipActivate(chip, { next = [] } = {}) {
     const task = window.getPisiTask?.(chip.dataset.pisiTaskChipFor);
-    if (!task || chip.disabled) return;
+    if (!task || chip.disabled) return false;
     const editor = getPisiEditorOfTaskElement(chip);
     openPisiTaskPopover(chip, {
         kind: chip.dataset.pisiTaskChip,
         task,
         onPatch: (patch) => void window.updatePisiTaskFromEditor?.(editor, task.id, patch),
-        onClose: ({ restoreFocus }) => {
-            const row = chip.closest('[data-pisi-task-row], .pisi-task-block');
+        onClose: ({ restoreFocus, applied }) => {
+            // A store change may have drawn the row again while its window was open (a diary row after its day).
+            const drawn = chip.closest('[data-pisi-task-row], .pisi-task-block');
+            const id = CSS.escape(task.id);
+            const row = drawn?.isConnected
+                ? drawn
+                : editor?.querySelector(`[data-pisi-task-row="${id}"], .${PISI_TASK_BLOCK_CLASS}[data-pisi-task-id="${id}"]`) || drawn;
+            if (restoreFocus && applied && next.length && openPisiTaskChipSequence(row, next)) return;
             if (row && !row.matches(':hover')) row.classList.remove(PISI_TASK_CHIPS_OPEN);
             if (!restoreFocus) {
                 // The window was closed by a click elsewhere: the caret is not in the new task any more.
@@ -287,6 +297,28 @@ function handlePisiTaskChipActivate(chip) {
             field?.focus?.({ preventScroll: true });
         }
     });
+    return true;
+}
+
+/**
+ * The windows a task made with `..todo` or `/todo` asks first (the priority, the due day, the tags), one after
+ * another; after the last one, or Escape, the caret is back in the title. A diary row asks no day.
+ */
+const PISI_TASK_ASKED_CHIPS = Object.freeze(['priority', 'date', 'tags']);
+
+/**
+ * Opens the first of `kinds` that the task row has (a note block, or a diary row, which has no date chip: its task is
+ * of that day) and chains the others.
+ */
+function openPisiTaskChipSequence(row, kinds = PISI_TASK_ASKED_CHIPS) {
+    if (!row?.isConnected) return false;
+    for (const [index, kind] of kinds.entries()) {
+        const chip = row.querySelector(`.pisi-task-chips > [data-pisi-task-chip="${kind}"]`);
+        if (!chip) continue;
+        row.classList.add(PISI_TASK_CHIPS_OPEN);
+        return handlePisiTaskChipActivate(chip, { next: kinds.slice(index + 1) });
+    }
+    return false;
 }
 
 function handlePisiTaskBlockClick(event) {
@@ -391,7 +423,8 @@ const moduleApi = {
     renderPisiTaskBlocksIn,
     cleanPisiTaskDrawingsForSave,
     refreshPisiOpenTaskDrawings,
-    updatePisiTaskHomelessNotice
+    updatePisiTaskHomelessNotice,
+    openPisiTaskChipSequence
 };
 
 registerModule('tasks.block', moduleApi);
