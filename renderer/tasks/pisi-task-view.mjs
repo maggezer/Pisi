@@ -136,6 +136,12 @@ function describePisiTaskChip(task, kind) {
 }
 
 /**
+ * A task just made in the editor shows its empty chips too, so its day and priority can be chosen at once; they hide
+ * again when the caret leaves the task (renderer/tasks/pisi-task-block.mjs).
+ */
+export const PISI_TASK_CHIPS_FRESH = 'pisi-task-chips-fresh';
+
+/**
  * The chips of a task (date, priority, repeat, reminder, tags), updated in place. An empty chip is hidden until the
  * "+" at the end of the chips opens the row (`pisi-task-chips-open`): showing it on hover narrowed the title under the
  * pointer and moved its text (pisi-error.md §5i). The "+" keeps its place whether it shows or not.

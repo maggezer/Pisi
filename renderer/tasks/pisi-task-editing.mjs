@@ -3,6 +3,7 @@ import { PISI_DIARY_TASKS_CLASS, PISI_TASK_BLOCK_CLASS } from '../../shared/task
 import { cleanPisiTaskTitle, normalizePisiTaskTitleDraft, splitPisiTaskTitle } from './pisi-task-edit-core.mjs';
 import {
     dispatchPisiTaskChangeInput,
+    PISI_TASK_CHIPS_FRESH,
     PISI_TASK_TITLE_SELECTOR,
     focusPisiTaskTitleField,
     getPisiNoteOfEditor,
@@ -211,6 +212,11 @@ function adoptPisiPendingTitle(taskId, sent, typed) {
     schedulePisiTaskTitleCommit(taskId, 0);
 }
 
+/** A new task the caret is in shows its empty chips (date, priority…) until the caret leaves it. */
+function showPisiNewTaskChips(row) {
+    if (row?.isConnected && row.contains(document.activeElement)) row.classList.add(PISI_TASK_CHIPS_FRESH);
+}
+
 async function finishPisiCreatedTask(editor, result, { complete }) {
     pisiTaskWorkState.created.add(result.task.id);
     if (complete) await window.runPisiTaskCommand?.('task.complete.v1', { taskId: result.task.id });
@@ -254,6 +260,7 @@ async function createPisiNoteTask(editor, note, { anchor, replace, title, fields
     if (!block.isConnected) return result.task;
     adoptPisiPendingTitle(result.task.id, sent, field?.textContent || '');
     await finishPisiCreatedTask(editor, result, { complete });
+    showPisiNewTaskChips(block);
     notifyPisiEditorTaskChange(editor);
     await window.flushPisiPendingSaves?.();
     return result.task;
@@ -286,6 +293,7 @@ async function createPisiDiaryTask(editor, note, { anchorRow, replace, title, fi
     if (hadFocus || focus) {
         const next = section.querySelector(`:scope > [data-pisi-task-row="${CSS.escape(result.task.id)}"] ${PISI_TASK_TITLE_SELECTOR}`);
         focusPisiTaskTitleField(next, typedCaret ?? caret);
+        showPisiNewTaskChips(next?.closest('[data-pisi-task-row]'));
     }
     notifyPisiEditorTaskChange(editor);
     await window.flushPisiPendingSaves?.();
