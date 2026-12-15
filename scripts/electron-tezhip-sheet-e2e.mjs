@@ -16,6 +16,8 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // - headers are Garamond, the chosen header and the active cell are lapis, not orange;
 // - the column menu, view rules and Rollup editor carry the gold double rule of TD7;
 // - the canvas keeps its white page;
+// - the chip windows of a task in the note (date, priority, repeat, reminder, tags) and the row menu are
+//   paper menus: theme colours only, 4.5:1 text, 3:1 field edges, "Tamam" is the ink pill;
 // - scrolled under the sticky editor toolbar, the sheet's search row stays under it.
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-tezhip-sheet-')));
@@ -46,6 +48,7 @@ const caretAtEnd = `(() => {
 const closeMenus = `(() => {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     document.querySelector('.pisi-rollup-block-overlay:not([hidden]) .pisi-rollup-block-dialog-close')?.click();
+    document.querySelector('.pisi-task-popover')?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     document.querySelectorAll('.pisi-sheet-column-menu, .pisi-sheet-view-rules-panel, .pisi-sheet-context-menu, .pisi-office-popover').forEach((element) => element.remove());
     return true;
 })()`;
@@ -61,6 +64,24 @@ const press = (selector, type = 'click') => `(() => {
     element.dispatchEvent(new MouseEvent(${json(type)}, init));
     return true;
 })()`;
+
+const TASK = "document.querySelector('#center-node-editor .pisi-task-block[data-pisi-task-id]:not(.pisi-task-pending)')";
+
+// A chip window of the task, opened from its chip with the empty chips shown.
+const chipWindow = (kind) => ({
+    name: 'task ' + kind + ' window',
+    open: async () => {
+        await run(closeMenus);
+        await run(`(() => {
+            const block = ${TASK};
+            block.scrollIntoView({ block: 'center' });
+            block.classList.add('pisi-task-chips-open');
+            block.querySelector('[data-pisi-task-chip="${kind}"]').click();
+            return true;
+        })()`);
+    },
+    root: `.pisi-task-popover[data-pisi-task-popover="${kind}"]`
+});
 
 const showSheet = async () => {
     await run(closeMenus);
@@ -150,6 +171,27 @@ const SURFACES = [
         },
         root: '.pisi-office-size-popover',
         title: '.pisi-office-popover-title'
+    },
+    chipWindow('date'),
+    chipWindow('priority'),
+    chipWindow('repeat'),
+    chipWindow('reminder'),
+    chipWindow('tags'),
+    {
+        name: 'task row menu',
+        open: async () => {
+            await run(closeMenus);
+            await run(`(async () => {
+                const { openPisiTaskPopover } = await import('./renderer/tasks/pisi-task-popover.mjs');
+                const items = [
+                    { label: window.pisiT('Ayrıntılar…'), run: () => {} },
+                    { label: window.pisiT('Görevi sil'), danger: true, run: () => {} }
+                ];
+                openPisiTaskPopover(${TASK}.querySelector('.pisi-task-title'), { kind: 'menu', items });
+                return true;
+            })()`);
+        },
+        root: '.pisi-task-popover[data-pisi-task-popover="menu"]'
     }
 ];
 
@@ -250,6 +292,15 @@ try {
         context.stroke();
         return true;
     })()`);
+
+    // A task in the note with a priority and two tags, for the chip windows.
+    await run(caretAtEnd);
+    await run("document.querySelector('#center-node-editor [data-pisi-todo-trigger]').click(), true");
+    await waitUntil('task inserted', () => run(`Boolean(${TASK}?.dataset.pisiTaskId)`));
+    const taskId = await run(`${TASK}.dataset.pisiTaskId`);
+    await run(`window.runPisiTaskCommand('task.update.v1', ${json({ taskId, patch: { title: 'Tezhip görevi', priority: 4, tags: ['okul', 'ödev'] } })})`);
+    await waitUntil('task tags shown', () => run(`${TASK}.querySelector('[data-pisi-task-chip="tags"]').textContent.includes('okul')`));
+    await run('window.flushPisiPendingSaves?.()');
     await openSurface(SURFACES[0]);
 
     for (const appearance of ['tezhip', 'tezhip-night']) {
@@ -284,6 +335,21 @@ try {
             assert(state.offPalette.length === 0, where + ' uses only the theme colours', state.offPalette);
             assert(state.lowText.length === 0, where + ' text reaches 4.5:1', state.lowText);
             assert(state.lowEdges.length === 0, where + ' field edges reach 3:1', state.lowEdges);
+            if (surface.root.includes('pisi-task-popover')) {
+                const look = await run(`(() => {
+                    const pop = document.querySelector(${json(surface.root)});
+                    const primary = pop.querySelector('.pisi-task-popover-primary');
+                    const probe = document.createElement('span');
+                    document.body.append(probe);
+                    probe.style.color = 'var(--pisi-theme-surface)';
+                    const surface = getComputedStyle(probe).color;
+                    probe.style.color = 'var(--pisi-theme-primary)';
+                    const ink = getComputedStyle(probe).color;
+                    probe.remove();
+                    return { background: getComputedStyle(pop).backgroundColor, surface, ink, primary: primary ? getComputedStyle(primary).backgroundColor : ink };
+                })()`);
+                assert(look.background === look.surface && look.primary === look.ink, where + ' is paper with the ink "Tamam"', look);
+            }
         }
         await run(closeMenus);
 
@@ -307,7 +373,7 @@ try {
 
     await assertIntegrityClean(app, 'Tezhip sheet');
     await fingerprint.save();
-    console.log('Tezhip Sheet E2E passed: ' + SURFACES.length + ' surfaces under Tezhip and Tezhip gece.');
+    console.log('Tezhip Sheet E2E passed: ' + SURFACES.length + ' surfaces (task chip windows included) under Tezhip and Tezhip gece.');
 } finally {
     await pisi.stop();
     await fs.rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });

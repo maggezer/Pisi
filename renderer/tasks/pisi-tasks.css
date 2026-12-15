@@ -341,3 +341,82 @@
     background: transparent;
     color: var(--pisi-theme-muted);
 }
+
+/* Tezhip chip windows (docs/design-plan.md TD8): the date, priority, repeat, reminder and tag windows of a task
+   chip and the row menu are paper menus like the toolbar popovers; the selected choice is the lapis edge and
+   "Tamam" is the ink pill (TD7). The tag editor is shared with the detail window. */
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover {
+    border-color: var(--pisi-theme-border);
+    border-radius: 6px;
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+    box-shadow: 0 12px 32px var(--pisi-theme-shadow);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-option {
+    border-color: var(--pisi-theme-border);
+    border-radius: 4px;
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-option:is(:hover, :focus-visible) {
+    border-color: var(--pisi-theme-border-strong);
+    background: var(--pisi-theme-hover);
+    outline-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-option[aria-pressed='true'] {
+    border-color: var(--pisi-theme-accent);
+    background: var(--pisi-theme-selected);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-option.pisi-task-popover-primary {
+    padding: 2px 14px;
+    border-color: var(--pisi-theme-primary-edge);
+    border-radius: 999px;
+    background: var(--pisi-theme-primary);
+    color: var(--pisi-theme-on-primary);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-option.pisi-task-popover-danger {
+    color: var(--pisi-theme-danger-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-input {
+    border-color: var(--pisi-theme-border-strong);
+    background: var(--pisi-theme-bg);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'][data-pisi-theme='dark'] body .pisi-task-popover-input {
+    color-scheme: dark;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-input:focus {
+    border-color: var(--pisi-theme-accent);
+    outline-color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-popover-hint {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-tag {
+    border: 1px solid var(--pisi-theme-border);
+    border-radius: 2px;
+    background: var(--pisi-theme-surface-alt);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-tag-remove {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-tag-remove:is(:hover, :focus-visible) {
+    background: var(--pisi-theme-hover);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-task-tags-message {
+    color: var(--pisi-theme-danger-text);
+}
