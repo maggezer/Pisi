@@ -169,5 +169,77 @@ export async function testEditorSelection(cdp) {
         'modal formatting must not target the center editor bookmark'
     );
     await cdp.evaluate('window.closeNodeModalAndSave()');
-    console.log('EDITOR_SELECTION_E2E_OK: toolbar selection survives block DOM replacement');
+    await testSelectionHasNoLineGaps(cdp);
+    console.log('EDITOR_SELECTION_E2E_OK: toolbar selection survives block DOM replacement; a selected paragraph has no gaps between its lines');
+}
+
+const GAP_TEXT =
+    'Tam 6 hedef koymuştum. Pek iyi hatırlamıyorum ne zaman koyduğumu. Yine de sene başı diyelim ona. Bunlardan en önemlisi doktorayı ' +
+    'bitirmekti ve bitirdim. Sonra 2 makale, 1 uygulama ve 1 de kilo hedefim vardı. Makalelerden simülasyon makalesinde baya uğraştım ve ' +
+    'bitmeyince kaldı. O an gelen RHEA makalesine dönüş fikri çok iyi geldi. Ancak o makalede kabul almadı. SPS makalesini ise yarıladım ' +
+    'ama yayına hazır değil. Pisi uygulaması şu an düzgün şekilde çalışacak kadar ilerledi.';
+
+// A selected multi-line paragraph is painted line by line at the line box height. With a fractional line height
+// (15px × 1.55 = 23.25px) some line boundaries were left unpainted: a thin light line between selected lines.
+// Under the default and a 125% screen scale, no pixel row between the first and the last line may lose the
+// selection colour. Text with its own font size keeps its 1.55 line.
+async function testSelectionHasNoLineGaps(cdp) {
+    for (const scale of [1, 1.25]) {
+        await cdp.request('Emulation.setDeviceMetricsOverride', { width: 1400, height: 900, deviceScaleFactor: scale, mobile: false });
+        const box = await cdp.evaluate(`(() => {
+            const editor = document.getElementById('center-node-editor-content');
+            window.setPisiEditorContent(editor, '<div>' + ${JSON.stringify(GAP_TEXT)} + '</div><div>Büyük <span style="font-size: 24px">yazı</span></div>');
+            const block = editor.firstElementChild;
+            block.scrollIntoView({ block: 'center' });
+            editor.focus();
+            const range = document.createRange();
+            range.selectNodeContents(block);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            const rect = block.getBoundingClientRect();
+            const lineHeight = parseFloat(getComputedStyle(block).lineHeight);
+            const span = editor.lastElementChild.querySelector('span');
+            return { x: rect.left, y: rect.top, width: Math.min(rect.width, 600), height: rect.height, lineHeight, spanLine: parseFloat(getComputedStyle(span).lineHeight) };
+        })()`);
+        assert.ok(Math.abs(box.spanLine - 24 * 1.55) < 0.01, 'text with its own font size keeps its 1.55 line: ' + JSON.stringify(box));
+        assert.ok(box.height >= box.lineHeight * 4, 'the paragraph wraps to several lines: ' + JSON.stringify(box));
+        await new Promise((resolve) => setTimeout(resolve, 250));
+        const shot = await cdp.request('Page.captureScreenshot', {
+            format: 'png',
+            clip: { x: box.x, y: box.y, width: box.width, height: box.height, scale: 1 }
+        });
+        const gaps = await cdp.evaluate(`(async () => {
+            const image = new Image();
+            image.src = 'data:image/png;base64,${shot.data}';
+            await image.decode();
+            const canvas = document.createElement('canvas');
+            canvas.width = image.width;
+            canvas.height = image.height;
+            const context = canvas.getContext('2d');
+            context.drawImage(image, 0, 0);
+            const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+            // The selection colour is the most common colour of the selected paragraph.
+            const counts = new Map();
+            for (let i = 0; i < data.length; i += 4) {
+                const key = data[i] + ',' + data[i + 1] + ',' + data[i + 2];
+                counts.set(key, (counts.get(key) || 0) + 1);
+            }
+            const selected = [...counts.entries()].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number);
+            const near = (i) => Math.abs(data[i] - selected[0]) + Math.abs(data[i + 1] - selected[1]) + Math.abs(data[i + 2] - selected[2]) < 60;
+            const rows = [];
+            for (let y = 0; y < canvas.height; y++) {
+                let hits = 0;
+                for (let x = 0; x < canvas.width; x++) if (near((y * canvas.width + x) * 4)) hits++;
+                rows.push(hits / canvas.width);
+            }
+            // From the middle of the first line to the middle of the last full line.
+            const line = canvas.height / Math.round(${box.height} / ${box.lineHeight});
+            const inner = rows.slice(Math.round(line / 2), Math.round(canvas.height - line * 1.5));
+            return { selected, gapRows: inner.map((value, index) => [index, value]).filter(([, value]) => value < 0.3).map(([index]) => index) };
+        })()`);
+        assert.deepEqual(gaps.gapRows, [], 'no light line between the selected lines at scale ' + scale + ': ' + JSON.stringify(gaps));
+        assert.equal(box.lineHeight % 1, 0, 'a paragraph line is a whole number of pixels at ' + scale + ': ' + JSON.stringify(box));
+    }
+    await cdp.request('Emulation.clearDeviceMetricsOverride');
+    await cdp.evaluate(`(() => { window.getSelection().removeAllRanges(); return true; })()`);
 }

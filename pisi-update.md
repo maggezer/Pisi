@@ -3,6 +3,20 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 15-12-2026 — Seçili paragrafın satırları arasında açık çizgi kalmaz
+
+- **Sorun:** Editörde çok satırlı bir paragraf (ya da bütün bir blok) seçilince bazı satırların arasında seçim renginin
+  boyanmadığı ince, açık bir çizgi kalıyordu. Örneğin "Ancak …" ile başlayan satır ile üstündeki satır arasında.
+- **Neden:** Seçim her satırı satır kutusunun yüksekliğinde boyar. Paragrafın satır yüksekliği yazı boyunun 1,55 katıdır;
+  15px yazıda bu 23,25px gibi kesirli bir değerdir. Satır sınırları piksele farklı yerlerden denk geldiği için bazı sınırlarda bir
+  piksel sırası iki satırın boyası arasında açık kalıyordu. Bu, ekran ölçeğinden bağımsızdı (%100'de de, %125'te de vardı).
+- **Düzeltme:** Paragraf, madde, numaralı madde ve alıntı bloklarının satır yüksekliği tam piksele yuvarlanır (15px yazıda
+  23px). Satır aralığı gözle görülmeyecek kadar (0,25px) değişir. Araç çubuğundan ya da yapıştırmayla kendi yazı boyu verilmiş
+  metin kendi 1,55 satırını korur, büyük yazı üst satıra binmez. Kural `styles/40-editor.css`'tedir.
+- **Test:** `scripts/electron-editor-selection-e2e.mjs` (kullanıcı akışı E2E'si içinde) çok satırlı bir paragrafı seçer, %100 ve
+  %125 ölçekte ekran görüntüsü alır ve satırlar arasında seçim rengini yitiren piksel sırası olmadığını denetler. Ayrıca 24px
+  yazı boyutlu metnin satırının 1,55 kat kaldığını denetler. Düzeltme olmadan düşüyor (`gapRows: [34]`).
+
 ## 15-12-2026 — `..todo` ve `/todo` görevin öncelik, tarih ve etiket pencerelerini sırayla açar
 
 - **İstek:** `..todo` yazıp Tab'a basınca görev oluşuyor ama yalnız boş çipler görünüyordu (önceki girişteki 1. seçenek).
