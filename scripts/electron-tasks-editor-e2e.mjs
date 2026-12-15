@@ -495,6 +495,29 @@ try {
         assert(!(await run(`Boolean(document.querySelector('.pisi-task-homeless'))`)), 'the notice is gone');
     }
     await assertIntegrityClean(app, 'homeless notice');
+
+    // A code block cannot become a task: the toolbar keeps it and makes an empty task after it.
+    await setNote(
+        '<pre class="pisi-editor-block" data-pisi-block-id="blk_code" data-pisi-block-type="code">kod satırı</pre>' +
+            '<div class="pisi-editor-block" data-pisi-block-id="blk_after" data-pisi-block-type="paragraph">Sonraki</div>'
+    );
+    await run(`document.querySelector('#center-node-editor [data-pisi-todo-trigger], [data-pisi-todo-trigger]')?.click()`);
+    await waitSettled();
+    const codeBlocks = await editorBlocks();
+    assert(
+        codeBlocks.length === 3 &&
+            codeBlocks[0].type === 'code' &&
+            codeBlocks[0].text === 'kod satırı' &&
+            codeBlocks[1].type === 'task' &&
+            codeBlocks[1].taskId &&
+            codeBlocks[2].text === 'Sonraki',
+        'S13: the toolbar in a code block makes a task after it',
+        codeBlocks
+    );
+    assert((await activeTitle()) === codeBlocks[1].taskId, 'S13: the new task after the code block has the caret');
+    await type('Koddan sonra');
+    await waitTitle(codeBlocks[1].taskId, 'Koddan sonra');
+    await assertIntegrityClean(app, 'S13 toolbar in a code block');
     const elsewhere = (await command('task.create.v1', { task: { title: 'Notta, bugün', dueDate: today }, target: { noteId: note.id, notePath: note.path } }))
         .task;
     const late = (

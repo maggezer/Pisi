@@ -13,6 +13,16 @@ Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın
   görevden çıkınca boş çipler yine gizlenir (`pisi-error.md` eski §5i'deki kural korunur). "+" bu çipleri hemen gizler.
 - **Test:** `scripts/electron-tasks-editor-e2e.mjs` (S12, S13).
 
+## 15-12-2026 — Araç çubuğundaki Görev düğmesi kod bloğunda da görev açar
+
+- **Sorun:** Masaüstünde imleç bir kod bloğundayken araç çubuğundaki Görev (☐) düğmesine basınca hiçbir şey olmuyordu. Kod bloğu
+  göreve çevrilemediği için çevirme sessizce vazgeçiyordu; ne görev oluşuyor ne de bir ileti çıkıyordu.
+- **Düzeltme:** Kod bloğu olduğu gibi kalır ve hemen altında boş bir görev açılır; imleç görevin başlığına geçer (günlükte görev,
+  günün görev bölümüne girer). Paragraf, başlık, alıntı ve madde blokları eskisi gibi göreve çevrilir.
+- **Denetim:** Masaüstündeki bütün görev oluşturma yolları (`[ ]`, `/todo`, araç çubuğu, Enter, günlükte "Görev ekle", Quick Add) ve
+  mobildeki ekleme satırları ile "Göreve çevir" gerçek girişle denendi. Başka bir hata bulunmadı. E2E:
+  `scripts/electron-tasks-editor-e2e.mjs`.
+
 ## 14-12-2026 — Mobil E2E: menü testinin animasyon beklemesi
 
 - **Sorun:** `main`'deki Mobil iş akışında `e2e/pisi.spec.mjs` "menü her ekranı iki dokunuşla açar" testi bir kez `AbortError` ile
