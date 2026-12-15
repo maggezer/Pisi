@@ -9,13 +9,14 @@ import { makePisiTaskTagEditor } from './pisi-task-tags.mjs';
 
 const pisiTaskPopoverState = { element: null, anchor: null, onClose: null };
 
-function closePisiTaskPopover({ restoreFocus = true } = {}) {
+// `applied`: the window closed with a choice (not Escape or a click elsewhere).
+function closePisiTaskPopover({ restoreFocus = true, applied = false } = {}) {
     const { element, onClose } = pisiTaskPopoverState;
     pisiTaskPopoverState.element = null;
     pisiTaskPopoverState.anchor = null;
     pisiTaskPopoverState.onClose = null;
     element?.remove();
-    if (onClose) onClose({ restoreFocus });
+    if (onClose) onClose({ restoreFocus, applied });
 }
 
 function placePisiTaskPopover(element, anchor) {
@@ -125,6 +126,18 @@ function buildPisiTaskReminderBody(task, apply) {
 function buildPisiTaskTagsBody(task, apply, update) {
     const body = makePisiTaskView('div', 'pisi-task-popover-body');
     const editor = makePisiTaskTagEditor(task.tags, (tags) => update({ tags }));
+    // Enter in the empty field closes the window (a typed tag is added by the editor's own Enter).
+    body.addEventListener(
+        'keydown',
+        (event) => {
+            if (event.key === 'Enter' && !event.isComposing && event.target === editor.input && !editor.input.value.trim()) {
+                event.preventDefault();
+                event.stopPropagation();
+                apply(null);
+            }
+        },
+        true
+    );
     const actions = makePisiTaskView('div', 'pisi-task-popover-actions');
     actions.append(
         makePisiTaskPopoverButton(
@@ -159,17 +172,17 @@ function buildPisiTaskMenuBody(items) {
 /**
  * Opens the window of a chip (`kind`: date, priority, repeat, reminder, tags) for
  * `task`, or a menu (`kind: 'menu'`, `items: [{ label, run, danger }]`).
- * `onPatch(patch)` gets the change; `onClose({ restoreFocus })` runs when it closes.
+ * `onPatch(patch)` gets the change; `onClose({ restoreFocus, applied })` runs when it closes (`applied`: with a choice).
  */
 /**
  * @param {HTMLElement} anchor
- * @param {{ kind: string, task?: any, items?: any[], onPatch?: (patch: any) => void, onClose?: ((options: { restoreFocus: boolean }) => void) | null }} options
+ * @param {{ kind: string, task?: any, items?: any[], onPatch?: (patch: any) => void, onClose?: ((options: { restoreFocus: boolean, applied: boolean }) => void) | null }} options
  */
 export function openPisiTaskPopover(anchor, { kind, task = null, items = [], onPatch = () => {}, onClose = null }) {
     closePisiTaskPopover({ restoreFocus: false });
     if (!anchor?.isConnected) return null;
     const apply = (patch) => {
-        closePisiTaskPopover();
+        closePisiTaskPopover({ applied: true });
         if (patch) onPatch(patch);
     };
     const update = (patch) => onPatch(patch);

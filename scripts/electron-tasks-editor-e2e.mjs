@@ -34,7 +34,7 @@ const run = (expression) => app.cdp.evaluate(expression);
 const EDITOR = "document.getElementById('center-node-editor-content')";
 
 async function key(name, { shift = false, ctrl = false, text = undefined } = {}) {
-    const codes = { Enter: 13, Backspace: 8, Delete: 46, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, Escape: 27, ' ': 32, z: 90, y: 89 };
+    const codes = { Enter: 13, Backspace: 8, Delete: 46, ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, Escape: 27, Tab: 9, ' ': 32, z: 90, y: 89 };
     const code = { ' ': 'Space', z: 'KeyZ', y: 'KeyY' }[name] || name;
     const params = { key: name, code, windowsVirtualKeyCode: codes[name], modifiers: (shift ? 8 : 0) | (ctrl ? 2 : 0) };
     await app.cdp.request('Input.dispatchKeyEvent', { type: 'keyDown', ...params, ...(text ? { text } : {}) });
@@ -287,30 +287,49 @@ try {
     await waitSettled();
     blocks = await editorBlocks();
     assert(blocks[0].type === 'task' && blocks[0].taskId && blocks[0].text === '', 'S13: /todo made a task', blocks);
-    // A new task shows its empty chips at once, so its day and priority can be chosen; the caret stays in the title.
+    // The priority, date and tags windows open one after another, all with the keyboard.
+    const popoverKind = () => run(`document.activeElement?.closest('.pisi-task-popover')?.dataset.pisiTaskPopover ?? null`);
+    await waitUntil('priority window', async () => (await popoverKind()) === 'priority');
+    assert(await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`), 'S13: the chips show while the windows are open');
+    // The pressed choice (!3) has the focus; the one above it is !4.
+    await run(`document.activeElement.previousElementSibling.focus(), true`);
+    await key('Enter', { text: '\r' });
+    await waitUntil('date window', async () => (await popoverKind()) === 'date');
+    await waitUntil('the priority in tasks.json', async () => (await storedTask(projectPath, blocks[0].taskId))?.priority === 4);
+    await run(`(() => { document.activeElement.value = ${JSON.stringify(addDays(today, 3))}; return true; })()`);
+    await key('Enter');
+    await waitUntil('tags window', async () => (await popoverKind()) === 'tags');
+    await waitUntil('the day in tasks.json', async () => (await storedTask(projectPath, blocks[0].taskId))?.dueDate === addDays(today, 3));
+    await type('okul');
+    await key('Enter');
+    await waitUntil('the tag in tasks.json', async () => (await storedTask(projectPath, blocks[0].taskId))?.tags?.join() === 'okul');
+    assert((await popoverKind()) === 'tags', 'S13: Enter after a tag keeps the tags window open');
+    await key('Enter');
+    await waitUntil('caret back in the title', async () => (await activeTitle()) === blocks[0].taskId);
     assert(
-        (await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`)) && (await activeTitle()) === blocks[0].taskId,
-        'S13: the new task shows its date and priority chips'
+        !(await run(`Boolean(document.querySelector('.pisi-task-popover'))`)) && (await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`, ['repeat'])),
+        'S13: after the tags the caret is in the title, no window is open and the empty chips still show'
     );
     await type('Slash görevi');
     await waitTitle(blocks[0].taskId, 'Slash görevi');
-    // Choosing a day keeps them shown: the window gives the caret back to the title.
-    await run(`${EDITOR}.querySelector('[data-pisi-task-chip="date"]').click()`);
-    await waitUntil('date window', () => run(`Boolean(document.querySelector('.pisi-task-popover input[type="date"]'))`));
-    assert(await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`), 'S13: the chips stay while the date window is open');
-    await run(`(() => {
-        const input = document.querySelector('.pisi-task-popover input[type="date"]');
-        input.value = ${JSON.stringify(addDays(today, 3))};
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-    })()`);
-    await waitUntil('the day in tasks.json', async () => (await storedTask(projectPath, blocks[0].taskId))?.dueDate === addDays(today, 3));
-    assert(
-        (await activeTitle()) === blocks[0].taskId && (await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`, ['priority'])),
-        'S13: after the date the caret is in the title and the priority chip still shows'
-    );
     // The caret leaves the task: its empty chips hide again (pisi-error.md §5i).
     await run('document.activeElement.blur()');
-    assert(!(await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`, ['priority'])), 'S13: the empty chips hide when the caret leaves the task');
+    assert(!(await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`, ['repeat'])), 'S13: the empty chips hide when the caret leaves the task');
+    // `..todo` with Tab makes a task the same way; Escape in a window ends the row of windows.
+    await setNote('<div class="pisi-editor-block" data-pisi-block-id="blk_dots" data-pisi-block-type="paragraph"><br></div>');
+    await type('..todo');
+    await waitUntil('.. menu', () => run(`Boolean(document.querySelector('#pisi-tag-menu:not([hidden]) .pisi-unified-command-option'))`));
+    await key('Tab');
+    await waitUntil('priority window after ..todo', async () => (await popoverKind()) === 'priority');
+    blocks = await editorBlocks();
+    assert(blocks[0].type === 'task' && blocks[0].taskId, 'S13: ..todo and Tab made a task', blocks);
+    await key('Escape');
+    await waitUntil('caret in the title after Escape', async () => (await activeTitle()) === blocks[0].taskId);
+    await sleep(300);
+    assert(!(await run(`Boolean(document.querySelector('.pisi-task-popover'))`)), 'S13: Escape closes the windows; the date window does not open');
+    await type('Nokta görevi');
+    await waitTitle(blocks[0].taskId, 'Nokta görevi');
+    assert((await storedTask(projectPath, blocks[0].taskId)).dueDate == null, 'S13: Escape chose no day');
     await setNote('<div class="pisi-editor-block" data-pisi-block-id="blk_type" data-pisi-block-type="paragraph">Paragraf <b>görevi</b></div>');
     await run(`window.applyPisiBlockType(${EDITOR}.firstElementChild, 'task')`);
     await waitSettled();
@@ -635,6 +654,50 @@ try {
         assert(outcome.ok && !outcome.conflicts.length && outcome.text === 'Uzaktan gelen metin', 'sync: the paragraph is updated in place', outcome);
         assert(outcome.last && outcome.rows >= 3, 'sync: the section stays, drawn from tasks.json', outcome);
         await run(`${EDITOR}.dispatchEvent(new Event('input', { bubbles: true }))`);
+        await flush();
+    }
+    // In a diary `..todo` and Tab ask the priority and the tags of the new row too.
+    {
+        await run(`(() => {
+            const editor = ${EDITOR};
+            const block = document.createElement('div');
+            block.className = 'pisi-editor-block';
+            block.dataset.pisiBlockId = 'blk_diary_dots';
+            block.dataset.pisiBlockType = 'paragraph';
+            block.innerHTML = '<br>';
+            editor.querySelector(':scope > .pisi-diary-tasks').before(block);
+            editor.focus();
+            const range = document.createRange();
+            range.setStart(block, 0);
+            range.collapse(true);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            return true;
+        })()`);
+        await type('..todo');
+        await waitUntil('.. menu in the diary', () => run(`Boolean(document.querySelector('#pisi-tag-menu:not([hidden]) .pisi-unified-command-option'))`));
+        await key('Tab');
+        const popoverKind = () => run(`document.activeElement?.closest('.pisi-task-popover')?.dataset.pisiTaskPopover ?? null`);
+        await waitUntil('priority window in the diary', async () => (await popoverKind()) === 'priority');
+        // A diary row has no date chip (its task is of that day): the tags window comes next.
+        await key('Enter', { text: '\r' });
+        await waitUntil('tags window in the diary', async () => (await popoverKind()) === 'tags');
+        await type('günlük');
+        await key('Enter');
+        await key('Enter');
+        await waitUntil('caret in the new diary row with its tag', async () => {
+            const id = await activeTitle();
+            return Boolean(id) && (await storedTask(projectPath, id))?.tags?.join() === 'günlük';
+        });
+        const asked = await storedTask(projectPath, await activeTitle());
+        assert(
+            asked.diaryDate === today && asked.dueDate === today && asked.priority === 3,
+            'S12: ..todo in a diary makes a task of the day; Enter kept its priority',
+            asked
+        );
+        assert(!(await run(`Boolean(document.querySelector('.pisi-task-popover'))`)), 'S12: no window is left open');
+        await type('Sorulan görev');
+        await waitTitle(asked.id, 'Sorulan görev');
         await flush();
     }
     await assertIntegrityClean(app, 'S12 diary');

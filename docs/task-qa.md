@@ -92,7 +92,8 @@ Cihaz: · Android sürümü: · APK sürüm kodu: · Masaüstü işletim sistemi
 
 Not A'yı açın. Her yolla oluşan görev hemen sağdaki **Görevler** sekmesinde de görünmelidir.
 
-- [ ] **Slash komutu:** boş bir satıra `/todo` yazın ve menüden **Görev**'i seçin: satır onay kutulu bir görev olur, imleç başlık alanındadır. "Slash görevi" yazın.
+- [ ] **Slash komutu:** boş bir satıra `/todo` yazın ve menüden **Görev**'i seçin: satır onay kutulu bir görev olur ve sırayla **Öncelik**, **Tarih** ve **Etiketler** pencereleri açılır. Öncelikte bir seçeneğe Enter, tarihte bir gün seçip Enter, etiketlerde `okul` yazıp Enter, sonra boş alanda Enter: imleç başlık alanındadır. "Slash görevi" yazın. Görevin önceliği, günü ve etiketi panelde görünür.
+- [ ] **`..todo` ve Tab:** boş bir satıra `..todo` yazıp Tab'a basın: görev olur ve Öncelik penceresi açılır. Esc'e basın: öteki pencereler açılmaz, imleç başlıktadır.
 - [ ] **Kısayol:** boş bir satıra `[ ]` (ya da `[]`) yazıp boşluğa basın: satır görev olur ve paragrafa geri dönmez. "Kısayol görevi" yazın.
 - [ ] **Blok türü:** bir paragrafa "Blok türü görevi" yazın, blok türü menüsünden **Görev bloğu**'nu seçin: paragraf görev olur, metni görevin başlığıdır.
 - [ ] **Araç çubuğu:** bir paragrafa "Araç çubuğu görevi" yazın, imleç oradayken araç çubuğundaki **☐** (Görev) düğmesine basın: paragraf görev olur.

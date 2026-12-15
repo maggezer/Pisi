@@ -275,8 +275,9 @@ function applyPisiUnifiedBlock(editor, command, item) {
     range.deleteContents();
     if (item.blockType === 'task') {
         // The block becomes a task; what is left of its text is the title (renderer/tasks/pisi-task-editing.mjs).
+        // Its priority, due day and tags windows then open one after another.
         closePisiUnifiedCommandMenu();
-        void window.convertPisiBlockToTask?.(command.block);
+        void window.convertPisiBlockToTask?.(command.block, { askFields: true });
         return true;
     }
     if (command.block && !command.block.textContent && !command.block.querySelector?.('br')) {

@@ -662,7 +662,8 @@
             "renderPisiTaskBlocksIn",
             "cleanPisiTaskDrawingsForSave",
             "refreshPisiOpenTaskDrawings",
-            "updatePisiTaskHomelessNotice"
+            "updatePisiTaskHomelessNotice",
+            "openPisiTaskChipSequence"
         ]
     },
     {
