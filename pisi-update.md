@@ -3,6 +3,17 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 15-12-2026 — Görev çipi pencereleri Tezhip renklerinde
+
+- **Sorun:** Editörde bir görevin Tarih, Öncelik, Tekrar, Hatırlatma ve Etiket çipine tıklayınca sağda açılan pencereler ve
+  günlük satırının menüsü Tezhip'e geçirilmemişti: Tezhip'te koyu zeminde soluk yazı (okunurluk 1,09:1) ve turuncu seçim
+  kenarıyla açılıyordu.
+- **Değişen:** Bu pencereler araç çubuğu pencereleri gibi kâğıt zeminli, ince kenarlıdır; seçili seçenek lacivert kenarlı,
+  "Tamam" mürekkep haptır (TD7), alanlar 3:1 kenarlı, "Görevi sil" Tezhip'in kırmızısıdır. Etiket penceresindeki etiketler ve
+  görev ayrıntısındaki aynı etiket düzenleyicisi de Tezhip renklerindedir. Kurallar `renderer/tasks/pisi-tasks.css`'tedir.
+- **Test:** `scripts/electron-tezhip-sheet-e2e.mjs` beş çip penceresini ve satır menüsünü Tezhip ve Tezhip gece'de ölçer
+  (yalnız tema renkleri, 4,5:1 yazı, 3:1 alan kenarı, kâğıt zemin ve mürekkep "Tamam"); düzeltmeden önce düşüyordu.
+
 ## 15-12-2026 — Yeni görevde tarih ve öncelik hemen görünür
 
 - **Sorun:** Editörde `..todo`, `/todo`, `[ ]` ya da araç çubuğuyla görev oluşturunca satırda yalnız onay kutusu ve başlık
