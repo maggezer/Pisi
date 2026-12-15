@@ -643,6 +643,32 @@ html[data-pisi-theme] .pisi-rich-editor td[data-pisi-hl-tone='dark'][style*='--p
     display: none;
 }
 
+/* A selection paints each line as tall as its line box. A line boundary between two screen pixels (15px × 1.55 =
+   23.25px; 23px × 1.25 = 28.75 screen pixels) left a light or dark line between some selected lines. Text blocks
+   round their line height to whole screen pixels: `--pisi-dpr` is the screen's pixel ratio
+   (renderer/editor/pisi-editor-pixel-ratio.mjs). Text with its own font size (the toolbar's, pasted) keeps its
+   1.55 line. */
+.pisi-rich-editor.pisi-block-system
+    > .pisi-editor-block:is(
+        [data-pisi-block-type='paragraph'],
+        [data-pisi-block-type='bullet'],
+        [data-pisi-block-type='number'],
+        [data-pisi-block-type='quote']
+    ) {
+    line-height: calc(round(nearest, 1.55em * var(--pisi-dpr, 1), 1px) / var(--pisi-dpr, 1));
+}
+
+.pisi-rich-editor.pisi-block-system
+    > .pisi-editor-block:is(
+        [data-pisi-block-type='paragraph'],
+        [data-pisi-block-type='bullet'],
+        [data-pisi-block-type='number'],
+        [data-pisi-block-type='quote']
+    )
+    :is([style*='font-size'], font[size]) {
+    line-height: 1.55;
+}
+
 .pisi-rich-editor.pisi-block-system > h1.pisi-editor-block[data-pisi-block-type='heading1'] {
     margin: 0.62em 0 0.36em;
     color: var(--pisi-node-header-color);
