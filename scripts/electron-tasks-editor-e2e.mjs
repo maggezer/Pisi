@@ -127,6 +127,15 @@ const caretBlockId = () =>
         `(() => { const node = window.getSelection().anchorNode; const element = node?.nodeType === 1 ? node : node?.parentElement; return element?.closest('.pisi-editor-block')?.dataset.pisiBlockId ?? null; })()`
     );
 const activeTitle = () => run(`document.activeElement?.dataset?.pisiTaskTitle ?? null`);
+/** Whether the `kinds` chips of the task row `selector` are shown (an empty chip is hidden unless its row is open). */
+const chipsShown = (selector, kinds = ['date', 'priority']) =>
+    run(`(() => {
+        const row = ${EDITOR}.querySelector(${JSON.stringify(selector)});
+        return Boolean(row) && ${JSON.stringify(kinds)}.every((kind) => {
+            const chip = row.querySelector('[data-pisi-task-chip="' + kind + '"]');
+            return Boolean(chip) && getComputedStyle(chip).display !== 'none';
+        });
+    })()`);
 const noteTaskBlocks = async (notePath) => listPisiTaskBlocks((await readJson(notePath)).content);
 
 async function waitTitle(taskId, title) {
@@ -278,8 +287,30 @@ try {
     await waitSettled();
     blocks = await editorBlocks();
     assert(blocks[0].type === 'task' && blocks[0].taskId && blocks[0].text === '', 'S13: /todo made a task', blocks);
+    // A new task shows its empty chips at once, so its day and priority can be chosen; the caret stays in the title.
+    assert(
+        (await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`)) && (await activeTitle()) === blocks[0].taskId,
+        'S13: the new task shows its date and priority chips'
+    );
     await type('Slash görevi');
     await waitTitle(blocks[0].taskId, 'Slash görevi');
+    // Choosing a day keeps them shown: the window gives the caret back to the title.
+    await run(`${EDITOR}.querySelector('[data-pisi-task-chip="date"]').click()`);
+    await waitUntil('date window', () => run(`Boolean(document.querySelector('.pisi-task-popover input[type="date"]'))`));
+    assert(await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`), 'S13: the chips stay while the date window is open');
+    await run(`(() => {
+        const input = document.querySelector('.pisi-task-popover input[type="date"]');
+        input.value = ${JSON.stringify(addDays(today, 3))};
+        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    })()`);
+    await waitUntil('the day in tasks.json', async () => (await storedTask(projectPath, blocks[0].taskId))?.dueDate === addDays(today, 3));
+    assert(
+        (await activeTitle()) === blocks[0].taskId && (await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`, ['priority'])),
+        'S13: after the date the caret is in the title and the priority chip still shows'
+    );
+    // The caret leaves the task: its empty chips hide again (pisi-error.md §5i).
+    await run('document.activeElement.blur()');
+    assert(!(await chipsShown(`[data-pisi-task-id="${blocks[0].taskId}"]`, ['priority'])), 'S13: the empty chips hide when the caret leaves the task');
     await setNote('<div class="pisi-editor-block" data-pisi-block-id="blk_type" data-pisi-block-type="paragraph">Paragraf <b>görevi</b></div>');
     await run(`window.applyPisiBlockType(${EDITOR}.firstElementChild, 'task')`);
     await waitSettled();
@@ -494,6 +525,7 @@ try {
     await waitSettled();
     const diaryTaskId = await activeTitle();
     assert(diaryTaskId, 'S12: the caret is in the new row');
+    assert(await chipsShown(`[data-pisi-task-row="${diaryTaskId}"]`, ['priority']), 'S12: the new row shows its empty chips');
     await waitTitle(diaryTaskId, 'Günlükte görev');
     {
         const task = await storedTask(projectPath, diaryTaskId);

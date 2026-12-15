@@ -3,6 +3,7 @@ import { PISI_DIARY_TASKS_CLASS, PISI_TASK_BLOCK_CLASS, makePisiTaskBlockHtml } 
 import { makePisiDiaryTaskSectionHtml } from '../../shared/task-diary.mjs';
 import {
     dispatchPisiTaskChangeInput,
+    PISI_TASK_CHIPS_FRESH,
     ensurePisiTaskChips,
     ensurePisiTaskTitleField,
     getPisiNoteOfEditor,
@@ -203,7 +204,8 @@ function cleanPisiTaskDrawingsForSave(root) {
             'pisi-block-active',
             'pisi-task-block-flash',
             'pisi-task-pending',
-            PISI_TASK_CHIPS_OPEN
+            PISI_TASK_CHIPS_OPEN,
+            PISI_TASK_CHIPS_FRESH
         );
         if (!block.classList.contains('pisi-editor-block')) block.classList.add('pisi-editor-block');
         for (const attribute of Array.from(block.attributes)) {
@@ -276,7 +278,11 @@ function handlePisiTaskChipActivate(chip) {
         onClose: ({ restoreFocus }) => {
             const row = chip.closest('[data-pisi-task-row], .pisi-task-block');
             if (row && !row.matches(':hover')) row.classList.remove(PISI_TASK_CHIPS_OPEN);
-            if (!restoreFocus) return;
+            if (!restoreFocus) {
+                // The window was closed by a click elsewhere: the caret is not in the new task any more.
+                row?.classList.remove(PISI_TASK_CHIPS_FRESH);
+                return;
+            }
             const field = row?.querySelector('[data-pisi-task-title]');
             field?.focus?.({ preventScroll: true });
         }
@@ -302,7 +308,10 @@ function handlePisiTaskBlockClick(event) {
     if (more) {
         event.preventDefault();
         event.stopPropagation();
-        more.closest('[data-pisi-task-row], .pisi-task-block')?.classList.toggle(PISI_TASK_CHIPS_OPEN);
+        const row = more.closest('[data-pisi-task-row], .pisi-task-block');
+        // The "+" of a new task, whose chips show already, hides them.
+        if (row?.classList.contains(PISI_TASK_CHIPS_FRESH)) row.classList.remove(PISI_TASK_CHIPS_FRESH, PISI_TASK_CHIPS_OPEN);
+        else row?.classList.toggle(PISI_TASK_CHIPS_OPEN);
         return;
     }
     const add = event.target?.closest?.('.pisi-task-homeless-add');
@@ -349,6 +358,14 @@ function initializePisiTaskBlocks() {
         if (!row || (next instanceof Node && row.contains(next))) return;
         if (next instanceof Element && next.closest('.pisi-task-popover')) return;
         row.classList.remove(PISI_TASK_CHIPS_OPEN);
+    });
+    // A new task's chips hide when the caret leaves it, unless it goes into a chip's window.
+    document.addEventListener('focusout', (event) => {
+        const row = event.target?.closest?.(`.${PISI_TASK_CHIPS_FRESH}`);
+        const next = event.relatedTarget;
+        if (!row || (next instanceof Node && row.contains(next))) return;
+        if (next instanceof Element && next.closest('.pisi-task-popover')) return;
+        row.classList.remove(PISI_TASK_CHIPS_FRESH);
     });
     document.addEventListener('pisi:task-store-updated', (event) => {
         applyPisiTaskStoreUpdate(event.detail || {});

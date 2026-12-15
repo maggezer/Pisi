@@ -77,9 +77,11 @@
     display: none;
 }
 
-/* An empty chip shows only after the "+" opens the row: showing it on hover narrowed the title under the pointer
-   (pisi-error.md §5i). The "+" itself always keeps its place and only fades in. */
-.pisi-task-chips-open .pisi-task-chip-empty {
+/* An empty chip shows only after the "+" opens the row, or on a task just made in the editor until the caret leaves it:
+   showing it on hover narrowed the title under the pointer (pisi-error.md §5i). The "+" itself always keeps its place
+   and only fades in. */
+.pisi-task-chips-open .pisi-task-chip-empty,
+.pisi-task-chips-fresh .pisi-task-chip-empty {
     display: inline;
     opacity: 0.6;
 }
@@ -103,6 +105,7 @@
 }
 
 .pisi-task-chips-open .pisi-task-chips-more,
+.pisi-task-chips-fresh .pisi-task-chips-more,
 .pisi-task-chips .pisi-task-chips-more:hover,
 .pisi-task-chips .pisi-task-chips-more:focus-visible {
     opacity: 1;

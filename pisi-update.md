@@ -3,6 +3,16 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 15-12-2026 — Yeni görevde tarih ve öncelik hemen görünür
+
+- **Sorun:** Editörde `..todo`, `/todo`, `[ ]` ya da araç çubuğuyla görev oluşturunca satırda yalnız onay kutusu ve başlık
+  görünüyordu. Yeni görevin Tarih, Öncelik, Tekrar, Hatırlatma ve Etiket çipleri boş olduğu için satır sonundaki soluk "+"
+  düğmesinin arkasında gizli kalıyordu; tarih ve öncelik seçilecek yer yokmuş gibi görünüyordu.
+- **Değişen:** Editörde yeni oluşturulan görev (notta ya da günlükte) boş çipleriyle birlikte gelir; imleç başlıkta kalır, yazmaya
+  devam edilebilir. Bir çipe tıklayınca seçicisi açılır; seçince imleç başlığa döner ve öteki çipler görünmeye devam eder. İmleç
+  görevden çıkınca boş çipler yine gizlenir (`pisi-error.md` eski §5i'deki kural korunur). "+" bu çipleri hemen gizler.
+- **Test:** `scripts/electron-tasks-editor-e2e.mjs` (S12, S13).
+
 ## 14-12-2026 — Mobil E2E: menü testinin animasyon beklemesi
 
 - **Sorun:** `main`'deki Mobil iş akışında `e2e/pisi.spec.mjs` "menü her ekranı iki dokunuşla açar" testi bir kez `AbortError` ile
