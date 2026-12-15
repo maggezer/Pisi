@@ -9,7 +9,7 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // as its line box; a line boundary between two screen pixels left a light (gap) or dark (overlap) pixel row between
 // some selected lines. Text blocks round their line height to whole screen pixels (styles/40-editor.css,
 // renderer/editor/pisi-editor-pixel-ratio.mjs). The app is started at real screen scales (100%, 125%, 150%), since
-// the DevTools scale emulation draws differently. Every pixel row from the first to the last full line must keep the
+// the DevTools scale emulation draws differently. The pixel rows at each boundary between full lines must keep the
 // selection colour; text with its own font size keeps its 1.55 line. PISI_SELECTION_LINES_SHOTS=<folder> keeps the
 // screenshots.
 
@@ -27,8 +27,8 @@ const TEXT =
 let app = null;
 const run = (expression) => app.cdp.evaluate(expression);
 
-// The selection colour is the most common colour of the selected lines; a row is a seam when its most common colour
-// is another one (lighter: a gap, darker: an overlap).
+// The selection colour is the most common colour of the selected lines; a row next to a line boundary is a seam when
+// its most common colour is another one (lighter: a gap, darker: an overlap).
 const SEAMS = (data, lines) => `(async () => {
     const image = new Image();
     image.src = 'data:image/png;base64,${data}';
@@ -52,9 +52,12 @@ const SEAMS = (data, lines) => `(async () => {
     const tally = new Map();
     for (const colour of rows) tally.set(colour, (tally.get(colour) || 0) + 1);
     const selected = [...tally.entries()].sort((a, b) => b[1] - a[1])[0][0];
+    // Only the rows around a line boundary: inside a line the selected text's colour can win a row (Windows).
     const line = canvas.height / ${lines};
     const seams = [];
-    for (let y = Math.round(line / 2); y < Math.round(canvas.height - line / 2); y++) if (rows[y] !== selected) seams.push(y + ':' + rows[y]);
+    for (let k = 1; k < ${lines}; k++) {
+        for (let y = Math.round(k * line) - 2; y <= Math.round(k * line) + 1; y++) if (rows[y] !== selected) seams.push(y + ':' + rows[y]);
+    }
     return { selected, height: canvas.height, seams };
 })()`;
 
