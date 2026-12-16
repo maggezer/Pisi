@@ -19,7 +19,8 @@ Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın
 - **Test:** yeni `scripts/electron-editor-selection-lines-e2e.mjs` (E2E paketinde).
     - Uygulamayı gerçek %100, %125 ve %150 ekran ölçeğiyle açar (`--force-device-scale-factor`) ve çok satırlı bir paragrafı
       seçer. DevTools'un ölçek taklidi farklı çizdiği için gerçek ölçek kullanılır.
-    - Satırlar arasında seçim renginden farklı tek bir piksel sırası kalmadığını denetler.
+    - Satır sınırlarındaki piksel sıralarında seçim renginden farklı bir sıra kalmadığını denetler. Yalnız sınırlar ölçülür:
+      Windows'ta seçili beyaz yazı satırın içindeki bir piksel sırasında maviden çok yer kaplar ve çizgi sanılıyordu.
     - Eski kodda %100'de açık bir çizgi, satırı yalnız tam CSS pikseline yuvarlayan ara çözümde %125'te iki koyu çizgi
       yakalıyor; düzeltmeyle geçiyor.
     - E2E düzeneğinin `launch()`'ı ek Chromium bayrağı alır (`args`).
