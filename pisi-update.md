@@ -3,6 +3,15 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 16-12-2026 — CI: semver güvenlik uyarısı (audit)
+
+- **Sorun:** `main`'de `audit` işi düştü: `semver` 7.0.0–7.8.5 için yeni bir orta düzey uyarı çıktı (GHSA-rfgr-cjwv-66j6,
+  aralık ayrıştırmasında ReDoS). Yalnız geliştirme ağacındaki `electron-builder` → `app-builder-lib` zinciri etkileniyordu
+  (`app-builder-lib` `semver` `~7.7.3` ister, en yeni sürümü de öyle); uygulamanın çalışma bağımlılıkları temizdi.
+- **Düzeltme:** `package.json` `overrides`'a aralıkla sınırlı `"semver@>=7.0.0 <7.8.6": "^7.8.6"` eklendi. Yalnız açıklı
+  `semver@7.7.4` kalkar, `app-builder-lib` ortak 7.8.6'yı kullanır; `semver` 5 ve 6 kullanan paketlere dokunulmaz.
+- **Test:** `npm ci --ignore-scripts` (npm 11) sonrası `npm run audit` iki denetimde de temiz, `npm run validate` geçti.
+
 ## 15-12-2026 — Seçili paragrafın satırları arasında çizgi kalmaz
 
 - **Sorun:** Editörde çok satırlı bir paragraf (ya da bütün bir blok) seçilince bazı satırların arasında ince bir çizgi
