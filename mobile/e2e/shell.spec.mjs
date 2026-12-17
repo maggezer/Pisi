@@ -112,7 +112,7 @@ test('dil İngilizce yapılınca metinler değişir ve seçim saklanır', async 
     await page.reload();
     await expect(page.locator('.pisi-ruler-month-text')).toHaveText('November');
     await page.locator('[data-action="launcher"]').tap();
-    await expect(page.locator('[data-menu]')).toHaveText(['Tasks', 'Notes', 'Calendar', 'Maps', 'Settings']);
+    await expect(page.locator('[data-menu]')).toHaveText(['Tasks', 'Notes', 'Calendar', 'Diaries', 'Maps', 'Settings']);
     await page.locator('[data-menu="tasks"]').tap();
     await expect(page.locator('.pisi-tab')).toHaveText(['Pisi', 'Tasks', 'Notes', 'Calendar', 'Maps']);
     await page.locator('[data-tab="pisi"]').tap();

@@ -83,8 +83,8 @@ test('menü her ekranı iki dokunuşla açar', async ({ page }) => {
     await open(page);
     await page.locator('[data-action="launcher"]').tap();
     const menu = page.getByRole('dialog', { name: 'Menü' });
-    await expect(menu.locator('[data-menu]')).toHaveText(['Görevler', 'Notlar', 'Takvim', 'Haritalar', 'Ayarlar']);
-    await expect(menu.locator('[data-menu] svg')).toHaveCount(5);
+    await expect(menu.locator('[data-menu]')).toHaveText(['Görevler', 'Notlar', 'Takvim', 'Günlükler', 'Haritalar', 'Ayarlar']);
+    await expect(menu.locator('[data-menu] svg')).toHaveCount(6);
     // The picture waits until the sheet has finished rising (Pisi in the corner plays without end and is not waited for).
     // An animation that is cancelled meanwhile (Pisi's corner changing its state) rejects with AbortError: it is not running any more either.
     await page.evaluate(() =>
@@ -100,7 +100,7 @@ test('menü her ekranı iki dokunuşla açar', async ({ page }) => {
     await expect(page.getByRole('dialog')).toHaveCount(0);
     await expect(page.locator('[data-action="launcher"]')).toBeFocused();
 
-    for (const target of ['tasks', 'notes', 'calendar', 'maps', 'settings']) {
+    for (const target of ['tasks', 'notes', 'calendar', 'diaries', 'maps', 'settings']) {
         await openFromMenu(page, target);
         await back(page);
         await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
