@@ -10,6 +10,7 @@
 
 import { PISI_DIARY_FOLDER, getPisiDiaryDateFromFileName, getPisiDiaryNodeKey, normalizePisiDiaryIsoDate } from '../../../shared/diary-rules.mjs';
 import { formatPisiBlockId } from '../../../shared/ids.mjs';
+import { PISI_DIARY_FEED_PAGE_SIZE, getPisiDiaryFeedHtml, getPisiDiaryFeedPage, isPisiDiaryFeedHtmlEmpty } from '../../../shared/diary-feed.mjs';
 import { createDiaryFile } from './diary-file.mjs';
 import { PisiReadOnlyError, parseJsonText, readJsonFile, serializeDocument } from './json-file.mjs';
 import { makeDiaryContentWithSection, readTaskRecords } from './task-days.mjs';
@@ -21,6 +22,8 @@ import { PisiNoteChangedError, textToParagraphs } from './note-repo.mjs';
 // tasks.json, read for the section of a day created here (task-repo.mjs owns the file).
 const TASK_STORE_KEY = '.pisi/tasks.json';
 const MANAGED_START = 'PISI_DIARY_MANAGED_START';
+// Days read per feed call at most; a page of days with only tasks comes back short, with `next` set.
+const FEED_MAX_SCANNED = 400;
 
 /** Text of a paragraph that holds only text and line breaks, or null when the block is anything else. */
 function plainBlockText(segment) {
@@ -55,7 +58,7 @@ export function createDiaryRepo({ driver, writer, now, makeUuid }) {
         return new Error(`Invalid diary date: ${isoDate}`);
     }
 
-    return {
+    const repo = {
         /** The day's text. `exists` is false when the day has no file yet; `otherBlocks` counts what only the desktop edits. */
         async read(isoDate) {
             const day = normalizePisiDiaryIsoDate(isoDate);
@@ -70,6 +73,38 @@ export function createDiaryRepo({ driver, writer, now, makeUuid }) {
             const { blocks, otherBlocks } = readTextBlocks(result.data.content);
             const text = joinTextBlocks(blocks);
             return { ok: true, exists: true, key, isoDate: day, data: result.data, text, otherBlocks, readOnly: false };
+        },
+
+        /**
+         * The diary feed (shared/diary-feed.mjs), the days before `before`, newest first:
+         * `{ days: [{ date, key, data, html, unreadable? }], next }`. `html` is what the user wrote
+         * (no task section); days with nothing to show are left out. Nothing is written.
+         */
+        async readFeed({ before = null, limit = PISI_DIARY_FEED_PAGE_SIZE } = {}) {
+            const dates = await repo.listDates();
+            const size = Math.max(1, Math.min(100, Math.floor(Number(limit)) || PISI_DIARY_FEED_PAGE_SIZE));
+            const days = [];
+            let cursor = before;
+            let next = null;
+            let scanned = 0;
+            do {
+                const page = getPisiDiaryFeedPage(dates, { before: cursor, limit: size - days.length });
+                for (const date of page.dates) {
+                    const key = getPisiDiaryNodeKey(date);
+                    const result = await readJsonFile(driver, key);
+                    if (result.status === 'missing') continue;
+                    if (result.status === 'corrupt' || typeof result.data?.content !== 'string') {
+                        days.push({ date, key, data: null, html: '', unreadable: true });
+                        continue;
+                    }
+                    const html = getPisiDiaryFeedHtml(result.data.content);
+                    if (!isPisiDiaryFeedHtmlEmpty(html)) days.push({ date, key, data: result.data, html });
+                }
+                scanned += page.dates.length;
+                next = page.next;
+                cursor = next;
+            } while (next && days.length < size && scanned < FEED_MAX_SCANNED);
+            return { days, next };
         },
 
         /** Days that have a diary file, as `YYYY-MM-DD`, oldest first. */
@@ -141,4 +176,5 @@ export function createDiaryRepo({ driver, writer, now, makeUuid }) {
             });
         }
     };
+    return repo;
 }

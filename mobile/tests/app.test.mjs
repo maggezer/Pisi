@@ -60,8 +60,15 @@ describe('uygulama kabuğu', () => {
     it('Pisi menüsü her ekranı iki dokunuşla açar; öteki sekmelerde alt menüde beş etiketli sekme vardır', () => {
         start();
         tap('[data-action="launcher"]');
-        expect([...root.querySelectorAll('[data-menu]')].map((item) => item.textContent)).toEqual(['Görevler', 'Notlar', 'Takvim', 'Haritalar', 'Ayarlar']);
-        expect(root.querySelectorAll('[data-menu] svg').length).toBe(5);
+        expect([...root.querySelectorAll('[data-menu]')].map((item) => item.textContent)).toEqual([
+            'Görevler',
+            'Notlar',
+            'Takvim',
+            'Günlükler',
+            'Haritalar',
+            'Ayarlar'
+        ]);
+        expect(root.querySelectorAll('[data-menu] svg').length).toBe(6);
         tap('[data-menu="tasks"]');
         expect(screen()).toBe('tasks');
         expect(root.querySelector('[role="dialog"]')).toBe(null);

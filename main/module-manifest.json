@@ -338,6 +338,11 @@
         "bindings": []
     },
     {
+        "module": "main.diaryFeedDomain",
+        "path": "main/functions/diary-feed-domain.js",
+        "bindings": []
+    },
+    {
         "module": "main.syncClient",
         "path": "main/functions/sync-client-desktop.js",
         "bindings": []

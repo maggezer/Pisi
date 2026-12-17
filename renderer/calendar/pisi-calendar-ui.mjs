@@ -39,6 +39,7 @@ function ensureCalendarDom() {
 
             <div class="pisi-calendar-footer">
                 <button class="pisi-calendar-today-btn" data-calendar-action="today">Bugün</button>
+                <button class="pisi-calendar-today-btn" data-calendar-action="diaries">Günlükler</button>
             </div>
         </div>
     `;
@@ -110,6 +111,8 @@ function bindCalendarEvents(calendar) {
         saveCalendarStateToStorage();
         renderCalendar();
     });
+
+    calendar.querySelector('[data-calendar-action="diaries"]')?.addEventListener('click', () => void window.openPisiDiaryFeed?.());
 }
 
 function setCalendarDock(dock) {
@@ -384,6 +387,9 @@ function renderCalendar() {
     if (todayButton) {
         todayButton.textContent = translatePisiCalendarText('Bugün');
     }
+
+    const diariesButton = calendar.querySelector('[data-calendar-action="diaries"]');
+    if (diariesButton) diariesButton.textContent = translatePisiCalendarText('Günlükler');
 
     if (monthLabel) {
         const monthName = MONTH_NAMES[state.month] || '';

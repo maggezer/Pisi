@@ -33,6 +33,7 @@ function ensurePisiTaskWorkspaceElement() {
 function openPisiTaskWorkspace() {
     const element = ensurePisiTaskWorkspaceElement();
     if (!element) return false;
+    window.closePisiDiaryFeed?.();
     pisiTaskWorkspaceState.open = true;
     element.hidden = false;
     document.getElementById('workspace')?.classList.add('pisi-task-workspace-open');

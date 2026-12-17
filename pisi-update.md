@@ -3,6 +3,38 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 17-12-2026 — Günlükler: bütün günlükler tek uzun sayfada (masaüstü ve telefon)
+
+- **İstek:** Günlükler, görev bölümü olmadan, sırayla tek bir uzun not gibi okunabilsin.
+- **Karar (kullanıcı):** Sayfa salt okunurdur. Yazmak için günün tarihine tıklanır, gün normal editörde açılır. Sıra
+  yeniden eskiyedir. İş hem masaüstünde hem telefonda yapıldı. Telefon tarafı mobil iştir (`docs/mobile-plan.md`).
+- **Ortak kural:** `shared/diary-feed.mjs`.
+    - `getPisiDiaryFeedHtml` günlükten görev bölümünü, v2 görev bloklarını ve eski yönetilen bölümü çıkarır. Geri kalan
+      baytlar aynen kalır.
+    - `isPisiDiaryFeedHtmlEmpty` yalnız görev taşıyan günü boş sayar. Yazı, görsel, tablo ya da çizim olan gün boş değildir.
+    - `getPisiDiaryFeedPage` günleri yeniden eskiye 20'lik sayfalara böler (`before`, `next`).
+    - Hiçbir dosya yazılmaz. Okunamayan günlük "Bu günlük okunamadı." olarak gösterilir.
+- **Masaüstü:**
+    - Yeni sorgu `diary.feed.v1` (`main/functions/diary-feed-domain.js`).
+    - Görünüm ortadaki çalışma alanında açılır: `renderer/calendar/pisi-diary-feed.mjs`, tembel CSS `pisi-diary-feed.css`.
+      Kendi sekmesi vardır ("Günlükler") ve görev çalışma alanı gibi başka bir belgeye geçince kapanır.
+    - Açmanın yolları: gün cetvelindeki ve takvimin altındaki "Günlükler" düğmesi, komut paletinde "Günlükleri aç"
+      (`diary.feed`).
+    - Sheet, Canvas, dosya ve Rollup blokları burada çizilmez. Yerlerinde "günü açınca görünür" kartı durur, karta tıklayınca
+      gün açılır. Görseller ve bağlantılar görünür. Aşağı kaydırınca eski günler yüklenir.
+- **Telefon:** menüde yeni "Günlükler" (alt ekran `diaries`, `mobile/src/screens/diaries/`, ikon Lucide `book-open`).
+    - Günler salt okunur not editörüyle çizilir. Tarihe dokununca Pisi sekmesi o günle açılır.
+    - Veri `DiaryRepo.readFeed` ile okunur. Senkronla gelen günlük değişikliği sayfayı yeniler.
+    - Bilinen sınır: telefona henüz inmemiş görsel burada "eksik" görünür. Günü açınca iner.
+- **Test:**
+    - `tests/shared-diary-feed.test.mjs` ve `tests/diary-feed-service.test.mjs`: hiçbir dosya yazılmaz, okunamayan gün,
+      sayfalama.
+    - Yeni E2E `scripts/electron-diary-feed-e2e.mjs` (E2E paketinde): 24 günlük, görev bölümü yok, Sheet kartı, kaydırınca
+      yükleme, tarihle açma, üç açma yolu, görev alanının kapatması, Integrity temiz.
+    - `scripts/electron-tezhip-panels-e2e.mjs` yüzeylerine "diary feed" eklendi.
+    - Mobil: `mobile/tests/diaries-screen.test.mjs`, `mobile/e2e/diaries.spec.mjs` (ekran görüntüsü `56-diaries`), genel
+      tarama (`sweep.spec.mjs`).
+
 ## 16-12-2026 — CI: semver güvenlik uyarısı (audit)
 
 - **Sorun:** `main`'de `audit` işi düştü: `semver` 7.0.0–7.8.5 için yeni bir orta düzey uyarı çıktı (GHSA-rfgr-cjwv-66j6,

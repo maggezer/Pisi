@@ -10,7 +10,7 @@ import { generatePisiProjectFixture } from './generate-project-fixture.mjs';
 // Tezhip Bases, the right panel and the task workspace (docs/design-plan.md TD9) in the real
 // app over CDP. Under Tezhip and Tezhip gece the Bases table and cards, the node properties
 // (the right panel list, the editor under the toolbar and its template menu), the right panel
-// tabs (mind map with its toolbar layout, tags, links, search) and every task workspace view use only the theme
+// tabs (mind map with its toolbar layout, tags, links, search), every task workspace view and the diary feed use only the theme
 // colours, text reads at 4.5:1 and field edges at 3:1, nothing scrolls sideways, the headings
 // are Garamond and the records sit on the page between thin lines (no filled cards).
 
@@ -33,6 +33,7 @@ const closeAll = `(() => {
     window.closePisiSyncPairingDialog?.();
     window.closePisiBasesDialog?.();
     window.closePisiTaskWorkspace?.();
+    window.closePisiDiaryFeed?.();
     window.closePisiCommandCenter?.();
     return true;
 })()`;
@@ -209,7 +210,15 @@ const SURFACES = [
         title: '.pisi-task-timeline-header strong',
         records: '.pisi-task-timeline-label'
     },
-    { name: 'task progress', open: taskView('stats'), root: '#pisi-task-workspace', title: '.pisi-task-stat-card strong', records: '.pisi-task-stat-card' }
+    { name: 'task progress', open: taskView('stats'), root: '#pisi-task-workspace', title: '.pisi-task-stat-card strong', records: '.pisi-task-stat-card' },
+    {
+        name: 'diary feed',
+        open: () => run('window.openPisiDiaryFeed(), true'),
+        ready: "Boolean(document.querySelector('#pisi-diary-feed .pisi-diary-feed-day'))",
+        root: '#pisi-diary-feed',
+        title: '.pisi-diary-feed-date',
+        records: '.pisi-diary-feed-day'
+    }
 ];
 
 async function openSurface(surface) {
@@ -309,7 +318,7 @@ const check = (condition, message, detail) => {
 };
 
 try {
-    await generatePisiProjectFixture(projectPath, { notes: 6, perMap: 3, tasks: 6, relationships: false, today: getPisiTodayIsoDate() });
+    await generatePisiProjectFixture(projectPath, { notes: 6, perMap: 3, tasks: 6, diaryDays: 2, relationships: false, today: getPisiTodayIsoDate() });
     const files = await fs.readdir(projectPath);
     const folder = files.find((name) => name.startsWith('nd_'));
     mapPath = path.join(
