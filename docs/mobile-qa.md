@@ -94,7 +94,7 @@ MVP kabulünden sonra eklenen maddeler işaretsizdir ve ayrıca uygulanacaktır 
 - [x] Uygulamayı son uygulamalardan kapatıp yeniden açın: Pisi ekranı bugünün tarihiyle gelir.
 - [x] Başka bir sekmedeyken ana ekrana çıkıp uygulamaya dönün: kaldığınız sekme açıktır.
 - [x] Pisi sekmesinde alt menü yoktur; sağ üstteki menü düğmesi (09-12-2026'dan beri, `docs/design-plan.md` TM2) Görevler, Notlar, Takvim, Haritalar ve Ayarlar'ı ikon ve adlarıyla listeler. Her ekran iki dokunuşla açılır.
-- [ ] Menüdeki **Günlükler** (17-12-2026'dan beri) bütün günlükleri yeniden eskiye, görev bölümü olmadan gösterir; hiçbir şey düzenlenemez. Günün tarihine dokununca Pisi sekmesi o günle açılır, geri tuşu Günlükler'e döner.
+- [ ] Menüdeki **Günlükler** (17-12-2026'dan beri) bütün günlükleri yeniden eskiye, görev bölümü olmadan gösterir; hiçbir şey düzenlenemez. Günün tarihine dokununca Pisi sekmesi o günle açılır.
 - [x] Öteki sekmelerde alt menüde Pisi, Görevler, Notlar, Takvim ve Haritalar tek satırda, etiketleriyle görünür; başlıktaki **Ayarlar** düğmesi Ayarlar'ı açar.
 
 ### Ayarlar (M10)
