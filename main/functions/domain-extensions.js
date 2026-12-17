@@ -3,6 +3,7 @@
 // a thin bootstrap; the order here is the load order.
 import './editor-asset-domain.js';
 import './wiki-link-domain.js';
+import './diary-feed-domain.js';
 import './reminder-service.js';
 import './map-node-copy.js';
 import './window-shell.js';

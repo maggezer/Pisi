@@ -45,6 +45,10 @@ async function eachScreen(page, check) {
         }
         await back(page);
     }
+    await openFromMenu(page, 'diaries');
+    await expect(page.locator('.pisi-diaries-day').first()).toBeVisible();
+    await check('diaries');
+    await back(page);
     await openFromMenu(page, 'notes');
     await expect(page.locator('.pisi-note-card').first()).toBeVisible();
     await check('notes');

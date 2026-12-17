@@ -93,7 +93,8 @@ function ensurePisiDayRuler() {
     next.textContent = '›';
     const today = createPisiDayRulerControl('pisi-day-ruler-link pisi-day-ruler-today', 'today');
     const calendar = createPisiDayRulerControl('pisi-day-ruler-link pisi-day-ruler-calendar', 'calendar');
-    ruler.append(month, previous, days, next, today, calendar);
+    const diaries = createPisiDayRulerControl('pisi-day-ruler-link pisi-day-ruler-diaries', 'diaries');
+    ruler.append(month, previous, days, next, today, calendar, diaries);
 
     ruler.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target.closest('button') : null;
@@ -112,6 +113,8 @@ function ensurePisiDayRuler() {
             ruler.querySelector('.pisi-day-ruler-day[aria-current="date"]')?.focus();
         } else if (action === 'calendar') {
             openPisiDayRulerCalendar();
+        } else if (action === 'diaries') {
+            window.openPisiDiaryFeed?.();
         }
     });
 
@@ -188,6 +191,7 @@ function renderPisiDayRuler() {
     today.textContent = pisiDayRulerTranslate('Bugün');
     today.hidden = isPisiDayRulerShowingDay(days, pisiDayRulerState.today);
     ruler.querySelector('[data-day-ruler-action="calendar"]').textContent = pisiDayRulerTranslate('Takvimi aç');
+    ruler.querySelector('[data-day-ruler-action="diaries"]').textContent = pisiDayRulerTranslate('Günlükler');
 
     const list = ruler.querySelector('.pisi-day-ruler-days');
     list.setAttribute('aria-label', pisiDayRulerTranslate('Günler'));

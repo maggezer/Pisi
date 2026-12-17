@@ -895,6 +895,11 @@
         "bindings": ["getPisiDayRulerShown", "setPisiDayRulerPreference"]
     },
     {
+        "module": "calendar.diary-feed",
+        "path": "renderer/calendar/pisi-diary-feed.mjs",
+        "bindings": ["openPisiDiaryFeed", "closePisiDiaryFeed", "reloadPisiDiaryFeed", "renderPisiDiaryFeedTab"]
+    },
+    {
         "module": "shell.pet-corner",
         "path": "renderer/shell/pisi-pet-corner.mjs",
         "bindings": ["getPisiPetCornerWanted", "setPisiPetCornerPreference", "getPisiPetCornerState"]

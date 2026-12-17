@@ -1,0 +1,274 @@
+/* The diary feed (renderer/calendar/pisi-diary-feed.mjs): every diary day newest first, read-only, over the center
+   surfaces like the task workspace. Each day is its long date in Garamond over a thin rule, then the day's own text
+   in the column of the Tezhip editor. Loaded by the module when the feed first opens. */
+
+#workspace.pisi-diary-feed-open {
+    position: relative;
+}
+
+.pisi-diary-feed {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    overflow: auto;
+    padding: 18px 24px 48px;
+}
+
+.pisi-diary-feed[hidden] {
+    display: none;
+}
+
+.pisi-diary-feed-header,
+.pisi-diary-feed-list,
+.pisi-diary-feed-message,
+.pisi-diary-feed-more {
+    max-width: 760px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.pisi-diary-feed-title {
+    margin: 0;
+    outline: none;
+}
+
+.pisi-diary-feed-note {
+    margin: 4px 0 0;
+    font-size: 13px;
+}
+
+.pisi-diary-feed-list {
+    display: grid;
+    gap: 28px;
+    margin-top: 22px;
+}
+
+.pisi-diary-feed-day-heading {
+    margin: 0 0 8px;
+}
+
+.pisi-diary-feed-date {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pisi-diary-feed-date:hover {
+    text-decoration: underline;
+}
+
+.pisi-diary-feed-body {
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    counter-reset: pisi-diary-feed-number;
+}
+
+.pisi-diary-feed-body > * {
+    margin: 0 0 4px;
+}
+
+.pisi-diary-feed-body h1,
+.pisi-diary-feed-body h2,
+.pisi-diary-feed-body h3,
+.pisi-diary-feed-body h4,
+.pisi-diary-feed-body h5 {
+    margin: 12px 0 4px;
+    line-height: 1.25;
+}
+
+.pisi-diary-feed-body blockquote {
+    margin: 6px 0;
+    padding: 2px 0 2px 14px;
+    border-left: 3px solid currentcolor;
+}
+
+.pisi-diary-feed-body pre {
+    padding: 8px 10px;
+    border-radius: 4px;
+    overflow: auto;
+    white-space: pre-wrap;
+}
+
+.pisi-diary-feed-body [data-pisi-block-type='bullet'] {
+    position: relative;
+    padding-left: calc(20px + var(--pisi-diary-feed-indent, 0) * 22px);
+}
+
+.pisi-diary-feed-body [data-pisi-block-type='bullet']::before {
+    content: '•';
+    position: absolute;
+    left: calc(6px + var(--pisi-diary-feed-indent, 0) * 22px);
+}
+
+.pisi-diary-feed-body [data-pisi-block-type='number'] {
+    position: relative;
+    padding-left: 26px;
+    counter-increment: pisi-diary-feed-number;
+}
+
+.pisi-diary-feed-body [data-pisi-block-type='number']::before {
+    content: counter(pisi-diary-feed-number) '.';
+    position: absolute;
+    left: 2px;
+}
+
+.pisi-diary-feed-body [data-pisi-bullet-indent='1'] {
+    --pisi-diary-feed-indent: 1;
+}
+
+.pisi-diary-feed-body [data-pisi-bullet-indent='2'] {
+    --pisi-diary-feed-indent: 2;
+}
+
+.pisi-diary-feed-body [data-pisi-bullet-indent='3'] {
+    --pisi-diary-feed-indent: 3;
+}
+
+.pisi-diary-feed-body [data-pisi-bullet-indent='4'] {
+    --pisi-diary-feed-indent: 4;
+}
+
+.pisi-diary-feed-body [data-pisi-bullet-indent='5'] {
+    --pisi-diary-feed-indent: 5;
+}
+
+.pisi-diary-feed-body img {
+    max-width: 100%;
+    height: auto;
+}
+
+.pisi-diary-feed-body table {
+    border-collapse: collapse;
+}
+
+.pisi-diary-feed-body td,
+.pisi-diary-feed-body th {
+    padding: 2px 6px;
+    border: 1px solid currentcolor;
+}
+
+.pisi-diary-feed-placeholder {
+    display: block;
+    margin: 6px 0;
+    padding: 6px 10px;
+    border: 1px dashed currentcolor;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pisi-diary-feed-message,
+.pisi-diary-feed-unreadable {
+    font-style: italic;
+}
+
+.pisi-diary-feed-more {
+    display: block;
+    margin-top: 24px;
+    padding: 4px 12px;
+    border: 1px solid currentcolor;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.pisi-diary-feed-more[hidden],
+.pisi-diary-feed-message[hidden] {
+    display: none;
+}
+
+.pisi-diary-feed :focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+}
+
+/* Tezhip: the page, its title like the task workspace, each day under a thin ink rule in Garamond. */
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed {
+    background: var(--pisi-theme-surface);
+    color: var(--pisi-theme-text);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-title {
+    padding: 0 2px 6px;
+    border-bottom: 1px solid var(--pisi-theme-text);
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 28px;
+    font-weight: 500;
+    line-height: 1.1;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-note,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-message,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-unreadable,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-placeholder {
+    color: var(--pisi-theme-muted);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-day-heading {
+    padding-bottom: 4px;
+    border-bottom: 3px double var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-date {
+    color: var(--pisi-theme-text);
+    font-family: var(--pisi-font-display);
+    font-size: 21px;
+    font-style: italic;
+    font-weight: 400;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-date:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-placeholder:hover,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-more:hover {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body h1,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body h2,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body h3,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body h4,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body h5 {
+    font-family: var(--pisi-font-display);
+    font-weight: 500;
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body blockquote {
+    border-left-color: var(--pisi-theme-ornament);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body pre {
+    background: var(--pisi-theme-bg);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-body a {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-placeholder,
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-more {
+    border-color: var(--pisi-theme-border-strong);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed-more {
+    color: var(--pisi-theme-accent);
+}
+
+:root[data-pisi-skin='tezhip'] body .pisi-diary-feed :focus-visible {
+    outline-color: var(--pisi-theme-accent);
+}
+
+/* The title takes the focus when the feed opens, for screen readers; it draws no ring then. */
+.pisi-diary-feed .pisi-diary-feed-title:focus-visible {
+    outline: none;
+}

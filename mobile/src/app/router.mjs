@@ -1,10 +1,11 @@
 // The one place that holds navigation state (docs/mobile-plan.md §3.4):
 // the active tab, the sub-screens stacked on it, the open sheets or dialogs,
 // the day the Pisi tab shows, the note the note screen shows and the map the map viewer shows.
+// The diary feed ('diaries', the Pisi tab's menu) is a sub-screen like Settings.
 
 export const PISI_HOME_TAB = 'pisi';
 export const PISI_TABS = Object.freeze(['pisi', 'tasks', 'notes', 'calendar', 'maps']);
-export const PISI_SUB_SCREENS = Object.freeze(['settings', 'sync-pair', 'map', 'note']);
+export const PISI_SUB_SCREENS = Object.freeze(['settings', 'sync-pair', 'diaries', 'map', 'note']);
 
 export function createRouter({ today }) {
     let state = Object.freeze({ tab: PISI_HOME_TAB, stack: Object.freeze([]), overlays: Object.freeze([]), selectedDate: today, note: null, map: null });

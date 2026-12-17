@@ -5,7 +5,7 @@ import { h } from '../../ui/dom.mjs';
 import { icon } from '../../ui/icons.mjs';
 import { renderSheet } from '../../ui/overlay.mjs';
 
-export const PISI_MENU_ITEMS = Object.freeze(['tasks', 'notes', 'calendar', 'maps', 'settings']);
+export const PISI_MENU_ITEMS = Object.freeze(['tasks', 'notes', 'calendar', 'diaries', 'maps', 'settings']);
 
 /** Every other screen, one tap away: an icon and its name. */
 export function renderMenuSheet({ t, onSelect, onClose }) {
@@ -22,7 +22,7 @@ export function renderMenuSheet({ t, onSelect, onClose }) {
                     'button',
                     { type: 'button', class: 'pisi-menu-item', 'data-autofocus': index === 0 ? '' : null, dataset: { menu: id }, onClick: () => onSelect(id) },
                     h('span', { class: 'pisi-menu-icon' }, icon(id)),
-                    h('span', { class: 'pisi-menu-label' }, id === 'settings' ? t('screen.settings') : t(`tab.${id}`))
+                    h('span', { class: 'pisi-menu-label' }, id === 'settings' || id === 'diaries' ? t(`screen.${id}`) : t(`tab.${id}`))
                 )
             )
         )
