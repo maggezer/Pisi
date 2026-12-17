@@ -890,6 +890,11 @@
         "bindings": []
     },
     {
+        "module": "calendar.diary-days",
+        "path": "renderer/calendar/pisi-diary-days.mjs",
+        "bindings": ["getPisiDiaryDates", "resetPisiDiaryDatesForProject", "refreshPisiDiaryDates", "openPisiDiaryForDate", "openPisiTodayDiary"]
+    },
+    {
         "module": "calendar.day-ruler",
         "path": "renderer/calendar/pisi-day-ruler.mjs",
         "bindings": ["getPisiDayRulerShown", "setPisiDayRulerPreference"]

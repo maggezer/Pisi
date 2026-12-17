@@ -340,7 +340,7 @@ başlık ve açık görev sayısı (`openCount`, `pisi-task-panel-core.mjs`; ba�
 yuvarlak onay kutuları, gecikmiş tarih zencefre (`pisi-task-panel.css`). Sağ paneldeki takvimde bugün lacivert dolu ve altın halkalı
 (`--pisi-theme-on-accent` eklendi). Görev paneli bugünkü gibi tek liste olarak kaldı: tasarımdaki "Gecikmiş · 1 / Bugün · 4" gruplaması
 yeni bir davranış olacağı için eklenmedi. E2E `scripts/electron-appearance-e2e.mjs` (çerçeve, arama kutusu, sekme, Gezgin, sağ panel,
-görev başlığı, takvim; Koyu ve Açık'ta hiçbiri çizilmez).
+görev başlığı, takvim; Koyu ve Açık'ta hiçbiri çizilmez). Sağ paneldeki takvim 17-12-2026'da kalktı; yerini gün cetveli (TD5), Günlükler ve görev alanının takvim görünümü aldı.
 
 ### TD3 · Masaüstü: editör
 

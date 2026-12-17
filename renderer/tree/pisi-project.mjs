@@ -286,9 +286,7 @@ async function loadProject(folderPath) {
         resetPisiTagsForProject();
     }
 
-    if (typeof resetPisiCalendarForProject === 'function') {
-        resetPisiCalendarForProject(folderPath);
-    }
+    resetPisiDiaryDatesForProject(folderPath);
 
     const rendered = await renderFolderTree(folderPath);
 

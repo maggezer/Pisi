@@ -13,7 +13,5 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     await setupProjectStartup();
 
-    if (typeof refreshPisiCalendarDates === 'function') {
-        await refreshPisiCalendarDates();
-    }
+    await refreshPisiDiaryDates();
 });

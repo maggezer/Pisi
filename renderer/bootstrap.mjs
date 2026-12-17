@@ -131,6 +131,7 @@ import './map/pisi-map-key.mjs';
 import './shell/pisi-tutorial.mjs';
 import './shell/pisi-interaction-regressions.mjs';
 import './runtime.mjs';
+import './calendar/pisi-diary-days.mjs';
 import './calendar/pisi-day-ruler.mjs';
 import './calendar/pisi-diary-feed.mjs';
 import './shell/pisi-pet-corner.mjs';

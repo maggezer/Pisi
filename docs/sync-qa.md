@@ -216,7 +216,7 @@ Telefonda uçak modunu açarak iki cihazın aynı anda değişiklik yapmasını 
     - telefonda Ayarlar → Senkron → **Çakışma günlüğü**'nde bu not için bir satır vardır.
 - [ ] **Aynı notta farklı paragraflar:** uçak modu açıkken telefonda 1., masaüstünde 3. paragrafı değiştirin; uçak modunu kapatıp eşitleyin: iki değişiklik de asıl notta durur, çakışma kopyası **oluşmaz**.
 - [ ] **Aynı görev:** uçak modu açıkken telefonda bir görevi tamamlayın, masaüstünde aynı görevin başlığını değiştirin; eşitleyin: iki cihazda da görev hem tamamlanmış hem yeni başlıklıdır, kopya oluşmaz.
-- [ ] **Aynı günün yeni günlüğü:** üç gün sonrasını seçin (o gün için iki cihazda da günlük olmamalı). Uçak modu açıkken telefonda Pisi sekmesinde o güne "telefon günlüğü", masaüstünde takvimde o güne tıklayıp "masaüstü günlüğü" yazın; eşitleyin: o gün için **tek** günlük vardır ve iki satır da içindedir.
+- [ ] **Aynı günün yeni günlüğü:** üç gün sonrasını seçin (o gün için iki cihazda da günlük olmamalı). Uçak modu açıkken telefonda Pisi sekmesinde o güne "telefon günlüğü", masaüstünde gün cetvelinde o güne tıklayıp "masaüstü günlüğü" yazın; eşitleyin: o gün için **tek** günlük vardır ve iki satır da içindedir.
 - [ ] **Tekrar eden görev iki cihazda:** uçak modu açıkken her gün tekrar eden bir görevi iki cihazda da tamamlayın; eşitleyin: yarınki tekrar **bir kez** görünür.
 - [ ] Çakışma kopyası masaüstünde normal bir not gibi açılır, düzenlenir ve telefonda da görünür.
 

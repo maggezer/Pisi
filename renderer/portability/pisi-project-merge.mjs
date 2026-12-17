@@ -414,7 +414,7 @@ async function auditPisiProjectMergeFindings(projectFolder) {
 /** Every surface that shows what the merge added; the open documents it rewrote (merged diaries) are read again. */
 async function refreshPisiWorkspaceAfterMerge(result) {
     invalidatePisiSearchIndex();
-    await Promise.all([window.refreshCurrentProjectTree?.(), window.loadPisiTaskStore?.({ force: true }), window.refreshPisiCalendarDates?.()]);
+    await Promise.all([window.refreshCurrentProjectTree?.(), window.loadPisiTaskStore?.({ force: true }), window.refreshPisiDiaryDates?.()]);
     const changed = Array.isArray(result?.updatedPaths) ? [...result.updatedPaths] : [];
     const stores = Array.isArray(result?.stores) ? result.stores : [];
     if (window.activeMapPath && stores.some((store) => store === 'relationships' || store === 'properties')) changed.push(window.activeMapPath);

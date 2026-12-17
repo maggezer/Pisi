@@ -32,10 +32,9 @@ import { findLinkedNote, getTaskTitleLinks } from '../mobile/src/screens/tasks/t
 import { getPisiTagPanelModel, listPisiTaggedTasks } from '../renderer/tags/pisi-tag-panel-core.mjs';
 import { resolvePisiLegacyWikiTitle } from '../shared/wiki-link-core.mjs';
 import { buildTaskLists } from '../mobile/src/screens/tasks/view-model.mjs';
-import { getCalendarTaskSummaryByDate } from '../renderer/calendar/pisi-calendar-ui.mjs';
 import { collectPisiCollapsedHubNodeIds, isPisiMapEdgeHiddenByCollapsedHub } from '../shared/map-view.mjs';
 import { readPisiTask } from '../shared/task-model.mjs';
-import { listPisiDiaryTaskIds, makePisiDiaryTaskSectionHtml } from '../shared/task-diary.mjs';
+import { getPisiTaskCalendarSummary, listPisiDiaryTaskIds, makePisiDiaryTaskSectionHtml } from '../shared/task-diary.mjs';
 import { filterPisiTasks } from '../shared/task-views.mjs';
 
 const require = createRequire(import.meta.url);
@@ -953,34 +952,27 @@ test('Notlar (pisi-error §5f kalanı): satır içi kod, sub/sup, font ve yapı�
 });
 
 /**
- * The marks of the desktop calendar for a project folder: its own task summary
- * (renderer/calendar/pisi-calendar-ui.mjs, over the tasks the desktop task
- * store reads) and its own diary day list, in the shape of the mobile marks.
+ * The desktop's marks for a project folder: the day summary its day ruler and task
+ * workspace calendar draw (shared/task-diary.mjs, over the tasks the desktop task store
+ * reads) and its own diary day list, in the shape of the mobile marks.
  */
 function desktopCalendarMarks(root) {
-    const previousWindow = globalThis.window;
-    const tasks = desktopTasks.listPisiTasks(root).tasks;
-    globalThis.window = { getPisiTasks: () => tasks };
-    try {
-        const summary = getCalendarTaskSummaryByDate();
-        const days = (keep) =>
-            [...summary]
-                .filter(([, entry]) => keep(entry))
-                .map(([day]) => day)
-                .sort();
-        return {
-            tasks: days((entry) => entry.open > 0),
-            tasksDone: days((entry) => entry.total > 0 && entry.open === 0),
-            diary: [...desktopDocuments.listPisiDiaryDates(root).dates].sort()
-        };
-    } finally {
-        globalThis.window = previousWindow;
-    }
+    const summary = getPisiTaskCalendarSummary(desktopTasks.listPisiTasks(root).tasks);
+    const days = (keep) =>
+        [...summary]
+            .filter(([, entry]) => keep(entry))
+            .map(([day]) => day)
+            .sort();
+    return {
+        tasks: days((entry) => entry.open > 0),
+        tasksDone: days((entry) => entry.total > 0 && entry.open === 0),
+        diary: [...desktopDocuments.listPisiDiaryDates(root).dates].sort()
+    };
 }
 
 const sortedMarks = (marks) => ({ tasks: [...marks.tasks].sort(), tasksDone: [...marks.tasksDone].sort(), diary: [...marks.diary].sort() });
 
-test('Takvim (M8): mobil takvimin noktaları masaüstü takviminin gün özetiyle birebir aynıdır, mobil yazdıktan sonra da', async (t) => {
+test('Takvim (M8): mobil takvimin noktaları masaüstünün gün özetiyle (gün cetveli, görev alanının takvimi) birebir aynıdır, mobil yazdıktan sonra da', async (t) => {
     const root = copyFixture(t);
     const before = snapshot(root);
     const project = openMobile(root);

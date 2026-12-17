@@ -7,9 +7,8 @@ import { assert, assertIntegrityClean, createPisiTasksE2E } from './e2e-tasks-ap
 // Pisi's corner (docs/design-plan.md TD6) in the real app over CDP:
 // - on a fresh device (Tezhip, docs/theme-removal-plan.md R5) a 168 px
 //   quarter circle at the right end of the day ruler,
-//   the pet in it from the sprite sheet; the right panel (its list and the
-//   calendar), the ruler's controls and the center (map, editor) all end
-//   outside it;
+//   the pet in it from the sprite sheet; the right panel (its list), the
+//   ruler's controls and the center (map, editor) all end outside it;
 // - a click plays `happy` and leads nowhere (K8), then the pet goes on;
 // - completing a task plays `happy`; renaming one does not;
 // - reduced motion stands the frames still (TV5); a small window hides it;
@@ -54,7 +53,6 @@ const CORNER = `(() => {
         border: corner ? getComputedStyle(corner).borderTopStyle : '',
         sprite: sprite ? { image: getComputedStyle(sprite).backgroundImage, animation: getComputedStyle(sprite).animationName, width: getComputedStyle(sprite).width, rendering: getComputedStyle(sprite).imageRendering } : null,
         panelContent: box(document.getElementById('right-panel-content')),
-        calendar: box(document.getElementById('pisi-calendar')),
         rightPanel: box(document.getElementById('right-panel')),
         center: box(document.getElementById('center-panel')),
         rulerRight: Math.max(0, ...rulerControls.map((item) => item.right)),
@@ -101,7 +99,7 @@ function assertCornerClear(state, label) {
     const { corner: box } = state;
     assert(box && box.width === 168 && box.height === 168, label + ': a 168 px corner', state);
     assert(box.right === state.window.width && box.bottom === state.window.height, label + ': at the bottom right of the window', state);
-    assert(state.panelContent.bottom <= box.top && (!state.calendar || state.calendar.bottom <= box.top), label + ': the right panel ends above it', state);
+    assert(state.panelContent.bottom <= box.top, label + ': the right panel ends above it', state);
     assert(state.rulerRight <= box.left, label + ': the day ruler ends left of it', state);
     assert(state.center.right <= state.rightPanel.left + 1 && state.rightPanel.left < box.left, label + ': the map and the editor end left of it', state);
 }

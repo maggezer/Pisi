@@ -363,12 +363,7 @@ try {
 
 for (const file of walk('renderer', '.mjs')) {
     const lines = read(file).split(/\r?\n/).length;
-    const limit =
-        file.startsWith('renderer/data/pisi-structured-view') || file.startsWith('renderer/calendar/pisi-calendar-')
-            ? 650
-            : file.startsWith('renderer/runtime')
-              ? 300
-              : 1000;
+    const limit = file.startsWith('renderer/data/pisi-structured-view') ? 650 : file.startsWith('renderer/runtime') ? 300 : 1000;
     if (lines > limit) {
         errors.push('Renderer module too large (' + lines + '): ' + file);
     }

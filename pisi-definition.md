@@ -18,7 +18,7 @@ kaynağın yerine geçmez.
 ## Canonical otorite matrisi
 
 - Node içeriği ve node property değerleri: canonical otorite `.node`; Editor DOM ve arama kayıtları projection'dır.
-- Görevler: canonical otorite `.pisi/tasks.json` (sürüm 2); notta ve günlükte yalnız görev kimliği durur (görev bloğu, günlüğün görev bölümü). Panel, takvim, harita, arama ve hatırlatma görevi bu kayıttan çizer.
+- Görevler: canonical otorite `.pisi/tasks.json` (sürüm 2); notta ve günlükte yalnız görev kimliği durur (görev bloğu, günlüğün görev bölümü). Panel, gün cetveli, takvim görünümleri, harita, arama ve hatırlatma görevi bu kayıttan çizer.
 - Semantik node ilişkileri: canonical otorite `.pisi/relationships.json`; map edge görünümü ve node `connectionTypes` projection'dır.
 - Property tanımı, kimliği ve türü: canonical otorite `.pisi/properties.json`; node içindeki okunabilir `name` / `type` kopyaları otorite değildir.
 - Map üyeliği, yerleşim, kamera ve presentation: canonical otorite `.map`; renderer map state'i projection'dır.
@@ -481,12 +481,14 @@ yazılmaz. Geciken görev bugünün günlüğünde gösterilmez. Eski günlükle
 `PISI_DIARY_MANAGED_START…END` bölümleri
 dönüştürülmez; sıradan içerik olarak kalır.
 
-Takvim (`docs/task-plan.md` G5) aynı gün kuralını kullanır: bir gün, günlük
-bölümünün listelediği görevlerle işaretlenir ve her görev o gündeki durumuyla
-sayılır (`getPisiTaskCalendarSummary`, `shared/task-diary.mjs`; mobil takvim de
-aynı fonksiyonu çalıştırır). Açık görevi olan gün ile görevlerinin hepsi biten
-gün ayrılır; güne tıklamak o günün günlüğünü açar (yoksa oluşturur). Görev
-değişince takvim yalnız işaretleri yerinde günceller ve hiçbir dosyaya yazmaz.
+Masaüstünde gün cetveli ve görev alanının takvim görünümü (`docs/task-plan.md`
+G5; sağ paneldeki ay takvimi 17-12-2026'da kalktı) aynı gün kuralını kullanır:
+bir gün, günlük bölümünün listelediği görevlerle işaretlenir ve her görev o
+gündeki durumuyla sayılır (`getPisiTaskCalendarSummary`, `shared/task-diary.mjs`;
+mobil takvim de aynı fonksiyonu çalıştırır). Açık görevi olan gün ile
+görevlerinin hepsi biten gün ayrılır; güne tıklamak o günün günlüğünü açar (yoksa
+oluşturur). Görev değişince cetvel yalnız işaretleri yerinde günceller ve hiçbir
+dosyaya yazmaz.
 
 ### Görevleri gösteren öteki yüzeyler
 

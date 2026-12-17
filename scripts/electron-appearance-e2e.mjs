@@ -27,8 +27,7 @@ const PISI_E2E_CHROMIUM_FLAGS = [
 // rule, shows the project name and a search box that opens the global search;
 // the selected tab has a gold double rule, a diary day's tab is italic; the
 // selected Explorer row is lapis with an almond; the right panel's selected tab
-// is lapis; the task panel has a Garamond title with its open-task count; the
-// calendar's today is lapis with a gold ring.
+// is lapis; the task panel has a Garamond title with its open-task count.
 // The editor (TD3): under Tezhip the note heading (small caps label, the title in
 // EB Garamond, a gold double rule with an almond) follows a rename and scrolls
 // away with the text while the toolbar stays; headings are EB Garamond in the
@@ -215,7 +214,6 @@ const FRAME = `(() => {
     const almond = style('.tree-row.selected', '::before');
     const rightTab = style('#right-panel-tabs .right-panel-tab.active');
     const heading = style('.pisi-task-panel-heading');
-    const today = style('.pisi-calendar-day.today');
     return {
         vars: {
             bg: variable('--pisi-theme-bg'),
@@ -237,10 +235,7 @@ const FRAME = `(() => {
         rightTabColor: rightTab?.color || '',
         headingDisplay: heading?.display || '',
         headingFont: style('.pisi-task-panel-title')?.fontFamily || '',
-        headingCount: document.querySelector('.pisi-task-panel-count')?.textContent || '',
-        todayBackground: today?.backgroundColor || '',
-        todayColor: today?.color || '',
-        todayRing: today?.boxShadow || ''
+        headingCount: document.querySelector('.pisi-task-panel-count')?.textContent || ''
     };
 })()`;
 
@@ -248,7 +243,7 @@ async function assertTezhipFrame(cdp, label) {
     const frame = await waitUntil(`${label} frame`, async () => {
         const value = await cdp.evaluate(FRAME);
         // Colors with a transition (tabs, rows) are read once they have settled on the new appearance.
-        const settled = value.rightTabColor === value.vars.accent && value.rowColor === value.vars.accent && value.todayBackground === value.vars.fill;
+        const settled = value.rightTabColor === value.vars.accent && value.rowColor === value.vars.accent;
         return value.headingDisplay === 'flex' && settled ? value : null;
     });
     const { vars } = frame;
@@ -259,18 +254,8 @@ async function assertTezhipFrame(cdp, label) {
     assert(frame.rowColor === vars.accent && frame.almond === `"" ${vars.accent}`, `${label}: the selected Explorer row is lapis with an almond`, frame);
     assert(frame.rightTabColor === vars.accent, `${label}: the selected right panel tab is lapis`, frame);
     assert(frame.headingFont.includes('EB Garamond') && /^\d+ açık$/.test(frame.headingCount), `${label}: the task panel title and its count`, frame);
-    assert(
-        frame.todayBackground === vars.fill && frame.todayColor === vars.onAccent && frame.todayRing.includes(vars.ornament),
-        `${label}: today is lapis with a gold ring`,
-        frame
-    );
-    for (const [name, foreground, background] of [
-        ['today', vars.onAccent, vars.fill],
-        ['selected row', vars.accent, vars.surfaceAlt]
-    ]) {
-        const ratio = await contrast(cdp, foreground, background);
-        assert(ratio >= 4.5, `${label}: ${name} reads (${ratio}:1)`, frame);
-    }
+    const ratio = await contrast(cdp, vars.accent, vars.surfaceAlt);
+    assert(ratio >= 4.5, `${label}: the selected row reads (${ratio}:1)`, frame);
     return frame;
 }
 
@@ -397,9 +382,9 @@ async function renameNoteOnTab(cdp, title) {
     );
 }
 
-// Clicking today in the right panel's calendar opens (and creates) the day's diary in a tab.
+// The "Today's diary" command opens (and creates) today's diary in a tab.
 async function openTodayDiary(cdp) {
-    await cdp.evaluate("document.querySelector('.pisi-calendar-day.today')?.click()");
+    await cdp.evaluate("window.runPisiCommand('diary.today')");
     await waitUntil('the diary tab', () => cdp.evaluate(`Boolean(document.querySelector('.center-tab[data-pisi-tab-kind="diary"]'))`));
 }
 
@@ -621,7 +606,7 @@ try {
 
     await fingerprint.save();
     console.log(
-        '[E2E] Appearance passed: two cards, a fresh device opens Tezhip (the light theme with the skin and its variables: readable, EB Garamond, light icons), Tezhip gece is dark with the skin and survives a restart, old Koyu/Açık/unknown choices open their Tezhip side with the skin before any script, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading, calendar), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), the Tezhip map (paper, cards, hub ring, almond, solid/dashed/dotted lines, key, zoom level, export).'
+        '[E2E] Appearance passed: two cards, a fresh device opens Tezhip (the light theme with the skin and its variables: readable, EB Garamond, light icons), Tezhip gece is dark with the skin and survives a restart, old Koyu/Açık/unknown choices open their Tezhip side with the skin before any script, the Tezhip window frame (title bar, search, tabs, Explorer, right panel, task heading), the Tezhip editor (note heading, headings, links, task checkbox, toolbar, scrolling), the Tezhip map (paper, cards, hub ring, almond, solid/dashed/dotted lines, key, zoom level, export).'
     );
 } finally {
     await stop(cdp);
