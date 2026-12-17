@@ -20,7 +20,7 @@ import {
 
 // The other surfaces that show tasks (docs/task-plan.md G5, Ek B S10 and S16),
 // in the real app over CDP:
-// - the calendar marks the days of the diary task sections (§3.2.2) and
+// - the day ruler marks the days of the diary task sections (§3.2.2) and
 //   updates them in place on a task change;
 // - the map's badges count a note's tasks by `noteId`; a note copied on the
 //   map copies its tasks with new ids (S16, GK9);
@@ -153,7 +153,7 @@ try {
         window.addEventListener('unhandledrejection', (event) => window.__pisiSurfaceErrors.push(String(event.reason?.stack || event.reason)));
         true`);
 
-    // ---- 1. Calendar: the marks are the days of the diary task sections (§3.2.2).
+    // ---- 1. Day ruler: the marks are the days of the diary task sections (§3.2.2).
     const note = await createNote();
     await closeEditors();
     const noteTask = (
@@ -174,18 +174,18 @@ try {
     await command('task.complete.v1', { taskId: dailyTask.id });
     await waitStoreEvent(`(tasks) => tasks.find((task) => task.id === ${json(dailyTask.id)})?.dueDate === ${json(addDays(today, 1))}`, 'repeat advanced');
 
-    const calendarMarks = () =>
-        run(`Array.from(document.querySelectorAll('#pisi-calendar .pisi-calendar-day[data-date]')).map((button) => ({
+    const rulerMarks = () =>
+        run(`Array.from(document.querySelectorAll('#pisi-day-ruler .pisi-day-ruler-day[data-date]')).map((button) => ({
             date: button.dataset.date,
-            open: button.classList.contains('has-uncompleted-tasks'),
-            done: button.classList.contains('has-completed-tasks'),
-            diaryOnly: button.classList.contains('has-diary-note-only')
+            open: button.classList.contains('has-open-tasks'),
+            done: button.classList.contains('has-done-tasks'),
+            diaryOnly: button.classList.contains('has-diary')
         }))`);
-    const expectCalendar = async (label) => {
+    const expectRuler = async (label) => {
         const tasks = (await storedTasks(projectPath)).map(readPisiTask).filter(Boolean);
         const summary = getPisiTaskCalendarSummary(tasks);
         await waitUntil(label, async () => {
-            const marks = await calendarMarks();
+            const marks = await rulerMarks();
             if (!marks.length) return false;
             for (const mark of marks) {
                 const entry = summary.get(mark.date);
@@ -194,7 +194,7 @@ try {
             return marks;
         });
         // Every marked day is a day whose diary section lists those tasks: the same rule (GV15).
-        for (const mark of await calendarMarks()) {
+        for (const mark of await rulerMarks()) {
             if (!mark.open && !mark.done) continue;
             const ids = listPisiDiaryTaskIds(mark.date, tasks);
             assert(ids.length > 0, 'a marked day has tasks in its section', mark);
@@ -206,22 +206,22 @@ try {
         }
     };
     {
-        const { io } = await countNodeIo(app, () => run('(window.refreshPisiCalendar(), true)'));
-        noWrites(io, 'drawing the calendar');
-        await expectCalendar('calendar marks follow the diary sections');
-        const marks = Object.fromEntries((await calendarMarks()).map((mark) => [mark.date, mark]));
+        const { io } = await countNodeIo(app, () => run('window.refreshPisiDiaryDates().then(() => true)'));
+        noWrites(io, 'reading the diary days');
+        await expectRuler('day ruler marks follow the diary sections');
+        const marks = Object.fromEntries((await rulerMarks()).map((mark) => [mark.date, mark]));
         if (marks[today]) assert(marks[today].open, 'today: the living task is open', marks[today]);
         if (marks[addDays(today, -2)]) assert(marks[addDays(today, -2)].done, 'the late task is done on its due day', marks[addDays(today, -2)]);
         if (marks[addDays(today, 1)]) assert(marks[addDays(today, 1)].open, 'tomorrow: the next repeat is open', marks[addDays(today, 1)]);
         // A task change updates the marks in place: the day buttons stay the same elements (§3.5).
-        await run(`(document.querySelector('#pisi-calendar .pisi-calendar-day[data-date]').dataset.e2eKeep = '1', true)`);
+        await run(`(document.querySelector('#pisi-day-ruler .pisi-day-ruler-day[data-date]').dataset.e2eKeep = '1', true)`);
         await command('task.complete.v1', { taskId: noteTask.id });
-        await expectCalendar('calendar marks after a completion');
-        assert(await run(`document.querySelector('#pisi-calendar .pisi-calendar-day[data-date]').dataset.e2eKeep === '1'`), 'the day grid is not rebuilt');
+        await expectRuler('day ruler marks after a completion');
+        assert(await run(`document.querySelector('#pisi-day-ruler .pisi-day-ruler-day[data-date]').dataset.e2eKeep === '1'`), 'the ruler days are not rebuilt');
         await command('task.reopen.v1', { taskId: noteTask.id });
-        await expectCalendar('calendar marks after a reopen');
+        await expectRuler('day ruler marks after a reopen');
     }
-    await assertIntegrityClean(app, 'calendar');
+    await assertIntegrityClean(app, 'day ruler');
 
     // ---- 2. Search (S10, GB11): every task of tasks.json, by its place.
     const searchRecord = async (taskId) =>

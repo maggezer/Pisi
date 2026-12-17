@@ -19,8 +19,8 @@ import {
 // window, under every panel. On the left the month, then the previous week,
 // the days, the next week, "Today" when today is not shown, and "Open
 // calendar" (the task workspace's calendar). A click on a day opens that
-// day's diary (openPisiDiaryForDate). The marks are the calendar's
-// (getPisiTaskCalendarSummary and the diary days); a task change updates
+// day's diary (openPisiDiaryForDate). The marks are the calendar rule's
+// (getPisiTaskCalendarSummary) and the diary days (pisi-diary-days.mjs); a task change updates
 // only the marks. It is shown until the user turns it off in Preferences.
 // It writes nothing to the project (TV1).
 
@@ -133,8 +133,7 @@ function getPisiDayRulerSelectedDay() {
 }
 
 function getPisiDayRulerDiaryDays() {
-    const dates = window.Pisi?.state?.pisiCalendarState?.diaryDates;
-    return new Set(Array.isArray(dates) ? dates : []);
+    return new Set(window.getPisiDiaryDates?.() || []);
 }
 
 /** The marks and the accessible name of the drawn days, in place. */
@@ -263,9 +262,8 @@ function setupPisiDayRuler() {
     document.addEventListener('pisi:theme-changed', () => syncPisiDayRulerVisibility());
     document.addEventListener('pisi:task-store-updated', schedulePisiDayRulerMarks);
     document.addEventListener('pisi:active-node-changed', schedulePisiDayRulerMarks);
-    // The calendar redraws its days when the diary days arrive (a new project, a new diary).
-    const calendar = document.getElementById('pisi-calendar');
-    if (calendar) new MutationObserver(schedulePisiDayRulerMarks).observe(calendar, { childList: true, subtree: true });
+    // The diary days arrive after the project opens and change when a diary is made (pisi-diary-days.mjs).
+    document.addEventListener('pisi:diary-dates-changed', schedulePisiDayRulerMarks);
     document.addEventListener('pisi:project-loaded', () => {
         pisiDayRulerState.start = '';
         renderPisiDayRuler();
@@ -273,7 +271,6 @@ function setupPisiDayRuler() {
     window.pisiI18n?.onLanguageChanged?.(() => renderPisiDayRuler());
 }
 
-// After the calendar runtime's own DOMContentLoaded set-up, so the calendar exists to be watched.
 if (document.readyState === 'complete') setupPisiDayRuler();
 else document.addEventListener('DOMContentLoaded', setupPisiDayRuler, { once: true });
 

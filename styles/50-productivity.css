@@ -1,8 +1,8 @@
-/* Productivity: tags, tasks, search and links, right-panel search and the calendar. */
+/* Productivity: tags, tasks, search and links, right-panel search. */
 
 /* ===== Source: styles/50-tags-and-missions.css ===== */
 
-/* PISI CALENDAR */
+/* Side panels: a column whose content takes the height left. */
 #left-panel,
 #right-panel {
     display: flex;
@@ -28,261 +28,6 @@
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-}
-
-.pisi-calendar-dock-zone {
-    flex: 0 1 300px;
-    width: 100%;
-    height: min(300px, 35vh);
-    min-height: 180px;
-    margin-top: 10px;
-    border: none;
-    border-radius: 0;
-    background: transparent;
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    overflow: hidden;
-    position: relative;
-    z-index: 1;
-}
-
-.pisi-calendar-dock-zone.has-calendar {
-    flex: 0 1 300px;
-    height: min(300px, 35vh);
-    min-height: 180px;
-    border: none;
-    background: transparent;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    overflow: hidden;
-    padding: 0;
-}
-
-.pisi-calendar-dock-zone.active-drop-target,
-body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover {
-    border: none;
-    background: rgba(46, 204, 113, 0.08);
-    outline: 2px solid rgba(46, 204, 113, 0.95);
-    outline-offset: -3px;
-    box-shadow:
-        inset 0 0 0 1px rgba(46, 204, 113, 0.55),
-        inset 0 0 24px rgba(46, 204, 113, 0.18),
-        0 0 18px rgba(46, 204, 113, 0.28);
-    border-radius: 12px;
-}
-
-.pisi-calendar-dock-zone-label {
-    display: none;
-}
-
-.pisi-calendar-dock-zone.has-calendar .pisi-calendar-dock-zone-label {
-    display: none;
-}
-
-.pisi-calendar {
-    width: 222px;
-    max-width: 100%;
-    border: 1px solid #3f3f46;
-    border-radius: 12px;
-    z-index: 6000;
-    overflow: hidden;
-    user-select: none;
-}
-
-.pisi-calendar.docked {
-    position: relative;
-    width: 100%;
-}
-
-.pisi-calendar.floating {
-    position: fixed;
-}
-
-.pisi-calendar-icon-btn {
-    width: 23px;
-    height: 23px;
-    flex: 0 0 auto;
-    border: 1px solid #444;
-    font-size: 13px;
-    font-weight: 900;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-}
-
-.pisi-calendar-body {
-    padding: 7px;
-}
-
-.pisi-calendar-month-row {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 5px;
-}
-
-.pisi-calendar-month-label {
-    flex: 1;
-    min-height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    border-radius: 7px;
-    cursor: grab;
-    user-select: none;
-}
-
-.pisi-calendar.dragging .pisi-calendar-month-label {
-    cursor: grabbing;
-}
-
-.pisi-calendar-grid {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
-}
-
-.pisi-calendar-weekday {
-    height: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 10px;
-    font-weight: 800;
-}
-
-.pisi-calendar-day {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 1;
-    border: 1px solid transparent;
-    background: transparent;
-    font-size: 11px;
-    cursor: pointer;
-    padding: 0 0 7px 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.pisi-calendar-day-number {
-    pointer-events: none;
-    line-height: 1;
-}
-
-.pisi-calendar-day.has-diary-node::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    bottom: 4px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: #8e9297;
-    transform: translateX(-50%);
-    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.28);
-}
-
-.pisi-calendar-day.today.has-diary-node::after {
-    background: #4a5568;
-}
-
-.pisi-calendar-footer {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 6px;
-}
-
-.pisi-calendar-today-btn {
-    flex: 0 0 auto;
-    width: fit-content;
-    min-width: 0;
-    height: 25px;
-    padding: 0 10px;
-    border: 1px solid #444;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar {
-    border-color: var(--pisi-theme-border);
-    background: var(--pisi-theme-surface);
-    color: var(--pisi-theme-text);
-    box-shadow: 0 8px 20px var(--pisi-theme-shadow);
-}
-
-/* Tezhip calendar (docs/design-plan.md TD2, the right panel's calendar): today
-   is filled lapis with a gold ring, the selected day has a lapis edge, the
-   month title is Garamond and the buttons are boxless, as on the phone (TM5). */
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-month-label {
-    color: var(--pisi-theme-text);
-    font-family: var(--pisi-font-display);
-    font-size: 15px;
-    font-weight: 600;
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-month-label:hover {
-    background: var(--pisi-theme-hover);
-    color: var(--pisi-theme-accent);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-icon-btn,
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-today-btn {
-    border-color: var(--pisi-theme-border);
-    background: transparent;
-    color: var(--pisi-theme-text);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-icon-btn {
-    border-radius: 50%;
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-icon-btn:hover,
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-today-btn:hover {
-    border-color: var(--pisi-theme-accent);
-    background: transparent;
-    color: var(--pisi-theme-accent);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-weekday {
-    color: var(--pisi-theme-muted);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-day {
-    border-radius: 50%;
-    color: var(--pisi-theme-text);
-    font-weight: 500;
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-day:hover {
-    border-color: var(--pisi-theme-border-strong);
-    background: var(--pisi-theme-hover);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-day.other-month {
-    color: var(--pisi-theme-faint);
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-day.today {
-    border-color: var(--pisi-theme-accent-fill);
-    background: var(--pisi-theme-accent-fill);
-    box-shadow: 0 0 0 2px var(--pisi-theme-ornament);
-    color: var(--pisi-theme-on-accent);
-    font-weight: 700;
-}
-
-:root[data-pisi-skin='tezhip'] body .pisi-calendar-day.selected:not(.today) {
-    border-color: var(--pisi-theme-accent);
-    color: var(--pisi-theme-accent);
 }
 
 .pisi-diary-managed-block {
@@ -396,26 +141,6 @@ html[data-pisi-skin='tezhip'] .pisi-diary-managed-block .pisi-diary-task-marker:
     white-space: nowrap;
     opacity: 0.75;
     flex-shrink: 0;
-}
-
-/* Parlama efekti */
-.pisi-calendar-dock-zone.active-drop-target::after,
-body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
-    content: '';
-    position: absolute;
-    inset: 10px;
-    border: 1px dashed rgba(46, 204, 113, 0.95);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: rgba(46, 204, 113, 0.95);
-    font-size: 12px;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    pointer-events: none;
-    animation: pisiCalendarDockPulse 0.9s ease-in-out infinite;
 }
 
 @keyframes pisiCalendarDockPulse {
@@ -1339,9 +1064,9 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
 }
 
 /* ===== Source: styles/95-right-search-calendar-fix.css ===== */
-/* Right panel content and calendar ownership.
+/* Right panel content.
    The base panel grid lives in 00-foundation.css; this file only owns the
-   search/calendar behavior layered on top of that structure. */
+   search behavior layered on top of that structure. */
 #right-panel > #right-panel-tabs {
     min-width: 0;
     min-height: 0;
@@ -1369,27 +1094,6 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
-}
-
-/* An empty dock zone must not consume panel height. The runtime can still dock
-   into the right panel through its bottom-edge fallback hit target. */
-#right-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='right'] {
-    grid-row: 3;
-    align-self: end;
-    width: 100%;
-    height: 0;
-    min-height: 0;
-    margin-top: 0;
-    flex: none;
-    overflow: hidden;
-}
-
-/* Once the calendar is actually docked, its row has an explicit, protected
-   height. Search/content can shrink only inside the middle grid row. */
-#right-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='right'].has-calendar {
-    height: min(300px, 35vh);
-    min-height: 180px;
-    margin-top: 10px;
 }
 
 /* Global Search fills only the middle grid row. */
@@ -1426,113 +1130,8 @@ body.pisi-calendar-is-dragging .pisi-calendar-dock-zone:hover::after {
     position: relative;
 }
 
-/* ===== Source: styles/120-calendar-light-dock-fix.css ===== */
-/*
- * Calendar drag/dock targets and the Tezhip calendar polish. Empty dock zones stay unobtrusive at rest. During a calendar drag expose
- * matching targets on both side panels. The compact calendar is 222px wide
- * and roughly 254px tall, so 238x270 gives it a small, even landing margin.
- */
-body.pisi-calendar-is-dragging #left-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='left']:not(.has-calendar),
-body.pisi-calendar-is-dragging #right-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='right']:not(.has-calendar) {
-    position: relative;
-    z-index: 7000;
-    flex: 0 0 270px;
-    width: 238px;
-    max-width: calc(100% - 4px);
-    height: 270px;
-    min-height: 270px;
-    max-height: 270px;
-    margin: 10px auto 0;
-    overflow: visible;
-    background: rgb(46 204 113 / 8%);
-    outline: 2px solid rgb(46 204 113 / 72%);
-    outline-offset: -3px;
-    border-radius: 12px;
-    pointer-events: auto;
-}
-
-body.pisi-calendar-is-dragging #left-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='left']:not(.has-calendar) {
-    align-self: center;
-}
-
-body.pisi-calendar-is-dragging #right-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='right']:not(.has-calendar) {
-    align-self: end;
-    justify-self: center;
-}
-
-body.pisi-calendar-is-dragging #left-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='left'].active-drop-target,
-body.pisi-calendar-is-dragging #right-panel > .pisi-calendar-dock-zone[data-calendar-dock-zone='right'].active-drop-target {
-    z-index: 7001;
-    background: rgb(46 204 113 / 14%);
-    outline-color: rgb(46 204 113 / 100%);
-}
-
-/* The compact calendar still carried dark-theme hard-coded header colors. */
-html[data-pisi-skin='tezhip'] body .pisi-calendar {
-    color-scheme: var(--pisi-tone-calendar-color-scheme);
-}
-
-html[data-pisi-skin='tezhip'] body .pisi-calendar-month-label {
-    background: var(--pisi-tone-calendar-month-label-background);
-}
-
-html[data-pisi-skin='tezhip'] body .pisi-calendar-day.has-diary-node.has-uncompleted-tasks::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-uncompleted-task-background);
-}
-
-html[data-pisi-skin='tezhip']
-    body
-    .pisi-calendar-day.has-diary-node.has-uncompleted-tasks:where(.pisi-calendar-day.today.has-diary-node.has-completed-tasks)::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-uncompleted-task-background-2);
-}
-
-html[data-pisi-skin='tezhip']
-    body
-    .pisi-calendar-day.has-diary-node.has-uncompleted-tasks:where(.pisi-calendar-day.today.has-diary-node.has-diary-note-only)::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-uncompleted-task-background-3);
-}
-
-html[data-pisi-skin='tezhip'] body .pisi-calendar-day.has-diary-node.has-completed-tasks::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-completed-tasks-background);
-}
-
-html[data-pisi-skin='tezhip'] body .pisi-calendar-day.has-diary-node.has-completed-tasks:where(.pisi-calendar-day.has-diary-node.has-diary-note-only)::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-completed-tasks-background-2);
-}
-
-html[data-pisi-skin='tezhip']
-    body
-    .pisi-calendar-day.has-diary-node.has-completed-tasks:where(.pisi-calendar-day.today.has-diary-node.has-uncompleted-tasks)::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-completed-tasks-background-3);
-}
-
-html[data-pisi-skin='tezhip']
-    body
-    .pisi-calendar-day.has-diary-node.has-completed-tasks:where(.pisi-calendar-day.today.has-diary-node.has-completed-tasks)::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-completed-tasks-background-4);
-}
-
-html[data-pisi-skin='tezhip']
-    body
-    .pisi-calendar-day.has-diary-node.has-completed-tasks:where(.pisi-calendar-day.today.has-diary-node.has-diary-note-only)::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-completed-tasks-background-5);
-}
-
-html[data-pisi-skin='tezhip'] body .pisi-calendar-day.has-diary-node.has-diary-note-only::after {
-    background: var(--pisi-tone-calendar-day-has-diary-node-has-diary-note-only-background);
-}
-
 /* ===== Source: styles/90-tezhip-productivity.css ===== */
 /* Tezhip rules of this bundle's surfaces, moved here from 90-themes.css (styles/README.md). */
-html[data-pisi-skin='tezhip'] .pisi-calendar-body {
-    background: var(--pisi-tone-day-surface);
-    color: var(--pisi-tone-day-text);
-    border-color: var(--pisi-tone-day-border);
-}
-
-html[data-pisi-skin='tezhip'] .pisi-calendar-weekdays {
-    color: var(--pisi-tone-day-muted);
-}
 
 html[data-pisi-skin='tezhip'] body .pisi-links-section {
     color: var(--pisi-tone-day-text);

@@ -3,6 +3,35 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 17-12-2026 — Masaüstündeki panel takvimi kalktı; "Bugünün günlüğü" komutu
+
+- **Karar (kullanıcı):** Sol ya da sağ panele yerleşen küçük ay takvimi kaldırıldı. İşini alttaki gün cetveli, Günlükler
+  sayfası ve görev alanının takvim görünümü (cetvelde "Takvimi aç") yapıyor. Telefondaki Takvim sekmesi ve görev alanının
+  takvimi kalır.
+- **Kalan parça:** Takvim yalnız bir görünüm değildi. Günlüğü açan `openPisiDiaryForDate` ve projenin günlük günleri listesi
+  de ondaydı. Gün cetveli "günlük var" işaretini takvimin durumundan okuyor, takvimin çizimini izleyerek yeniliyordu. Bu
+  ikisi yeni `renderer/calendar/pisi-diary-days.mjs`'e geçti. Liste değişince `pisi:diary-dates-changed` olayı gider ve
+  cetvel işaretlerini yerinde günceller.
+- **Yeni komut:** Tercihler'de gün cetveli kapatılınca bugünün günlüğüne tek tıkla giden yol kalmıyordu. Komut paletinde
+  "Bugünün günlüğü" (`diary.today`) bugünün günlüğünü açar, yoksa oluşturur.
+- **Kalkanlar:**
+    - `renderer/calendar/pisi-calendar-{ui,state,diary,runtime}.mjs` ve panellerdeki yerleştirme alanları.
+    - `styles/50-productivity.css`, `59-platform.css` ve `90-themes.css`'teki takvim kuralları ve değişkenleri.
+    - Yalnız takvimin kullandığı metinler.
+    - Sağ panelin içeriği artık panelin altına kadar uzanır.
+- **Veri:** Proje dosyalarına dokunulmaz. Cihazda kalan eski takvim ayarları (`pisiCalendarState:*`, ay ve yerleşim)
+  açılışta silinir.
+- **Test:**
+    - Takvimin regex ve sınıf testleri silindi. Gün özetinin kural testi `tests/shared-task-diary.test.mjs`'e taşındı.
+    - `tests/mobile-desktop-compat.test.mjs` telefonun noktalarını doğrudan ortak gün özetiyle karşılaştırır.
+    - E2E'ler takvim yerine gün cetvelinin işaretlerini denetler: `tasks-surfaces`, `tasks-service`, `project-merge`.
+      `appearance` ve `pet-corner` güncellendi.
+    - `scripts/electron-diary-feed-e2e.mjs` şunları da denetler: panel takvimi ve yerleştirme alanı yok, sağ panelin içeriği
+      alta kadar uzanıyor, "Bugünün günlüğü" günlüğü açıyor ve cetvel işaretini yerinde koyuyor, eski ayarlar yeniden
+      açılışta silinmiş.
+- **Belgeler:** `docs/task-qa.md` §9 ve `docs/sync-qa.md` adımları gün cetveline çevrildi. `CLAUDE.md`,
+  `pisi-definition.md`, `docs/design-plan.md` ve `docs/single-source-of-truth.md` güncellendi.
+
 ## 17-12-2026 — Günlükler: bütün günlükler tek uzun sayfada (masaüstü ve telefon)
 
 - **İstek:** Günlükler, görev bölümü olmadan, sırayla tek bir uzun not gibi okunabilsin.

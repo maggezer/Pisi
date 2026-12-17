@@ -9,9 +9,15 @@ import { assert, assertIntegrityClean, createPisiTasksE2E, diaryPath, readJson }
 //   the task section is not shown, a day with only tasks is left out, a Sheet
 //   is a card;
 // - scrolling or "Older diary days" loads the next page;
-// - the calendar's "Günlükler" and the command palette's "Günlükleri aç" open it too;
+// - the command palette's "Günlükleri aç" opens it too;
 // - a day's date opens that day's diary in the editor and the feed closes;
 // - nothing is written: every diary file stays byte for byte as it was.
+// The panel calendar is gone (docs: pisi-update.md 17-12-2026):
+// - no calendar and no dock zone in the side panels; the right panel's content
+//   reaches down to the panel's own bottom padding;
+// - "Bugünün günlüğü" in the command palette opens (and creates) today's diary,
+//   and the day ruler marks today's diary without being drawn again;
+// - the old calendar's per-project device settings are removed at start-up.
 
 const tempRoot = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'pisi-electron-diary-feed-')));
 const projectPath = path.join(tempRoot, 'project');
@@ -77,7 +83,7 @@ try {
     }
     const tenth = await readJson(diaryPath(projectPath, '2026-12-10'));
     assert(String(tenth.content).includes('data-pisi-task-ref'), 'the 10th holds only its task section', tenth.content);
-    await run('window.refreshPisiCalendarDates?.()');
+    await run('window.refreshPisiDiaryDates()');
     const before = await readDiaries();
 
     // 1. "Günlükler" on the day ruler opens the feed as a tab of its own, newest first, one page.
@@ -111,11 +117,7 @@ try {
     state = await feed();
     assert(!state.open && !state.tab, 'the feed closed with its tab', state);
 
-    // 4. The calendar's "Günlükler" and the command palette open it again.
-    await waitUntil('the calendar button', () => run(`Boolean(document.querySelector('#pisi-calendar [data-calendar-action="diaries"]'))`));
-    await click('#pisi-calendar [data-calendar-action="diaries"]');
-    await waitUntil('the feed from the calendar', loaded(20));
-    await run('window.closePisiDiaryFeed()');
+    // 4. The command palette opens it again.
     await run("window.runPisiCommand('diary.feed')");
     await waitUntil('the feed from the command palette', loaded(20));
 
@@ -131,8 +133,53 @@ try {
     );
 
     await assertIntegrityClean(app, 'diary feed');
+
+    // 6. No panel calendar: nothing of it in the side panels, the right panel's content fills the panel.
+    const panels = await run(`(() => {
+        const panel = document.getElementById('right-panel').getBoundingClientRect();
+        const content = document.getElementById('right-panel-content').getBoundingClientRect();
+        const padding = parseFloat(getComputedStyle(document.getElementById('right-panel')).paddingBottom);
+        return {
+            calendar: document.querySelectorAll('#pisi-calendar, .pisi-calendar-dock-zone, [data-calendar-action]').length,
+            gap: Math.round(panel.bottom - padding - content.bottom)
+        };
+    })()`);
+    assert(panels.calendar === 0, 'no panel calendar and no dock zone', panels);
+    assert(Math.abs(panels.gap) <= 1, 'the right panel content reaches the panel bottom', panels);
+
+    // 7. "Bugünün günlüğü" opens today's diary; the ruler marks it in place.
+    const today = await run(
+        `(() => { const now = new Date(); return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-'); })()`
+    );
+    const rulerDay = `#pisi-day-ruler .pisi-day-ruler-day[data-date=${json(today)}]`;
+    const hadDiary = (await run('window.getPisiDiaryDates()')).includes(today);
+    await run(`(document.querySelector(${json(rulerDay)}).dataset.e2eKeep = '1', true)`);
+    await run("window.runPisiCommand('diary.today')");
+    await waitUntil(
+        "today's diary",
+        () => run(`String(window.activeCenterNode?.path || '').replace(/\\\\/g, '/').endsWith(${json(`diary/${today}.node`)})`),
+        20000
+    );
+    assert((await run('window.getPisiDiaryDates()')).includes(today), 'today is among the diary days', today);
+    if (!hadDiary)
+        await waitUntil("today's diary mark on the ruler", () =>
+            run(`(() => {
+                const button = document.querySelector(${json(rulerDay)});
+                return button.dataset.e2eKeep === '1' && ['has-diary', 'has-open-tasks', 'has-done-tasks'].some((name) => button.classList.contains(name));
+            })()`)
+        );
+    await assertIntegrityClean(app, "today's diary");
+
+    // 8. The old calendar's device settings are removed at start-up.
+    await run(`(localStorage.setItem('pisiCalendarState:' + encodeURIComponent(window.currentProjectFolder), '{"dock":"right"}'), true)`);
+    await pisi.stop({ graceful: true });
+    app = await pisi.launch(projectPath, { keepSettings: true });
+    await waitUntil('the app again', () => run(`Boolean(document.getElementById('pisi-day-ruler'))`));
+    const legacy = await run(`Object.keys(localStorage).filter((key) => key.startsWith('pisiCalendarState:'))`);
+    assert(legacy.length === 0, 'the old calendar settings are gone', legacy);
+
     console.log(
-        '[E2E] Diary feed passed: the ruler opens a tab of its own, newest first with long dates, no task section, task-only day left out, Sheet as a card, next page on scroll, a date opens its day, calendar and command palette, nothing written.'
+        '[E2E] Diary feed passed: the ruler opens a tab of its own, newest first with long dates, no task section, task-only day left out, Sheet as a card, next page on scroll, a date opens its day, the command palette, nothing written; no panel calendar, "Bugünün günlüğü" with the ruler mark in place, old calendar settings removed.'
     );
 } finally {
     await pisi.stop();

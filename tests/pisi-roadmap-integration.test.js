@@ -8,16 +8,6 @@ const { readGlobalCss } = require('./source-bundle');
 
 const root = path.resolve(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-const rendererRuntimeFiles = [
-    'renderer/runtime.mjs',
-    'renderer/runtime-lifecycle.mjs',
-    'renderer/runtime-events.mjs',
-    'renderer/calendar/pisi-calendar-state.mjs',
-    'renderer/calendar/pisi-calendar-ui.mjs',
-    'renderer/calendar/pisi-calendar-diary.mjs',
-    'renderer/calendar/pisi-calendar-runtime.mjs'
-];
-const readRendererRuntime = () => rendererRuntimeFiles.map(read).join('\n');
 
 test('çekirdek platform modülleri bootstrap ve preload köprüsünde kayıtlıdır', () => {
     const bootstrap = read('renderer/bootstrap.mjs');
@@ -238,23 +228,6 @@ test('map ok uçları ve çizgileri node zoom oranını izler', () => {
     assert.match(mapStyles, /stroke-width: var\(--pisi-map-edge-stroke-width, 1\.75px\)/);
     assert.match(interactionStyles, /stroke-width: var\(--pisi-map-temp-edge-stroke-width, 2px\)/);
     assert.match(html, /markerUnits="strokeWidth"/);
-});
-
-test('günlük takvimi açılan günü seçili bırakmaz ve dil değişikliğini izler', () => {
-    const runtime = readRendererRuntime();
-    const styles = read('styles/50-productivity.css');
-
-    assert.match(runtime, /function translatePisiCalendarText\(value\)/);
-    assert.match(runtime, /monthLabel\.textContent = `\$\{translatePisiCalendarText\(monthName\)\} \$\{state\.year\}`/);
-    assert.match(runtime, /weekday\.textContent = translatePisiCalendarText\(name\)/);
-    assert.match(runtime, /todayButton\.textContent = translatePisiCalendarText\('Bugün'\)/);
-    assert.match(runtime, /document\.addEventListener\('pisi:language-changed'/);
-    assert.match(runtime, /opened && getCalendarState\(\) === state && state\.selectedDate === isoDate/);
-    assert.match(runtime, /state\.selectedDate = null;\s*saveCalendarStateToStorage\(\);\s*renderPisiCalendarCallback\?\.\(\);/);
-    assert.match(runtime, /configurePisiCalendarDiary\(\{ renderCalendar \}\)/);
-    assert.doesNotMatch(runtime, /selectedDate: state\.selectedDate/);
-    assert.match(styles, /\.pisi-calendar-footer \{[\s\S]*?justify-content: center;/);
-    assert.match(styles, /\.pisi-calendar-today-btn \{[\s\S]*?flex: 0 0 auto;[\s\S]*?width: fit-content;/);
 });
 
 test('mantıksal, metin ve bilimsel tablo formülleri etkin hesap motoruna bağlıdır', () => {

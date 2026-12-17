@@ -103,7 +103,7 @@ Not A'yı açın. Her yolla oluşan görev hemen sağdaki **Görevler** sekmesin
 - [ ] (İsteğe bağlı) Not A'nın `.node` dosyasını bir metin düzenleyiciyle (Not Defteri, TextEdit) açın: görev başlıkları dosyada **geçmez**, yalnız `data-pisi-task-id="task_…"` taşıyan boş bloklar vardır. Dosyayı kaydetmeden kapatın.
 - [ ] Bir görevin başlığına tıklayıp değiştirin ve Not A'yı kaydedin (Ctrl+S): "Kaydedilmemiş değişiklik" işareti kalmaz; panelde yeni başlık görünür.
 
-**Günlükte:** bugünün günlüğünü açın (takvimde bugüne tıklayın).
+**Günlükte:** bugünün günlüğünü açın (alttaki gün cetvelinde bugüne tıklayın).
 
 - [ ] Günlüğün altında "Görevler" bölümü ve onun son satırı olarak "Görev ekle" görünür. Bölümün başlığına ya da satırlarının arasına metin yazılamaz.
 - [ ] Günlüğün metin kısmında boş bir satıra `[ ]` + boşluk, sonra "Günlük görevi": görev yazdığınız yerde kalmaz, alttaki "Görevler" bölümüne girer; imleç yeni satırın başlığındadır; görevin tarih çipi bugünü gösterir.
@@ -154,7 +154,7 @@ Bugünün günlüğünde "QA Spor" adlı bir görev yazın; ayrıntıdan **Tekra
 
 - [ ] "QA Spor"u günlükte tamamlayın: bugünün satırı tamamlanma saatiyle ☑ kalır. Yarının günlüğü yoksa oluşur; "QA Spor" orada ☐ görünür. Panelde görev yarına tarihlidir ve **tek** kayıttır (ikinci bir "QA Spor" oluşmaz).
 - [ ] Ayrıntıdaki "Tamamlanan günler" listesinde bugünün tarihi vardır.
-- [ ] Takvimde yarın "Tamamlanmamış görev var" belirteci taşır.
+- [ ] Gün cetvelinde yarın açık görev işareti taşır (üzerine gelince "Açık görev var").
 - [ ] Bugünün günlüğünde "QA Spor"un ☑'sini kaldırın (en son tamamlama olduğu için geri alınabilir): görev yeniden bugüne tarihlidir ve ☐'dir; yarının günlüğündeki satır kalkar; "Tamamlanan günler" boşalır ("Henüz tamamlanan gün yok."). Yarının günlük dosyası silinmez.
 - [ ] "QA Spor"u yeniden tamamlayın (2. gün için ileri gitmiş olsun).
 
@@ -187,13 +187,16 @@ Ayarlar → **Proje bütünlüğü** → **Projeyi denetle**: yeni bulgu yoktur.
 
 Ayarlar → **Proje bütünlüğü** → **Projeyi denetle**: yeni bulgu yoktur.
 
-## 9. Günlük ve takvim
+## 9. Günlük ve gün cetveli
 
-- [ ] Not A'da bir görevin tarihini (çipinden) **gelecek ay**ın bir gününe ayarlayın: o günün günlüğü yoksa oluşur. Takvimde gelecek aya geçin: o gün "Tamamlanmamış görev var" belirteci taşır.
-- [ ] Takvimde o güne tıklayın: günün günlüğü açılır ve görev bölümünde görev görünür. Satırın menüsünden **Tarihi değiştir** ile bir gün sonrasını seçin: satır bu günlükten kalkar, takvimde belirteç bir gün kayar.
-- [ ] O görevi tamamlayın: takvimde o gün "Tüm görevler tamamlandı" olarak işaretlenir.
-- [ ] Takvimdeki belirteçler bir görevin tarihi değişince takvim yeniden açılmadan güncellenir.
-- [ ] Bir görevin başlığını ya da önceliğini değiştirmek hiçbir günlüğü "kaydedilmemiş" yapmaz ve takvimde değişiklik oluşturmaz.
+Sağ paneldeki ay takvimi 17-12-2026'da kalktı; günler alttaki gün cetvelinde ve görev alanının takvim görünümündedir (cetvelde **Takvimi aç**).
+
+- [ ] Not A'da bir görevin tarihini (çipinden) **gelecek ay**ın bir gününe ayarlayın: o günün günlüğü yoksa oluşur. Gün cetvelinde **›** ile o haftaya gelin: o gün açık görev işareti taşır (üzerine gelince "Açık görev var").
+- [ ] Gün cetvelinde o güne tıklayın: günün günlüğü açılır ve görev bölümünde görev görünür. Satırın menüsünden **Tarihi değiştir** ile bir gün sonrasını seçin: satır bu günlükten kalkar, cetvelde işaret bir gün kayar.
+- [ ] O görevi tamamlayın: cetvelde o gün "Bütün görevler tamamlandı" olarak işaretlenir.
+- [ ] Cetveldeki işaretler bir görevin tarihi değişince cetvel yeniden açılmadan güncellenir.
+- [ ] Bir görevin başlığını ya da önceliğini değiştirmek hiçbir günlüğü "kaydedilmemiş" yapmaz ve cetvelde değişiklik oluşturmaz.
+- [ ] Tercihler'de "Gün cetveli"ni kapatın. Komut paletinde (Ctrl+K) **Bugünün günlüğü**: bugünün günlüğü açılır (yoksa oluşur). Cetveli yeniden açın.
 
 ## 10. Arama, etiket ve harita
 
@@ -240,7 +243,7 @@ Telefon ve masaüstü eşleşmiş ve eşit olmalıdır (`docs/sync-qa.md` §0.3:
 
 ### 1. gün
 
-- [ ] §12'de telefonda eklenen beş görev masaüstünün panelinde, doğru günlüklerde ve takvimde görünür; telefonda tamamlanan Not A görevi masaüstünde ☑'dir; telefonda değiştirilen öncelik masaüstünde aynıdır.
+- [ ] §12'de telefonda eklenen beş görev masaüstünün panelinde, doğru günlüklerde ve gün cetvelinde görünür; telefonda tamamlanan Not A görevi masaüstünde ☑'dir; telefonda değiştirilen öncelik masaüstünde aynıdır.
 - [ ] Masaüstünde "Telefon günlük görevi"ni Ctrl+P ile arayın: bulunur (S10). Masaüstünde başlığını değiştirip tamamlayın: telefonda yeni başlıkla ☑ görünür ve telefonda **düzenlenebilir** kalır (S4).
 - [ ] Masaüstünde Not A'ya eklenen bir görev, telefonda Not A açıkken eşitlemeden sonra blok olarak görünür; telefonda yazdığınız metin kaybolmaz.
 - [ ] **Telefon tamamlar, masaüstü başlığı değiştirir:** masaüstünde Not A'ya "QA İki cihaz" görevini yazın (Tekrar: "Her gün", tarih: bugün) ve telefonda görünmesini bekleyin. Telefonda uçak modunu açın, görevi telefonda tamamlayın; masaüstünde aynı görevin başlığını "QA İki cihaz yeni" yapın. Uçak modunu kapatıp eşitleyin: iki cihazda görev yeni başlıklıdır, bugün ☑, yarına ilerlemiştir; ikinci kayıt ya da çakışma kopyası yoktur.

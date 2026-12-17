@@ -375,17 +375,16 @@ try {
     }
     await assertClean(app, projectPath, 'S21');
 
-    // S9 · A task dated later: its diary is created with the section; the calendar marks the day.
+    // S9 · A task dated later: its diary is created with the section; the day ruler marks the day.
     {
         const later = addDays(today, 2);
         const dated = await createTask(app, { title: 'İleri tarihli' }, { noteId: note.id, notePath: note.path });
         const { result } = await countNodeIo(app, () => command(app, 'task.update.v1', { taskId: dated.id, patch: { dueDate: later } }));
         assert(result?.ok && result.createdDiaries.includes(later), 'S9: the diary is created', result);
         assert((await diaryIds(projectPath, later)).includes(dated.id), 'S9: the section lists it');
-        await app.cdp.evaluate('window.refreshPisiCalendar?.()');
-        await waitUntil('S9: calendar mark', () =>
+        await waitUntil('S9: day ruler mark', () =>
             app.cdp.evaluate(
-                `document.querySelector('.pisi-calendar-day[data-date=${JSON.stringify(later)}]')?.classList.contains('has-uncompleted-tasks') === true`
+                `document.querySelector('#pisi-day-ruler .pisi-day-ruler-day[data-date=${JSON.stringify(later)}]')?.classList.contains('has-open-tasks') === true`
             )
         );
     }

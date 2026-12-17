@@ -10,7 +10,6 @@ import selectorParser from 'postcss-selector-parser';
 export const PISI_BODY_CLASSES = Object.freeze([
     'pisi-light-theme',
     'pisi-bases-dialog-open',
-    'pisi-calendar-is-dragging',
     'pisi-command-center-open',
     'pisi-portability-dialog-open',
     'pisi-project-merge-open',

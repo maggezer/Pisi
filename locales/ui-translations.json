@@ -152,9 +152,6 @@
         "Önceki sekmeye geç": "Önceki sekmeye geç",
         "Açık çalışma alanı sekmeleri arasında sonraki sekmeye geçer.": "Açık çalışma alanı sekmeleri arasında sonraki sekmeye geçer.",
         "Açık çalışma alanı sekmeleri arasında önceki sekmeye geçer.": "Açık çalışma alanı sekmeleri arasında önceki sekmeye geçer.",
-        "Tamamlanmamış görev var": "Tamamlanmamış görev var",
-        "Tüm görevler tamamlandı": "Tüm görevler tamamlandı",
-        "Günlük not var": "Günlük not var",
         "Sheet veya Canvas içeren notlarda Markdown kaynağı uygulanamaz. Veri kaybını önlemek için bu blokları ayrı bir nota taşıyın.": "Sheet veya Çizim içeren notlarda Markdown kaynağı uygulanamaz. Veri kaybını önlemek için bu blokları ayrı bir nota taşıyın.",
         "Dikkat: Bu notta Sheet veya Canvas blokları bulunmaktadır. WYSIWYG görünümüne uygulandığında bu bloklar sıfırlanabilir.": "Dikkat: Bu notta Sheet veya Çizim blokları bulunmaktadır. WYSIWYG görünümüne uygulandığında bu bloklar sıfırlanabilir."
     },
@@ -311,9 +308,6 @@
         "Önceki sekmeye geç": "Switch to previous tab",
         "Açık çalışma alanı sekmeleri arasında sonraki sekmeye geçer.": "Switches to the next tab among open workspace tabs.",
         "Açık çalışma alanı sekmeleri arasında önceki sekmeye geçer.": "Switches to the previous tab among open workspace tabs.",
-        "Tamamlanmamış görev var": "Pending tasks exist",
-        "Tüm görevler tamamlandı": "All tasks completed",
-        "Günlük not var": "Diary note exists",
         "Sheet veya Canvas içeren notlarda Markdown kaynağı uygulanamaz. Veri kaybını önlemek için bu blokları ayrı bir nota taşıyın.": "Markdown source cannot be applied to notes containing Sheet or Canvas blocks. Move these blocks to a separate note to prevent data loss.",
         "Dikkat: Bu notta Sheet veya Canvas blokları bulunmaktadır. WYSIWYG görünümüne uygulandığında bu bloklar sıfırlanabilir.": "Warning: This note contains Sheet or Canvas blocks. Applying the source to the WYSIWYG view may reset these blocks."
     }

@@ -55,9 +55,7 @@
 
             openTabs: Array.isArray(previousState.openTabs) ? previousState.openTabs : [],
 
-            activeTabPath: previousState.activeTabPath ?? null,
-
-            pisiCalendarState: previousState.pisiCalendarState ?? null
+            activeTabPath: previousState.activeTabPath ?? null
         },
 
         api: window.pisiProject,
@@ -66,8 +64,7 @@
         tree: previousPisi.tree || {},
         map: previousPisi.map || {},
         tags: previousPisi.tags || {},
-        connections: previousPisi.connections || {},
-        calendar: previousPisi.calendar || {}
+        connections: previousPisi.connections || {}
     });
     window.Pisi = previousPisi;
 
@@ -118,7 +115,6 @@
 
         'openTabs',
         'activeTabPath',
-        'pisiCalendarState',
 
         'activeCenterNode',
         'centerNodeSaveTimer'

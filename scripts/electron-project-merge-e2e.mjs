@@ -21,7 +21,7 @@ import { assert, assertIntegrityClean, createPisiTasksE2E, diaryPath, readJson, 
 // taken) are refused in the preview with their reason, and nothing is written.
 // The merge itself: the preview's counts, a changed folder name, the progress
 // strip, the result window with a clean Project Integrity; then the Explorer, the
-// task panel, the calendar, the map's lines, the one diary of 14 November with
+// task panel, the day ruler, the map's lines, the one diary of 14 November with
 // both texts (in the open editor too), the image and the PDF of the copied note,
 // the property, Project Integrity, and the source's bytes are checked. The source
 // also has a task whose reminder is a minute or two away: once it is added, the
@@ -294,24 +294,29 @@ try {
         })()`)
     );
 
-    // The calendar of November 2026: the diary days and the task marks by the diary section rule.
-    await run(`(() => {
-        const state = window.Pisi.state.pisiCalendarState;
-        state.year = 2026;
-        state.month = 10;
-        window.refreshPisiCalendar();
-        return true;
-    })()`);
+    // The day ruler on the merged day: the diary days and the task marks by the diary section rule.
+    const diaryDates = await waitUntil('the merged diary days', async () => {
+        const dates = await run('window.getPisiDiaryDates()');
+        return ['2026-11-12', '2026-11-13', DAY].every((day) => dates.includes(day)) ? dates : null;
+    });
+    assert(diaryDates.includes(DAY), 'the diary day list has the merged days', diaryDates);
+    await waitUntil('the merged day on the day ruler', () =>
+        run(`(() => {
+            if (document.querySelector('#pisi-day-ruler .pisi-day-ruler-day[data-date=${json(DAY)}]')) return true;
+            document.querySelector('#pisi-day-ruler [data-day-ruler-action="previous"]')?.click();
+            return false;
+        })()`)
+    );
     const tasks = (await storedTasks(targetPath)).map(readPisiTask).filter(Boolean);
     const summary = getPisiTaskCalendarSummary(tasks);
-    const marks = await waitUntil('calendar marks of the merged days', async () => {
+    const marks = await waitUntil('day ruler marks of the merged days', async () => {
         const days =
-            await run(`Object.fromEntries(Array.from(document.querySelectorAll('#pisi-calendar .pisi-calendar-day[data-date]')).map((button) => [button.dataset.date, {
-            diary: button.classList.contains('has-diary-node') || button.classList.contains('has-diary-note-only'),
-            open: button.classList.contains('has-uncompleted-tasks'),
-            done: button.classList.contains('has-completed-tasks')
+            await run(`Object.fromEntries(Array.from(document.querySelectorAll('#pisi-day-ruler .pisi-day-ruler-day[data-date]')).map((button) => [button.dataset.date, {
+            diary: button.classList.contains('has-diary'),
+            open: button.classList.contains('has-open-tasks'),
+            done: button.classList.contains('has-done-tasks')
         }]))`);
-        if (!['2026-11-12', '2026-11-13', '2026-11-20', DAY].every((day) => days[day]?.diary || days[day]?.open || days[day]?.done)) return null;
+        if (!days[DAY]) return null;
         for (const [day, entry] of summary) {
             if (!days[day]) continue;
             if (Boolean(entry.open > 0) !== days[day].open || Boolean(entry.total > 0 && entry.open === 0) !== days[day].done) return null;
@@ -391,7 +396,7 @@ try {
     for (const [key, value] of sourceBefore) assert(sourceAfter.get(key) === value, 'the source file is unchanged (BV1): ' + key);
 
     console.log(
-        '[E2E] Project merge passed: broken tasks.json and id collision refused without writes; preview counts, folder name, progress strip, clean Integrity in the result; Explorer, task panel, calendar, map lines, one merged diary (open editor too), image and PDF, property, the reminder of the added task; source unchanged.'
+        '[E2E] Project merge passed: broken tasks.json and id collision refused without writes; preview counts, folder name, progress strip, clean Integrity in the result; Explorer, task panel, day ruler, map lines, one merged diary (open editor too), image and PDF, property, the reminder of the added task; source unchanged.'
     );
 } finally {
     await pisi.stop();

@@ -1,4 +1,4 @@
-/* Platform: the block editor platform (blocks, drag, Rollup) and customization (docked calendar, toolbar, tree, map menus, language). */
+/* Platform: the block editor platform (blocks, drag, Rollup) and customization (toolbar, tree, map menus, language). */
 
 /* ===== Source: styles/59-platform-system.css ===== */
 /* Block editor and command registry */
@@ -801,38 +801,6 @@ html[data-pisi-skin='tezhip'] .pisi-block-task-marker[aria-checked='true'] {
 }
 
 /* ===== Source: styles/60-customization.css ===== */
-/* Dock içindeki takvim artık ayrı pencere gibi görünmesin */
-.pisi-calendar-dock-zone.has-calendar > .pisi-calendar {
-    width: 100%;
-    max-width: 100%;
-    margin: 0;
-
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-
-    background: transparent;
-}
-
-/* Dock olmuş takvimde iç boşluk daha doğal dursun */
-.pisi-calendar-dock-zone.has-calendar .pisi-calendar-body {
-    padding: 6px 0 0 0;
-}
-
-/* Dock olmuş takvimde ay satırı panele gömülü gibi dursun */
-.pisi-calendar-dock-zone.has-calendar .pisi-calendar-month-row {
-    margin-bottom: 6px;
-}
-
-/* Dock olmuş takvimde gün kutuları alanın içinde daha temiz hizalansın */
-.pisi-calendar-dock-zone.has-calendar .pisi-calendar-grid {
-    width: 100%;
-}
-
-/* Dock olmuş takvimde hover/drag hissi yine kalsın ama pencere hissi vermesin */
-.pisi-calendar-dock-zone.has-calendar .pisi-calendar-month-label:hover {
-    background: rgba(243, 156, 18, 0.08);
-}
 
 /* ROOT PROJECT NAME IN LEFT TREE */
 

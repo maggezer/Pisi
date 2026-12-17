@@ -25,20 +25,3 @@ test('document store facade delegates to acyclic focused storage modules', () =>
     assert.doesNotMatch(diary, /document-store-mutations\.js/);
     assert.doesNotMatch(mutations, /document-store-diary\.js/);
 });
-
-test('renderer runtime is a thin orchestrator with acyclic calendar services', () => {
-    const facade = read('renderer/runtime.mjs');
-    const state = read('renderer/calendar/pisi-calendar-state.mjs');
-    const ui = read('renderer/calendar/pisi-calendar-ui.mjs');
-    const diary = read('renderer/calendar/pisi-calendar-diary.mjs');
-    const runtime = read('renderer/calendar/pisi-calendar-runtime.mjs');
-
-    assert.match(facade, /runtime-lifecycle\.mjs/);
-    assert.match(facade, /pisi-calendar-runtime\.mjs/);
-    assert.match(facade, /runtime-events\.mjs/);
-    assert.doesNotMatch(state, /pisi-calendar-(?:ui|diary|runtime)\.mjs/);
-    assert.doesNotMatch(ui, /pisi-calendar-(?:diary|runtime)\.mjs/);
-    assert.doesNotMatch(diary, /pisi-calendar-(?:ui|runtime)\.mjs/);
-    assert.match(runtime, /configurePisiCalendarDiary/);
-    assert.match(runtime, /setPisiCalendarDateOpenHandler/);
-});
