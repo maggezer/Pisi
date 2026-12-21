@@ -3,6 +3,16 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 21-12-2026 — Eşleştirme penceresinde Onayla/Reddet telefon bağlanınca görünür
+
+- **Hata:** Ayarlar → Senkron → **Cihaz eşleştir** penceresinde "Onayla" ve "Reddet" düğmeleri, hiçbir cihaz bağlanmadan,
+  QR ve kodun hemen altında görünüyordu. Cihaz adını, doğrulama numarasını ve bu düğmeleri tutan bölüm `hidden` ile
+  gizleniyordu, ama `.pisi-sync-claim { display: flex }` bu özniteliği eziyordu (0.82.0'da da var).
+- **Düzeltme:** `renderer/sync/pisi-sync.css`'e `.pisi-sync-claim[hidden] { display: none; }` eklendi. Bölüm yalnız bir cihaz
+  eşleştirmeyi istediğinde görünür. Davranış ve veri değişmedi.
+- **Test:** `scripts/electron-sync-client-e2e.mjs` pencere açıldıktan sonra, telefon bağlanmadan önce iki düğmenin ekranda
+  olmadığını denetler. Düzeltme olmadan bu denetim düşüyordu.
+
 ## 17-12-2026 — Masaüstündeki panel takvimi kalktı; "Bugünün günlüğü" komutu
 
 - **Karar (kullanıcı):** Sol ya da sağ panele yerleşen küçük ay takvimi kaldırıldı. İşini alttaki gün cetveli, Günlükler

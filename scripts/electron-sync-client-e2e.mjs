@@ -259,6 +259,17 @@ try {
     const code = await waitUntil('pairing code', () => cdp.evaluate(`document.querySelector('[data-pisi-sync-pairing-code]')?.textContent || null`));
     const qrDrawn = await cdp.evaluate(`Boolean(document.querySelector('[data-pisi-sync-pairing-qr] svg path')?.getAttribute('d'))`);
     assert(qrDrawn, 'Pairing QR must be drawn');
+    // Until a device claims the pairing, its answer buttons are not on screen (the claim's hidden attribute holds).
+    const claimShownEarly = await cdp.evaluate(`(() => {
+        const accept = document.querySelector('[data-pisi-sync-pairing-accept]');
+        const reject = document.querySelector('[data-pisi-sync-pairing-reject]');
+        return [accept, reject].map((button) => Boolean(button && button.getClientRects().length > 0));
+    })()`);
+    assert(
+        claimShownEarly.every((shown) => !shown),
+        'Onayla/Reddet must stay hidden before a device claims the pairing',
+        claimShownEarly
+    );
     const claim = await claimWithCode(server, phone, code);
     const shown = await waitUntil('verification number on desktop', () =>
         cdp.evaluate(`(() => {
