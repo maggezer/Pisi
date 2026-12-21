@@ -154,6 +154,11 @@
     gap: 6px;
 }
 
+/* The claim (device name, verification number, Onayla/Reddet) waits for a phone: display: flex must not show it early. */
+.pisi-sync-claim[hidden] {
+    display: none;
+}
+
 .pisi-sync-claim-device {
     margin: 0;
     font-weight: 600;
