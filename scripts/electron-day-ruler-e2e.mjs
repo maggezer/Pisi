@@ -106,6 +106,38 @@ try {
     assert(/\d{4}/.test(state.month) && state.calendarText === 'Takvimi aç', 'the month and "Open calendar"', state);
     assert(day(state, today).label.includes('Bugün'), "today's name says so", day(state, today));
 
+    // 2b. The two weeks sit in the middle of the window: exactly when both sides have room, and only as far left as the
+    // links and Pisi's corner need otherwise. The month, the arrows and the links never overlap.
+    const CENTER = `(() => {
+        const box = (selector) => {
+            const rect = document.querySelector(selector)?.getBoundingClientRect();
+            return rect ? { left: rect.left, right: rect.right } : null;
+        };
+        const controls = Array.from(document.querySelectorAll('#pisi-day-ruler .pisi-day-ruler-month, #pisi-day-ruler button'))
+            .filter((element) => !element.hidden && element.getClientRects().length > 0 && !element.matches('.pisi-day-ruler-day'))
+            .map((element) => element.getBoundingClientRect())
+            .sort((a, b) => a.left - b.left);
+        const corner = document.getElementById('pisi-pet-corner');
+        return {
+            width: innerWidth,
+            track: box('#pisi-day-ruler .pisi-day-ruler-track'),
+            days: box('#pisi-day-ruler .pisi-day-ruler-days'),
+            overlaps: controls.some((rect, index) => index > 0 && rect.left < controls[index - 1].right),
+            lastRight: Math.max(...controls.map((rect) => rect.right)),
+            cornerLeft: corner && !corner.hidden ? corner.getBoundingClientRect().left : null
+        };
+    })()`;
+    for (const width of [1760, 1440, 1100]) {
+        await app.cdp.request('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+        const placed = await waitUntil(`the ruler at ${width} px`, () => run(CENTER).then((value) => (value.width === width ? value : null)));
+        const offset = (placed.days.left + placed.days.right) / 2 - width / 2;
+        assert(!placed.overlaps, `${width} px: the month, the arrows and the links do not overlap`, placed);
+        assert(placed.cornerLeft === null || placed.lastRight <= placed.cornerLeft, `${width} px: the links end left of Pisi's corner`, placed);
+        if (width === 1760) assert(Math.abs(offset) <= 1, '1760 px: the two weeks are in the middle of the window', { offset, placed });
+        if (width === 1440) assert(offset <= 0 && offset >= -40, '1440 px: the two weeks are in the middle, a little left for the corner', { offset, placed });
+    }
+    await app.cdp.request('Emulation.clearDeviceMetricsOverride');
+
     // 3. A click on a day opens that day's diary; the day shows as selected.
     const later = state.days.find((item) => item.date > today)?.date || state.days.at(-1).date;
     await click(`#pisi-day-ruler .pisi-day-ruler-day[data-date="${later}"]`);

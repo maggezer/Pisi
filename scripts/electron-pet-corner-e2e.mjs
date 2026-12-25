@@ -40,7 +40,7 @@ const CORNER = `(() => {
     };
     const shown = Boolean(corner && !corner.hidden && getComputedStyle(corner).display !== 'none');
     const sprite = corner?.firstElementChild;
-    const rulerControls = Array.from(document.querySelectorAll('#pisi-day-ruler > *')).filter((element) => !element.hidden).map(box).filter(Boolean);
+    const rulerControls = Array.from(document.querySelectorAll('#pisi-day-ruler .pisi-day-ruler-month, #pisi-day-ruler button')).filter((element) => !element.hidden).map(box).filter(Boolean);
     return {
         shown,
         appMode: document.getElementById('pisi-app').dataset.pisiPet || '',

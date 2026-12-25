@@ -860,10 +860,10 @@
 }
 
 /* ===== Source: styles/96-light-white-surfaces.css ===== */
-/* The workspace behind the center views: white paper with the grid by day, the old dark grid at night (the map canvas has
-   its own Tezhip paper further up in this file). */
+/* The workspace behind the center views (with no file open too) is the map canvas's Tezhip paper with its dot grid, by day
+   and at night. */
 html[data-pisi-skin='tezhip'] body #workspace {
-    background: var(--pisi-tone-workspace-background);
+    background: radial-gradient(var(--pisi-theme-grid) 1px, transparent 1px), var(--pisi-theme-bg);
     background-size: 28px 28px;
 }
 

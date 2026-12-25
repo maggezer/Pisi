@@ -400,6 +400,11 @@ satırı onu her görünümde açar ya da kapatır (cihaz ayarı `pisi.dayRuler.
 koyu ile açığın ekran görüntüsü `main` ile piksel piksel aynıdır. Bu arada Tezhip'te 40 px'lik başlık çubuğu yüzünden pencerenin
 altında kesilen 8 px düzeltildi. E2E `scripts/electron-day-ruler-e2e.mjs`.
 
+**Değişti (25-12-2026, kullanıcı kararı: cetvel ortalansın):** cetvel üç sütundur: solda ay, ortada önceki hafta, 14 gün ve sonraki hafta
+(`.pisi-day-ruler-track`), sağda "Bugün", "Takvimi aç" ve "Günlükler" (`.pisi-day-ruler-links`). Yan sütunlar eşit genişliktedir, böylece
+iki hafta pencerenin ortasında durur; Pisi'nin köşesinin payı sağ sütundadır ve günler ancak bağlantılarla köşe daha çok yer istediğinde,
+gerektiği kadar sola kayar. Dar pencerede eskisi gibi yalnız günler kırpılır.
+
 ### TD6 · Masaüstü: Pisi'nin köşesi
 
 `shared/pet-model.mjs` ile masaüstü köşesi (168 px); sağ paneli, harita kontrollerini ve editör kaydırmasını örtmez; pencere dar ise gizlenir;
