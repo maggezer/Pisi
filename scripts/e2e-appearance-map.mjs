@@ -51,6 +51,12 @@ const MAP = `(() => {
     };
     return {
         canvasBackground: getComputedStyle(canvas).backgroundColor,
+        workspace: (() => {
+            const style = getComputedStyle(document.getElementById('workspace'));
+            return { background: style.backgroundColor, image: style.backgroundImage, size: style.backgroundSize };
+        })(),
+        canvasImage: getComputedStyle(canvas).backgroundImage,
+        canvasSize: getComputedStyle(canvas).backgroundSize,
         paper: rgb('--pisi-theme-bg'),
         surface: rgb('--pisi-theme-surface'),
         text: rgb('--pisi-theme-text'),
@@ -182,6 +188,12 @@ export function createAppearanceMapChecks({ cdp: getCdp, projectPath, assert, wa
         await show();
         const map = await evaluate(MAP);
         assert(map.canvasBackground === map.paper, `${label}: the map is drawn on the paper`, map);
+        // The workspace behind the center (seen with no file open, and before a map is drawn) is the same paper and dot grid.
+        assert(
+            map.workspace.background === map.paper && map.workspace.image === map.canvasImage && map.workspace.size === map.canvasSize,
+            `${label}: the workspace behind the map is the map's paper`,
+            { workspace: map.workspace, paper: map.paper, canvasImage: map.canvasImage, canvasSize: map.canvasSize }
+        );
         assert(map.plain.background === map.surface && map.plain.radius === '3px' && map.plain.shadow === 'none', `${label}: a thin card`, map);
         assert(map.plain.strip === 'none' && map.plain.titleBackground === 'rgba(0, 0, 0, 0)', `${label}: no strip, no title band`, map);
         assert(map.plain.titleFont.includes('EB Garamond') && map.plain.titleColor === map.text, `${label}: the title in Garamond and ink`, map);

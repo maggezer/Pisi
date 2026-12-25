@@ -553,9 +553,12 @@ body {
     height: auto;
 }
 
+/* The two weeks sit in the middle of the window: the month and the links take equal columns on either side, and
+   only when the links (with Pisi's corner) need more room does the middle move left, as far as it must. */
 #pisi-day-ruler {
     flex: 0 0 auto;
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
     align-items: center;
     gap: 10px;
     height: 60px;
@@ -569,9 +572,24 @@ body {
 }
 
 .pisi-day-ruler-month {
-    flex: 0 0 auto;
     min-width: 128px;
     white-space: nowrap;
+}
+
+.pisi-day-ruler-track,
+.pisi-day-ruler-links {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* A narrow window clips the days, never the month or the links. */
+.pisi-day-ruler-track {
+    min-width: 0;
+}
+
+.pisi-day-ruler-links {
+    justify-content: flex-end;
 }
 
 .pisi-day-ruler-days {
@@ -610,10 +628,6 @@ body {
 
 .pisi-day-ruler-link[hidden] {
     display: none;
-}
-
-.pisi-day-ruler-calendar {
-    margin-left: auto;
 }
 
 .pisi-day-ruler-day {
@@ -765,8 +779,8 @@ body {
     --pisi-pet-corner-size: 168px;
 }
 
-#pisi-app[data-pisi-pet='shown'] > #pisi-day-ruler {
-    padding-right: calc(var(--pisi-pet-corner-size) + 12px);
+#pisi-app[data-pisi-pet='shown'] > #pisi-day-ruler > .pisi-day-ruler-links {
+    padding-right: calc(var(--pisi-pet-corner-size) + 12px - 20px);
 }
 
 #pisi-app[data-pisi-pet='shown'] > #main-layout > #right-panel {

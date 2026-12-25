@@ -324,7 +324,6 @@
     --pisi-tone-trash-btn-hover-notdisabled-background: rgba(15, 23, 42, 0.075);
     --pisi-tone-trash-btn-hover-notdisabled-border-color: rgba(15, 23, 42, 0.22);
     --pisi-tone-trash-kind-background: rgba(15, 23, 42, 0.055);
-    --pisi-tone-workspace-background: radial-gradient(var(--pisi-theme-grid) 1px, transparent 1px), #ffffff;
     --pisi-tone-trash-card-background: rgba(15, 23, 42, 0.015);
     --pisi-tone-trash-btn-background: rgba(15, 23, 42, 0.035);
     --pisi-tone-trash-btn-background-2: rgba(15, 23, 42, 0.035);
@@ -749,7 +748,6 @@
     --pisi-tone-trash-btn-hover-notdisabled-background: rgba(255, 255, 255, 0.11);
     --pisi-tone-trash-btn-hover-notdisabled-border-color: rgba(255, 255, 255, 0.24);
     --pisi-tone-trash-kind-background: rgba(255, 255, 255, 0.08);
-    --pisi-tone-workspace-background: radial-gradient(#333 1px, transparent 1px), #1e1e1e;
     --pisi-tone-trash-card-background: rgba(255, 255, 255, 0.025);
     --pisi-tone-trash-btn-background: rgba(255, 255, 255, 0.06);
     --pisi-tone-trash-btn-background-2: rgba(88, 166, 255, 0.13);

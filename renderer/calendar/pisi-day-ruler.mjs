@@ -94,7 +94,14 @@ function ensurePisiDayRuler() {
     const today = createPisiDayRulerControl('pisi-day-ruler-link pisi-day-ruler-today', 'today');
     const calendar = createPisiDayRulerControl('pisi-day-ruler-link pisi-day-ruler-calendar', 'calendar');
     const diaries = createPisiDayRulerControl('pisi-day-ruler-link pisi-day-ruler-diaries', 'diaries');
-    ruler.append(month, previous, days, next, today, calendar, diaries);
+    // Three columns: the month, the two weeks between their arrows in the middle, the links at the end.
+    const track = document.createElement('div');
+    track.className = 'pisi-day-ruler-track';
+    track.append(previous, days, next);
+    const links = document.createElement('div');
+    links.className = 'pisi-day-ruler-links';
+    links.append(today, calendar, diaries);
+    ruler.append(month, track, links);
 
     ruler.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target.closest('button') : null;

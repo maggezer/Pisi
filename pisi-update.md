@@ -3,6 +3,26 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 25-12-2026 — Masaüstü: gün cetveli ortada, açılıştaki orta alan Tezhip kâğıdında
+
+- **Gün cetveli ortada (kullanıcı isteği):** İki hafta cetvelin solunda başlıyordu; sağda boş bir alan kalıyor, cetvel sola yatık
+  görünüyordu. Cetvel artık üç sütun: solda ay, ortada önceki hafta, 14 gün ve sonraki hafta, sağda "Bugün", "Takvimi aç" ve
+  "Günlükler". Yan sütunlar eşit genişlikte, böylece günler pencerenin ortasında duruyor. Pisi'nin köşesinin payı sağ sütunda; günler
+  yalnız bağlantılarla köşe daha çok yer istediğinde, gerektiği kadar sola kayıyor (1440 px'te 26 px). Dar pencerede eskisi gibi yalnız
+  günler kırpılır; ay ve bağlantılar kesilmez, hiçbir şey köşenin altına girmez.
+- **Hata:** Açılışta, dosya açık değilken (ve bir harita çizilmeden önce) orta alanın zemini gündüz düz beyaz, gece Tezhip'ten önceki
+  nötr koyu griydi (`#1e1e1e`). Haritanın kendisi Tezhip kâğıdındaydı, arkasındaki `#workspace` değildi.
+- **Düzeltme:** `#workspace` haritanın Tezhip kâğıdını ve nokta ızgarasını kullanır (`--pisi-theme-bg`, `--pisi-theme-grid`; gündüz
+  `#f6f2e9`, gece `#16130f`). Yalnız bunu taşıyan `--pisi-tone-workspace-background` değişkenleri kalktı.
+- **Veri:** Proje dosyalarına ve tercihlere dokunulmaz.
+- **Test:**
+    - `scripts/electron-day-ruler-e2e.mjs` cetveli 1760, 1440 ve 1100 px'te ölçer: 1760'ta günler tam ortada, 1440'ta ortada ya da en çok
+      40 px solda; ay, oklar ve bağlantılar üst üste binmez ve köşenin solunda biter. Eski düzende 1760 px'te günler ortadan 303 px soldaydı
+      ve test düşüyordu.
+    - `scripts/e2e-appearance-map.mjs` (görünüm E2E'si) iki temada `#workspace` zemininin haritanınkiyle aynı kâğıt ve ızgara olduğunu
+      denetler. Eski kodda gündüz `rgb(255, 255, 255)` ile düşüyordu.
+    - `scripts/electron-pet-corner-e2e.mjs` cetvelin denetimlerini sütun kapları yerine düğmelerden ve ay adından ölçer.
+
 ## 21-12-2026 — Eşleştirme penceresinde Onayla/Reddet telefon bağlanınca görünür
 
 - **Hata:** Ayarlar → Senkron → **Cihaz eşleştir** penceresinde "Onayla" ve "Reddet" düğmeleri, hiçbir cihaz bağlanmadan,
