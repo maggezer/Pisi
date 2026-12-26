@@ -66,18 +66,15 @@ export function createPet({ kind, label, now, random = Math.random, setTimer, cl
         }
     });
 
-    // The line is as long as the screen is wide; on a short screen (landscape) the cat is half its size.
-    const short = view.matchMedia?.('(max-height: 30rem)');
+    // The line is as long as the screen is wide.
     const motion = view.matchMedia?.('(prefers-reduced-motion: reduce)');
     const fit = () => {
-        const size = short?.matches ? 1 : sheet.displayScale;
-        style('size', size);
-        runner.setLine({ width: element.clientWidth, size });
+        style('size', sheet.displayScale);
+        runner.setLine({ width: element.clientWidth, size: sheet.displayScale });
     };
     const applyMotion = () => runner.setStill(Boolean(motion?.matches));
     const resize = view.ResizeObserver ? new view.ResizeObserver(fit) : null;
     resize?.observe(element);
-    short?.addEventListener?.('change', fit);
     motion?.addEventListener?.('change', applyMotion);
     fit();
     applyMotion();
@@ -120,7 +117,6 @@ export function createPet({ kind, label, now, random = Math.random, setTimer, cl
         cheer: () => runner.cheer(),
         destroy() {
             resize?.disconnect();
-            short?.removeEventListener?.('change', fit);
             motion?.removeEventListener?.('change', applyMotion);
             runner.destroy();
         }

@@ -3,6 +3,12 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 26-12-2026 — Misket ve Van yarı boyda (masaüstü ve telefon)
+
+- **Değişiklik (kullanıcı isteği):** Kediler büyük duruyordu, artık yarı boydadır. Görseller aynıdır (84×76 kare); yalnız 2 kat büyütme kalktı,
+  bu yüzden hiçbir ayrıntı kaybolmaz. Hızları ve depar mesafeleri de boylarıyla orantılı küçüldü.
+- **Yer:** Kaydırılan yüzeylerin altındaki boşluk da yarıya indi. Telefon yatayken boyları değişmedi (orada zaten bu boydaydılar).
+
 ## 26-12-2026 — Pisi köşeden çıktı: Misket ve Van gün cetvelinin üstünde geziyor (masaüstü ve telefon)
 
 - **Yeni (kullanıcı isteği):** Sağ alttaki çeyrek daire ve içindeki yer tutucu kedi kalktı. Yerine iki piksel kedi geldi, Misket ve Van. Seçilen

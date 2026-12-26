@@ -179,7 +179,7 @@ seçilen gezer.
 - **Kare dizisi sözleşmesi:** kedi başına tek PNG (`pisi-pet-misket.png`, `pisi-pet-van.png`), ikisi için ortak `pisi-pet-sheet.json`:
   `frameWidth`, `frameHeight`, `columns`, `rows`, `displayScale`, aynalama ekseni `pivotX`, tutulduğu nokta `gripX`/`gripY`, tıklanan alan
   `body` ve her animasyon için `row`, `start` (satırdaki ilk kare), `frames` (en az 2), `frameDurationMs`, `loop`, `side` (sola giderken
-  aynalanır). Kareler 84×76'dır, 2 kat gösterilir (yatay telefonda 1 kat), `image-rendering: pixelated`. Kaynak
+  aynalanır). Kareler 84×76'dır, büyütülmeden gösterilir (`displayScale` 1), `image-rendering: pixelated`. Kaynak
   `docs/design/tezhip/pet/`'tedir; `draw-pisi-pet.py` PNG'leri ve JSON'u üretir, üç dosya `assets/pet/` ve `mobile/src/assets/pet/`'e kopyalanır
   (kopyaların aynı olduğunu `tests/shared-pet-model.test.mjs` denetler).
 - **Ne yapacağı** saf modüldür, `shared/pet-model.mjs`: tamamlamadan ya da dokunmadan sonra `happy`; 5 dakika etkileşim yoksa bir esneme ve
@@ -511,9 +511,9 @@ Açık'ta düzeltilen dokuz öğe 4.5:1. Masaüstü Tezhip fazları (TD1–TD9) 
 
 **Yapıldı (26-12-2026, kullanıcı isteği; TD6'nın köşesinin yerine):** 168 px'lik köşe ve ona ayrılan yer kalktı; cetvel ve sağ panel tam
 genişliktedir. `renderer/shell/pisi-pet.mjs` (`#pisi-pet`, saf kurallar `pisi-pet-core.mjs`) pencerenin eni boyunca cetvelin üst çizgisine
-oturan, yer kaplamayan bir katmandır; yalnız kedinin gövdesi tıklama alır. **Kararlar:** Pisi harita ve editörün altındaki yaklaşık 100 px'in
+oturan, yer kaplamayan bir katmandır; yalnız kedinin gövdesi tıklama alır. **Kararlar:** Pisi harita ve editörün altındaki yaklaşık 50 px'in
 üstünden geçer; harita kontrolleri onun üstündedir (`z-index` 19 ve 20), not, Gezgin, sağ panel sekmeleri, görev çalışma alanı ve Günlükler
-altta 104 px boşlukla ondan kurtulacak kadar kayar (TV6). Tutulduğunda bütün panellerin üstündedir. Üstüne tıklamak editörün odağını almaz.
+altta 54 px boşlukla ondan kurtulacak kadar kayar (TV6). Tutulduğunda bütün panellerin üstündedir. Üstüne tıklamak editörün odağını almaz.
 Pencere boyutu sınırı kalktı. Tercihler'deki satır "Pisi": Misket, Van, Kapalı (`pisi.pet.v1`; eski `on` Misket'tir, `off` kapalı kalır).
 E2E `scripts/electron-pet-e2e.mjs`.
 
