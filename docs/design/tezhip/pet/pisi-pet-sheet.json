@@ -1,37 +1,193 @@
 {
-    "frameWidth": 56,
-    "frameHeight": 58,
+    "frameWidth": 84,
+    "frameHeight": 76,
+    "columns": 8,
+    "rows": 21,
     "displayScale": 2,
+    "pivotX": 32,
+    "gripX": 32,
+    "gripY": 20,
+    "body": {
+        "left": 6,
+        "width": 56,
+        "height": 50
+    },
     "animations": {
-        "idle": {
+        "walk": {
             "row": 0,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 95,
+            "loop": true,
+            "side": true
+        },
+        "idle": {
+            "row": 1,
+            "start": 0,
             "frames": 4,
-            "frameDurationMs": 260,
-            "loop": true
+            "frameDurationMs": 340,
+            "loop": true,
+            "side": false
         },
         "blink": {
-            "row": 1,
+            "row": 2,
+            "start": 0,
             "frames": 4,
-            "frameDurationMs": 90,
-            "loop": true
+            "frameDurationMs": 80,
+            "loop": false,
+            "side": false
         },
         "tail": {
-            "row": 2,
-            "frames": 4,
-            "frameDurationMs": 170,
-            "loop": true
+            "row": 3,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 120,
+            "loop": true,
+            "side": false
         },
         "sleep": {
-            "row": 3,
+            "row": 4,
+            "start": 0,
             "frames": 4,
-            "frameDurationMs": 480,
-            "loop": true
+            "frameDurationMs": 560,
+            "loop": true,
+            "side": false
         },
         "happy": {
-            "row": 4,
+            "row": 5,
+            "start": 0,
+            "frames": 6,
+            "frameDurationMs": 110,
+            "loop": false,
+            "side": false
+        },
+        "look": {
+            "row": 6,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 260,
+            "loop": false,
+            "side": false
+        },
+        "groom": {
+            "row": 7,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 190,
+            "loop": true,
+            "side": false
+        },
+        "yawn": {
+            "row": 8,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 190,
+            "loop": false,
+            "side": false
+        },
+        "stretch": {
+            "row": 9,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 230,
+            "loop": false,
+            "side": true
+        },
+        "run": {
+            "row": 10,
+            "start": 0,
+            "frames": 6,
+            "frameDurationMs": 75,
+            "loop": true,
+            "side": true
+        },
+        "jump": {
+            "row": 11,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 95,
+            "loop": false,
+            "side": true
+        },
+        "play": {
+            "row": 12,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 150,
+            "loop": true,
+            "side": true
+        },
+        "ready": {
+            "row": 13,
+            "start": 0,
             "frames": 4,
-            "frameDurationMs": 180,
-            "loop": true
+            "frameDurationMs": 120,
+            "loop": false,
+            "side": true
+        },
+        "dash": {
+            "row": 14,
+            "start": 0,
+            "frames": 6,
+            "frameDurationMs": 60,
+            "loop": true,
+            "side": true
+        },
+        "skid": {
+            "row": 15,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 115,
+            "loop": false,
+            "side": true
+        },
+        "lift": {
+            "row": 16,
+            "start": 0,
+            "frames": 4,
+            "frameDurationMs": 90,
+            "loop": false,
+            "side": false
+        },
+        "held": {
+            "row": 17,
+            "start": 0,
+            "frames": 8,
+            "frameDurationMs": 170,
+            "loop": true,
+            "side": false
+        },
+        "swing": {
+            "row": 18,
+            "start": 0,
+            "frames": 2,
+            "frameDurationMs": 130,
+            "loop": true,
+            "side": true
+        },
+        "fling": {
+            "row": 18,
+            "start": 2,
+            "frames": 2,
+            "frameDurationMs": 130,
+            "loop": true,
+            "side": true
+        },
+        "fall": {
+            "row": 19,
+            "start": 0,
+            "frames": 4,
+            "frameDurationMs": 80,
+            "loop": true,
+            "side": true
+        },
+        "land": {
+            "row": 20,
+            "start": 0,
+            "frames": 7,
+            "frameDurationMs": 110,
+            "loop": false,
+            "side": true
         }
     }
 }

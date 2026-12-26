@@ -23,7 +23,7 @@ import { formatDayTitle, formatShortDay, shiftIsoDate, shiftMonth } from '../../
 import { h } from '../../ui/dom.mjs';
 import { icon } from '../../ui/icons.mjs';
 import { createDayRuler } from './day-ruler.mjs';
-import { createPetCorner } from './pet-corner.mjs';
+import { createPet } from './pet.mjs';
 import { getDayMarks, groupDayTasks, mergeDiaryText, parseTaskDraft } from './day-model.mjs';
 import { createDiaryAutosave } from './diary-autosave.mjs';
 import { createDiarySection } from './diary-section.mjs';
@@ -60,7 +60,7 @@ export function createPisiScreen({
     onOpenTask,
     onMenu,
     onChange = () => {},
-    petEnabled = true
+    pet: petChoice = 'off'
 }) {
     const element = h('section', { class: 'pisi-home', dataset: { screen: 'pisi' } });
     const state = {
@@ -75,9 +75,9 @@ export function createPisiScreen({
     let loadToken = 0;
     let destroyed = false;
     let swipe = null;
-    // Pisi in the corner (TM4) plays while the tab is on screen and the app is in front.
+    // Pisi on the ruler (TM6) plays while the tab is on screen and the app is in front.
     let pet = null;
-    let petWanted = petEnabled;
+    let petKind = petChoice;
     let onScreen = false;
     let appActive = true;
     // The tasks changed while the tab was off screen; they are drawn when it comes back.
@@ -127,10 +127,10 @@ export function createPisiScreen({
         pet?.setActive(onScreen && appActive);
     }
 
-    /** Puts Pisi in the ruler's corner, or takes it away; a new one is made when the language changes (its name). */
+    /** Puts the chosen cat on the ruler, or takes it away; a new one is made when the language changes (its name). */
     function placePet() {
         pet?.destroy();
-        pet = petWanted ? createPetCorner({ label: context.t('pisi.pet'), now: () => Number(now()), setTimer, clearTimer }) : null;
+        pet = petKind === 'off' ? null : createPet({ kind: petKind, label: context.t('pisi.pet'), now: () => performance.now(), setTimer, clearTimer });
         parts.ruler.setPet(pet?.element ?? null);
         syncPet();
     }
@@ -388,6 +388,7 @@ export function createPisiScreen({
     });
     // Any touch on the screen is an interaction: a sleeping pet wakes. A completed task makes it happy.
     element.addEventListener('pointerdown', () => pet?.interact(), { capture: true, passive: true });
+    element.addEventListener('input', () => pet?.typing(), { capture: true, passive: true });
     const stopCompleted = tasks.onComplete(() => pet?.cheer());
     const stopTasks = tasks.subscribe(() => {
         if (destroyed) return;
@@ -472,10 +473,10 @@ export function createPisiScreen({
             pet?.interact();
         },
 
-        /** Settings turned Pisi on or off; without it the ruler takes the full width. */
-        setPetEnabled(enabled) {
-            if (enabled === petWanted) return;
-            petWanted = enabled;
+        /** Settings chose a cat, or 'off'. */
+        setPet(choice) {
+            if (choice === petKind) return;
+            petKind = choice;
             if (parts) placePet();
         },
 

@@ -248,18 +248,18 @@ test.describe('hareket azaltma açıkken', () => {
     });
 });
 
-test('gün cetveli: dik ve yatay ekranda, %130 yazıda kontroller köşeye ve birbirine binmez (TV6)', async ({ page }) => {
+test('gün cetveli: dik ve yatay ekranda, %130 yazıda kontroller Pisi’ye ve birbirine binmez (TV6)', async ({ page }) => {
     await openSampleProject(page);
     const layout = () =>
         page.evaluate(() => {
             const box = (element) => element.getBoundingClientRect();
-            const corner = box(document.querySelector('.pisi-ruler-corner'));
+            const cat = box(document.querySelector('.pisi-pet-body'));
             const controls = [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden]), .pisi-ruler-track')].map(box);
             const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
             const scroll = box(document.querySelector('[data-home="scroll"]'));
             return {
-                // Nothing on the ruler reaches into the corner's square.
-                intoCorner: controls.filter((control) => control.right > corner.left + 1 && control.bottom > corner.top + 1).length,
+                // The cat stands above everything on the ruler.
+                underCat: controls.filter((control) => overlaps(control, cat)).length,
                 crossing: controls.some((a, index) => controls.slice(index + 1).some((b) => overlaps(a, b))),
                 room: scroll.height
             };
@@ -274,7 +274,7 @@ test('gün cetveli: dik ve yatay ekranda, %130 yazıda kontroller köşeye ve bi
         await page.setViewportSize(viewport);
         await page.evaluate((size) => (document.documentElement.style.fontSize = size), fontSize);
         const result = await layout();
-        expect(result.intoCorner, name).toBe(0);
+        expect(result.underCat, name).toBe(0);
         expect(result.crossing, name).toBe(false);
         expect(result.room, name).toBeGreaterThanOrEqual(120);
         // The selected day stays in view after the strip changes width.

@@ -152,10 +152,11 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 
 - [ ] **Gün cetveli** (ekranın altı, Tezhip TM3): parmakla kaydırınca günler akar ama seçili gün değişmez; bir güne dokunmak onu seçer ve gün cetvelin ortasına kayar. TalkBack seçili günün tam adını ("Cumartesi, 14 Kasım") ekranın başlığı olarak okur.
 - [ ] Cetvelde bugün lacivert dolu ve altın halkalı, seçili gün lacivert kenarlı görünür; görevi olan günlerde dolu, günlüğü olan günlerde halka nokta vardır; açık görevi kalmış geçmiş günün ("Kira ödemesi", 12 Kasım) altında kırmızı çizgi vardır.
-- [ ] Cetvelin solundaki ay adı Türkçede "Kasım", İngilizcede "November" yazar ve dokununca tarih seçici açılır. Başka bir gün seçiliyken yanında "Bugün" düğmesi görünür ve bugüne döndürür. Telefon yatayken ve yazı %130'dayken cetvelin düğmeleri köşeye binmez.
-- [ ] **Pisi'nin köşesi** (Tezhip TM4): sağ alttaki köşede Pisi oturur, arada göz kırpar ve kuyruğunu sallar. Köşeye dokununca sevinir; bir görevi tamamlayınca da sevinir. TalkBack köşeyi "Pisi, düğme" diye okur.
-- [ ] 5 dakika dokunmayın: Pisi uyur. Ekrana dokununca uyanır. Başka sekmeye geçip dönün, uygulamayı arka plana alıp açın: Pisi arka planda oynamaz, dönünce kaldığı yerden devam eder. "Animasyonları kaldır" açıkken tek karede durur.
-- [ ] Ayarlar → "Pisi'yi göster" → Kapalı: Pisi sekmesinde köşe kalkar, gün cetveli ekranın sağına kadar uzanır. Açık'a alınca geri gelir; uygulamayı kapatıp açınca seçim durur.
+- [ ] Cetvelin solundaki ay adı Türkçede "Kasım", İngilizcede "November" yazar ve dokununca tarih seçici açılır. Başka bir gün seçiliyken yanında "Bugün" düğmesi görünür ve bugüne döndürür. Telefon yatayken ve yazı %130'dayken cetvelin düğmeleri birbirine binmez.
+- [ ] **Pisi** (Tezhip TM6): cetvelin üstündeki altın çizgide oturur, göz kırpar, arada yürür, yalanır, oynar. Ay adının, "Bugün"ün ve günlerin üstüne binmez. Dokununca sevinir; bir görevi tamamlayınca da sevinir. TalkBack onu "Pisi, düğme" diye okur.
+- [ ] Pisi'yi parmağınızla tutup sürükleyin: ensesinden tutulmuş gibi sarkar, hızlı çekince savrulur. Bırakınca çizgiye düşer; fırlatınca o yöne uçar. Bu sırada gün değişmez, sayfa kaymaz.
+- [ ] 5 dakika dokunmayın: Pisi esner ve uyur. Ekrana dokununca uyanır. Uygulama arka plandayken oynamaz. "Animasyonları kaldır" açıkken tek karede oturur.
+- [ ] Ayarlar → "Pisi": Misket ile Van arasında değiştirin, sonra Kapalı yapın. Kapalıyken yalnız cetvel kalır; uygulamayı kapatıp açınca seçim durur.
 - [x] İçerik alanında sağa/sola kaydırmak günü değiştirir; yukarı/aşağı kaydırmak yalnız sayfayı kaydırır. Günlük alanına yazarken kaydırma günü değiştirmez.
 - [x] Başlığa dokununca tarih seçici açılır; başka bir gün seçilince kapanır. Başka gündeyken "Bugüne dön" görünür ve bugüne getirir.
 - [x] **Günlük:** boşken "Bugün neler oldu?" ipucu görünür. Yazıp bir saniye bekleyin, uygulamayı tamamen kapatıp açın: metin durur. Yazar yazmaz ana ekrana çıkıp uygulamayı kapatın: metin yine durur.

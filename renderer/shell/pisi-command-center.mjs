@@ -1,4 +1,5 @@
 import { registerModule } from '../core/module-registry.mjs';
+import { PISI_PET_CHOICES } from '../../shared/pet-model.mjs';
 import { getPisiAppearancePreference, renderPisiCustomizationPreferences, setPisiAppearancePreference } from './pisi-customizations.mjs';
 import { PISI_APPEARANCES } from './pisi-skin-core.mjs';
 
@@ -222,12 +223,8 @@ function makePisiThemeOption(theme, label, description, activeTheme, onSelect) {
 }
 
 /** The day ruler under the window (TD5): on until the user turns it off here. */
-/**
- * A Preferences row that shows or hides a part of the window ("Shown" /
- * "Hidden"). `isShown` reads the state now, `setShown` stores the choice and
- * returns the new state; the row follows the appearance while it is open.
- */
-function makePisiPreferenceToggleRow({ id, className, label: labelText, description: descriptionText, isShown, setShown }) {
+/** A Preferences row with a name and a line under it; the caller adds its control. */
+function makePisiPreferenceRow({ id, className, label: labelText, description: descriptionText }) {
     const row = document.createElement('div');
     row.id = id;
     row.className = `pisi-preference-toggle-row pisi-preference-show-row ${className}`;
@@ -239,6 +236,16 @@ function makePisiPreferenceToggleRow({ id, className, label: labelText, descript
     const description = document.createElement('small');
     description.textContent = descriptionText;
     copy.append(label, description);
+    return { row, copy, label };
+}
+
+/**
+ * A Preferences row that shows or hides a part of the window ("Shown" /
+ * "Hidden"). `isShown` reads the state now, `setShown` stores the choice and
+ * returns the new state; the row follows the appearance while it is open.
+ */
+function makePisiPreferenceToggleRow({ id, className, label: labelText, description: descriptionText, isShown, setShown }) {
+    const { row, copy, label } = makePisiPreferenceRow({ id, className, label: labelText, description: descriptionText });
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'pisi-preference-toggle-button';
@@ -268,14 +275,35 @@ function makePisiDayRulerPreferenceRow() {
 }
 
 function makePisiPetPreferenceRow() {
-    return makePisiPreferenceToggleRow({
+    const { row, copy, label } = makePisiPreferenceRow({
         id: 'pisi-preference-pet',
         className: 'pisi-pet-preference',
-        label: pisiCommandTranslate("Pisi'yi göster"),
-        description: pisiCommandTranslate('Gün cetvelinin sağ ucunda, kendi köşesinde; tıklayınca sevinir.'),
-        isShown: () => getPisiPetCornerWanted(),
-        setShown: (shown) => setPisiPetCornerPreference(shown)
+        label: pisiCommandTranslate('Pisi'),
+        description: pisiCommandTranslate('Gün cetvelinin üstünde gezer; tıklayınca sevinir, tutup sürükleyebilirsin.')
     });
+    const choices = document.createElement('span');
+    choices.className = 'pisi-pet-choices';
+    choices.setAttribute('role', 'group');
+    choices.setAttribute('aria-label', label.textContent);
+    const names = { misket: 'Misket', van: 'Van', off: 'Kapalı' };
+    const sync = (chosen) => {
+        for (const button of choices.children) {
+            button.setAttribute('aria-pressed', button.dataset.pet === chosen ? 'true' : 'false');
+            button.classList.toggle('active', button.dataset.pet === chosen);
+        }
+    };
+    for (const choice of PISI_PET_CHOICES) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'pisi-preference-toggle-button';
+        button.dataset.pet = choice;
+        button.textContent = pisiCommandTranslate(names[choice]);
+        button.addEventListener('click', () => sync(setPisiPetChoice(choice)));
+        choices.append(button);
+    }
+    sync(getPisiPetChoice());
+    row.append(copy, choices);
+    return row;
 }
 
 function renderPisiSettingsPage(container) {

@@ -134,7 +134,7 @@ export function createApp({
         onOpenTask: taskSheets.open,
         onMenu: (screen) => navigate(() => (screen === 'settings' || screen === 'diaries' ? router.push(screen) : router.selectTab(screen))),
         onChange: () => !destroyed && render(),
-        petEnabled: preferences.getPetEnabled()
+        pet: preferences.getPet()
     });
     const tasksScreen = createTasksScreen({
         tasks,
@@ -310,7 +310,7 @@ export function createApp({
 
     function applyChoice(id, value) {
         if (id === 'theme') applyTheme();
-        if (id === 'pet') pisi.setPetEnabled(value === 'on');
+        if (id === 'pet') pisi.setPet(value);
         if (id !== 'language') return;
         i18n = createI18n(value);
         applyLanguage();
@@ -458,7 +458,7 @@ export function createApp({
             ...context,
             themePreference: preferences.getTheme(),
             language: i18n.language,
-            petEnabled: preferences.getPetEnabled(),
+            pet: preferences.getPet(),
             openOverlay: router.openOverlay,
             version,
             project: project ? { ...projectState, aside: sync?.getStatus().aside ?? [] } : null,
