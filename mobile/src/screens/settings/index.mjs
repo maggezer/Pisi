@@ -83,7 +83,7 @@ export function renderSettingsScreen({
     t,
     themePreference,
     language,
-    petEnabled = true,
+    pet,
     openOverlay,
     version = null,
     project = null,
@@ -98,11 +98,7 @@ export function renderSettingsScreen({
     const sections = [
         renderList({
             label: t('screen.settings'),
-            rows: [
-                row('theme', t(`theme.${themePreference}`)),
-                row('language', t(`language.${language}`)),
-                row('pet', t(petEnabled ? 'settings.on' : 'settings.off'))
-            ]
+            rows: [row('theme', t(`theme.${themePreference}`)), row('language', t(`language.${language}`)), row('pet', t(`pet.${pet}`))]
         })
     ];
     if (project) sections.push(...renderProjectSection({ t, project }));

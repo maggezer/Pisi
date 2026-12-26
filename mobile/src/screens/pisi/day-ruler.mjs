@@ -2,9 +2,7 @@
 // of the Pisi tab. A day is picked by tapping it; scrolling only moves along
 // the strip (§1.4). On its left the month's name opens the date picker and,
 // when another day than today is selected, "Today" goes back. A gold double
-// rule runs over it into the corner on the right, Pisi's place (TM4,
-// pet-corner.mjs). Without the pet the corner goes and the strip takes the
-// full width.
+// rule runs along its top; Pisi walks on it (TM6, pet.mjs).
 
 import { describeDay, renderDayDots } from '../../ui/month-grid.mjs';
 import { diffIsoDays, formatMonthName, getWeekdayNames, isoToDate } from '../../ui/dates.mjs';
@@ -38,13 +36,11 @@ export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
         }
     });
     const track = h('div', { class: 'pisi-ruler-track', dataset: { ruler: 'track' } });
-    const corner = h('span', { class: 'pisi-ruler-corner', 'aria-hidden': 'true' });
     const element = h(
         'aside',
         { class: 'pisi-ruler', 'aria-label': label },
-        corner,
-        h('div', { class: 'pisi-ruler-head' }, month, today),
         renderDoubleRule({ className: 'pisi-ruler-rule' }),
+        h('div', { class: 'pisi-ruler-head' }, month, today),
         track
     );
     let shown = null;
@@ -100,13 +96,14 @@ export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
         );
     }
 
-    // A turned phone or a larger font changes the strip's width: the selected day is brought back into view.
-    let width = 0;
+    // A turned phone changes the strip's width, a larger font the days': the selected day is brought back into view.
+    let width = '';
     const View = track.ownerDocument.defaultView;
     const resize = View?.ResizeObserver
         ? new View.ResizeObserver(() => {
-              if (!shown || track.clientWidth === width) return;
-              width = track.clientWidth;
+              const next = `${track.clientWidth}/${track.scrollWidth}`;
+              if (!shown || next === width) return;
+              width = next;
               centre(shown.selected);
           })
         : null;
@@ -135,14 +132,13 @@ export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
             if (hadFocus) itemOf(selected)?.focus();
         },
         /** Puts the selected day back in the middle, e.g. after the screen is attached again. */
-        /** Puts the pet in the corner, or with null takes the corner away (the user turned Pisi off). */
-        setPet(pet) {
-            element.querySelector('.pisi-pet')?.remove();
-            if (pet) corner.after(pet);
-            element.dataset.corner = pet ? 'pet' : 'off';
-        },
         recentre() {
             if (shown) centre(shown.selected);
+        },
+        /** Puts the pet on the ruler's top line, or with null takes it away (the user turned Pisi off). */
+        setPet(pet) {
+            element.querySelector('.pisi-pet')?.remove();
+            if (pet) element.prepend(pet);
         },
         destroy() {
             resize?.disconnect();

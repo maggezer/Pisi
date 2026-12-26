@@ -1,6 +1,7 @@
 // The choice sheets Settings opens: theme, language and the pet (Tezhip TM4).
 // Each gives its options, the selected value and what choosing one stores;
 // `onChange(id, value)` then lets the app apply it (theme, language, pet).
+import { PISI_PET_CHOICES } from '../../../shared/pet-model.mjs';
 import { PISI_LANGUAGES } from '../i18n/index.mjs';
 import { PISI_THEME_PREFERENCES } from './preferences.mjs';
 
@@ -28,9 +29,9 @@ export function getSettingsChoices({ t, language, preferences, onChange }) {
         ),
         pet: choice(
             'pet',
-            ['on', 'off'].map((value) => ({ value, label: t(`settings.${value}`) })),
-            preferences.getPetEnabled() ? 'on' : 'off',
-            (value) => preferences.setPetEnabled(value === 'on')
+            PISI_PET_CHOICES.map((value) => ({ value, label: t(`pet.${value}`) })),
+            preferences.getPet(),
+            (value) => preferences.setPet(value)
         )
     };
 }

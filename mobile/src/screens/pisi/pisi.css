@@ -1,7 +1,7 @@
 /*
  * The Pisi tab (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3): the
  * menu button at the top right, the diary, the tasks under their ruled
- * heading and the day ruler along the bottom with Pisi's corner at its end. Colours and sizes come from
+ * heading and the day ruler along the bottom with Pisi on its top line. Colours and sizes come from
  * ui/tokens.css; the task row, the day dots and the date picker are shared
  * components (ui/components.css, ui/overlays.css).
  */
@@ -52,7 +52,6 @@
 
 /* ===== Content ===== */
 
-/* The bottom padding lets the last row scroll clear of the corner, which rises above the ruler (TV6). */
 .pisi-home-scroll {
     flex: 1;
     min-height: 0;
@@ -380,31 +379,15 @@
 
 /*
  * ===== Day ruler (day-ruler.mjs, design-plan TM3) =====
- * The month's name and "Today" over a gold double rule, then the strip of
- * days. The rule runs on under the corner on the right, a quarter circle
- * that is Pisi's place (TM4); the strip and the controls stop at it.
+ * A gold double rule along the top, Pisi's line (TM6); under it the month's
+ * name and "Today", then the strip of days.
  */
 
 .pisi-ruler {
-    --pisi-corner: 8.5rem;
-
     position: relative;
     flex: none;
     padding-bottom: var(--pisi-safe-bottom);
     background: var(--pisi-bg);
-}
-
-.pisi-ruler-corner {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    z-index: 1;
-    width: var(--pisi-corner);
-    height: var(--pisi-corner);
-    border-top: var(--pisi-rule-double) double var(--pisi-ornament);
-    border-left: var(--pisi-rule-double) double var(--pisi-ornament);
-    border-top-left-radius: 100%;
-    background: var(--pisi-surface-2);
 }
 
 .pisi-ruler-head {
@@ -412,7 +395,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--pisi-space-2);
-    padding: 0 calc(var(--pisi-corner) + var(--pisi-space-1)) 0 var(--pisi-space-4);
+    padding: 0 var(--pisi-space-4);
 }
 
 /* The month as a small-caps label; it opens the date picker. */
@@ -468,7 +451,6 @@
 .pisi-ruler-track {
     position: relative;
     display: flex;
-    margin-right: var(--pisi-corner);
     padding: var(--pisi-space-2) 0 var(--pisi-space-2);
     overflow-x: auto;
     overflow-y: hidden;
@@ -551,69 +533,65 @@
     content: '';
 }
 
-/* A faint arched niche behind Pisi, the corner picture's fixed ground (design-plan §3.5). */
-.pisi-ruler-corner::after {
-    position: absolute;
-    right: 18%;
-    bottom: 0;
-    width: 54%;
-    height: 72%;
-    border-radius: 999rem 999rem 0 0;
-    background: var(--pisi-bg);
-    content: '';
-}
-
-/* Without Pisi (Settings) the corner goes and the strip runs to the edge. */
-.pisi-ruler[data-corner='off'] {
-    --pisi-corner: 0rem;
-}
-
-.pisi-ruler[data-corner='off'] .pisi-ruler-corner {
-    display: none;
-}
-
 /*
- * ===== Pisi (pet-corner.mjs, design-plan TM4) =====
- * The button fills the corner; the sprite sheet's frames are stepped through
- * by one animation. pet-corner.mjs sets the sheet, the frame size and, for
- * the animation playing, its row, frame count and frame length.
+ * ===== Pisi (pet.mjs, design-plan TM6) =====
+ * The cat stands on the ruler's top line. The line takes no room and no
+ * touches, only the cat's body does. The sheet's frames are stepped through
+ * by one animation; pet.mjs sets the sheet, the sizes and, for the animation
+ * playing, its row, frame count and frame length.
  */
 
 .pisi-pet {
     position: absolute;
+    top: 0;
     right: 0;
-    bottom: 0;
-    z-index: 2;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    width: var(--pisi-corner);
-    height: var(--pisi-corner);
-    padding: 0 var(--pisi-space-2) var(--pisi-safe-bottom) 0;
-    border: 0;
-    border-top-left-radius: 100%;
-    background: transparent;
+    left: 0;
+    z-index: 1;
+    height: 0;
+    pointer-events: none;
 }
 
-.pisi-pet:focus-visible {
-    outline-offset: -0.25rem;
+.pisi-pet-place {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    will-change: transform;
+}
+
+.pisi-pet-body {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--pisi-pet-body-left) * var(--pisi-pet-size));
+    width: calc(var(--pisi-pet-body-w) * var(--pisi-pet-size));
+    height: calc(var(--pisi-pet-body-h) * var(--pisi-pet-size));
+    padding: 0;
+    border: 0;
+    border-radius: var(--pisi-radius-md);
+    background: transparent;
+    transform-origin: calc((var(--pisi-pet-pivot) - var(--pisi-pet-body-left)) * var(--pisi-pet-size)) 50%;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
 }
 
 /* Whole-number scale only, so the pixels stay square and sharp. */
 .pisi-pet-sprite {
-    --pisi-pet-scale: 2;
+    --pisi-pet-step: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-size) * -1);
 
-    display: block;
-    flex: none;
-    width: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-scale));
-    height: calc(var(--pisi-pet-frame-h) * var(--pisi-pet-scale));
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--pisi-pet-body-left) * var(--pisi-pet-size) * -1);
+    width: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-size));
+    height: calc(var(--pisi-pet-frame-h) * var(--pisi-pet-size));
     background-image: var(--pisi-pet-sheet);
     background-repeat: no-repeat;
-    background-position: 0 calc(var(--pisi-pet-frame-h) * var(--pisi-pet-row) * var(--pisi-pet-scale) * -1);
-    background-size: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-columns) * var(--pisi-pet-scale))
-        calc(var(--pisi-pet-frame-h) * var(--pisi-pet-rows) * var(--pisi-pet-scale));
+    background-position: calc(var(--pisi-pet-step) * var(--pisi-pet-start)) calc(var(--pisi-pet-frame-h) * var(--pisi-pet-row) * var(--pisi-pet-size) * -1);
+    background-size: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-columns) * var(--pisi-pet-size))
+        calc(var(--pisi-pet-frame-h) * var(--pisi-pet-sheet-rows) * var(--pisi-pet-size));
     image-rendering: pixelated;
-    animation: pisi-pet-frames calc(var(--pisi-pet-frames) * var(--pisi-pet-frame-ms) * 1ms) steps(var(--pisi-pet-frames)) infinite;
+    animation: pisi-pet-frames calc(var(--pisi-pet-frames) * var(--pisi-pet-frame-ms) * 1ms) steps(var(--pisi-pet-frames), jump-none) var(--pisi-pet-rounds)
+        forwards;
+    pointer-events: none;
 }
 
 /* Off screen or in the background: the frames stand still (TV5). */
@@ -623,18 +601,19 @@
 
 @keyframes pisi-pet-frames {
     to {
-        background-position-x: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-frames) * var(--pisi-pet-scale) * -1);
+        background-position-x: calc(var(--pisi-pet-step) * (var(--pisi-pet-start) + var(--pisi-pet-frames) - 1));
     }
 }
 
-/* Landscape: the screen is short, the corner and Pisi smaller. */
-@media (max-height: 30rem) {
-    .pisi-ruler {
-        --pisi-corner: 6rem;
-    }
+/* The last row scrolls clear of the cat standing below it (TV6). */
+.pisi-home:has(.pisi-pet) .pisi-home-scroll {
+    padding-bottom: 7rem;
+}
 
-    .pisi-pet-sprite {
-        --pisi-pet-scale: 1;
+/* Landscape: the screen is short, the cat smaller (pet.mjs). */
+@media (max-height: 30rem) {
+    .pisi-home:has(.pisi-pet) .pisi-home-scroll {
+        padding-bottom: 4rem;
     }
 }
 

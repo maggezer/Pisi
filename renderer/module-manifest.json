@@ -905,9 +905,9 @@
         "bindings": ["openPisiDiaryFeed", "closePisiDiaryFeed", "reloadPisiDiaryFeed", "renderPisiDiaryFeedTab"]
     },
     {
-        "module": "shell.pet-corner",
-        "path": "renderer/shell/pisi-pet-corner.mjs",
-        "bindings": ["getPisiPetCornerWanted", "setPisiPetCornerPreference", "getPisiPetCornerState"]
+        "module": "shell.pet",
+        "path": "renderer/shell/pisi-pet.mjs",
+        "bindings": ["getPisiPetChoice", "setPisiPetChoice", "getPisiPetState"]
     },
     {
         "module": "map.key",

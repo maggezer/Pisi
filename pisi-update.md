@@ -3,6 +3,29 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 26-12-2026 — Pisi köşeden çıktı: Misket ve Van gün cetvelinin üstünde geziyor (masaüstü ve telefon)
+
+- **Yeni (kullanıcı isteği):** Sağ alttaki çeyrek daire ve içindeki yer tutucu kedi kalktı. Yerine iki piksel kedi geldi, Misket ve Van. Seçilen
+  kedi gün cetvelinin üst çizgisinde yaşıyor: oturur, göz kırpar, bakınır, yürür, yalanır, gerinir, esner, yumakla oynar, seyrek olarak koşar,
+  zıplar ya da depar atıp kayarak durur. 5 dakika işlem yoksa esneyip uyur. Dokununca ve görev tamamlanınca sevinir.
+- **Sürükleme:** Fareyle ya da parmakla tutulup havada taşınabilir. Ensesinden tutulmuş gibi sarkar, hızlı çekilince savrulur, bırakılınca
+  çizgiye düşer. Çizginin altında bırakılırsa zıplayıp çıkar.
+- **Rahatsız etmez:** Yazarken yerinden kalkmaz ve üstüne tıklamak editörün imlecini kaybettirmez. Yalnız kendi gövdesi tıklama alır, harita
+  kontrolleri onun üstünde kalır. Kaydırılan yüzeylerin altına onu aşacak boşluk eklendi. Pencere arkadayken durur, hareket azaltmada tek
+  karede oturur.
+- **Yer:** Köşeye ayrılan boşluk cetvele ve sağ panele döndü; günler 1440 px'te de tam ortada. Pisi'nin en küçük pencere sınırı kalktı.
+  Telefonda altın çizgi cetvelin en üstüne geçti, böylece Pisi ay adını ve günleri örtmüyor.
+- **Tercih:** "Pisi'yi göster" yerine "Pisi": Misket, Van ya da Kapalı. Varsayılan Misket. Daha önce kapatanda kapalı kalır.
+- **Veri:** Proje dosyalarına dokunulmaz; seçim cihaz ayarıdır (`pisi.pet.v1`, `pisi.mobile.pet`).
+- **Kod:** Hareket, sürükleme ve çalıştırma kuralları iki platformda ortak: `shared/pet-model.mjs`, `pet-drag.mjs`, `pet-runner.mjs`. Görselleri
+  `docs/design/tezhip/pet/draw-pisi-pet.py` üretir.
+- **Test:**
+    - `tests/shared-pet-model.test.mjs`: sözleşme ve kopyaların aynılığı, hareketlerin sıklığı ve çizgide kalması, deparın yavaşlaması, uyku,
+      yazarken oturma, sürükleme ve düşme, görünmezken hiçbir şeyin çalışmaması. `tests/pet-core.test.mjs` masaüstünün kuralları.
+    - `scripts/electron-pet-e2e.mjs` gerçek uygulamada fareyle sürükler, bırakır, yazar, kedi değiştirir ve kapatır.
+      `scripts/electron-day-ruler-e2e.mjs` günlerin 1440 px'te de tam ortada olduğunu denetler.
+    - `mobile/tests/pet.test.mjs`, `mobile/e2e/pisi.spec.mjs` (parmakla sürükleme dahil) ve `mobile/e2e/sweep.spec.mjs`.
+
 ## 25-12-2026 — Masaüstü: gün cetveli ortada, açılıştaki orta alan Tezhip kâğıdında
 
 - **Gün cetveli ortada (kullanıcı isteği):** İki hafta cetvelin solunda başlıyordu; sağda boş bir alan kalıyor, cetvel sola yatık

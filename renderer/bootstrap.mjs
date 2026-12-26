@@ -134,7 +134,7 @@ import './runtime.mjs';
 import './calendar/pisi-diary-days.mjs';
 import './calendar/pisi-day-ruler.mjs';
 import './calendar/pisi-diary-feed.mjs';
-import './shell/pisi-pet-corner.mjs';
+import './shell/pisi-pet.mjs';
 
 sealRendererModuleRegistry();
 

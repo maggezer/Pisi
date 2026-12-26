@@ -554,7 +554,7 @@ body {
 }
 
 /* The two weeks sit in the middle of the window: the month and the links take equal columns on either side, and
-   only when the links (with Pisi's corner) need more room does the middle move left, as far as it must. */
+   only when the links need more room does the middle move left, as far as it must. */
 #pisi-day-ruler {
     flex: 0 0 auto;
     display: grid;
@@ -769,95 +769,119 @@ body {
     font-size: 12px;
 }
 
-/* Pisi's corner (docs/design-plan.md TD6, §3.5; renderer/shell/pisi-pet-corner.mjs): a
-   quarter circle at the right end of the day ruler, with the pet in it. It is
-   there only with the ruler and a large enough window. While it is
-   shown the ruler and the right panel keep room for it: it covers no content
-   (the panel's list and calendar end above it), and the map and the editor
-   end left of the right panel. */
-#pisi-app[data-pisi-pet='shown'] {
-    --pisi-pet-corner-size: 168px;
+.pisi-pet-choices {
+    display: flex;
+    flex: none;
+    gap: 6px;
 }
 
-#pisi-app[data-pisi-pet='shown'] > #pisi-day-ruler > .pisi-day-ruler-links {
-    padding-right: calc(var(--pisi-pet-corner-size) + 12px - 20px);
-}
-
-#pisi-app[data-pisi-pet='shown'] > #main-layout > #right-panel {
-    padding-bottom: calc(var(--pisi-pet-corner-size) - 60px + 12px);
-}
-
-.pisi-pet-corner {
+/* Pisi (docs/design-plan.md TD10, §3.5; renderer/shell/pisi-pet.mjs): a pixel cat on the day ruler's top line. The line itself
+   takes no room and no clicks, only the cat's body does; the map's controls (z-index 20) lie above it. */
+.pisi-pet {
     position: fixed;
     right: 0;
-    bottom: 0;
-    z-index: 5;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
-    width: var(--pisi-pet-corner-size);
-    height: var(--pisi-pet-corner-size);
-    padding: 0 14px 2px 0;
-    border: 0;
-    border-top: 3px double var(--pisi-theme-ornament, var(--border-color, #444444));
-    border-left: 3px double var(--pisi-theme-ornament, var(--border-color, #444444));
-    border-top-left-radius: 100%;
-    background: var(--pisi-theme-surface-alt, var(--panel-bg, #252526));
-    cursor: pointer;
+    bottom: 60px;
+    left: 0;
+    z-index: 19;
+    height: 0;
+    pointer-events: none;
 }
 
-.pisi-pet-corner[hidden] {
+.pisi-pet[hidden] {
     display: none;
 }
 
-/* The arched niche behind Pisi: the corner's fixed ground. */
-.pisi-pet-corner::before {
-    position: absolute;
-    right: 18%;
-    bottom: 0;
-    width: 54%;
-    height: 72%;
-    border-radius: 999px 999px 0 0;
-    background: var(--pisi-theme-bg, var(--bg-color, #1e1e1e));
-    content: '';
+/* The task workspace and the diaries cover the workspace (z-index 40); held, the pet is above every panel. */
+#pisi-app:has(#workspace:is(.pisi-task-workspace-open, .pisi-diary-feed-open)) > .pisi-pet,
+#pisi-app > .pisi-pet.is-held {
+    z-index: 41;
 }
 
-.pisi-pet-corner:focus-visible {
+.pisi-pet-place {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    will-change: transform;
+}
+
+.pisi-pet-body {
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--pisi-pet-body-left) * var(--pisi-pet-size));
+    width: calc(var(--pisi-pet-body-w) * var(--pisi-pet-size));
+    height: calc(var(--pisi-pet-body-h) * var(--pisi-pet-size));
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    transform-origin: calc((var(--pisi-pet-pivot) - var(--pisi-pet-body-left)) * var(--pisi-pet-size)) 50%;
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-app-region: no-drag;
+}
+
+.pisi-pet.is-held .pisi-pet-body {
+    cursor: grabbing;
+}
+
+.pisi-pet-body:focus-visible {
     outline: 2px solid var(--pisi-theme-accent, #f39c12);
-    outline-offset: -6px;
 }
 
 /* The sheet's frames, stepped through by one animation; whole-number scale only, so the pixels stay square and sharp. */
-.pisi-pet-corner-sprite {
-    position: relative;
-    display: block;
-    flex: none;
-    width: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-scale));
-    height: calc(var(--pisi-pet-frame-h) * var(--pisi-pet-scale));
-    background-image: url('../assets/pet/pisi-pet-sheet.png');
+.pisi-pet-sprite {
+    --pisi-pet-step: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-size) * -1);
+
+    position: absolute;
+    bottom: 0;
+    left: calc(var(--pisi-pet-body-left) * var(--pisi-pet-size) * -1);
+    width: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-size));
+    height: calc(var(--pisi-pet-frame-h) * var(--pisi-pet-size));
     background-repeat: no-repeat;
-    background-position: 0 calc(var(--pisi-pet-frame-h) * var(--pisi-pet-row) * var(--pisi-pet-scale) * -1);
-    background-size: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-columns) * var(--pisi-pet-scale))
-        calc(var(--pisi-pet-frame-h) * var(--pisi-pet-rows) * var(--pisi-pet-scale));
+    background-position: calc(var(--pisi-pet-step) * var(--pisi-pet-start)) calc(var(--pisi-pet-frame-h) * var(--pisi-pet-row) * var(--pisi-pet-size) * -1);
+    background-size: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-columns) * var(--pisi-pet-size))
+        calc(var(--pisi-pet-frame-h) * var(--pisi-pet-sheet-rows) * var(--pisi-pet-size));
     image-rendering: pixelated;
-    animation: pisi-pet-corner-frames calc(var(--pisi-pet-frames) * var(--pisi-pet-frame-ms) * 1ms) steps(var(--pisi-pet-frames)) infinite;
+    animation: pisi-pet-frames calc(var(--pisi-pet-frames) * var(--pisi-pet-frame-ms) * 1ms) steps(var(--pisi-pet-frames), jump-none) var(--pisi-pet-rounds)
+        forwards;
+    pointer-events: none;
+}
+
+.pisi-pet[data-pet-kind='misket'] .pisi-pet-sprite {
+    background-image: url('../assets/pet/pisi-pet-misket.png');
+}
+
+.pisi-pet[data-pet-kind='van'] .pisi-pet-sprite {
+    background-image: url('../assets/pet/pisi-pet-van.png');
 }
 
 /* Hidden window or another app in front: the frames stand still (TV5). */
-.pisi-pet-corner[data-pet-paused] .pisi-pet-corner-sprite {
+.pisi-pet[data-pet-paused] .pisi-pet-sprite {
     animation-play-state: paused;
 }
 
-@keyframes pisi-pet-corner-frames {
+@keyframes pisi-pet-frames {
     to {
-        background-position-x: calc(var(--pisi-pet-frame-w) * var(--pisi-pet-frames) * var(--pisi-pet-scale) * -1);
+        background-position-x: calc(var(--pisi-pet-step) * (var(--pisi-pet-start) + var(--pisi-pet-frames) - 1));
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pisi-pet-corner-sprite {
+    .pisi-pet-sprite {
         animation: none;
     }
+}
+
+/* What scrolls behind Pisi can be scrolled clear of it (TV6). */
+#pisi-app[data-pisi-pet='shown']
+    :is(#file-tree, #center-node-editor, #right-panel-content > .right-tab-page.active, .pisi-task-workspace, .pisi-diary-feed)::after {
+    display: block;
+    flex: none;
+    height: 104px;
+    content: '';
+    pointer-events: none;
 }
 
 /* ===== Source: styles/105-bundled-vincendo.css ===== */

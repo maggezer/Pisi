@@ -3,6 +3,7 @@
 // settings, not project data, so they live in the WebView's localStorage and
 // never in the project.
 
+import { normalizePisiPetChoice } from '../../../shared/pet-model.mjs';
 import { PISI_REMINDER_DEFAULT_TIME, normalizePisiReminderTimeOfDay } from '../../../shared/reminder-schedule.mjs';
 
 export const PISI_THEME_PREFERENCES = Object.freeze(['system', 'light', 'dark']);
@@ -52,10 +53,10 @@ export function createPreferences(storage, languages) {
         setRemindersEnabled(enabled) {
             write(REMINDERS_KEY, enabled ? 'on' : 'off');
         },
-        /** Pisi in the corner of the Pisi tab (docs/design-plan.md K8): shown unless the user turned it off. */
-        getPetEnabled: () => read(PET_KEY) !== 'off',
-        setPetEnabled(enabled) {
-            write(PET_KEY, enabled ? 'on' : 'off');
+        /** The cat on the Pisi tab's day ruler, or 'off' (docs/design-plan.md K8): there unless the user turned it off. */
+        getPet: () => normalizePisiPetChoice(read(PET_KEY)),
+        setPet(choice) {
+            write(PET_KEY, normalizePisiPetChoice(choice));
         },
         /** The time of day of a reminder set relative to the due day (due morning, the day before…). */
         getReminderTime: () => normalizePisiReminderTimeOfDay(read(REMINDER_TIME_KEY) ?? PISI_REMINDER_DEFAULT_TIME),
