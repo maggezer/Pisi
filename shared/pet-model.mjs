@@ -37,7 +37,7 @@ const PISI_PET_SIT_MS = Object.freeze([2500, 6000]);
 const PISI_PET_HAPPY_ROUNDS = 2;
 
 // How often each thing is chosen, and for how many rounds of its frames (`rounds`) or how long (`ms`) it lasts.
-// `speed` is in px per ms at the usual 2× size.
+// `speed` is in px per ms at 2× size.
 /** @type {readonly Readonly<{ animation: string, weight: number, rounds?: number[], ms?: number[], speed?: number }>[]} */
 const PISI_PET_ACTIONS = Object.freeze([
     Object.freeze({ animation: 'blink', weight: 34, rounds: [1, 1] }),
@@ -149,7 +149,7 @@ function planPisiPetAction(action, { random, cycles, x, maxX, scale, direction }
 
 /**
  * What the pet does now. `cycles` is `getPisiPetCycles(sheet)`, `x` where it
- * stands, `maxX` the end of the line, `scale` its size against the usual 2×.
+ * stands, `maxX` the end of the line, `scale` its size against 2×.
  * With `still` (reduced motion) it only sits, sleeps and cheers.
  *
  * Returns the next state and the step: the animation, the rounds of its

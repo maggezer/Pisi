@@ -879,7 +879,7 @@ body {
     :is(#file-tree, #center-node-editor, #right-panel-content > .right-tab-page.active, .pisi-task-workspace, .pisi-diary-feed)::after {
     display: block;
     flex: none;
-    height: 104px;
+    height: 54px;
     content: '';
     pointer-events: none;
 }

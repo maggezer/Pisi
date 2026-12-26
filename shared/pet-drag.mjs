@@ -3,7 +3,7 @@
 // the day ruler's line and lands there. Pure: the caller passes the time that
 // went by.
 //
-// Lengths are px at the usual 2× size times `scale`; `y` is 0 on the line and
+// Lengths are px at 2× size times `scale`; `y` is 0 on the line and
 // negative above it.
 
 export const PISI_PET_DRAG_START_PX = 5;

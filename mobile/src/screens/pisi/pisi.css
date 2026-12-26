@@ -607,14 +607,7 @@
 
 /* The last row scrolls clear of the cat standing below it (TV6). */
 .pisi-home:has(.pisi-pet) .pisi-home-scroll {
-    padding-bottom: 7rem;
-}
-
-/* Landscape: the screen is short, the cat smaller (pet.mjs). */
-@media (max-height: 30rem) {
-    .pisi-home:has(.pisi-pet) .pisi-home-scroll {
-        padding-bottom: 4rem;
-    }
+    padding-bottom: 4rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

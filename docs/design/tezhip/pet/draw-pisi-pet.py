@@ -403,6 +403,6 @@ if __name__=='__main__':
     for y,(a,c,d,fn) in enumerate(ANIM):
         parts=(('swing',0,2),('fling',2,2)) if a=='swing' else ((a,0,c),)      # one drawn row, two animations
         for name,start,count in parts: rows[name]=dict(row=y,start=start,frames=count,frameDurationMs=d,loop=a in LOOPS,side=a in SIDE)
-    sheet=dict(frameWidth=W,frameHeight=H+TOP,columns=8,rows=len(ANIM),displayScale=2,pivotX=32,gripX=32,gripY=20,body=dict(left=6,width=56,height=50),animations=rows)
+    sheet=dict(frameWidth=W,frameHeight=H+TOP,columns=8,rows=len(ANIM),displayScale=1,pivotX=32,gripX=32,gripY=20,body=dict(left=6,width=56,height=50),animations=rows)
     text=json.dumps(sheet,indent=4)
     open(os.path.join(out,'pisi-pet-sheet.json'),'w').write(text+chr(10))

@@ -125,18 +125,18 @@ try {
     await prepareWindow();
 
     // 1. A fresh device: Misket on the ruler's top line; no room is kept for it.
-    let state = await waitForPet('Misket on the ruler', (value) => value.shown && value.playing && value.maxX === value.window.width - 168);
+    let state = await waitForPet('Misket on the ruler', (value) => value.shown && value.playing && value.maxX === value.window.width - 84);
     assertOnLine(state, 'a fresh device');
     assert(state.label === 'Pisi' && state.choice === 'misket' && !state.paused, 'a button named Pisi', state);
     assert(
         /pisi-pet-misket\.png/.test(state.sprite.image) &&
-            state.sprite.width === '168px' &&
-            state.sprite.height === '152px' &&
+            state.sprite.width === '84px' &&
+            state.sprite.height === '76px' &&
             state.sprite.rendering === 'pixelated',
-        'drawn from its sheet, twice its size, sharp',
+        'drawn from its sheet, one pixel to a px, sharp',
         state
     );
-    assert(state.panelPadding === '12px' && state.maxX === state.window.width - 168, 'the panel keeps its room and the line is as wide as the window', state);
+    assert(state.panelPadding === '12px' && state.maxX === state.window.width - 84, 'the panel keeps its room and the line is as wide as the window', state);
     await shot('1-line');
 
     // 2. Only the cat takes clicks; the map's controls lie above it.
@@ -147,7 +147,7 @@ try {
         return {
             cat: at(body.left + body.width / 2, body.top + body.height / 2),
             above: at(body.left + body.width / 2, body.top - 12),
-            beside: at(body.right + 14, body.top + 50),
+            beside: at(body.right + 14, body.top + body.height / 2),
             zoom: Number(getComputedStyle(zoom).zIndex) > Number(getComputedStyle(document.getElementById('pisi-pet')).zIndex)
         };
     })()`);
@@ -212,8 +212,8 @@ try {
         assert(!['walk', 'run', 'dash', 'jump'].includes(state.animation), 'it does not walk while the user types', state);
         await pause(200);
     }
-    await mouse('mousePressed', state.body.left + 50, state.body.top + 50);
-    await mouse('mouseReleased', state.body.left + 50, state.body.top + 50, 0);
+    await mouse('mousePressed', state.body.left + state.body.width / 2, state.body.top + state.body.height / 2);
+    await mouse('mouseReleased', state.body.left + state.body.width / 2, state.body.top + state.body.height / 2, 0);
     assert((await pet()).animation === 'happy', 'a real click: happy');
     assert(await run(`${EDITOR}.contains(document.activeElement)`), 'the editor keeps its focus');
     const clear = await run(`(() => {
@@ -231,7 +231,7 @@ try {
 
     // 8. A small window: Pisi stays on the shorter line.
     await app.cdp.request('Emulation.setDeviceMetricsOverride', { width: 900, height: 600, deviceScaleFactor: 1, mobile: false });
-    state = await waitForPet('the shorter line', (value) => value.maxX === 900 - 168);
+    state = await waitForPet('the shorter line', (value) => value.maxX === 900 - 84);
     assertOnLine(state, 'a small window');
     await app.cdp.request('Emulation.setDeviceMetricsOverride', LARGE);
 
@@ -258,7 +258,7 @@ try {
     await openPreferences();
     await click(choice('van'));
     await run('window.closePisiCommandCenter()');
-    state = await waitForPet('Van on the line', (value) => value.shown && value.playing && value.maxX === value.window.width - 168);
+    state = await waitForPet('Van on the line', (value) => value.shown && value.playing && value.maxX === value.window.width - 84);
     assertOnLine(state, 'on again');
 
     // 10. Tezhip gece keeps the cat; the day ruler turned off takes it along.

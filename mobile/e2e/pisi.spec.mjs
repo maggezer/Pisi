@@ -387,7 +387,7 @@ test('Pisi cetvelin çizgisinde: dokununca ve görev tamamlanınca happy; Ayarla
         const style = getComputedStyle(sprite);
         return { name: style.animationName, rendering: style.imageRendering, width: sprite.offsetWidth, height: sprite.offsetHeight };
     });
-    expect(animation).toEqual({ name: 'pisi-pet-frames', rendering: 'pixelated', width: 168, height: 152 });
+    expect(animation).toEqual({ name: 'pisi-pet-frames', rendering: 'pixelated', width: 84, height: 76 });
     // It stands on the ruler's top line and covers none of the ruler's controls.
     const ruler = await page.locator('.pisi-ruler').boundingBox();
     const box = await pet.boundingBox();
