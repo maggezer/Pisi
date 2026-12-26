@@ -198,9 +198,11 @@ const SURFACES = [
     {
         name: 'select options',
         view: openNote,
-        open: `(() => {
+        // Scrolling closes the menu: the click waits until the scroll event of bringing the block into view has gone.
+        open: `(async () => {
             const table = ${TABLE};
             table.closest('.pisi-sheet-block').scrollIntoView({ block: 'center' });
+            await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
             const header = table.querySelector('thead th[data-col-header="2"]');
             const rect = header.getBoundingClientRect();
             const init = { bubbles: true, cancelable: true, button: 0, clientX: rect.left + 10, clientY: rect.top + 8 };
