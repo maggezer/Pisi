@@ -3,6 +3,21 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Aralık 2026](docs/changelog/2026-12.md), [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 01-01-2027 — Mobil: Notlar sekmesinde masaüstünün ağacı ve tek sayfada günlükler
+
+- **Karar (kullanıcı):** "Tümü" kalktı; Notlar sekmesinde yalnız "Notlar" ve "Günlükler" vardır. Satırın altındaki tarih ve "Günlük · gün
+  ay" kısmı gereksizdi, kalktı.
+- **Yeni davranış:** "Notlar" masaüstü Gezgini'nin ağacıdır ve aynı sıradadır: önce klasörler, sonra harita ve notlar Türkçe alfabeye göre.
+  Haritanın notları altındadır, hiyerarşiyle bağlı not üst notunun altında açılır. Açık dalları telefon hatırlar. Arama sonuçları düz
+  listedir. Ağaç yalnız gösterir; taşıma masaüstündedir.
+- **Yeni davranış:** "Günlükler" Pisi menüsündeki günlük sayfasının aynısıdır: her gün başlığıyla ve bütün yazısıyla, yeniden eskiye, arada
+  çizgiyle. Başlık o günü Pisi sekmesinde açar. Arama yalnız eşleşen günleri bırakır. Yalnız görev taşıyan gün sayılmaz.
+- **Mimari:** Haritadaki iç içe geçme kuralı `shared/map-view.mjs` `buildPisiMapNoteTree`'ye taşındı; masaüstü ağacı da onu kullanır,
+  davranışı değişmedi. Günlük akışı `screens/diaries/diary-feed.mjs`'te iki ekranın ortak parçasıdır. Sanal liste iki satır boyu bilir.
+- **Veri:** Proje dosyalarına yazılmaz; açık dallar cihaz ayarıdır.
+- **Test:** `mobile/tests/notes-list.test.mjs` (ağaç, sıra, açık dallar, senkronla değişen ilişki, günlük araması),
+  `tests/shared-map-view.test.mjs` (iç içe geçme kuralı), `mobile/e2e/notes.spec.mjs` masaüstünün projesiyle, `sweep.spec.mjs` iki görünümle.
+
 ## 01-01-2027 — Bağımlılıklar: yeni güvenlik uyarıları kapandı
 
 - **Hata:** Yeni yayımlanan uyarılar yüzünden `npm run audit` iki pakette de düşüyordu (`glob`, `minimatch`, `rimraf`, `tar`; kökte

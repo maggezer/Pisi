@@ -52,6 +52,14 @@ async function eachScreen(page, check) {
     await openFromMenu(page, 'notes');
     await expect(page.locator('.pisi-note-card').first()).toBeVisible();
     await check('notes');
+    await page.locator('[data-toggle="Örnek Harita.map"]').tap();
+    await expect(page.locator('.pisi-tree-children')).toHaveCount(1);
+    await check('notes-tree');
+    await page.locator('[data-toggle="Örnek Harita.map"]').tap();
+    await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
+    await expect(page.locator('.pisi-diaries-day').first()).toBeVisible();
+    await check('notes-diaries');
+    await page.locator('.pisi-notes-filter [data-value="notes"]').tap();
     await page.locator('[data-note="Pisi Mobil.node"]').tap();
     await expect(blocks(page).first()).toBeVisible();
     await check('note');

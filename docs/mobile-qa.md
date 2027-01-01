@@ -190,15 +190,17 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 
 ### Notlar (M7)
 
-- [x] Notlar sekmesi son değişene göre sıralı açılır; kartlarda başlık, bloklar arası boşluklu bir satır önizleme ve gün görünür; köşe süsü ya da sabitleme simgesi yoktur (G7, G8).
-- [x] Arama başlıkta ve metinde arar; "ışık" yazınca "Işık ve ısı" bulunur, "istanbul" yazınca "İstanbul" geçen not bulunur. Tümü / Notlar / Günlükler filtresi listeyi değiştirir.
+- [ ] **Ağaç (01-01-2027):** Notlar sekmesi "Notlar" ile açılır ve masaüstündeki Gezgin'in ağacını aynı sırayla gösterir: önce klasörler, sonra harita ve notlar Türkçe alfabeye göre. Klasöre ya da haritaya dokununca açılıp kapanır; haritadaki alt notlar üst notun sağındaki okla açılır. Uygulama kapatılıp açılınca açık dallar açık kalır.
+- [ ] Not satırında yalnız başlık ve en çok iki satır yazı vardır; tarih yoktur.
+- [ ] "Günlükler" yazılmış bütün günleri yeniden eskiye tek sayfada gösterir: gün adı, günlüğün tamamı, günler arasında çizgi; görevler görünmez. Gün adına dokununca o gün Pisi sekmesinde açılır ve düzenlenir; değişiklik Günlükler'e dönünce görünür.
+- [ ] Arama başlıkta ve metinde arar; "ışık" yazınca "Işık ve ısı" bulunur, "istanbul" yazınca "İstanbul" geçen not bulunur. Notlar'da sonuç düz listedir ve arama silinince ağaç döner; Günlükler'de yalnız eşleşen günler kalır.
 - [x] Bir notu açın, bir paragrafın sonuna yazın: klavyenin hemen üstünde kalın, italik, başlık, madde ve numaralı liste düğmeleri vardır (48 dp, SVG ikon). Enter yeni blok açar; başlık düğmesi bloğu başlık yapar.
 - [x] Geri tuşu notu kaydeder; uygulamayı tamamen kapatıp açın: yazdığınız durur.
 - [x] Sağ alttaki düğmeyle yeni not: önce başlık sorulur; boş başlıkla oluşturulamaz. Mevcut notun başlığı değiştirilemez.
 - [x] Örnek projedeki "Toplantı Notları"nın her paragrafı ayrı bir düzenlenebilir alandır.
 
 - [x] Not metni arayüzle aynı yazı ailesindedir (G9). Koyu temada ve %130 yazıda düzen bozulmaz.
-- [ ] **Tezhip (TM5):** "Notlar" büyük Garamond başlıktır; arama alanı kutusuz, altı koyu çizgilidir. Filtre küçük büyük harfli yazılardır ("TÜMÜ 6 · NOTLAR 3 · GÜNLÜKLER 3"), seçili olan lacivert ve altı altın çift çizgili; sayılar aramayla değişir. Satırlar kartsızdır, aralarında ince çizgi vardır; not başlığı Garamond, gün "14 KASIM" biçiminde. Günlük satırının başlığı italik gün adıdır ("Perşembe, 12 Kasım"), altında lacivert "GÜNLÜK · 14 KASIM".
+- [ ] **Tezhip (TM5):** "Notlar" büyük Garamond başlıktır; arama alanı kutusuz, altı koyu çizgilidir. Filtre küçük büyük harfli yazılardır ("NOTLAR 3 · GÜNLÜKLER 1"), seçili olan lacivert ve altı altın çift çizgili; sayılar aramayla değişir. Satırlar kartsızdır, aralarında ince çizgi vardır; not başlığı Garamond. Günlüğün başlığı italik gün adıdır ("Perşembe, 12 Kasım"), altında altın çift çizgi.
 
 Masaüstü blokları (Sheet, Paint, görsel, dosya: "Masaüstünde düzenlenir" kartı), görev blokları ve wiki-link'ler örnek projede yoktur; aktarım gelene kadar masaüstü fixture'ıyla otomatik testlerde denenir (`mobile/e2e/notes.spec.mjs`, `tests/mobile-desktop-compat.test.mjs`).
 

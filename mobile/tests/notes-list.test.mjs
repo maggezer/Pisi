@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app/app.mjs';
-import { countNotes, getDiaryDay, getNoteDay, getNotePreview, listNotes } from '../src/screens/notes/list-model.mjs';
+import { getDiaryDay, getNotePreview, groupNotes } from '../src/screens/notes/list-model.mjs';
 import { createVirtualList } from '../src/ui/virtual-list.mjs';
-import { NOW, TODAY, createMemoryProject, noteFile, paragraph } from './data-helpers.mjs';
+import { buildNoteTree, listTreeRows } from '../src/screens/notes/note-tree.mjs';
+import { createExternalSource } from '../src/data/external-source.mjs';
+import { NOW, TODAY, createMemoryProject, json, noteFile, paragraph } from './data-helpers.mjs';
 import { createFakePlatform, createFakeStorage, createFakeSystemTheme } from './helpers.mjs';
 
 let app;
@@ -23,13 +25,13 @@ const all = (selector) => [...root.querySelectorAll(selector)];
 const titles = () => all('.pisi-note-card-title').map((title) => title.textContent);
 const settle = () => vi.advanceTimersByTimeAsync(0);
 
-async function start(files = FILES) {
+async function start(files = FILES, storage = createFakeStorage()) {
     const memory = createMemoryProject(files);
     const errors = [];
     app = createApp({
         root,
         platform: createFakePlatform(),
-        storage: createFakeStorage(),
+        storage,
         systemTheme: createFakeSystemTheme(),
         deviceLanguage: 'tr-TR',
         project: memory.project,
@@ -61,29 +63,31 @@ afterEach(() => {
 });
 
 describe('Notlar sekmesi', () => {
-    it('notları son değişikliğe göre sıralar; satır sade: başlık, aralıklı önizleme, gün; günlük gününün adıyla (G7, G8, TM5)', async () => {
+    it('notlar adına göre sıralanır; satırda yalnız başlık ve aralıklı önizleme vardır, tarih yoktur', async () => {
         await start();
         expect($('.pisi-header-title').textContent).toBe('Notlar');
-        expect(titles()).toEqual(['Cumartesi, 14 Kasım', 'İstanbul gezisi', 'Işık', 'Boş', 'Plan']);
+        expect(titles()).toEqual(['Boş', 'Işık', 'İstanbul gezisi', 'Plan']);
         const card = $('[data-note="Işık.node"]');
         expect(card.querySelector('.pisi-note-card-preview').textContent).toBe('Gündem Mobil veri katmanı');
-        expect(card.querySelector('.pisi-note-card-meta').textContent).toBe('10 Kasım');
-        expect($('[data-note="Plan.node"] .pisi-note-card-meta').textContent).toBe('30 Aralık 2025');
         expect($('[data-note="Boş.node"] .pisi-note-card-preview').textContent).toBe('Boş not');
-        expect($(`[data-note="diary/${TODAY}.node"] .pisi-note-card-kind`).textContent).toBe('Günlük');
-        // Sabitleme ve süs yok: kartta yalnız üç satır var.
-        expect([...card.children].map((child) => child.className)).toEqual(['pisi-note-card-title', 'pisi-note-card-preview', 'pisi-note-card-meta']);
+        expect([...card.children].map((child) => child.className)).toEqual(['pisi-note-card-title', 'pisi-note-card-preview']);
         expect(root.innerHTML).not.toMatch(/pin|sabit/i);
     });
 
-    it('filtre: Tümü, Notlar, Günlükler; her birinde kaç not olduğu yazar (TM5)', async () => {
+    it('filtre: Notlar ve Günlükler; her birinde kaç tane olduğu yazar', async () => {
         await start();
-        expect(all('.pisi-notes-filter [role="radio"]').map((option) => option.textContent)).toEqual(['Tümü 5', 'Notlar 4', 'Günlükler 1']);
+        expect(all('.pisi-notes-filter [role="radio"]').map((option) => option.textContent)).toEqual(['Notlar 4', 'Günlükler 1']);
+        expect($('.pisi-notes-filter [data-value="notes"]').getAttribute('aria-checked')).toBe('true');
         $('.pisi-notes-filter [data-value="diary"]').click();
-        expect(titles()).toEqual(['Cumartesi, 14 Kasım']);
+        await settle();
         expect($('.pisi-notes-filter [data-value="diary"]').getAttribute('aria-checked')).toBe('true');
+        expect(titles()).toEqual([]);
+        expect(all('.pisi-diaries-date').map((date) => date.textContent)).toEqual(['Cumartesi, 14 Kasım']);
+        expect($('[data-action="new-note"]').hidden).toBe(true);
         $('.pisi-notes-filter [data-value="notes"]').click();
-        expect(titles()).toEqual(['İstanbul gezisi', 'Işık', 'Boş', 'Plan']);
+        expect(titles()).toHaveLength(4);
+        expect($('.pisi-diaries-feed').hidden).toBe(true);
+        expect($('[data-action="new-note"]').hidden).toBe(false);
     });
 
     it('arama başlıkta ve metinde, Türkçe harf kurallarıyla eşleştirir; başlık eşleşmesi önce gelir', async () => {
@@ -99,8 +103,7 @@ describe('Notlar sekmesi', () => {
         expect($('[data-notes="empty"] .pisi-empty-title').textContent).toBe('Aramayla eşleşen not yok.');
         search('yürüdüm');
         // Sayılar aramanın bulduklarını sayar.
-        expect(all('.pisi-notes-filter .pisi-segment-count').map((count) => count.textContent)).toEqual(['1', '0', '1']);
-        $('.pisi-notes-filter [data-value="notes"]').click();
+        expect(all('.pisi-notes-filter .pisi-segment-count').map((count) => count.textContent)).toEqual(['0', '1']);
         expect(titles()).toEqual([]);
         $('[data-action="clear-search"]').click();
         expect($('#pisi-notes-search').value).toBe('');
@@ -119,7 +122,7 @@ describe('Notlar sekmesi', () => {
         expect(list.style.getPropertyValue('--pisi-virtual-count')).toBe('2000');
         expect(all('.pisi-note-card').length).toBeGreaterThan(5);
         expect(all('.pisi-note-card').length).toBeLessThan(40);
-        expect(titles()[0]).toBe('Not 1999');
+        expect(titles()[0]).toBe('Not 0');
         expect($('.pisi-virtual-row').getAttribute('aria-setsize')).toBe('2000');
     });
 
@@ -168,7 +171,7 @@ describe('Notlar sekmesi', () => {
 
         app.handleBack();
         await settle();
-        expect(titles()[0]).toBe('Alışveriş listesi');
+        expect(titles()).toContain('Alışveriş listesi');
     });
 
     it('karta dokununca not açılır; geri tuşu listeye, aramaya ve filtreye döner', async () => {
@@ -183,36 +186,171 @@ describe('Notlar sekmesi', () => {
     });
 });
 
+const MAP = 'map_yol';
+const SIDECAR = `nd_Yol Haritası__${MAP}`;
+const edge = (id, sourceId, targetId) => ({
+    id,
+    sourceId,
+    targetId,
+    type: 'down-hub',
+    sourceRole: 'down-hub',
+    targetRole: 'up-hub',
+    direction: 'directed',
+    createdAt: '2026-11-01T08:00:00.000Z',
+    updatedAt: '2026-11-01T08:00:00.000Z'
+});
+const AT = '2026-11-10T08:00:00.000Z';
+const TREE_FILES = {
+    'Zarf.node': note('node_z', 'Zarf', ['kökte'], AT),
+    'Çanta.node': note('node_c', 'Çanta', ['kökte'], AT),
+    'İş/Rapor.node': note('node_r', 'Rapor', ['klasörde'], AT),
+    'İş/Eski/Arşiv.node': note('node_a', 'Arşiv', ['derinde'], AT),
+    'Yol Haritası.map': json({
+        pisi: { version: 1, type: 'map', id: MAP, title: 'Yol Haritası', sidecar: SIDECAR, createdAt: AT, updatedAt: AT },
+        map: {
+            nodes: [],
+            references: [],
+            relationshipViews: [{ relationshipId: 'edge_1', sourcePort: 'bottom', targetPort: 'top' }],
+            collapsedHubs: [],
+            camera: { x: 0, y: 0, zoom: 1 }
+        }
+    }),
+    [`${SIDECAR}/Alt.node`]: note('node_alt', 'Alt', ['alt not'], AT, { parentMap: MAP }),
+    [`${SIDECAR}/Kök.node`]: note('node_kok', 'Kök', ['harita kökü'], AT, { parentMap: MAP }),
+    '.pisi/relationships.json': json({ version: 1, relationships: [edge('edge_1', 'node_kok', 'node_alt')] })
+};
+const rowTitles = () => all('.pisi-tree-row').map((row) => row.querySelector('.pisi-tree-branch-title, .pisi-note-card-title, .pisi-tree-message').textContent);
+const toggle = async (id) => {
+    all('[data-toggle]')
+        .find((button) => button.dataset.toggle === id)
+        .click();
+    for (let round = 0; round < 4; round += 1) await settle();
+};
+
+describe('Notlar sekmesi: ağaç', () => {
+    it('önce klasörler, sonra harita ve notlar Türkçe ada göre; dal dokununca açılır ve kapanır, hiçbir şey yazılmaz', async () => {
+        const { driver } = await start(TREE_FILES);
+        const before = driver.snapshot();
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yol Haritası', 'Zarf']);
+        expect($('[data-toggle="İş"]').getAttribute('aria-label')).toBe('İş, klasör');
+        expect($('[data-toggle="Yol Haritası.map"]').getAttribute('aria-label')).toBe('Yol Haritası, harita');
+
+        await toggle('İş');
+        expect(rowTitles()).toEqual(['İş', 'Eski', 'Rapor', 'Çanta', 'Yol Haritası', 'Zarf']);
+        expect($('[data-toggle="İş"]').getAttribute('aria-expanded')).toBe('true');
+        await toggle('İş/Eski');
+        expect(rowTitles().slice(0, 4)).toEqual(['İş', 'Eski', 'Arşiv', 'Rapor']);
+        expect(all('.pisi-tree-row').map((row) => row.style.getPropertyValue('--pisi-tree-level'))).toEqual(['0', '1', '2', '1', '0', '0', '0']);
+        await toggle('İş');
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yol Haritası', 'Zarf']);
+        expect(driver.snapshot()).toEqual(before);
+    });
+
+    it('haritanın notları altındadır; hiyerarşiyle bağlı not üst notun altında açılır; nota dokunmak notu açar', async () => {
+        await start(TREE_FILES);
+        await toggle('Yol Haritası.map');
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yol Haritası', 'Kök', 'Zarf']);
+        expect($('.pisi-tree-children').getAttribute('aria-label')).toBe('Kök, alt notlar');
+        $('.pisi-tree-children').focus();
+        await toggle('Yol Haritası.map/node_kok');
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yol Haritası', 'Kök', 'Alt', 'Zarf']);
+        // Ekran okuyucu ve klavye aynı düğmede kalır.
+        expect(document.activeElement.dataset.toggle).toBe('Yol Haritası.map/node_kok');
+        $(`[data-note="${SIDECAR}/Alt.node"]`).click();
+        await settle();
+        expect(app.router.getState().note.path).toBe(`${SIDECAR}/Alt.node`);
+    });
+
+    it('açık dallar uygulama kapanınca da kalır; arama bütün notlarda düz liste verir, silinince ağaç döner', async () => {
+        const storage = createFakeStorage();
+        await start(TREE_FILES, storage);
+        await toggle('Yol Haritası.map');
+        app.destroy();
+        await start(TREE_FILES, storage);
+        for (let round = 0; round < 4; round += 1) await settle();
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yol Haritası', 'Kök', 'Zarf']);
+        search('alt');
+        expect(titles()).toEqual(['Alt']);
+        expect(all('[data-toggle]')).toEqual([]);
+        $('[data-action="clear-search"]').click();
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yol Haritası', 'Kök', 'Zarf']);
+    });
+
+    it('ilişki başka cihazda değişince açık harita yenilenir', async () => {
+        const { project } = await start(TREE_FILES);
+        await toggle('Yol Haritası.map');
+        await createExternalSource(project, { now: () => new Date(NOW) }).put('.pisi/relationships.json', json({ version: 1, relationships: [] }));
+        await app.whenExternalSettled();
+        for (let round = 0; round < 4; round += 1) await settle();
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yol Haritası', 'Alt', 'Kök', 'Zarf']);
+    });
+
+    it('notu olmayan harita bunu söyler; haritası olmayan yan klasördeki not gizlenmez', async () => {
+        const files = { ...TREE_FILES };
+        for (const key of Object.keys(files)) if (key.startsWith(SIDECAR)) delete files[key];
+        files['nd_Kayıp__map_yok/Yetim.node'] = note('node_y', 'Yetim', ['x'], AT);
+        await start(files);
+        await toggle('Yol Haritası.map');
+        expect(rowTitles()).toEqual(['İş', 'Çanta', 'Yetim', 'Yol Haritası', 'Bu haritada not yok.', 'Zarf']);
+    });
+
+    it('okunamayan harita dalı yerinde söylenir, okunmamış olanın altı boştur', () => {
+        const tree = buildNoteTree({ notes: [], maps: [{ key: 'A.map', id: 'map_a' }] });
+        const open = new Set(['A.map']);
+        const rows = (branches) => listTreeRows(tree, { open, branches, getNote: () => null }).map((row) => row.type);
+        expect(rows(new Map())).toEqual(['map']);
+        expect(rows(new Map([['A.map', null]]))).toEqual(['map', 'failed']);
+    });
+});
+
+describe('Notlar sekmesi: günlükler', () => {
+    it('arama yalnız eşleşen günleri bırakır; günün başlığı o günü Pisi sekmesinde açar', async () => {
+        const day = (date, text) => ({
+            [`diary/${date}.node`]: note(`node_${date}`, date, [text], AT, { parentMap: 'diary', diaryDate: date })
+        });
+        await start({ ...day('2026-11-10', 'Vapura bindim'), ...day('2026-11-11', 'Evdeydim'), ...day('2026-11-12', 'Yine vapur') });
+        $('.pisi-notes-filter [data-value="diary"]').click();
+        const settled = async () => {
+            for (let round = 0; round < 4; round += 1) await settle();
+        };
+        const shown = () => all('.pisi-diaries-day').map((item) => item.dataset.date);
+        await settled();
+        expect(shown()).toEqual(['2026-11-12', '2026-11-11', '2026-11-10']);
+        search('vapur');
+        await settled();
+        expect(shown()).toEqual(['2026-11-12', '2026-11-10']);
+        search('xyzzy');
+        expect($('.pisi-diaries-feed').hidden).toBe(true);
+        expect($('[data-notes="empty"]').hidden).toBe(false);
+        $('[data-action="clear-search"]').click();
+        await settled();
+        expect(shown()).toHaveLength(3);
+        $('.pisi-diaries-date[data-day="2026-11-11"]').click();
+        expect(app.router.getState()).toMatchObject({ tab: 'pisi', stack: [] });
+        expect($('[data-home="title"] time').getAttribute('datetime')).toBe('2026-11-11');
+    });
+});
+
 describe('not listesi kuralları', () => {
     const notes = [
-        { key: 'a', kind: 'note', title: 'A', preview: 'bir\niki\n\nüç', updatedAt: '2026-11-14T21:30:00.000Z' },
-        { key: 'b', kind: 'diary', title: 'B', preview: '', updatedAt: '' }
+        { key: 'a', kind: 'note', title: 'A', preview: 'bir\niki\n\nüç', written: true },
+        { key: 'b', kind: 'diary', title: 'B', preview: '', written: true },
+        { key: 'c', kind: 'diary', title: 'C', preview: '', written: false }
     ];
 
-    it('filtre ve arama', () => {
+    it('notlar ve günlükler ayrılır; yalnız görev taşıyan gün sayılmaz; arama ikisini de daraltır', () => {
         const found = [];
         const search = (text) => (found.push(text), [notes[1]]);
-        expect(listNotes({ notes, search })).toEqual(notes);
-        expect(listNotes({ notes, filter: 'diary', query: '  ', search })).toEqual([notes[1]]);
-        expect(listNotes({ notes, filter: 'notes', query: 'b', search })).toEqual([]);
+        expect(groupNotes({ notes, query: '  ', search })).toEqual({ notes: [notes[0]], diary: [notes[1]] });
+        expect(groupNotes({ notes, query: 'b', search })).toEqual({ notes: [], diary: [notes[1]] });
         expect(found).toEqual(['b']);
     });
 
-    it('sayılar filtre başına; günlüğün günü anahtarından gelir (TM5)', () => {
-        expect(countNotes(notes)).toEqual({ all: 2, notes: 1, diary: 1 });
-        expect(countNotes([])).toEqual({ all: 0, notes: 0, diary: 0 });
+    it('günlüğün günü anahtarından gelir; önizleme tek satırdır ve bloklar bitişmez', () => {
         expect(getDiaryDay({ key: 'diary/2026-11-12.node' })).toBe('2026-11-12');
         expect(getDiaryDay({ key: 'diary/eski.node' })).toBeNull();
         expect(getDiaryDay({ key: 'Notlar/2026-11-12.node' })).toBeNull();
-    });
-
-    it('önizleme tek satırdır ve bloklar bitişmez; gün yerel takvim günüdür', () => {
         expect(getNotePreview(notes[0])).toBe('bir iki üç');
-        const local = new Date('2026-11-14T21:30:00.000Z');
-        expect(getNoteDay(notes[0])).toBe(
-            `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(local.getDate()).padStart(2, '0')}`
-        );
-        expect(getNoteDay(notes[1])).toBe(null);
     });
 });
 
@@ -235,5 +373,25 @@ describe('sanal liste', () => {
         expect(list.getDrawnCount()).toBe(0);
         list.destroy();
         list.element.remove();
+    });
+
+    it('iki satır boyu: kısa satırlar kendi boyuyla sayılır ve yerleşir', () => {
+        const list = createVirtualList({ label: 'Deneme', renderRow: (item) => document.createTextNode(item), isShort: (item) => item.startsWith('k') });
+        list.setItems(['k1', 'u1', 'k2', 'u2']);
+        const place = (row) => ['--pisi-virtual-index', '--pisi-virtual-short-index'].map((name) => Number(row.style.getPropertyValue(name)));
+        expect([...list.element.children].map(place)).toEqual([
+            [0, 0],
+            [0, 1],
+            [1, 1],
+            [1, 2]
+        ]);
+        expect(list.element.style.getPropertyValue('--pisi-virtual-count')).toBe('2');
+        expect(list.element.style.getPropertyValue('--pisi-virtual-short-count')).toBe('2');
+        // Aynı kalan satır yeniden çizilmez ama yerini alır.
+        const second = list.element.children[1];
+        list.setItems(['u0', 'u1', 'k2', 'u2']);
+        expect(second.parentElement).toBe(list.element);
+        expect(place(second)).toEqual([1, 0]);
+        list.destroy();
     });
 });

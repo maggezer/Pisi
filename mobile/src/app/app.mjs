@@ -150,7 +150,10 @@ export function createApp({
     const notesScreen = createNotesScreen({
         project,
         snackbar,
+        preferences,
+        fileOpener,
         onOpenNote: openNote,
+        onOpenDay: (day) => navigate(() => router.openDay(day)),
         onOpenOverlay: (overlay) => router.openOverlay(overlay),
         onCloseOverlay: () => closeOverlay(),
         onError
@@ -529,6 +532,7 @@ export function createApp({
                   (key, info) => noteScreen.handleExternal(key, info),
                   (key, info) => mapViewer.handleExternal(key, info),
                   (key) => diariesScreen.handleExternal(key),
+                  (key) => notesScreen.handleExternal(key),
                   // Tasks from another device may be late here (it did not roll them over yet).
                   (key) => {
                       if (key === PISI_TASK_STORE_KEY) void rollover.run();

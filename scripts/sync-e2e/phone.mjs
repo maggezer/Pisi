@@ -210,8 +210,8 @@ export async function startPhone({ proxy, timezoneId }) {
         async openNote(key) {
             await phone.openFromMenu('notes');
             const row = page.locator(`[data-note="${key.replace(/"/g, '\\"')}"]`);
-            // The list is newest first and draws only the rows near the screen: a note no
-            // scenario touched lately is further down, so the list is scrolled until it is drawn.
+            // The list is in name order and draws only the rows near the screen: a note
+            // further down is not drawn yet, so the list is scrolled until it is.
             for (let step = 0; step < 40 && (await row.count()) === 0; step += 1) {
                 await page.evaluate(() => {
                     let scroller = document.querySelector('.pisi-virtual')?.parentElement;

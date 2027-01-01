@@ -1,7 +1,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { back, loadSampleProject, open, openFromMenu, overflowsSideways, readProjectJson, screen, shot, smallTargets } from './helpers.mjs';
+import {
+    back,
+    loadSampleProject,
+    open,
+    openFromMenu,
+    overflowsSideways,
+    readProjectFolder,
+    readProjectJson,
+    screen,
+    seedProjectFiles,
+    shot,
+    smallTargets
+} from './helpers.mjs';
 
 const fixture = path.resolve(import.meta.dirname, '../../tests/fixtures/desktop-project');
 const cards = (page) => page.locator('.pisi-note-card-title');
@@ -62,11 +74,13 @@ async function seedFiles(page, files) {
     );
 }
 
-test('Notlar: liste, Türkçe arama ve filtre; satır sade ve bloklar arası boşluklu, günlük gününün adıyla (G7, G8, TM5)', async ({ page }) => {
+test('Notlar: liste, Türkçe arama ve filtre; satırda başlık ve bloklar arası boşluklu yazı, tarih yok (G7, G8, TM5)', async ({ page }) => {
     await openNotes(page);
     await expect(page.locator('.pisi-header-title')).toHaveText('Notlar');
-    // The diaries of the days the sample tasks live in are listed too (docs/task-plan.md §3.2.2).
-    await expect(cards(page)).toHaveText(['Işık ve ısı', 'Pisi Mobil', 'Toplantı Notları', 'Perşembe, 12 Kasım', 'Cumartesi, 14 Kasım', 'Salı, 17 Kasım']);
+    // Of the sample's three diary days only today's has something written in it (docs/task-plan.md §3.2.2).
+    await expect(page.locator('.pisi-notes-filter [role="radio"]')).toHaveText(['Notlar 3', 'Günlükler 1']);
+    await expect(cards(page)).toHaveText(['Işık ve ısı', 'Pisi Mobil', 'Toplantı Notları']);
+    await expect(page.locator('.pisi-note-card').first().locator('> *')).toHaveCount(2);
     await expect(page.locator('[data-note="Toplantı Notları.node"] .pisi-note-card-preview')).toHaveText(
         'Gündem Mobil veri katmanı, masaüstü uyumluluğu ve örnek proje. Kararlar Her yazma tek kuyruktan geçer.'
     );
@@ -83,7 +97,8 @@ test('Notlar: liste, Türkçe arama ve filtre; satır sade ve bloklar arası bo�
     await shot(page, '31-notes-search');
     await page.locator('[data-action="clear-search"]').tap();
     await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
-    await expect(cards(page)).toHaveText(['Perşembe, 12 Kasım', 'Cumartesi, 14 Kasım', 'Salı, 17 Kasım']);
+    await expect(page.locator('.pisi-diaries-date')).toHaveText(['Cumartesi, 14 Kasım']);
+    await expect(page.locator('[data-action="new-note"]')).toBeHidden();
     await page.locator('.pisi-notes-filter [data-value="notes"]').tap();
     await expect(cards(page)).toHaveCount(3);
 
@@ -92,6 +107,53 @@ test('Notlar: liste, Türkçe arama ve filtre; satır sade ve bloklar arası bo�
     expect(await overflowsSideways(page)).toBe(false);
     expect(await smallTargets(page)).toEqual([]);
     await shot(page, '32-notes-font-130');
+});
+
+test('Notlar ağacı ve Günlükler: masaüstünün projesi; harita altındaki not, açık dal kalır, günlük başlığı günü açar', async ({ page }) => {
+    await open(page);
+    await seedProjectFiles(page, [...readProjectFolder(fixture), ['İş/Rapor.node', fs.readFileSync(path.join(fixture, 'Proje Planı.node'), 'utf8')]]);
+    await page.reload();
+    await openFromMenu(page, 'notes');
+    const rows = page.locator('.pisi-tree-row');
+    await expect(rows).toHaveCount(4);
+    expect(await rows.evaluateAll((items) => items.map((row) => row.querySelector('[data-toggle], [data-note]').dataset.toggle ?? 'not'))).toEqual([
+        'İş',
+        'not',
+        'not',
+        'Yol Haritası.map'
+    ]);
+    await page.locator('[data-toggle="İş"]').tap();
+    await page.locator('[data-toggle="Yol Haritası.map"]').tap();
+    await expect(page.locator('[data-note="İş/Rapor.node"]')).toBeVisible();
+    // The second note of the map hangs under the first on the desktop's map.
+    await expect(page.locator('.pisi-tree-children')).toHaveCount(1);
+    await page.locator('.pisi-tree-children').tap();
+    await expect(page.locator('[data-note^="nd_Yol Haritası"]')).toHaveCount(2);
+
+    // Rows follow each other without a gap or an overlap, and every control is large enough.
+    const boxes = await page
+        .locator('.pisi-virtual-row')
+        .evaluateAll((items) => items.map((row) => row.getBoundingClientRect()).map(({ top, bottom }) => ({ top, bottom })));
+    const sorted = boxes.sort((a, b) => a.top - b.top);
+    for (let index = 1; index < sorted.length; index += 1) expect(Math.abs(sorted[index].top - sorted[index - 1].bottom)).toBeLessThan(0.5);
+    expect(await smallTargets(page)).toEqual([]);
+    expect(await overflowsSideways(page)).toBe(false);
+    await shot(page, '36-notes-tree');
+
+    // The open branches are there after a restart.
+    await page.reload();
+    await openFromMenu(page, 'notes');
+    await expect(page.locator('[data-note^="nd_Yol Haritası"]')).toHaveCount(2);
+
+    await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
+    await expect(page.locator('.pisi-diaries-date')).toHaveText(['Cuma, 13 Kasım', 'Perşembe, 12 Kasım']);
+    await expect(page.locator('.pisi-diaries-day').first()).toContainText('Veri katmanı için notlar aldım.');
+    expect(await smallTargets(page)).toEqual([]);
+    expect(await overflowsSideways(page)).toBe(false);
+    await shot(page, '37-notes-diaries');
+    await page.locator('.pisi-diaries-date').last().tap();
+    await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
+    await expect(page.locator('[data-home="title"] time')).toHaveAttribute('datetime', '2026-11-12');
 });
 
 test('not aç, düzenle, yeniden başlat: içerik kalıcıdır ve dosyada yalnız ilgili blok değişir', async ({ page }) => {

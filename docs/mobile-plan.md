@@ -447,7 +447,7 @@ Her faz: amaç → yapılacaklar → kabul kriterleri. Madde kimlikleri PR'larda
 
 1. **Liste:**
     - Arama yapılır (başlık + düz metin, Türkçe eşleştirme kurallarıyla).
-    - Filtreler: Tümü, Notlar, Günlükler. Sıralama son değişikliğe göredir.
+    - Seçenekler: Notlar (masaüstü Gezgini'nin ağacı ve sırası) ve Günlükler (günlük akışı). 01-01-2027'ye kadar Tümü, Notlar, Günlükler filtresi ve son değişikliğe göre düz liste vardı.
     - Uzun listeler sanal kaydırmayla gösterilir (2.000 not akıcı kaymalı).
     - Önizleme metninde bloklar arasında boşluk vardır (G7).
     - Sabitleme özelliği yoktur, çünkü masaüstünde karşılığı yok (G8).

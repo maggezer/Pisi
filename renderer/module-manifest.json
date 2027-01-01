@@ -453,7 +453,6 @@
             "startRenameTreeFile",
             "loadFolderChildren",
             "makeTreeItemFromMapNode",
-            "getTreeRolesFromEdge",
             "buildMapNodeTreeItems",
             "loadSyntheticTreeChildren",
             "loadMapTreeChildren"
