@@ -90,29 +90,51 @@ function lockedVersions(packageLock, name) {
         .map(([node, entry]) => [node, entry.version.split('.').map(Number)]);
 }
 
-test('vulnerable minimatch 7.4.0-11.0.7 is overridden to a patched release', () => {
+test('vulnerable minimatch 7.4.0-11.0.24 is overridden to a patched release', () => {
     const packageJson = readJson('package.json');
     const packageLock = readJson('package-lock.json');
-    assert.equal(packageJson.overrides?.['minimatch@>=7.0.0 <11.0.1'], '^11.0.8');
+    assert.equal(packageJson.overrides?.['minimatch@>=7.0.0 <11.0.25'], '^11.0.33');
 
     for (const [node, [major, minor, patch]] of lockedVersions(packageLock, 'minimatch')) {
         const atLeast740 = major > 7 || (major === 7 && minor >= 4);
-        const below1108 = major < 11 || (major === 11 && minor === 0 && patch < 8);
-        assert.equal(atLeast740 && below1108, false, node + '@' + [major, minor, patch].join('.'));
+        const below11025 = major < 11 || (major === 11 && minor === 0 && patch < 25);
+        assert.equal(atLeast740 && below11025, false, node + '@' + [major, minor, patch].join('.'));
     }
 });
 
-test('vulnerable tar before 8.0.2 is locked in neither package; the desktop still needs its override', () => {
+test('vulnerable tar before 8.2.1 is locked in neither package; the desktop still needs its override', () => {
     // electron-builder (app-builder-lib) still asks for tar ^7; @capacitor/cli 8.7.1 asks for ^8.0.2 itself (pisi-error eski §5j).
-    assert.equal(readJson('package.json').overrides?.['tar@<8.0.2'], '^8.0.2');
-    assert.equal(readJson(path.join('mobile', 'package.json')).overrides?.['tar@<8.0.2'], undefined);
+    assert.equal(readJson('package.json').overrides?.['tar@<8.2.1'], '^8.2.4');
+    assert.equal(readJson(path.join('mobile', 'package.json')).overrides?.['tar@<8.2.1'], undefined);
     for (const dir of ['.', 'mobile']) {
         const packageLock = readJson(path.join(dir, 'package-lock.json'));
         const locked = lockedVersions(packageLock, 'tar');
         assert.ok(locked.length > 0, dir + ' locks tar');
         for (const [node, [major, minor, patch]] of locked) {
-            const vulnerable = major < 8 || (major === 8 && minor === 0 && patch < 2);
+            const vulnerable = major < 8 || (major === 8 && (minor < 2 || (minor === 2 && patch < 1)));
             assert.equal(vulnerable, false, dir + ' ' + node + '@' + [major, minor, patch].join('.'));
+        }
+    }
+});
+
+test('glob, js-yaml, rimraf, ws and the minimatch matcher are locked at patched releases in both packages', () => {
+    const isBelow = (version, limit) => {
+        const index = version.findIndex((part, position) => part !== limit[position]);
+        return index >= 0 && version[index] < limit[index];
+    };
+    const patched = {
+        glob: [15, 0, 14],
+        'js-yaml': [4, 3, 3],
+        rimraf: [6, 1, 5],
+        ws: [8, 23, 4],
+        '@isaacs/nonrecursive-glob-match': [1, 1, 11]
+    };
+    for (const dir of ['.', 'mobile']) {
+        const packageLock = readJson(path.join(dir, 'package-lock.json'));
+        for (const [name, limit] of Object.entries(patched)) {
+            for (const [node, version] of lockedVersions(packageLock, name)) {
+                assert.equal(isBelow(version, limit), false, dir + ' ' + node + '@' + version.join('.'));
+            }
         }
     }
 });
