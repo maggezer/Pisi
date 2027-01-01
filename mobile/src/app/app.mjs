@@ -5,7 +5,6 @@
 import { getPisiTodayIsoDate } from '../../../shared/task-model.mjs';
 import { PISI_LANGUAGES, createI18n, detectLanguage } from '../i18n/index.mjs';
 import { createCalendarScreen } from '../screens/calendar/index.mjs';
-import { createDiariesScreen } from '../screens/diaries/index.mjs';
 import { createMapsScreen } from '../screens/maps/index.mjs';
 import { createMapViewer } from '../screens/maps/map-viewer.mjs';
 import { createNotesScreen } from '../screens/notes/index.mjs';
@@ -132,7 +131,7 @@ export function createApp({
         onOpenOverlay: (overlay) => router.openOverlay(overlay),
         onCloseOverlay: () => closeOverlay(),
         onOpenTask: taskSheets.open,
-        onMenu: (screen) => navigate(() => (screen === 'settings' || screen === 'diaries' ? router.push(screen) : router.selectTab(screen))),
+        onOpenSettings: () => navigate(() => router.push('settings')),
         onChange: () => !destroyed && render(),
         pet: preferences.getPet()
     });
@@ -178,8 +177,6 @@ export function createApp({
     // Maps are only viewed (M9): the list, and the viewer a note on the map is opened from.
     const mapsScreen = createMapsScreen({ project, onOpenMap: (map) => navigate(() => router.openMap(map)), onError });
     const mapViewer = createMapViewer({ project, onOpenNote: openNote, onError });
-    // The diary feed (shared/diary-feed.mjs), from the Pisi tab's menu: a day's date opens that day on the Pisi tab.
-    const diariesScreen = createDiariesScreen({ project, fileOpener, onOpenDay: (day) => navigate(() => router.openDay(day)), onOpenNote: openNote, onError });
     // Pairing with the desktop (S5): a screen of its own under Settings, built once.
     const pairScreen = sync ? createSyncPairScreen({ service: sync, scanner: qrScanner, onDone: () => navigate(() => router.back()), onError }) : null;
     const openerOf = (overlay) =>
@@ -422,7 +419,7 @@ export function createApp({
             kept = null;
             pisi.update(context);
             if (!home) {
-                home = renderHomeShell({ body: pisi.element });
+                home = renderHomeShell({ ...chrome, body: pisi.element });
                 root.replaceChildren(home.element);
                 pisi.attach();
             }
@@ -443,7 +440,6 @@ export function createApp({
             context.note = state.note;
             return keep(`note:${state.note.path ?? ''}:${title}`, title, noteScreen, { sheet, snackbar: snack });
         }
-        if (subScreen === 'diaries') return keep('diaries', i18n.t('screen.diaries'), diariesScreen, { sheet, snackbar: snack });
         if (state.tab === 'tasks' && !subScreen) return keep('tasks', i18n.t('tab.tasks'), tasksScreen, { sheet, snackbar: snack });
         if (state.tab === 'calendar' && !subScreen) return keep('calendar', i18n.t('tab.calendar'), calendarScreen, { sheet, snackbar: snack });
         if (state.tab === 'maps' && !subScreen) return keep('maps', i18n.t('tab.maps'), mapsScreen, { sheet, snackbar: snack });
@@ -531,7 +527,6 @@ export function createApp({
                   (key) => calendarScreen.handleExternal(key),
                   (key, info) => noteScreen.handleExternal(key, info),
                   (key, info) => mapViewer.handleExternal(key, info),
-                  (key) => diariesScreen.handleExternal(key),
                   (key) => notesScreen.handleExternal(key),
                   // Tasks from another device may be late here (it did not roll them over yet).
                   (key) => {
@@ -587,7 +582,7 @@ export function createApp({
         destroy() {
             destroyed = true;
             snackbar.dismiss();
-            for (const screen of [pisi, tasksScreen, calendarScreen, notesScreen, noteScreen, mapsScreen, mapViewer, diariesScreen]) screen.destroy();
+            for (const screen of [pisi, tasksScreen, calendarScreen, notesScreen, noteScreen, mapsScreen, mapViewer]) screen.destroy();
             pairScreen?.destroy();
             reminders.destroy();
             rollover?.stop();

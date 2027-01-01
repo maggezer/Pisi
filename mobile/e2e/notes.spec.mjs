@@ -5,7 +5,7 @@ import {
     back,
     loadSampleProject,
     open,
-    openFromMenu,
+    openFromHome,
     overflowsSideways,
     readProjectFolder,
     readProjectJson,
@@ -23,7 +23,7 @@ const search = (page) => page.getByRole('searchbox', { name: 'Notlarda ara' });
 async function openNotes(page) {
     await open(page);
     await loadSampleProject(page);
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.getByRole('status').waitFor({ state: 'detached' });
 }
 
@@ -113,7 +113,7 @@ test('Notlar ağacı ve Günlükler: masaüstünün projesi; harita altındaki n
     await open(page);
     await seedProjectFiles(page, [...readProjectFolder(fixture), ['İş/Rapor.node', fs.readFileSync(path.join(fixture, 'Proje Planı.node'), 'utf8')]]);
     await page.reload();
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     const rows = page.locator('.pisi-tree-row');
     await expect(rows).toHaveCount(4);
     expect(await rows.evaluateAll((items) => items.map((row) => row.querySelector('[data-toggle], [data-note]').dataset.toggle ?? 'not'))).toEqual([
@@ -142,7 +142,7 @@ test('Notlar ağacı ve Günlükler: masaüstünün projesi; harita altındaki n
 
     // The open branches are there after a restart.
     await page.reload();
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await expect(page.locator('[data-note^="nd_Yol Haritası"]')).toHaveCount(2);
 
     await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
@@ -202,7 +202,7 @@ test('not aç, düzenle, yeniden başlat: içerik kalıcıdır ve dosyada yalnı
 
     // A cold start reads it back from storage.
     await page.reload();
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Pisi Mobil.node"]').tap();
     await expect(blocks(page)).toHaveText(['Pisi Mobil örnek projesi. Mobilden eklendi.', 'Yeni başlık', /^Bu notlar yalnız deneme içindir/]);
     await expect(blocks(page).nth(1)).toHaveAttribute('data-type', 'heading2');
@@ -234,7 +234,7 @@ test('yeni not: başlık sorulur, liste düğmeleriyle yazılır ve yeniden baş
     // The note is saved a moment after typing stops; then a cold start reads it back.
     await expect.poll(async () => (await readProjectJson(page, 'Alışveriş.node')).content).toContain('Bitti.');
     await page.reload();
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Alışveriş.node"]').tap();
     await expect(blocks(page)).toHaveText(['Süt', 'Ekmek', 'Bitti.']);
     const stored = await readProjectJson(page, 'Alışveriş.node');
@@ -250,7 +250,7 @@ test('masaüstü blokları salt okunur kart; görsel sidecar’dan gösterilir; 
     await open(page);
     const original = await seedDesktopNote(page);
     await page.reload();
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Toplantı Notları.node"]').tap();
     await expect(blocks(page)).toHaveText(['Gündem: mobil veri katmanı', 'Kararlar bu paragrafta toplanır.', '']);
     await expect(page.locator('.pisi-note-protected-caption')).toHaveText([
@@ -302,7 +302,7 @@ test('masaüstü biçimleri (pisi-error §5f): biçimli span, kod ve madde düze
     note.content = content;
     await seedFiles(page, [['Proje Planı.node', JSON.stringify(note, null, 2)]]);
     await page.reload();
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Proje Planı.node"]').tap();
     await expect(blocks(page)).toHaveText(['Renk: kırmızı ve café', 'Alt başlık', 'Söz uçar', 'a = 1;', 'Madde', 'Site: örnek']);
     await expect(page.locator('.pisi-note-protected')).toHaveCount(0);
@@ -356,7 +356,7 @@ test('satır içi kod, yapıştırılan span ve Alıntı/Kod düğmeleri (pisi-e
     note.content = content;
     await seedFiles(page, [['Proje Planı.node', JSON.stringify(note, null, 2)]]);
     await page.reload();
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Proje Planı.node"]').tap();
     await expect(blocks(page)).toHaveText(['Çağır: b() ve H2O', 'Renk: kırmızı', 'Söz uçar', 'a = 1;']);
     await expect(page.locator('.pisi-note-protected')).toHaveCount(0);

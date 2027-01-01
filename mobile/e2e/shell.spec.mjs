@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { back, open, openFromMenu, overflowsSideways, screen, shot, smallTargets } from './helpers.mjs';
+import { back, open, openFromHome, overflowsSideways, screen, shot, smallTargets } from './helpers.mjs';
 
 const TABS = [
     ['pisi', 'Pisi'],
@@ -19,15 +19,13 @@ test('soğuk açılışta Pisi ekranı bugünün tarihiyle gelir', async ({ page
     await shot(page, '01-pisi');
 
     // Reloading is a cold start: it returns to the Pisi tab from anywhere.
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.reload();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
 });
 
 test('beş sekme ve Ayarlar yer tutucu ekranlarını açar', async ({ page }) => {
     await open(page);
-    // The Pisi tab has no bottom navigation; every other tab has it, with Pisi as the way back.
-    await openFromMenu(page, 'tasks');
     await expect(page.locator('.pisi-tab')).toHaveText(TABS.map(([, label]) => label));
 
     for (const [index, [tab, label]] of TABS.entries()) {
@@ -40,8 +38,7 @@ test('beş sekme ve Ayarlar yer tutucu ekranlarını açar', async ({ page }) =>
     }
     await page.locator('[data-tab="pisi"]').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
-    await expect(page.locator('.pisi-tabs')).toHaveCount(0);
-    await openFromMenu(page, 'maps');
+    await expect(page.locator('[aria-current="page"]')).toHaveText('Pisi');
 
     await page.getByRole('button', { name: 'Ayarları aç' }).tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'settings');
@@ -51,7 +48,7 @@ test('beş sekme ve Ayarlar yer tutucu ekranlarını açar', async ({ page }) =>
 
 test('geri tuşu: sheet, alt ekran, Pisi sekmesi sırasıyla kapanır', async ({ page }) => {
     await open(page);
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     await page.getByRole('button', { name: 'Ayarları aç' }).tap();
     await page.locator('[data-setting="theme"]').tap();
     await expect(page.getByRole('dialog', { name: 'Tema' })).toBeVisible();
@@ -89,7 +86,7 @@ test('tema sistemi izler; seçilen tema saklanır ve çubuk rengi arka planla ay
     expect(await theme()).toBe(system);
     expect(await barMatchesBackground()).toBe(true);
 
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="theme"]').tap();
     await expect(page.getByRole('radio', { name: 'Sistem' })).toHaveAttribute('aria-checked', 'true');
     await page.getByRole('radio', { name: other === 'dark' ? 'Koyu' : 'Açık' }).tap();
@@ -103,7 +100,7 @@ test('tema sistemi izler; seçilen tema saklanır ve çubuk rengi arka planla ay
 
 test('dil İngilizce yapılınca metinler değişir ve seçim saklanır', async ({ page }) => {
     await open(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="language"]').tap();
     await page.getByRole('radio', { name: 'English' }).tap();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Settings');
@@ -111,18 +108,14 @@ test('dil İngilizce yapılınca metinler değişir ve seçim saklanır', async 
 
     await page.reload();
     await expect(page.locator('.pisi-ruler-month-text')).toHaveText('November');
-    await page.locator('[data-action="launcher"]').tap();
-    await expect(page.locator('[data-menu]')).toHaveText(['Tasks', 'Notes', 'Calendar', 'Diaries', 'Maps', 'Settings']);
-    await page.locator('[data-menu="tasks"]').tap();
     await expect(page.locator('.pisi-tab')).toHaveText(['Pisi', 'Tasks', 'Notes', 'Calendar', 'Maps']);
-    await page.locator('[data-tab="pisi"]').tap();
     await shot(page, '09-pisi-english');
 });
 
 test('dokunma hedefleri en az 48 px; yazı %130 büyüyünce yatay taşma olmaz', async ({ page }) => {
     await open(page);
     expect(await smallTargets(page)).toEqual([]);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="language"]').tap();
     expect(await smallTargets(page)).toEqual([]);
     await back(page);
@@ -133,7 +126,7 @@ test('dokunma hedefleri en az 48 px; yazı %130 büyüyünce yatay taşma olmaz'
     expect(await smallTargets(page)).toEqual([]);
     await shot(page, '10-pisi-font-130');
 
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     expect(await overflowsSideways(page)).toBe(false);
     expect(await smallTargets(page)).toEqual([]);
     const clipped = await page.evaluate(() =>

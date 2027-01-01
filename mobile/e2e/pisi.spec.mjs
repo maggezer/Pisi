@@ -4,7 +4,7 @@ import {
     back,
     loadSampleProject,
     open,
-    openFromMenu,
+    openFromHome,
     overflowsSideways,
     projectFiles,
     readProjectJson,
@@ -22,13 +22,14 @@ const taskTitles = (page, id) => group(page, id).locator('.pisi-task-title');
 const diary = (page) => page.locator('[data-diary="text"]');
 const storedTasks = async (page) => (await readProjectJson(page, '.pisi/tasks.json')).tasks;
 
-test('soğuk açılış: Pisi ekranı bugünle gelir; alt menü yok, menü düğmesi ve gün cetveli var', async ({ page }) => {
+test('soğuk açılış: Pisi ekranı bugünle gelir; gün cetveli ve altında alt menü var', async ({ page }) => {
     await open(page);
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     await expect(dayTitle(page)).toHaveText('Cumartesi, 14 Kasım');
     await expect(dayTitle(page)).toHaveAttribute('datetime', TODAY);
     await expect(page.locator('[data-action="go-today"]')).toBeHidden();
-    await expect(page.locator('.pisi-tabs')).toHaveCount(0);
+    await expect(page.locator('.pisi-tab')).toHaveText(['Pisi', 'Görevler', 'Notlar', 'Takvim', 'Haritalar']);
+    await expect(page.locator('.pisi-tab[aria-current="page"]')).toHaveText('Pisi');
     await expect(page.locator('.pisi-home-heading')).toHaveText(['Günlük', 'Görevler']);
 
     // Empty day: a hint in a diary field at least three lines high, a plain "no tasks" text and the add line.
@@ -45,26 +46,25 @@ test('soğuk açılış: Pisi ekranı bugünle gelir; alt menü yok, menü düğ
     await expect(rulerDay(page, TODAY)).toHaveAttribute('aria-current', 'date');
     await expect(rulerMonth(page)).toHaveText('Kasım');
     await expect(page.getByRole('complementary', { name: 'Gün cetveli' })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Menüyü aç' })).toBeVisible();
     // No tasks: no open count.
     await expect(page.locator('[data-tasks="open-count"]')).toBeHidden();
     await shot(page, '11-pisi-empty');
 });
 
-test('TM2 düzeni: menü düğmesi sağ üstte, "Günlük" etiketiyle aynı satırda; gün yalnız görünmez başlıkta tam adıyla; kutusuz günlük alanı', async ({
+test('TM2 düzeni: Ayarlar düğmesi sağ üstte, "Günlük" etiketiyle aynı satırda; gün yalnız görünmez başlıkta tam adıyla; kutusuz günlük alanı', async ({
     page
 }) => {
     await open(page);
     const viewport = page.viewportSize();
-    const menu = await page.getByRole('button', { name: 'Menüyü aç' }).boundingBox();
-    // The top right corner (design-plan K3): within the first 100 px and against the right edge.
-    expect(menu.y + menu.height).toBeLessThan(100);
-    expect(viewport.width - (menu.x + menu.width)).toBeLessThan(32);
-    expect(Math.min(menu.width, menu.height)).toBeGreaterThanOrEqual(48);
-    // The diary's label shares the menu button's line and stays clear of it.
+    const settings = await page.getByRole('button', { name: 'Ayarları aç' }).boundingBox();
+    // The top right corner: within the first 100 px and against the right edge.
+    expect(settings.y + settings.height).toBeLessThan(100);
+    expect(viewport.width - (settings.x + settings.width)).toBeLessThan(32);
+    expect(Math.min(settings.width, settings.height)).toBeGreaterThanOrEqual(48);
+    // The diary's label shares the Settings button's line and stays clear of it.
     const label = await page.locator('#pisi-diary-title').boundingBox();
-    expect(Math.abs(label.y + label.height / 2 - (menu.y + menu.height / 2))).toBeLessThanOrEqual(2);
-    expect(label.x + label.width).toBeLessThanOrEqual(menu.x);
+    expect(Math.abs(label.y + label.height / 2 - (settings.y + settings.height / 2))).toBeLessThanOrEqual(2);
+    expect(label.x + label.width).toBeLessThanOrEqual(settings.x);
     // The page's only h1 names the day for screen readers and is not drawn (K2); the month on the ruler opens the picker.
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.locator('h1').evaluate((element) => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
@@ -79,29 +79,31 @@ test('TM2 düzeni: menü düğmesi sağ üstte, "Günlük" etiketiyle aynı sat�
     expect(field).toEqual({ top: '0px', bottom: '1px', background: 'rgba(0, 0, 0, 0)' });
 });
 
-test('menü her ekranı iki dokunuşla açar', async ({ page }) => {
+test('alt menü gün cetvelinin altındadır ve her ekranı tek dokunuşla açar; ay satırı incedir, dokunma alanı 48 px kalır', async ({ page }) => {
     await open(page);
-    await page.locator('[data-action="launcher"]').tap();
-    const menu = page.getByRole('dialog', { name: 'Menü' });
-    await expect(menu.locator('[data-menu]')).toHaveText(['Görevler', 'Notlar', 'Takvim', 'Günlükler', 'Haritalar', 'Ayarlar']);
-    await expect(menu.locator('[data-menu] svg')).toHaveCount(6);
-    // The picture waits until the sheet has finished rising (Pisi in the corner plays without end and is not waited for).
-    // An animation that is cancelled meanwhile (Pisi's corner changing its state) rejects with AbortError: it is not running any more either.
-    await page.evaluate(() =>
-        Promise.all(
-            document
-                .getAnimations()
-                .filter((animation) => animation.effect?.getTiming().iterations !== Infinity)
-                .map((animation) => animation.finished.catch(() => undefined))
-        )
+    await rulerDay(page, '2026-11-13').tap();
+    await expect(page.locator('[data-action="go-today"]')).toBeVisible();
+    const box = (selector) => page.locator(selector).evaluate((element) => element.getBoundingClientRect().toJSON());
+    const [ruler, tabs, head, track, month, text, day] = await Promise.all(
+        [
+            '.pisi-ruler',
+            '.pisi-tabs',
+            '.pisi-ruler-head',
+            '.pisi-ruler-track',
+            '.pisi-ruler-month',
+            '.pisi-ruler-month-text',
+            '.pisi-ruler-day[aria-pressed="true"]'
+        ].map(box)
     );
-    await shot(page, '12-pisi-menu');
-    await back(page);
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-    await expect(page.locator('[data-action="launcher"]')).toBeFocused();
+    expect(Math.abs(tabs.top - ruler.bottom)).toBeLessThanOrEqual(1);
+    expect(track.top - ruler.top).toBeLessThanOrEqual(36);
+    // The month's touch area hangs over the weekday names only: its text ends above the days, and each day keeps 48 px of its own.
+    expect(month.height).toBeGreaterThanOrEqual(48);
+    expect(text.bottom).toBeLessThanOrEqual(track.top + 1);
+    expect(day.bottom - head.bottom).toBeGreaterThanOrEqual(48);
 
-    for (const target of ['tasks', 'notes', 'calendar', 'diaries', 'maps', 'settings']) {
-        await openFromMenu(page, target);
+    for (const target of ['tasks', 'notes', 'calendar', 'maps', 'settings']) {
+        await openFromHome(page, target);
         await back(page);
         await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     }
@@ -379,7 +381,7 @@ test('Pisi cetvelin çizgisinde: dokununca ve görev tamamlanınca happy; Ayarla
     await open(page);
     await loadSampleProject(page);
     await page.getByRole('status').waitFor({ state: 'detached' });
-    const pet = page.getByRole('button', { name: 'Pisi', exact: true });
+    const pet = page.getByRole('button', { name: 'Kedi Pisi', exact: true });
     await expect(pet).toBeVisible();
     await expect(page.locator('.pisi-pet')).not.toHaveAttribute('data-pet-paused', '');
     // The frames move: the sprite plays a stepped animation of the sheet.
@@ -408,7 +410,7 @@ test('Pisi cetvelin çizgisinde: dokununca ve görev tamamlanınca happy; Ayarla
 
     // Settings: Van, then none.
     const choose = async (name) => {
-        await openFromMenu(page, 'settings');
+        await openFromHome(page, 'settings');
         await page.locator('[data-setting="pet"]').tap();
         await page.getByRole('radio', { name }).tap();
         await expect(page.locator('[data-setting="pet"] .pisi-row-value')).toHaveText(name);
@@ -472,7 +474,7 @@ test('%130 yazıda taşma yok, dokunma hedefleri 48 px; İngilizcede metinler ç
     await page.getByRole('status').waitFor({ state: 'detached' });
     await shot(page, '19-pisi-font-130');
 
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="language"]').tap();
     await page.getByRole('radio', { name: 'English' }).tap();
     await back(page);

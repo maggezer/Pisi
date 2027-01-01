@@ -25,14 +25,8 @@ const screen = () => root.querySelector('[data-screen]')?.dataset.screen;
 const title = () => root.querySelector('.pisi-header-title').textContent;
 const tap = (selector) => root.querySelector(selector).click();
 const tabLabels = () => [...root.querySelectorAll('.pisi-tab')].map((tab) => tab.textContent);
-// The Pisi tab has no bottom navigation: other screens open from its menu.
-function openTab(tab) {
-    if (root.querySelector('[data-action="launcher"]')) {
-        tap('[data-action="launcher"]');
-        tap(`[data-menu="${tab}"]`);
-    } else tap(`[data-tab="${tab}"]`);
-}
-const openSettings = () => (root.querySelector('[data-action="launcher"]') ? openTab('settings') : tap('[data-action="settings"]'));
+const openTab = (tab) => tap(`[data-tab="${tab}"]`);
+const openSettings = () => tap('[data-action="settings"]');
 
 beforeEach(() => {
     document.documentElement.removeAttribute('data-theme');
@@ -52,30 +46,18 @@ describe('uygulama kabuğu', () => {
         // Today is selected: the ruler names the month and shows no "Today" button.
         expect(root.querySelector('.pisi-ruler-month-text').textContent).toBe('Kasım');
         expect(root.querySelector('[data-action="go-today"]').hidden).toBe(true);
-        // The Pisi tab draws its own header and hides the bottom navigation.
-        expect(root.querySelector('.pisi-tabs')).toBe(null);
+        // The Pisi tab draws its own header; the bottom navigation is the one of every tab.
+        expect(root.querySelector('[aria-current="page"]').textContent).toBe('Pisi');
         expect(root.querySelector('.pisi-header')).toBe(null);
     });
 
-    it('Pisi menüsü her ekranı iki dokunuşla açar; öteki sekmelerde alt menüde beş etiketli sekme vardır', () => {
+    it('alt menü her sekmede, Pisi’de de, beş etiketli sekmeyle durur; Ayarlar başlıktaki düğmededir', () => {
         start();
-        tap('[data-action="launcher"]');
-        expect([...root.querySelectorAll('[data-menu]')].map((item) => item.textContent)).toEqual([
-            'Görevler',
-            'Notlar',
-            'Takvim',
-            'Günlükler',
-            'Haritalar',
-            'Ayarlar'
-        ]);
-        expect(root.querySelectorAll('[data-menu] svg').length).toBe(6);
-        tap('[data-menu="tasks"]');
-        expect(screen()).toBe('tasks');
-        expect(root.querySelector('[role="dialog"]')).toBe(null);
-        expect(tabLabels()).toEqual(['Pisi', 'Görevler', 'Notlar', 'Takvim', 'Haritalar']);
-        for (const tab of ['tasks', 'notes', 'calendar', 'maps']) {
+        // The active tab is already open: a tap on it changes nothing.
+        for (const tab of ['pisi', 'tasks', 'notes', 'calendar', 'maps', 'pisi']) {
             tap(`[data-tab="${tab}"]`);
             expect(screen()).toBe(tab);
+            expect(tabLabels()).toEqual(['Pisi', 'Görevler', 'Notlar', 'Takvim', 'Haritalar']);
             expect(root.querySelector(`[data-tab="${tab}"]`).getAttribute('aria-current')).toBe('page');
             expect(root.querySelectorAll('[aria-current="page"]').length).toBe(1);
         }

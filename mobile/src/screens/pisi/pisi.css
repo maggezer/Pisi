@@ -1,6 +1,6 @@
 /*
  * The Pisi tab (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3): the
- * menu button at the top right, the diary, the tasks under their ruled
+ * Settings button at the top right, the diary, the tasks under their ruled
  * heading and the day ruler along the bottom with Pisi on its top line. Colours and sizes come from
  * ui/tokens.css; the task row, the day dots and the date picker are shared
  * components (ui/components.css, ui/overlays.css).
@@ -16,38 +16,19 @@
     overflow: hidden;
 }
 
-/* ===== The menu button, floating at the top right beside the diary's label ===== */
+/* ===== The Settings button, floating at the top right beside the diary's label ===== */
 
 .pisi-home-header {
     position: absolute;
     top: 0;
     right: 0;
     z-index: 2;
-    padding: var(--pisi-space-3) var(--pisi-space-4) 0 0;
+    padding: var(--pisi-space-3) var(--pisi-space-1) 0 0;
     pointer-events: none;
 }
 
-/* The menu button at the top right (design-plan K3): an ink circle with the cat, a ring of paper and a thin gold ring. */
-.pisi-launcher {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 3.25rem;
-    height: 3.25rem;
-    padding: 0;
-    border: 1px solid var(--pisi-primary-edge);
-    border-radius: var(--pisi-radius-full);
-    background: var(--pisi-primary);
-    box-shadow:
-        0 0 0 0.1875rem var(--pisi-bg),
-        0 0 0 0.25rem var(--pisi-ornament);
-    color: var(--pisi-on-primary);
+.pisi-home-header > button {
     pointer-events: auto;
-}
-
-.pisi-launcher:active {
-    filter: brightness(0.94);
 }
 
 /* ===== Content ===== */
@@ -84,12 +65,12 @@
     line-height: var(--pisi-leading-tight);
 }
 
-/* The diary's label shares its line with the menu button (as tall as it, and clear of it). */
+/* The diary's label shares its line with the Settings button (as tall as it, and clear of it). */
 .pisi-home-heading-diary {
     display: flex;
     align-items: center;
-    min-height: 3.25rem;
-    margin: 0 4.5rem var(--pisi-space-1) 0;
+    min-height: var(--pisi-touch);
+    margin: 0 3.5rem var(--pisi-space-1) 0;
     color: var(--pisi-muted);
     font-family: var(--pisi-font-display);
     font-size: var(--pisi-text-md);
@@ -335,7 +316,7 @@
     border: 1px solid var(--pisi-accent-text);
 }
 
-/* While the keyboard is open the ruler would ride on it and cover the field being typed in (ui/keyboard.mjs). The menu button is at the top and stays. */
+/* While the keyboard is open the ruler would ride on it and cover the field being typed in (ui/keyboard.mjs). The Settings button is at the top and stays. */
 [data-keyboard='open'] .pisi-ruler {
     display: none;
 }
@@ -356,43 +337,6 @@
     }
 }
 
-.pisi-menu {
-    display: grid;
-    margin: var(--pisi-space-1) calc(var(--pisi-space-4) * -1) 0;
-}
-
-.pisi-menu-item {
-    display: flex;
-    align-items: center;
-    gap: var(--pisi-space-4);
-    min-height: 3.5rem;
-    padding: var(--pisi-space-2) var(--pisi-space-4);
-    border: 0;
-    background: transparent;
-    font-weight: 600;
-    text-align: start;
-}
-
-.pisi-menu-item:active {
-    background: var(--pisi-surface-2);
-}
-
-.pisi-menu-item:focus-visible {
-    outline-offset: -0.1875rem;
-}
-
-.pisi-menu-icon {
-    display: flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--pisi-radius-full);
-    background: var(--pisi-accent-soft);
-    color: var(--pisi-accent-text);
-}
-
 /*
  * ===== Day ruler (day-ruler.mjs, design-plan TM3) =====
  * A gold double rule along the top, Pisi's line (TM6); under it the month's
@@ -402,16 +346,27 @@
 .pisi-ruler {
     position: relative;
     flex: none;
-    padding-bottom: var(--pisi-safe-bottom);
     background: var(--pisi-bg);
 }
 
+/* A thin line right over the days. Its two buttons keep the full 48 dp: what they need more than the line (--pisi-ruler-reach)
+   hangs over the weekday names, where a tap belongs to them; the day's number and the rest below are the day's own. */
 .pisi-ruler-head {
+    --pisi-ruler-reach: calc(var(--pisi-touch) - 1.75rem);
+
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0 var(--pisi-space-2);
+    margin-bottom: calc(var(--pisi-ruler-reach) * -1);
     padding: 0 var(--pisi-space-4);
+    pointer-events: none;
+}
+
+.pisi-ruler-head > button {
+    pointer-events: auto;
 }
 
 /* The month as a small-caps label; it opens the date picker. */
@@ -421,7 +376,7 @@
     gap: var(--pisi-space-1);
     min-width: 0;
     min-height: var(--pisi-touch);
-    padding: 0 var(--pisi-space-1) 0 0;
+    padding: 0 var(--pisi-space-1) var(--pisi-ruler-reach) 0;
     border: 0;
     border-radius: var(--pisi-radius-sm);
     background: transparent;
@@ -444,7 +399,7 @@
 .pisi-ruler-today {
     position: relative;
     min-height: var(--pisi-touch);
-    padding: 0 var(--pisi-space-3);
+    padding: 0 var(--pisi-space-3) var(--pisi-ruler-reach);
     border: 0;
     background: transparent;
     color: var(--pisi-accent-text);
@@ -454,7 +409,7 @@
 
 .pisi-ruler-today::before {
     position: absolute;
-    inset: 0.625rem 0;
+    inset: 0.125rem 0 calc(var(--pisi-ruler-reach) + 0.125rem);
     border: 1px solid var(--pisi-accent-text);
     border-radius: var(--pisi-radius-full);
     content: '';
@@ -467,7 +422,7 @@
 .pisi-ruler-track {
     position: relative;
     display: flex;
-    padding: var(--pisi-space-2) 0 var(--pisi-space-2);
+    padding: var(--pisi-space-1) 0;
     overflow-x: auto;
     overflow-y: hidden;
     overscroll-behavior-x: contain;

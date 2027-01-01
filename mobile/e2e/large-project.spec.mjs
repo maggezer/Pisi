@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { generatePisiProjectFixture } from '../../scripts/generate-project-fixture.mjs';
-import { back, drag, measureFrames, open, openFromMenu, readProjectFolder, seedProjectFiles, shot, TODAY } from './helpers.mjs';
+import { back, drag, measureFrames, open, openFromHome, readProjectFolder, seedProjectFiles, shot, TODAY } from './helpers.mjs';
 
 // Version 2 tasks (docs/task-plan.md §3.1, G8): every day a task is on has its diary and task section.
 const SIZE = { notes: 2000, perMap: 250, tasks: 5000, diaryDays: 60 };
@@ -51,7 +51,7 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
     await shot(page, '94-large-pisi');
 
     // The whole project has been walked when Settings shows the counts.
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     const count = (id) => page.locator(`[data-project="${id}"] .pisi-row-value`);
     await expect(count('notes')).toHaveText('2000', { timeout: 60_000 });
     await expect(count('tasks')).toHaveText('5000');
@@ -63,7 +63,7 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
     await back(page);
 
     // The note list: only the rows on screen are drawn, and scrolling it is measured frame by frame.
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     // Every note of this project is on one of its maps: the tree starts as the closed maps. All are opened, each timed until
     // its notes are drawn.
     const cards = page.locator('.pisi-note-card');

@@ -250,9 +250,9 @@ button {
     display: contents;
 }
 
-/* The snackbar sits over the day ruler and the corner at its end (screens/pisi/pisi.css). */
+/* The snackbar sits over the day ruler (screens/pisi/pisi.css). */
 .pisi-shell-home .pisi-floating {
-    bottom: calc(9.5rem + var(--pisi-safe-bottom));
+    bottom: 7.75rem;
     align-items: stretch;
 }
 

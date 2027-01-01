@@ -84,7 +84,7 @@ vurgu, ince altın çift cetvel, tek bir badem süsü, gecikmişte zencefre kır
 | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | K1     | Pisi sekmesindeki çapraz tarih çarkı kalkar. Yerine ekranın altında yatay **gün cetveli** gelir; sağ alt köşe **Pisi'nin köşesi**dir (26-12-2026'dan beri Pisi cetvelin üst çizgisindedir, §3.5). `mobile-plan.md` §5 tasarım ilkesi buna göre güncellendi.                                              |
 | K2     | Pisi sekmesindeki üst başlık (tarih, "Bugün", "Bugüne dön"; G3) görünümden kalkar. Cetvelin solundaki ay adı tarih seçiciyi açar; seçili gün bugün değilse cetvelde "Bugün" düğmesi görünür. Seçili günün tam adı ekran okuyucu için görünmez bir başlık olarak kalır.                                   |
-| K3     | Pisi sekmesinin menü düğmesi sağ üste çıkar (logo, koyu daire, altın halka). "Birincil eylemler alt yarıda" ilkesinin bilinen istisnasıdır.                                                                                                                                                              |
+| K3     | Pisi sekmesinin menü düğmesi sağ üste çıkar (logo, koyu daire, altın halka). "Birincil eylemler alt yarıda" ilkesinin bilinen istisnasıdır. **01-01-2027'de kalktı:** alt menü Pisi sekmesinde de gün cetvelinin altındadır, sağ üstte yalnız Ayarlar düğmesi vardır.                                    |
 | K4     | Yazı: başlıklar ve küçük başlık etiketleri **EB Garamond** (OFL); arayüz ve editör gövdesi sistem sans'ı kalır (Android'de Roboto). G9 "gövde tek aile, başlıklar serif" olarak okunur. Inter paketlenmez.                                                                                               |
 | K5     | Koyu tema "gece mürekkebi"dir: koyu kahve zemin, krem metin, açık lacivert vurgu, aynı altın. Değerler §3.2'dedir, TM1'de kontrast testiyle kesinleşir.                                                                                                                                                  |
 | K6     | Masaüstünde Tezhip ayrı bir seçenektir; bugünkü koyu ve açık tema bozulmaz. Uygulama biçimi §3.4'tedir.                                                                                                                                                                                                  |
@@ -246,6 +246,9 @@ logolu menü düğmesi (koyu daire, altın halka; klavye açıkken de görünür
 kutusuz yazılır (alt çizgi, odakta lacivert); gövde yazısı sistem yazısı kaldı (kullanıcı kararı, K4). "Görevler" Garamond başlık + koyu
 çizgi ve "N açık" sayısı; grup başlıkları "BU GÜN · 4"; ekleme satırının üstünde kesikli çizgi. Tasarımdaki "Gecikmiş" grubu eklenmedi:
 geciken görev bugüne gelmez (G8).
+
+**Değişti (01-01-2027, kullanıcı kararı):** menü düğmesi ve sheet'i kalktı; yerini cetvelin altındaki alt menü ve sağ üstteki Ayarlar
+düğmesi aldı. Cetvelin ay satırı 48 px'ten 28 px'e indi, dokunma alanı 48 px kaldı.
 
 ### TM3 · Mobil: gün cetveli
 

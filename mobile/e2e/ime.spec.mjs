@@ -6,7 +6,7 @@
 // no `captureInput`); here Chrome's IME input (CDP) stands in for the keyboard.
 
 import { expect, test } from '@playwright/test';
-import { loadSampleProject, open, openFromMenu, readProjectJson, screen } from './helpers.mjs';
+import { loadSampleProject, open, openFromHome, readProjectJson, screen } from './helpers.mjs';
 
 const TURKISH = 'ğüşıöçİĞÜŞÖÇ';
 
@@ -57,7 +57,7 @@ test('klavye: kaydırarak yazılan kelime ve uzun basma menüsündeki Türkçe h
     await expect.poll(async () => ((await readProjectJson(page, '.pisi/tasks.json'))?.tasks ?? []).map((task) => task.title)).toContain(EXPECTED);
 
     // A note: a new block after Enter, typed only through the keyboard's composition.
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.getByRole('status').waitFor({ state: 'detached' });
     await page.locator('[data-note="Pisi Mobil.node"]').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'note');

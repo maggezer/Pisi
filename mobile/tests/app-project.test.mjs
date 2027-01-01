@@ -26,8 +26,7 @@ function start({ files = {}, developer = false } = {}) {
 }
 
 const openSettings = () => {
-    root.querySelector('[data-action="launcher"]').click();
-    root.querySelector('[data-menu="settings"]').click();
+    root.querySelector('[data-action="settings"]').click();
 };
 const count = (id) => root.querySelector(`[data-project="${id}"] .pisi-row-value`).textContent;
 const snackbar = () => root.querySelector('.pisi-snackbar-message')?.textContent ?? null;
@@ -103,8 +102,7 @@ describe('uygulama ve proje', () => {
         await app.lifecycle.flush();
         expect(JSON.parse(driver.snapshot()['.pisi/tasks.json']).tasks.map((task) => task.title)).toEqual(['Duraklamadan önce']);
 
-        root.querySelector('[data-action="launcher"]').click();
-        root.querySelector('[data-menu="notes"]').click();
+        root.querySelector('[data-tab="notes"]').click();
         platform.pressBack();
         // The diary is written first, then the queue is flushed; both are asynchronous.
         await expect.poll(() => flushed).toBeGreaterThanOrEqual(4);

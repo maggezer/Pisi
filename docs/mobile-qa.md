@@ -93,9 +93,8 @@ MVP kabulünden sonra eklenen maddeler işaretsizdir ve ayrıca uygulanacaktır 
 
 - [x] Uygulamayı son uygulamalardan kapatıp yeniden açın: Pisi ekranı bugünün tarihiyle gelir.
 - [x] Başka bir sekmedeyken ana ekrana çıkıp uygulamaya dönün: kaldığınız sekme açıktır.
-- [x] Pisi sekmesinde alt menü yoktur; sağ üstteki menü düğmesi (09-12-2026'dan beri, `docs/design-plan.md` TM2) Görevler, Notlar, Takvim, Haritalar ve Ayarlar'ı ikon ve adlarıyla listeler. Her ekran iki dokunuşla açılır.
-- [ ] Menüdeki **Günlükler** (17-12-2026'dan beri) bütün günlükleri yeniden eskiye, görev bölümü olmadan gösterir; hiçbir şey düzenlenemez. Günün tarihine dokununca Pisi sekmesi o günle açılır.
-- [x] Öteki sekmelerde alt menüde Pisi, Görevler, Notlar, Takvim ve Haritalar tek satırda, etiketleriyle görünür; başlıktaki **Ayarlar** düğmesi Ayarlar'ı açar.
+- [ ] Alt menü (01-01-2027'den beri) Pisi sekmesinde de, gün cetvelinin altında durur: Pisi, Görevler, Notlar, Takvim ve Haritalar her sekmede tek satırda, etiketleriyle görünür ve tek dokunuşla açılır. Sağ üstteki **Ayarlar** düğmesi her sekmede Ayarlar'ı açar.
+- [ ] Gün cetvelinin ay satırı incedir; ay adı ve "Bugün" yine kolay basılır, altlarındaki günlerin rakamına basınca o gün seçilir.
 
 ### Ayarlar (M10)
 
@@ -134,7 +133,7 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 - [x] **Geri tuşu** (hareketle geri dahil): açık pencere (sheet) varsa yalnız o kapanır; iç içe pencerede (görev detayı → öncelik) önce üstteki kapanır.
 - [x] Alt ekranda (not, harita, Ayarlar) geri bir üst ekrana döner: haritadan açılan not → harita → harita listesi → Pisi.
 - [x] Pisi dışındaki bir sekmede geri Pisi sekmesine götürür; Pisi sekmesinde geri uygulamayı arka plana alır, kapatmaz (yeniden açınca splash görünmez).
-- [x] **Klavye:** Pisi sekmesinde "Görev ekle" alanına dokunun: alan klavyenin üstünde görünür; alttaki gün cetveli klavye açıkken gizlenir, klavye kapanınca geri gelir; sağ üstteki menü düğmesi görünür kalır.
+- [x] **Klavye:** Pisi sekmesinde "Görev ekle" alanına dokunun: alan klavyenin üstünde görünür; alttaki gün cetveli ve alt menü klavye açıkken gizlenir, klavye kapanınca geri gelir; sağ üstteki Ayarlar düğmesi görünür kalır.
 - [x] Günlük alanına uzun bir metin yazın: yazılan satır klavyenin altında kalmaz.
 - [x] Uzun bir notun sonuna yazın: imleç biçim çubuğunun ve klavyenin üstünde kalır; biçim çubuğu klavyenin hemen üstündedir.
 - [ ] **Türkçe klavye (Gboard):** günlük alanına, "Görev ekle" alanına ve bir notun paragrafına `ğüşıöçİĞÜŞÖÇ` yazın: bütün harfler girer. Aynı alanlarda bir kelimeyi kaydırarak yazın: kelime girer, öneri şeridi çalışır. Bir harfe uzun basıp açılan menüden aksanlı harfi seçin: harf girer.
@@ -144,7 +143,7 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 - [ ] **İkon ve açılış:** ana ekranda ve uygulama çekmecesinde Pisi ikonu zeminsizdir: duvar kâğıdının üstünde yalnız kâğıt üstündeki kedi görünür (turkuaz ya da başka renkte zemin, ikinci bir kare ya da siyah köşe yoktur); açık duvar kâğıdında kâğıdın kenarı hafif gölgesiyle seçilir. Temalı ikonlar açıkken (Android 13+) ikon duvar kâğıdının renklerini alır. Uygulamayı soğuk açın: açık temada krem, koyu temada koyu zemin ortasında aynı kedi zeminsiz görünür; "KEDI" yazısı yoktur, açık temada arada koyu bir ekran parlamaz.
 - [x] **Yatay ekran:** her sekmede, notta, haritada ve Ayarlar'da telefonu yatay çevirip geri alın: yatay kaydırma oluşmaz, içerik kesilmez, kaydırılabilir.
 - [x] **Yazı boyutu:** Android yazı boyutunu %130'a (ya da en büyüğe) alın: hiçbir ekranda yatay kaydırma oluşmaz, sekme etiketleri ve düğmeler kesilmez, düğmeler parmakla rahat seçilir.
-- [x] **TalkBack** açıkken temel akışlar: Pisi sekmesinde gün başlığı, günlük alanı, görev onay kutusu ("… tamamla") ve "Görev ekle" okunur; menüden Notlar açılır, bir not açılıp okunur; Takvim'de bir gün tarihiyle ve işaretleriyle okunur; Ayarlar'da tema değiştirilir. Adı okunmayan ("düğme" diye geçen) bir kontrol yoktur.
+- [x] **TalkBack** açıkken temel akışlar: Pisi sekmesinde gün başlığı, günlük alanı, görev onay kutusu ("… tamamla") ve "Görev ekle" okunur; alt menüden Notlar açılır, bir not açılıp okunur; Takvim'de bir gün tarihiyle ve işaretleriyle okunur; Ayarlar'da tema değiştirilir. Adı okunmayan ("düğme" diye geçen) bir kontrol yoktur.
 - [x] **Hareket azaltma:** Ayarlar → Erişilebilirlik → "Animasyonları kaldır" açıkken gün değişimi, pencere (sheet) açılıp kapanması ve onay kutuları animasyonsuzdur.
 
 ### Pisi sekmesi (M5)

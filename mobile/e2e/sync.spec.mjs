@@ -7,7 +7,7 @@
 import { expect, test } from '@playwright/test';
 import { createFakeSyncServer } from '../tests/helpers/fake-sync-server.mjs';
 import { createDesktop, nodeDoc } from '../tests/helpers/sync-devices.mjs';
-import { back, open, openFromMenu, projectFiles, screen, shot } from './helpers.mjs';
+import { back, open, openFromHome, projectFiles, screen, shot } from './helpers.mjs';
 import { routeServer } from './sync-helpers.mjs';
 
 const NOTE_ID = 'node_cccccccc-0000-4000-8000-000000000001';
@@ -20,7 +20,7 @@ test('kodla eşleştirme: doğrulama numarası iki tarafta aynı, masaüstündek
     await routeServer(page, server);
 
     await open(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-sync="pair"]').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'sync-pair');
     // A browser has no camera scanner: only the code path is offered.
@@ -54,7 +54,7 @@ test('kodla eşleştirme: doğrulama numarası iki tarafta aynı, masaüstündek
     // A diary line written on the phone reaches the desktop with "Sync now".
     await back(page);
     await page.locator('[data-diary="text"]').fill('Telefondan senkron denemesi');
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-sync="sync-now"]').tap();
     await expect
         .poll(async () => {
@@ -85,7 +85,7 @@ test('yanlış kod ve masaüstünün reddi kullanıcıya söylenir; yeniden dene
     const desktop = await createDesktop(server);
     await routeServer(page, server);
     await open(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-sync="pair"]').tap();
     await page.locator('[data-action="use-code"]').tap();
     await page.locator('#pair-server').fill('https://sync.test');

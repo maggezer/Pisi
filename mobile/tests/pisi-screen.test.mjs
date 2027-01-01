@@ -497,8 +497,7 @@ describe('Pisi sekmesi: günlük', () => {
         expect($('[data-diary="text"]').value).toBe('');
 
         type('[data-diary="text"]', 'Dünün notu');
-        tap('[data-action="launcher"]');
-        tap('[data-menu="notes"]');
+        tap('[data-tab="notes"]');
         await settle();
         expect(diary('2026-11-13')).toContain('Dünün notu');
 
@@ -534,8 +533,7 @@ describe('Pisi sekmesi: günlük', () => {
     it('dil değişince yazılmakta olan metin kaybolmaz', async () => {
         await start();
         type('[data-diary="text"]', 'Yarım cümle');
-        tap('[data-action="launcher"]');
-        tap('[data-menu="settings"]');
+        tap('[data-action="settings"]');
         tap('[data-setting="language"]');
         tap('[role="radio"][data-value="eng"]');
         tap('[data-action="back"]');

@@ -4,7 +4,7 @@
 // the same helper the unit tests use.
 
 import { expect, test } from '@playwright/test';
-import { open, openFromMenu, screen, seedProjectFiles, shot } from './helpers.mjs';
+import { open, openFromHome, screen, seedProjectFiles, shot } from './helpers.mjs';
 
 const paragraph = (id, text) =>
     `<div class="pisi-editor-block" data-pisi-block-id="${id}" data-pisi-block-type="paragraph" data-pisi-section-level="0">${text}</div>`;
@@ -61,7 +61,7 @@ async function openNoteA(page) {
     await page.reload();
     await expect(screen(page)).toBeVisible();
     await page.waitForFunction(() => Boolean(window.pisiDeveloper?.external));
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="A.node"]').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'note');
     await expect(blocks(page)).toHaveText(BLOCKS);

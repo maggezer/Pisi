@@ -201,14 +201,13 @@ export async function startPhone({ proxy, timezoneId }) {
             }
             assert((await screenName()) === 'pisi', 'Telefon Pisi ekranına dönemedi', await screenName());
         },
-        async openFromMenu(target) {
+        async openFromHome(target) {
             await phone.home();
-            await page.locator('[data-action="launcher"]').tap();
-            await page.locator(`[data-menu="${target}"]`).tap();
+            await page.locator(target === 'settings' ? '[data-action="settings"]' : `[data-tab="${target}"]`).tap();
             await until(`${target} ekranı`, async () => (await screenName()) === target);
         },
         async openNote(key) {
-            await phone.openFromMenu('notes');
+            await phone.openFromHome('notes');
             const row = page.locator(`[data-note="${key.replace(/"/g, '\\"')}"]`);
             // The list is in name order and draws only the rows near the screen: a note
             // further down is not drawn yet, so the list is scrolled until it is.
@@ -247,7 +246,7 @@ export async function startPhone({ proxy, timezoneId }) {
         },
         statusRow: () => page.locator('[data-sync="status"]'),
         async openSettings() {
-            if ((await screenName()) !== 'settings') await phone.openFromMenu('settings');
+            if ((await screenName()) !== 'settings') await phone.openFromHome('settings');
         },
         /** Settings → "Şimdi eşitle"; waits until the turn has talked to the server and ended. Resolves with the status row. */
         async syncNow(label = 'tur') {
