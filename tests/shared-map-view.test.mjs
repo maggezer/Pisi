@@ -11,6 +11,7 @@ import { PISI_MAP_CONNECTION_BASE_METRICS } from '../renderer/map/pisi-map-zoom-
 
 const {
     PISI_MAP_CONNECTION_GEOMETRY,
+    buildPisiMapNoteTree,
     collectPisiCollapsedHubCounts,
     collectPisiCollapsedHubNodeIds,
     getPisiMapRectPortPoint,
@@ -77,4 +78,37 @@ test('bağlantı yolu masaüstüyle aynıdır: port ortasından dik çıkar, ok 
     assert.equal(makeConnectionPathFromBoxes(source, 'bottom', target, 'top', 'down-hub'), path);
     // A co-level connection has an arrow at both ends.
     assert.match(makePisiMapConnectionPath(source, 'bottom', target, 'top', 'co-level'), /^M 190 196 /);
+});
+
+test('the note tree nests only the hierarchy; the first parent wins and a cycle is not followed', () => {
+    const nodes = ['a', 'b', 'c', 'd'].map((id) => ({ id }));
+    const outline = (items) => items.map(({ node, children }) => (children.length ? [node.id, outline(children)] : node.id));
+    const tree = (edges) => outline(buildPisiMapNoteTree(nodes, edges));
+
+    assert.deepEqual(tree([]), ['a', 'b', 'c', 'd']);
+    assert.deepEqual(tree([hub('a', 'c'), hub('a', 'b'), hub('c', 'd')]), [['a', [['c', ['d']], 'b']]]);
+    // A second parent, a note that is not on the map and other kinds of connection nest nothing.
+    assert.deepEqual(
+        tree([
+            hub('a', 'b'),
+            hub('c', 'b'),
+            hub('x', 'd'),
+            { sourceId: 'c', targetId: 'd', type: 'stream', sourceRole: 'downstream', targetRole: 'upstream' },
+            { sourceId: 'c', targetId: 'd', type: 'co-level' }
+        ]),
+        [['a', ['b']], 'c', 'd']
+    );
+    // A cycle and a note under itself: every note is still in the tree once.
+    assert.deepEqual(tree([hub('a', 'b'), hub('b', 'c'), hub('c', 'a'), hub('d', 'd')]), [['a', [['b', ['c']]]], 'd']);
+    // Old records: without roles, and written the other way round.
+    assert.deepEqual(
+        tree([
+            { sourceId: 'a', targetId: 'b' },
+            { sourceId: 'c', targetId: 'd', sourceRole: 'up-hub', targetRole: 'down-hub' }
+        ]),
+        [
+            ['a', ['b']],
+            ['d', ['c']]
+        ]
+    );
 });

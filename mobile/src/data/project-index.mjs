@@ -4,6 +4,7 @@
 // (rule V1): it can be thrown away and rebuilt, and nothing in it is ever
 // written back to a file.
 
+import { getPisiDiaryFeedHtml, isPisiDiaryFeedHtmlEmpty } from '../../../shared/diary-feed.mjs';
 import { getPisiDiaryDateFromFileName, PISI_DIARY_FOLDER } from '../../../shared/diary-rules.mjs';
 import { getPisiFileExt, isPisiManagedSidecarFolder } from '../../../shared/document-naming.mjs';
 import { baseName, joinKey, parentKey } from './drivers/keys.mjs';
@@ -28,6 +29,8 @@ function makeNoteEntry(key, data) {
         preview: text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH).trimEnd()}…` : text,
         text,
         kind: isDiary ? 'diary' : 'note',
+        // A diary day that holds only tasks is not in the diary feed.
+        written: !isDiary || !isPisiDiaryFeedHtmlEmpty(getPisiDiaryFeedHtml(data.content)),
         parentMap: String(data.pisi.parentMap || 'none')
     };
 }

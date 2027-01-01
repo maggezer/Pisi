@@ -78,10 +78,12 @@ export function createDiaryRepo({ driver, writer, now, makeUuid }) {
         /**
          * The diary feed (shared/diary-feed.mjs), the days before `before`, newest first:
          * `{ days: [{ date, key, data, html, unreadable? }], next }`. `html` is what the user wrote
-         * (no task section); days with nothing to show are left out. Nothing is written.
+         * (no task section); days with nothing to show are left out. With `only` (days) no other
+         * day is read: the days a search found. Nothing is written.
          */
-        async readFeed({ before = null, limit = PISI_DIARY_FEED_PAGE_SIZE } = {}) {
-            const dates = await repo.listDates();
+        async readFeed({ before = null, limit = PISI_DIARY_FEED_PAGE_SIZE, only = null } = {}) {
+            const wanted = only && new Set(only);
+            const dates = (await repo.listDates()).filter((date) => !wanted || wanted.has(date));
             const size = Math.max(1, Math.min(100, Math.floor(Number(limit)) || PISI_DIARY_FEED_PAGE_SIZE));
             const days = [];
             let cursor = before;

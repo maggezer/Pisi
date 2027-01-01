@@ -24,14 +24,7 @@ import {
     createNodeUnderMapFromTree
 } from './pisi-tree-mutations.mjs';
 import { selectTreeFile, startRenameSelectedTreeFile, startRenameTreeFile } from './pisi-tree-rename.mjs';
-import {
-    loadFolderChildren,
-    makeTreeItemFromMapNode,
-    getTreeRolesFromEdge,
-    buildMapNodeTreeItems,
-    loadSyntheticTreeChildren,
-    loadMapTreeChildren
-} from './pisi-tree-loading.mjs';
+import { loadFolderChildren, makeTreeItemFromMapNode, buildMapNodeTreeItems, loadSyntheticTreeChildren, loadMapTreeChildren } from './pisi-tree-loading.mjs';
 
 const moduleApi = {};
 Object.defineProperties(moduleApi, {
@@ -183,12 +176,6 @@ Object.defineProperties(moduleApi, {
         enumerable: true,
         get() {
             return makeTreeItemFromMapNode;
-        }
-    },
-    getTreeRolesFromEdge: {
-        enumerable: true,
-        get() {
-            return getTreeRolesFromEdge;
         }
     },
     buildMapNodeTreeItems: {

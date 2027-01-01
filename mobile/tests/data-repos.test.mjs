@@ -78,6 +78,7 @@ describe('NoteRepo ve proje indeksi', () => {
                 updatedAt: '2026-11-12T08:00:00.000Z',
                 preview: 'IŞIK ve ısı',
                 kind: 'note',
+                written: true,
                 parentMap: 'map_m'
             },
             {
@@ -87,6 +88,7 @@ describe('NoteRepo ve proje indeksi', () => {
                 updatedAt: '2026-11-10T08:00:00.000Z',
                 preview: 'Gündem\nKararlar\nKalem',
                 kind: 'note',
+                written: true,
                 parentMap: 'none'
             },
             {
@@ -96,6 +98,7 @@ describe('NoteRepo ve proje indeksi', () => {
                 updatedAt: '2026-11-01T08:00:00.000Z',
                 preview: 'Günlük satırı',
                 kind: 'diary',
+                written: true,
                 parentMap: 'diary'
             }
         ]);

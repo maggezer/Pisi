@@ -25,8 +25,14 @@
 
 /* Room under the last row for the "new note" button. */
 .pisi-notes .pisi-virtual {
-    --pisi-virtual-row: 8rem;
+    --pisi-virtual-row: 6.25rem;
+    --pisi-virtual-row-short: var(--pisi-touch);
     margin-bottom: 5rem;
+}
+
+/* The diary feed under the same search and filter. */
+.pisi-notes .pisi-diaries-feed {
+    padding-bottom: var(--pisi-space-6);
 }
 
 .pisi-notes-empty {
@@ -35,12 +41,76 @@
     flex-direction: column;
 }
 
-/* No card (design-plan §3.1, TM5): a Garamond title, two lines of text, the day in small capitals; a thin line under each row. */
+/* A row of the tree: moved in by its depth, the line under it too. */
+.pisi-tree-row {
+    display: flex;
+    height: 100%;
+    padding-inline-start: calc(var(--pisi-tree-level, 0) * var(--pisi-space-4));
+}
+
+.pisi-tree-branch {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--pisi-space-2);
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-line);
+    background: transparent;
+    color: var(--pisi-muted);
+    text-align: start;
+}
+
+.pisi-tree-branch-title {
+    overflow: hidden;
+    color: var(--pisi-text);
+    font-family: var(--pisi-font-display);
+    font-size: var(--pisi-text-md);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Opens the notes under a note. */
+.pisi-tree-children {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--pisi-touch);
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--pisi-line);
+    background: transparent;
+    color: var(--pisi-muted);
+}
+
+.pisi-tree-branch:active,
+.pisi-tree-children:active {
+    background: var(--pisi-surface-2);
+}
+
+.pisi-tree-branch:focus-visible,
+.pisi-tree-children:focus-visible {
+    outline-offset: -0.1875rem;
+}
+
+.pisi-tree-message {
+    align-self: center;
+    margin: 0;
+    color: var(--pisi-muted);
+    font-size: var(--pisi-text-sm);
+    font-style: italic;
+}
+
+/* No card (design-plan §3.1, TM5): a Garamond title and two lines of text; a thin line under each row. */
 .pisi-note-card {
     display: flex;
     flex-direction: column;
     gap: var(--pisi-space-1);
-    width: 100%;
+    flex: 1;
+    min-width: 0;
     height: 100%;
     padding: var(--pisi-space-3) 0;
     border: 0;
@@ -68,12 +138,6 @@
     white-space: nowrap;
 }
 
-/* A diary day is named by its day, in italics: "Cuma, 12 Kasım". */
-.pisi-note-card[data-kind='diary'] .pisi-note-card-title {
-    font-style: italic;
-    font-weight: 400;
-}
-
 .pisi-note-card-preview {
     display: -webkit-box;
     overflow: hidden;
@@ -88,30 +152,6 @@
 
 .pisi-note-card-empty {
     font-style: italic;
-}
-
-.pisi-note-card-meta {
-    display: flex;
-    margin-top: auto;
-    gap: var(--pisi-space-2);
-    overflow: hidden;
-    color: var(--pisi-muted);
-    font-family: var(--pisi-font-display);
-    font-size: var(--pisi-text-md);
-    font-variant: small-caps;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    line-height: var(--pisi-leading-tight);
-    white-space: nowrap;
-}
-
-.pisi-note-card-kind {
-    color: var(--pisi-accent-text);
-}
-
-.pisi-note-card-kind::after {
-    content: ' ·';
-    color: var(--pisi-muted);
 }
 
 /* ===== Note screen: the text scrolls, the formatting bar stays at the bottom, above the keyboard ===== */

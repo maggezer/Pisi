@@ -1,4 +1,4 @@
-/* The diary feed (screens/diaries/index.mjs): every day under its date in Garamond italic and a gold double rule, then
+/* The diary feed (screens/diaries/diary-feed.mjs): every day under its date in Garamond italic and a gold double rule, then
    the day's text as the note screen draws it, read-only. */
 
 .pisi-diaries-scroll {
@@ -20,6 +20,12 @@
     display: flex;
     flex-direction: column;
     gap: var(--pisi-space-6);
+}
+
+/* A line between two days. */
+.pisi-diaries-day + .pisi-diaries-day {
+    padding-top: var(--pisi-space-4);
+    border-top: 1px solid var(--pisi-line);
 }
 
 .pisi-diaries-day-heading {

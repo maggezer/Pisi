@@ -106,6 +106,47 @@ function isPisiMapEdgeHiddenByCollapsedHub(edge, hiddenNodeIds = [], collapsedHu
     return normalizePisiCollapsedHubKeys(collapsedHubPortKeys).has(makePisiCollapsedHubPortKey(edge.sourceId, edge.sourcePort || 'right'));
 }
 
+// ----- hierarchy (the note tree of a map) -----
+
+/** The roles of a connection; an old record without them is read from its type. */
+function getPisiMapEdgeRoles(edge) {
+    if (edge.sourceRole && edge.targetRole) return { sourceRole: edge.sourceRole, targetRole: edge.targetRole };
+    if (edge.type === 'co-level' || edge.type === 'colevel') return { sourceRole: 'co-level', targetRole: 'co-level' };
+    if (edge.type === 'stream') return { sourceRole: 'downstream', targetRole: 'upstream' };
+    return { sourceRole: 'down-hub', targetRole: 'up-hub' };
+}
+
+/**
+ * The notes of a map as the tree shows them (desktop Explorer, mobile Notes
+ * tab): `[{ node, children }]`. Only a down-hub → up-hub connection nests a
+ * note. A note has one parent, the first one; a connection that would close a
+ * cycle is ignored, so every note is in the tree once. Notes keep the order
+ * of `nodes`, children the order of `edges`.
+ */
+function buildPisiMapNoteTree(nodes = [], edges = []) {
+    const items = new Map();
+    for (const node of nodes) if (node?.id) items.set(node.id, { node, children: [] });
+    const parents = new Map();
+
+    for (const edge of edges) {
+        const { sourceRole, targetRole } = getPisiMapEdgeRoles(edge);
+        let parentId = null;
+        let childId = null;
+        if (sourceRole === 'down-hub' && targetRole === 'up-hub') [parentId, childId] = [edge.sourceId, edge.targetId];
+        // An old record can be the other way round.
+        else if (sourceRole === 'up-hub' && targetRole === 'down-hub') [parentId, childId] = [edge.targetId, edge.sourceId];
+        if (!items.has(parentId) || !items.has(childId) || parents.has(childId)) continue;
+
+        let ancestorId = parentId;
+        while (ancestorId && ancestorId !== childId) ancestorId = parents.get(ancestorId);
+        if (ancestorId) continue;
+
+        parents.set(childId, parentId);
+        items.get(parentId).children.push(items.get(childId));
+    }
+    return [...items.values()].filter((item) => !parents.has(item.node.id));
+}
+
 // ----- connection geometry -----
 
 /** The desktop's connection metrics at zoom 1, in world units (renderer/map/pisi-map-zoom-core.mjs). */
@@ -194,6 +235,7 @@ function makePisiMapConnectionPath(sourceRect, sourcePort, targetRect, targetPor
 
 export {
     PISI_MAP_CONNECTION_GEOMETRY,
+    buildPisiMapNoteTree,
     collectPisiCollapsedHubCounts,
     collectPisiCollapsedHubNodeIds,
     getDistance,

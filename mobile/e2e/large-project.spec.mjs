@@ -64,7 +64,29 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
 
     // The note list: only the rows on screen are drawn, and scrolling it is measured frame by frame.
     await openFromMenu(page, 'notes');
+    // Every note of this project is on one of its maps: the tree starts as the closed maps. All are opened, each timed until
+    // its notes are drawn.
     const cards = page.locator('.pisi-note-card');
+    const branches = page.locator('.pisi-tree-branch');
+    await expect(branches).toHaveCount(8);
+    await expect(cards).toHaveCount(0);
+    const openMs = await page.evaluate(async () => {
+        const times = [];
+        const keys = [...document.querySelectorAll('.pisi-tree-branch')].map((button) => button.dataset.toggle).reverse();
+        // From the last map up, so the closed ones stay on screen.
+        for (const key of keys) {
+            const find = () => [...document.querySelectorAll('.pisi-tree-branch')].find((button) => button.dataset.toggle === key);
+            const before = Number(document.querySelector('.pisi-virtual').style.getPropertyValue('--pisi-virtual-count'));
+            const start = performance.now();
+            find().click();
+            while (Number(document.querySelector('.pisi-virtual').style.getPropertyValue('--pisi-virtual-count')) === before) {
+                if (performance.now() - start > 10_000) throw new Error(`Harita açılmadı: ${key}`);
+                await new Promise((resolve) => setTimeout(resolve, 5));
+            }
+            times.push(Math.round(performance.now() - start));
+        }
+        return times;
+    });
     await expect(cards.first()).toBeVisible();
     expect(await cards.count()).toBeLessThan(60);
     const list = await page.locator('.pisi-main').boundingBox();
@@ -98,10 +120,10 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
             }, query))
         });
     }
-    // Every note and diary day has "toplantı", every note "çalışma … takvim"; nothing has "ışık"; a title picks one note.
+    // Every note has "toplantı" (so do the diary days, in the other list), every note "çalışma … takvim"; nothing has "ışık"; a title picks one note.
     expect(searches.map(({ query, results }) => [query, results])).toEqual([
         ['Not 01234', 1],
-        ['toplantı', 2060],
+        ['toplantı', 2000],
         ['etiket7', 100],
         ['ISIK', 0],
         ['çalışma takvim', 2000]
@@ -117,6 +139,7 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
         pisiScreenMs: Math.round(startup.screen),
         pisiFirstTaskMs: Math.round(startup.tasks),
         projectCountedByMs: Math.round(indexedMs),
+        noteTreeOpenMapMs: openMs,
         noteListScroll: {
             frames: scroll.count,
             medianMs: Number(scroll.median.toFixed(1)),
@@ -133,5 +156,6 @@ test('büyük proje (2.000 not, 5.000 sürüm 2 görev): Pisi ekranı, not liste
 
     expect(startup.tasks).toBeLessThan(3000);
     expect(scroll.median).toBeLessThan(34);
+    expect(Math.max(...openMs)).toBeLessThan(1000);
     expect(report.search.maxMs).toBeLessThan(1000);
 });

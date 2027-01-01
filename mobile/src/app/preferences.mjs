@@ -15,6 +15,8 @@ const REMINDER_TIME_KEY = 'pisi.mobile.reminderTime';
 const REMINDER_ASKED_KEY = 'pisi.mobile.reminderPermissionAsked';
 const TASK_ACTIVE_DAY_KEY = 'pisi.mobile.taskActiveDay';
 const PET_KEY = 'pisi.mobile.pet';
+const NOTE_TREE_KEY = 'pisi.mobile.noteTreeOpen';
+const NOTE_TREE_LIMIT = 500;
 
 export function createPreferences(storage, languages) {
     const read = (key) => {
@@ -67,6 +69,19 @@ export function createPreferences(storage, languages) {
         wasReminderPermissionAsked: () => read(REMINDER_ASKED_KEY) === 'yes',
         markReminderPermissionAsked() {
             write(REMINDER_ASKED_KEY, 'yes');
+        },
+        /** The branches left open in the Notes tab's tree (ids of screens/notes/note-tree.mjs). */
+        getNoteTreeOpen() {
+            try {
+                const stored = JSON.parse(read(NOTE_TREE_KEY) ?? '[]');
+                return Array.isArray(stored) ? stored.filter((id) => typeof id === 'string') : [];
+            } catch {
+                return [];
+            }
+        },
+        setNoteTreeOpen(ids) {
+            // Branches that are gone stay in the list until newer ones push them out.
+            write(NOTE_TREE_KEY, JSON.stringify([...ids].slice(-NOTE_TREE_LIMIT)));
         },
         /** `{ day, previous, due, previousDue }` of the task day rollover (shared/task-model.mjs stepPisiTaskActiveDay), or null. */
         getTaskActiveDay() {

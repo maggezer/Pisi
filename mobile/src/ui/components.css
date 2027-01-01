@@ -559,11 +559,11 @@
     background: var(--pisi-success-text);
 }
 
-/* ===== Virtual list: every row is --pisi-virtual-row tall; only the rows near the screen exist ===== */
+/* ===== Virtual list: a row is --pisi-virtual-row tall, a short one --pisi-virtual-row-short; only the rows near the screen exist ===== */
 
 .pisi-virtual {
     position: relative;
-    height: calc(var(--pisi-virtual-count, 0) * var(--pisi-virtual-row));
+    height: calc(var(--pisi-virtual-count, 0) * var(--pisi-virtual-row) + var(--pisi-virtual-short-count, 0) * var(--pisi-virtual-row-short, 0rem));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -571,10 +571,14 @@
 
 .pisi-virtual-row {
     position: absolute;
-    top: calc(var(--pisi-virtual-index, 0) * var(--pisi-virtual-row));
+    top: calc(var(--pisi-virtual-index, 0) * var(--pisi-virtual-row) + var(--pisi-virtual-short-index, 0) * var(--pisi-virtual-row-short, 0rem));
     right: 0;
     left: 0;
     height: var(--pisi-virtual-row);
+}
+
+.pisi-virtual-short {
+    height: var(--pisi-virtual-row-short, var(--pisi-virtual-row));
 }
 
 .pisi-virtual-probe {
