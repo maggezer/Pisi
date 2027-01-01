@@ -106,17 +106,17 @@ vurgu, ince altın çift cetvel, tek bir badem süsü, gecikmişte zencefre kır
 
 ## 2. Değişmez kurallar
 
-| Kimlik | Kural                                                                                                                                                                                                                |
-| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| TV1    | Tasarım işi proje dosyalarına hiçbir şey yazmaz ve dosya biçimini değiştirmez. Pet'in durumu ve açık/kapalı tercihi cihaz ayarıdır (`preferences.mjs`, masaüstünde customizations), projeye girmez.                  |
-| TV2    | Renk ve yazı ailesi yalnız token'dan gelir: mobilde `tokens.css` (`check:structure`), masaüstünde tema değişkenleri. Bu işte yeni sabit renk yazılmaz; dokunulan yüzeydeki sabit renk değişkene çekilir.             |
-| TV3    | Kontrast: metin ≥ 4.5:1, arayüz öğesi ≥ 3:1, açık ve koyu temada. Altın yalnız süstür: tek başına bir durumu göstermez ve metin rengi olmaz. Her yeni çift `token-pairs.mjs`'e eklenir.                              |
-| TV4    | Hiçbir davranış kaybolmaz: tarih seçici, bugüne dönüş, menü, görev ekleme ve gün değiştirme bugünkü kadar (en çok 3 dokunuş) ulaşılabilir kalır; her kontrolün erişilebilir adı vardır (sweep testi).                |
-| TV5    | Hareket: `prefers-reduced-motion`'da pet tek karede durur, cetvel geçişsiz kayar. Pet sekme/pencere görünmezken ve uygulama arka plandayken oynamaz.                                                                 |
-| TV6    | Pisi hiçbir içeriği kalıcı olarak örtmez: kaydırılan içeriğin altında onu aşacak boşluk vardır, düğmelerin üstüne binmez, klavye açıkken cetvelle gizlenir, %130 yazıda ve yatay ekranda kontroller üst üste binmez. |
-| TV7    | ~~Masaüstünde bugünkü koyu ve açık tema aynı görünür.~~ Kalktı (12-12-2026): düz Koyu ve Açık görünümler kaldırıldı; yerini `docs/theme-removal-plan.md` TV10 aldı.                                                  |
-| TV8    | Yazı tipleri ve pet görselleri paketin içindedir (çevrimdışı, `font-src 'self'`); lisansları `mobile/THIRD-PARTY-LICENSES.md` ve `assets/fonts/` altında durur.                                                      |
-| TV9    | Pet görselleri kare dizisi sözleşmesine (§3.5) uyduğu sürece kod değişmeden değiştirilebilir.                                                                                                                        |
+| Kimlik | Kural                                                                                                                                                                                                                                                                                |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TV1    | Tasarım işi proje dosyalarına hiçbir şey yazmaz ve dosya biçimini değiştirmez. Pet'in durumu ve açık/kapalı tercihi cihaz ayarıdır (`preferences.mjs`, masaüstünde customizations), projeye girmez.                                                                                  |
+| TV2    | Renk ve yazı ailesi yalnız token'dan gelir: mobilde `tokens.css` (`check:structure`), masaüstünde tema değişkenleri. Bu işte yeni sabit renk yazılmaz; dokunulan yüzeydeki sabit renk değişkene çekilir.                                                                             |
+| TV3    | Kontrast: metin ≥ 4.5:1, arayüz öğesi ≥ 3:1, açık ve koyu temada. Altın yalnız süstür: tek başına bir durumu göstermez ve metin rengi olmaz. Her yeni çift `token-pairs.mjs`'e eklenir.                                                                                              |
+| TV4    | Hiçbir davranış kaybolmaz: tarih seçici, bugüne dönüş, menü, görev ekleme ve gün değiştirme bugünkü kadar (en çok 3 dokunuş) ulaşılabilir kalır; her kontrolün erişilebilir adı vardır (sweep testi).                                                                                |
+| TV5    | Hareket: `prefers-reduced-motion`'da pet tek karede durur, cetvel geçişsiz kayar. Pet sekme/pencere görünmezken ve uygulama arka plandayken oynamaz.                                                                                                                                 |
+| TV6    | Pisi hiçbir içeriği kalıcı olarak örtmez: kaydırılan içeriğin altında onu aşacak boşluk vardır, düğmelerin üstüne binmez, klavye açıkken klavyenin hemen üstünde durur ve yazılan alanı örtmez (telefon yatayken gizlenir), %130 yazıda ve yatay ekranda kontroller üst üste binmez. |
+| TV7    | ~~Masaüstünde bugünkü koyu ve açık tema aynı görünür.~~ Kalktı (12-12-2026): düz Koyu ve Açık görünümler kaldırıldı; yerini `docs/theme-removal-plan.md` TV10 aldı.                                                                                                                  |
+| TV8    | Yazı tipleri ve pet görselleri paketin içindedir (çevrimdışı, `font-src 'self'`); lisansları `mobile/THIRD-PARTY-LICENSES.md` ve `assets/fonts/` altında durur.                                                                                                                      |
+| TV9    | Pet görselleri kare dizisi sözleşmesine (§3.5) uyduğu sürece kod değişmeden değiştirilebilir.                                                                                                                                                                                        |
 
 ---
 
@@ -312,7 +312,7 @@ kural ve geçiş [`docs/theme-removal-plan.md`](theme-removal-plan.md)'dedir (TV
 
 **Yapıldı (26-12-2026, kullanıcı isteği; TM4'ün köşesinin yerine):** çeyrek daire kalktı, cetvel tam genişliktir. Altın çift çizgi cetvelin en
 üstüne geçti (önce ay adının altındaydı): Pisi onun üstünde durur ve ay adını, "Bugün"ü ya da günleri örtmez. `screens/pisi/pet.mjs`
-cetvelin içindedir, bu yüzden klavye açılınca onunla gizlenir. Kaydırılan içeriğin altında Pisi boyu kadar boşluk vardır (TV6). Parmakla
+cetvelin içindedir, klavye açılınca cetvelin günleri çekilir, çizgisi Pisi'yle klavyenin üstünde kalır (01-01-2027; telefon yatayken gizlenir). Kaydırılan içeriğin altında Pisi boyu kadar boşluk vardır (TV6). Parmakla
 sürüklemek günü değiştirmez ve sayfayı kaydırmaz (`touch-action: none`). Ayarlar'daki satır "Pisi": Misket, Van, Kapalı
 (`pisi.mobile.pet`; eski `on` Misket'tir, `off` kapalı kalır).
 
