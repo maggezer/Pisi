@@ -10,7 +10,8 @@
 // While the keyboard is open the document carries `data-keyboard="open"`: what
 // is pinned to the bottom of the screen (the day ruler of
 // the Pisi tab, the tab bar) would ride on the keyboard and cover the field, so
-// the stylesheet hides it. The keyboard counts as open while a field has the
+// the stylesheet hides it (Pisi stays, on its line right above the keyboard;
+// the container's `scroll-padding-bottom` keeps the field clear of it). The keyboard counts as open while a field has the
 // focus and the window is clearly shorter than it has been at this width; the
 // same rule holds in a browser, where the E2E tests make the window shorter.
 
@@ -90,9 +91,11 @@ export function watchKeyboard(view, { margin = MARGIN } = {}) {
         const windowBottom = viewport ? viewport.offsetTop + viewport.height : view.innerHeight;
         const isPage = scroller === document.scrollingElement;
         const area = isPage ? { top: windowTop, bottom: windowBottom } : scroller.getBoundingClientRect();
+        // What stands over the container's lower edge (Pisi on the Pisi tab) is not room for the field.
+        const covered = Number.parseFloat(view.getComputedStyle(scroller).scrollPaddingBottom) || 0;
         const delta = getRevealDelta(targetBox(view, element), {
             top: Math.max(windowTop, area.top),
-            bottom: Math.min(windowBottom, area.bottom),
+            bottom: Math.min(windowBottom, area.bottom) - covered,
             margin
         });
         if (delta) scroller.scrollTop += delta;

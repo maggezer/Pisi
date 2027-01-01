@@ -123,7 +123,7 @@ test('geri tuşu: sheet, alt ekran ve sekme sırasıyla kapanır; Pisi sekmesind
     expect(await where()).toBe('pisi');
 });
 
-test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü klavye açıkken çekilir, üstteki menü düğmesi kalır', async ({ page }) => {
+test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü klavye açıkken çekilir, Pisi klavyenin üstünde durur', async ({ page }) => {
     await openSampleProject(page);
     // The keyboard is stood in for by a shorter window, as Android makes it with Keyboard.resize: native.
     const keyboard = { width: PORTRAIT.width, height: 470 };
@@ -137,8 +137,15 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     await page.setViewportSize(keyboard);
     await expect.poll(keyboardOpen).toBe('open');
     await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(keyboard.height);
-    // The ruler and the corner step aside (TV6); the menu button is at the top (design-plan K3) and stays.
-    await expect(page.locator('.pisi-ruler')).toBeHidden();
+    // The ruler's days and month step aside (TV6); the menu button is at the top (design-plan K3) and stays.
+    await expect(page.locator('[data-ruler="track"]')).toBeHidden();
+    await expect(page.locator('.pisi-ruler-head')).toBeHidden();
+    // Pisi stands right on the keyboard, in full, and not over the field.
+    const cat = page.locator('.pisi-pet-body');
+    await expect.poll(async () => keyboard.height - (await bottomOf(cat))).toBeLessThanOrEqual(8);
+    expect(await bottomOf(cat)).toBeLessThanOrEqual(keyboard.height);
+    const catTop = (await cat.boundingBox()).y;
+    await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(catTop);
     await expect(page.locator('[data-action="launcher"]')).toBeVisible();
     await page.keyboard.type('klavyenin üstünde');
     await expect(add).toHaveValue('klavyenin üstünde');
@@ -146,9 +153,19 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     await page.setViewportSize(PORTRAIT);
     await expect.poll(keyboardOpen).toBeNull();
     await expect(page.locator('[data-action="launcher"]')).toBeVisible();
-    await expect(page.locator('.pisi-ruler')).toBeVisible();
+    await expect(page.locator('[data-ruler="track"]')).toBeVisible();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Delete');
+
+    // A turned phone has no room over its keyboard for Pisi.
+    await page.setViewportSize(LANDSCAPE);
+    // The turned window is seen at its full height (two frames) before the keyboard takes its share.
+    await page.evaluate(() => new Promise((resolve) => window.requestAnimationFrame(() => window.requestAnimationFrame(resolve))));
+    await page.setViewportSize({ width: LANDSCAPE.width, height: 180 });
+    await expect.poll(keyboardOpen).toBe('open');
+    await expect(cat).toBeHidden();
+    await page.setViewportSize(PORTRAIT);
+    await expect.poll(keyboardOpen).toBeNull();
 
     // A long note: the caret at its end stays above the formatting bar, which sits on the keyboard.
     await openFromMenu(page, 'notes');
@@ -180,6 +197,22 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     await expect(page.locator('.pisi-tabs')).toBeHidden();
     await page.setViewportSize(PORTRAIT);
     await expect(page.locator('.pisi-tabs')).toBeVisible();
+});
+
+test('gezinme çubuğu: sabit duran Android düğmelerinin payı cetvelin ve alt menünün altında kalır', async ({ page }) => {
+    await openSampleProject(page);
+    // What the SystemBars plugin gives the page for a visible three-button bar.
+    const bar = 48;
+    await page.evaluate((height) => document.documentElement.style.setProperty('--safe-area-inset-bottom', `${height}px`), bar);
+    const bottomOf = (selector) =>
+        page
+            .locator(selector)
+            .last()
+            .evaluate((element) => element.getBoundingClientRect().bottom);
+    expect(await bottomOf('.pisi-ruler-day')).toBeLessThanOrEqual(PORTRAIT.height - bar);
+    await shot(page, '92-navigation-bar');
+    await openFromMenu(page, 'notes');
+    expect(await bottomOf('.pisi-tab')).toBeLessThanOrEqual(PORTRAIT.height - bar);
 });
 
 test('yatay ekran: hiçbir ekranda yatay taşma yok, içerik görünür kalır', async ({ page }) => {

@@ -13,6 +13,8 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Behind the back, home and recents buttons before Android 15; from 15 on the page itself draws there. -->
+        <item name="android:navigationBarColor">@color/pisi_background</item>
     </style>
 
 

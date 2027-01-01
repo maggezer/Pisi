@@ -340,6 +340,22 @@
     display: none;
 }
 
+/* Pisi does not go with it: only its line stays, right on the keyboard, and the field is kept clear of the cat standing there
+   (ui/keyboard.mjs reads the scroll padding). A turned phone leaves too little room over its keyboard for that. */
+@media (min-height: 16rem) {
+    [data-keyboard='open'] .pisi-ruler:has(.pisi-pet) {
+        display: block;
+    }
+
+    [data-keyboard='open'] .pisi-ruler:has(.pisi-pet) > :not(.pisi-pet, .pisi-ruler-rule) {
+        display: none;
+    }
+
+    [data-keyboard='open'] .pisi-home:has(.pisi-pet) .pisi-home-scroll {
+        scroll-padding-bottom: 3.25rem;
+    }
+}
+
 .pisi-menu {
     display: grid;
     margin: var(--pisi-space-1) calc(var(--pisi-space-4) * -1) 0;
