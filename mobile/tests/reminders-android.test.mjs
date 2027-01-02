@@ -258,8 +258,7 @@ describe('eşleşmiş telefon yeniden açılınca', () => {
 
     const $ = (selector) => root.querySelector(selector);
     const openSettings = () => {
-        $('[data-action="launcher"]').click();
-        $('[data-menu="settings"]').click();
+        $('[data-action="settings"]').click();
     };
 
     function expectOpened(again) {

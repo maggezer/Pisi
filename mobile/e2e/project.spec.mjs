@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
-import { open, openFromMenu, projectFiles, shot } from './helpers.mjs';
+import { open, openFromHome, projectFiles, shot } from './helpers.mjs';
 
 async function openSettings(page) {
     await open(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
 }
 
 const count = (page, id) => page.locator(`[data-project="${id}"] .pisi-row-value`);
@@ -34,7 +34,7 @@ test('ilk açılışta boş proje kurulur; örnek proje yüklenir ve yeniden ba�
 
     // Reloading is a cold start: everything shown now is read back from storage.
     await page.reload();
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await expect(count(page, 'tasks')).toHaveText('6');
     await expect(count(page, 'notes')).toHaveText('3');
     await expect(count(page, 'diary')).toHaveText('3');

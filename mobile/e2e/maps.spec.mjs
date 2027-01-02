@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import { generatePisiProjectFixture } from '../../scripts/generate-project-fixture.mjs';
-import { back, drag, measureFrames, open, openFromMenu, overflowsSideways, readProjectFolder, screen, seedProjectFiles, shot, touch } from './helpers.mjs';
+import { back, drag, measureFrames, open, openFromHome, overflowsSideways, readProjectFolder, screen, seedProjectFiles, shot, touch } from './helpers.mjs';
 
 const fixture = path.resolve(import.meta.dirname, '../../tests/fixtures/desktop-project');
 const viewport = (page) => page.locator('[data-map="viewport"]');
@@ -29,7 +29,7 @@ async function openProjectWith(page, files) {
     await seedProjectFiles(page, files);
     await page.reload();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
-    await openFromMenu(page, 'maps');
+    await openFromHome(page, 'maps');
 }
 
 test('haritalar: masaüstünün haritası listede not sayısıyla görünür; görüntüleyici dosyaların gerektirdiği notları ve bağlantıları çizer', async ({ page }) => {
@@ -73,11 +73,11 @@ test('haritalar: masaüstünün haritası listede not sayısıyla görünür; g�
 
 test('geliştirici menüsündeki örnek harita: üç bağlantı türü, iki parmakla yakınlaştırma, kaydırma ve ekrana sığdırma', async ({ page }) => {
     await open(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-developer="load-sample-map"]').tap();
     await expect(page.getByRole('status')).toContainText('Örnek harita eklendi.');
     await back(page);
-    await openFromMenu(page, 'maps');
+    await openFromHome(page, 'maps');
     await rows(page).tap();
     await expect(viewport(page)).toHaveAttribute('data-nodes', '6');
     await expect(viewport(page)).toHaveAttribute('data-edges', '6');

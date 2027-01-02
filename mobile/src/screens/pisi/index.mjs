@@ -1,6 +1,6 @@
 // The Pisi tab, the start screen: the selected day's diary and tasks, the
-// day ruler along the bottom and the menu button in the top right
-// (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3). The
+// day ruler along the bottom, over the app's bottom navigation, and the
+// Settings button in the top right (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3). The
 // tasks are the day's diary section, shown as soon as the app opens without
 // another tap (docs/task-plan.md §1.3, G8); a late task stays on its own day.
 //
@@ -18,21 +18,19 @@
 import { getPisiDiaryDateFromFileName, getPisiDiaryNodeKey, PISI_DIARY_FOLDER } from '../../../../shared/diary-rules.mjs';
 import { baseName, parentKey } from '../../data/drivers/keys.mjs';
 import { PisiReadOnlyError } from '../../data/json-file.mjs';
+import { renderIconButton } from '../../ui/button.mjs';
 import { renderDatePicker } from '../../ui/date-picker.mjs';
 import { formatDayTitle, formatShortDay, shiftIsoDate, shiftMonth } from '../../ui/dates.mjs';
 import { h } from '../../ui/dom.mjs';
-import { icon } from '../../ui/icons.mjs';
 import { createDayRuler } from './day-ruler.mjs';
 import { createPet } from './pet.mjs';
 import { getDayMarks, groupDayTasks, mergeDiaryText, parseTaskDraft } from './day-model.mjs';
 import { createDiaryAutosave } from './diary-autosave.mjs';
 import { createDiarySection } from './diary-section.mjs';
 import { createTaskAddRow } from '../../ui/task-add.mjs';
-import { renderMenuSheet } from './sheets.mjs';
 import { renderTaskGroups } from './task-section.mjs';
 
 export const PISI_OVERLAY_DATE = 'pisi-date';
-export const PISI_OVERLAY_MENU = 'pisi-menu';
 // A sideways swipe on the content changes the day when it is long and clearly horizontal.
 const SWIPE_MIN_PX = 72;
 const SWIPE_RATIO = 2.5;
@@ -42,7 +40,7 @@ const SWIPE_RATIO = 2.5;
  * controller shared with the Tasks tab; `snackbar` the app's snackbar
  * controller. The app owns navigation: the screen asks for a day
  * (`onSelectDate`), a sheet (`onOpenOverlay` / `onCloseOverlay`), a task's
- * detail (`onOpenTask`), another screen (`onMenu`) or a redraw of the open
+ * detail (`onOpenTask`), Settings (`onOpenSettings`) or a redraw of the open
  * sheet (`onChange`).
  */
 export function createPisiScreen({
@@ -58,7 +56,7 @@ export function createPisiScreen({
     onOpenOverlay,
     onCloseOverlay,
     onOpenTask,
-    onMenu,
+    onOpenSettings,
     onChange = () => {},
     pet: petChoice = 'off'
 }) {
@@ -254,24 +252,17 @@ export function createPisiScreen({
             onPickDate: openDatePicker,
             onToday: () => selectDate(context.today)
         });
-        const launcher = h(
-            'button',
-            {
-                type: 'button',
-                class: 'pisi-launcher',
-                'aria-label': t('pisi.openMenu'),
-                'aria-haspopup': 'dialog',
-                dataset: { action: 'launcher' },
-                onClick: () => onOpenOverlay(PISI_OVERLAY_MENU)
-            },
-            icon('pisi')
-        );
+        const settings = renderIconButton({
+            icon: 'settings',
+            label: t('action.openSettings'),
+            dataset: { action: 'settings' },
+            onClick: () => onOpenSettings()
+        });
         const title = h('h1', { class: 'pisi-visually-hidden', dataset: { home: 'title' } }, time);
         parts = { time, diary, addRow, groups, openCount, scroll, ruler };
         placePet();
-        // The menu button floats at the top right, beside the diary's label (design-plan K3): it is the one control of the screen that is not in its
-        // lower half. The day's controls are on the ruler (K2).
-        element.replaceChildren(h('header', { class: 'pisi-home-header' }, title, launcher), scroll, ruler.element);
+        // Settings is at the top right, as on the other tabs, beside the diary's label. The day's controls are on the ruler (K2).
+        element.replaceChildren(h('header', { class: 'pisi-home-header' }, title, settings), scroll, ruler.element);
     }
 
     // ----- swipe -----
@@ -487,7 +478,6 @@ export function createPisiScreen({
         renderOverlay(id) {
             if (!context) return null;
             const { t, locale, selectedDate, today } = context;
-            if (id === PISI_OVERLAY_MENU) return renderMenuSheet({ t, onSelect: onMenu, onClose: onCloseOverlay });
             if (id === PISI_OVERLAY_DATE) {
                 const month = state.pickerMonth ?? selectedDate.slice(0, 7);
                 return renderDatePicker({
@@ -515,7 +505,6 @@ export function createPisiScreen({
 
         /** Selector of the control that opened an overlay of this screen; focus returns to it. */
         getOverlayOpener(id) {
-            if (id === PISI_OVERLAY_MENU) return '[data-action="launcher"]';
             if (id === PISI_OVERLAY_DATE) return '[data-action="pick-date"]';
             return null;
         },

@@ -6,7 +6,7 @@ import {
     back,
     loadSampleProject,
     open,
-    openFromMenu,
+    openFromHome,
     overflowsSideways,
     projectFiles,
     readProjectJson,
@@ -56,7 +56,7 @@ async function expectedMarks(page, month) {
 test('takvim: pazartesiyle başlayan ay, bugün işaretli, noktalar proje dosyalarıyla birebir; açıklama satırı var', async ({ page }) => {
     await open(page);
     await loadSampleProject(page);
-    await openFromMenu(page, 'calendar');
+    await openFromHome(page, 'calendar');
 
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Takvim');
     await expect(monthTitle(page)).toHaveText('Kasım 2026');
@@ -86,7 +86,7 @@ test('takvim: pazartesiyle başlayan ay, bugün işaretli, noktalar proje dosyal
 test('takvimden güne dokununca Pisi sekmesi o günle açılır; orada yapılan değişiklik takvime yansır', async ({ page }) => {
     await open(page);
     await loadSampleProject(page);
-    await openFromMenu(page, 'calendar');
+    await openFromHome(page, 'calendar');
 
     // The 12th: the late rent stays that day's task on the Pisi tab; ticked there, it is done on the 12th.
     await cell(page, '2026-11-12').tap();
@@ -100,7 +100,7 @@ test('takvimden güne dokununca Pisi sekmesi o günle açılır; orada yapılan 
     await expect.poll(async () => (await projectFiles(page)).some((file) => file.path === 'diary/2026-11-12.node')).toBe(true);
 
     // Back on the calendar the 12th has the "all done" dot and the diary ring.
-    await openFromMenu(page, 'calendar');
+    await openFromHome(page, 'calendar');
     await expect.poll(() => shownMarks(page)).toEqual(['2026-11-12 done+diary', '2026-11-14 tasks+diary', '2026-11-17 tasks+diary']);
     expect(await shownMarks(page)).toEqual(await expectedMarks(page, '2026-11'));
     await expect(cell(page, '2026-11-12')).toHaveAttribute('aria-pressed', 'true');
@@ -116,7 +116,7 @@ test('takvimden güne dokununca Pisi sekmesi o günle açılır; orada yapılan 
 
 test('ay düğmelerle ve yatay kaydırmayla değişir; "Bu aya dön" bugünün ayına getirir; ay sekmeler arasında korunur', async ({ page }) => {
     await open(page);
-    await openFromMenu(page, 'calendar');
+    await openFromHome(page, 'calendar');
     const thisMonth = page.getByRole('button', { name: 'Bu aya dön' });
     await expect(thisMonth).toBeHidden();
 

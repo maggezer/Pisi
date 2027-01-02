@@ -20,15 +20,14 @@ export async function open(page) {
     await expect(screen(page)).toBeVisible();
 }
 
-/** Opens a screen from the Pisi tab's menu: two taps. `target` is a tab id or `settings`. */
-export async function openFromMenu(page, target) {
-    await page.locator('[data-action="launcher"]').tap();
-    await page.locator(`[data-menu="${target}"]`).tap();
+/** Opens another screen from the Pisi tab: a tab of the bottom navigation, or `settings` from the button at the top right. */
+export async function openFromHome(page, target) {
+    await page.locator(target === 'settings' ? '[data-action="settings"]' : `[data-tab="${target}"]`).tap();
     await expect(screen(page)).toHaveAttribute('data-screen', target);
 }
 
 export async function loadSampleProject(page) {
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-developer="load-sample"]').tap();
     await expect(page.getByRole('status')).toContainText('Örnek proje yüklendi');
     await back(page);

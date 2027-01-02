@@ -15,7 +15,7 @@ import { expect, test } from '@playwright/test';
 import { normalizePisiTask } from '../../shared/task-model.mjs';
 import { createFakeSyncServer } from '../tests/helpers/fake-sync-server.mjs';
 import { createDesktop, nodeDoc } from '../tests/helpers/sync-devices.mjs';
-import { TODAY, back, open, openFromMenu, projectFiles, screen, shot } from './helpers.mjs';
+import { TODAY, back, open, openFromHome, projectFiles, screen, shot } from './helpers.mjs';
 import { SERVER, routeServer } from './sync-helpers.mjs';
 
 const DIARY = `diary/${TODAY}.node`;
@@ -89,7 +89,7 @@ const readAside = (page, key) =>
     );
 
 async function pairWithCode(page, desktop, { choice = null, screenshot = null } = {}) {
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-sync="pair"]').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'sync-pair');
     if (choice) {
@@ -223,7 +223,7 @@ test('çevrimdışı açılan görselli not yer tutucu gösterir, bağlantı gel
     await back(page);
 
     server.offline = true;
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Ekli Not.node"]').tap();
     const frame = page.locator('.pisi-note-image');
     await expect(frame).toHaveAttribute('data-attachment', 'waiting');

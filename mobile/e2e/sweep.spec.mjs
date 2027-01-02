@@ -4,7 +4,7 @@
 // phone turned sideways, 130 % text, a screen reader and reduced motion.
 
 import { devices, expect, test } from '@playwright/test';
-import { back, loadSampleProject, movingElements, open, openFromMenu, overflowsSideways, screen, shot, smallTargets, unnamedControls } from './helpers.mjs';
+import { back, loadSampleProject, movingElements, open, openFromHome, overflowsSideways, screen, shot, smallTargets, unnamedControls } from './helpers.mjs';
 
 const PORTRAIT = devices['Pixel 7'].viewport;
 const LANDSCAPE = devices['Pixel 7 landscape'].viewport;
@@ -14,7 +14,7 @@ const status = (page) => page.getByRole('status');
 async function openSampleProject(page) {
     await open(page);
     await loadSampleProject(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-developer="load-sample-map"]').tap();
     await expect(status(page)).toContainText('Örnek harita eklendi');
     await back(page);
@@ -29,7 +29,7 @@ async function eachScreen(page, check) {
     await expect(page.locator('.pisi-task').first()).toBeVisible();
     await check('pisi');
     for (const tab of ['tasks', 'calendar', 'settings']) {
-        await openFromMenu(page, tab);
+        await openFromHome(page, tab);
         await check(tab);
         if (tab === 'settings') {
             // Pairing with the desktop (S5): a phone with a project is asked first what happens to it (S6), then the form.
@@ -45,11 +45,7 @@ async function eachScreen(page, check) {
         }
         await back(page);
     }
-    await openFromMenu(page, 'diaries');
-    await expect(page.locator('.pisi-diaries-day').first()).toBeVisible();
-    await check('diaries');
-    await back(page);
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await expect(page.locator('.pisi-note-card').first()).toBeVisible();
     await check('notes');
     await page.locator('[data-toggle="Örnek Harita.map"]').tap();
@@ -65,7 +61,7 @@ async function eachScreen(page, check) {
     await check('note');
     await back(page);
     await back(page);
-    await openFromMenu(page, 'maps');
+    await openFromHome(page, 'maps');
     await expect(page.locator('[data-maps="list"] [data-map]')).toHaveCount(1);
     await check('maps');
     await page.locator('[data-maps="list"] [data-map]').tap();
@@ -92,7 +88,7 @@ test('geri tuşu: sheet, alt ekran ve sekme sırasıyla kapanır; Pisi sekmesind
     expect(await where()).toBe('pisi');
 
     // Notes → note → Notes → Pisi.
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Pisi Mobil.node"]').tap();
     expect(await where()).toBe('note');
     await back(page);
@@ -101,7 +97,7 @@ test('geri tuşu: sheet, alt ekran ve sekme sırasıyla kapanır; Pisi sekmesind
     expect(await where()).toBe('pisi');
 
     // Maps → map → a note on it → the map → Maps → Pisi.
-    await openFromMenu(page, 'maps');
+    await openFromHome(page, 'maps');
     await page.locator('[data-maps="list"] [data-map]').tap();
     await expect(page.locator('[data-map="viewport"]')).toHaveAttribute('data-nodes', '6');
     await page.locator('.pisi-map-node').first().tap();
@@ -114,7 +110,7 @@ test('geri tuşu: sheet, alt ekran ve sekme sırasıyla kapanır; Pisi sekmesind
     expect(await where()).toBe('pisi');
 
     // Settings → its theme sheet → Settings → the tab it was opened from.
-    await openFromMenu(page, 'calendar');
+    await openFromHome(page, 'calendar');
     await page.locator('[data-action="settings"]').tap();
     await page.locator('[data-setting="theme"]').tap();
     await expect(page.getByRole('dialog')).toBeVisible();
@@ -145,7 +141,7 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     await page.setViewportSize(keyboard);
     await expect.poll(keyboardOpen).toBe('open');
     await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(keyboard.height);
-    // The ruler's days and month step aside (TV6); the menu button is at the top (design-plan K3) and stays.
+    // The ruler's days and month step aside (TV6); the Settings button is at the top and stays.
     await expect(page.locator('[data-ruler="track"]')).toBeHidden();
     await expect(page.locator('.pisi-ruler-head')).toBeHidden();
     // Pisi stands right on the keyboard, in full, and not over the field.
@@ -154,13 +150,14 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     expect(await bottomOf(cat)).toBeLessThanOrEqual(keyboard.height);
     const catTop = (await cat.boundingBox()).y;
     await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(catTop);
-    await expect(page.locator('[data-action="launcher"]')).toBeVisible();
+    await expect(page.locator('[data-action="settings"]')).toBeVisible();
+    await expect(page.locator('.pisi-tabs')).toBeHidden();
     await page.keyboard.type('klavyenin üstünde');
     await expect(add).toHaveValue('klavyenin üstünde');
     await shot(page, '90-keyboard-pisi');
     await page.setViewportSize(PORTRAIT);
     await expect.poll(keyboardOpen).toBeNull();
-    await expect(page.locator('[data-action="launcher"]')).toBeVisible();
+    await expect(page.locator('.pisi-tabs')).toBeVisible();
     await expect(page.locator('[data-ruler="track"]')).toBeVisible();
     await page.keyboard.press('Control+A');
     await page.keyboard.press('Delete');
@@ -176,7 +173,7 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     await expect.poll(keyboardOpen).toBeNull();
 
     // A long note: the caret at its end stays above the formatting bar, which sits on the keyboard.
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     await page.locator('[data-note="Pisi Mobil.node"]').tap();
     await blocks(page).last().tap();
     await page.keyboard.press('Control+End');
@@ -207,7 +204,7 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     await expect(page.locator('.pisi-tabs')).toBeVisible();
 });
 
-test('gezinme çubuğu: sabit duran Android düğmelerinin payı cetvelin ve alt menünün altında kalır', async ({ page }) => {
+test('gezinme çubuğu: sabit duran Android düğmelerinin payı Pisi’de ve öteki sekmelerde alt menünün altında kalır', async ({ page }) => {
     await openSampleProject(page);
     // What the SystemBars plugin gives the page for a visible three-button bar.
     const bar = 48;
@@ -217,9 +214,9 @@ test('gezinme çubuğu: sabit duran Android düğmelerinin payı cetvelin ve alt
             .locator(selector)
             .last()
             .evaluate((element) => element.getBoundingClientRect().bottom);
-    expect(await bottomOf('.pisi-ruler-day')).toBeLessThanOrEqual(PORTRAIT.height - bar);
+    expect(await bottomOf('.pisi-tab')).toBeLessThanOrEqual(PORTRAIT.height - bar);
     await shot(page, '92-navigation-bar');
-    await openFromMenu(page, 'notes');
+    await openFromHome(page, 'notes');
     expect(await bottomOf('.pisi-tab')).toBeLessThanOrEqual(PORTRAIT.height - bar);
 });
 
@@ -267,7 +264,7 @@ test('ekran okuyucu: her ekranda her kontrolün adı var; her ekranın bir ana b
     await page.locator('.pisi-task-body').first().tap();
     expect(await unnamedControls(page)).toEqual([]);
     await back(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="language"]').tap();
     expect(await unnamedControls(page)).toEqual([]);
 });
@@ -284,7 +281,7 @@ test.describe('hareket azaltma açıkken', () => {
         await expect(page.locator('[data-sheet]')).toBeVisible();
         expect(await movingElements(page)).toEqual([]);
         await back(page);
-        await page.locator('[data-action="launcher"]').tap();
+        await page.locator('[data-action="pick-date"]').tap();
         expect(await movingElements(page)).toEqual([]);
     });
 });
@@ -295,13 +292,18 @@ test('gün cetveli: dik ve yatay ekranda, %130 yazıda kontroller Pisi’ye ve b
         page.evaluate(() => {
             const box = (element) => element.getBoundingClientRect();
             const cat = box(document.querySelector('.pisi-pet-body'));
-            const controls = [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden]), .pisi-ruler-track')].map(box);
+            const controls = [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden]), .pisi-ruler-track, .pisi-tabs')].map(box);
             const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
             const scroll = box(document.querySelector('[data-home="scroll"]'));
             return {
                 // The cat stands above everything on the ruler.
                 underCat: controls.filter((control) => overlaps(control, cat)).length,
-                crossing: controls.some((a, index) => controls.slice(index + 1).some((b) => overlaps(a, b))),
+                // The month and "Today" are 48 px tall and hang over the weekday names on purpose; they never reach the days' numbers.
+                crossing: [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden])')]
+                    .map(box)
+                    .some((a, index, heads) =>
+                        [...heads.slice(index + 1), ...[...document.querySelectorAll('.pisi-ruler-face')].map(box)].some((b) => overlaps(a, b))
+                    ),
                 room: scroll.height
             };
         });

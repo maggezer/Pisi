@@ -88,16 +88,18 @@ function createLayer() {
 }
 
 /**
- * Chrome of the Pisi tab: no header and no bottom navigation, the screen
- * fills the window. The screen element stays in place between redraws; only
- * the layer above it (sheet, snackbar) is replaced with `setLayer`.
+ * Chrome of the Pisi tab: no header (the screen has its own heading and
+ * Settings button), the bottom navigation under the screen's day ruler. The
+ * screen element stays in place between redraws; only the layer above it
+ * (sheet, snackbar) is replaced with `setLayer`.
  */
-export function renderHomeShell({ body }) {
+export function renderHomeShell({ t, tabs, activeTab, onSelectTab, body }) {
     const layer = createLayer();
     const element = h(
         'div',
         { class: 'pisi-shell pisi-shell-home' },
-        h('div', { class: 'pisi-body' }, h('main', { class: 'pisi-main pisi-main-home' }, body), layer.element)
+        h('div', { class: 'pisi-body' }, h('main', { class: 'pisi-main pisi-main-home' }, body), layer.element),
+        renderBottomNav({ label: t('nav.label'), items: tabs, active: activeTab, onSelect: onSelectTab })
     );
     return { element, setLayer: layer.set };
 }

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { back, open, openFromMenu, overflowsSideways, readProjectFolder, screen, seedProjectFiles, shot } from './helpers.mjs';
+import { open, openFromHome, overflowsSideways, readProjectFolder, screen, seedProjectFiles, shot } from './helpers.mjs';
 
 // The diary feed (shared/diary-feed.mjs) over the desktop's own project: its written days newest first with only
 // what was written; the days that hold only tasks are left out. A day's date opens it on the Pisi tab.
@@ -13,8 +13,8 @@ test('günlükler: masaüstünün yazılmış günleri yeniden eskiye, görev b�
     await seedProjectFiles(page, readProjectFolder(fixture));
     await page.reload();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
-    await openFromMenu(page, 'diaries');
-    await expect(page.locator('.pisi-header-title')).toHaveText('Günlükler');
+    await openFromHome(page, 'notes');
+    await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
     await expect(days(page)).toHaveCount(2);
     expect(await days(page).evaluateAll((items) => items.map((item) => item.dataset.date))).toEqual(['2026-11-13', '2026-11-12']);
     await expect(days(page).first()).toContainText('Veri katmanı için notlar aldım.');
@@ -29,7 +29,4 @@ test('günlükler: masaüstünün yazılmış günleri yeniden eskiye, görev b�
     await page.locator('.pisi-diaries-date[data-day="2026-11-12"]').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     await expect(page.locator('[data-home="title"] time')).toHaveAttribute('datetime', '2026-11-12');
-    await openFromMenu(page, 'diaries');
-    await back(page);
-    await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
 });

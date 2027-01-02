@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { TODAY, back, loadSampleProject, open, openFromMenu, overflowsSideways, readProjectJson, screen, shot, smallTargets } from './helpers.mjs';
+import { TODAY, back, loadSampleProject, open, openFromHome, overflowsSideways, readProjectJson, screen, shot, smallTargets } from './helpers.mjs';
 
 const chip = (page, view) => page.locator(`[data-view="${view}"]`);
 const titles = (page) => page.locator('[data-screen="tasks"] .pisi-task-title');
@@ -11,7 +11,7 @@ const storedTask = async (page, title) => (await storedTasks(page)).find((task) 
 async function openTasks(page, { sample = true } = {}) {
     await open(page);
     if (sample) await loadSampleProject(page);
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     if (sample) await page.getByRole('status').waitFor({ state: 'detached' });
 }
 
@@ -117,7 +117,7 @@ test('hızlı ekle: okunan alanlar çip olur, öncelik çipten seçilir; görev 
     expect((await readProjectJson(page, 'diary/2026-11-16.node')).content).toContain(tasks[0].id);
 
     await page.reload();
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     await chip(page, 'upcoming').tap();
     await expect(titles(page)).toHaveText(['yarın 9.30 diş hekimi', 'her pazartesi 14:00 haftalık rapor']);
 });
@@ -189,7 +189,7 @@ test('görev detayı: alanlar düzenlenir, yalnız değişen yazılır ve yenide
     expect((await readProjectJson(page, '.pisi/tasks.json')).version).toBe(2);
 
     await page.reload();
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     await chip(page, 'upcoming').tap();
     await expect(titles(page)).toHaveText(['Haftalık plan toplantısı', 'Market ve manav']);
     await page.locator('.pisi-task-body', { hasText: 'Market ve manav' }).tap();
@@ -252,7 +252,7 @@ test('görev etiketleri ve başlıktaki [[Not]] bağlantısı: satırda görün�
     await expect(screen(page)).toHaveAttribute('data-screen', 'tasks');
 
     await page.reload();
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     await expect(page.locator('[data-screen="tasks"] .pisi-task', { hasText: 'için market' }).locator('.pisi-task-meta-tag')).toHaveText(['#ev.mutfak']);
 });
 
@@ -294,11 +294,11 @@ test('tamamlama ve tekrar: onay kutusu tamamlar; "Tamamlandı" tekrarı yeni kay
 test('İngilizcede Görevler ve görev detayı çevrilir', async ({ page }) => {
     await open(page);
     await loadSampleProject(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="language"]').tap();
     await page.getByRole('radio', { name: 'English' }).tap();
     await back(page);
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     await expect(page.locator('.pisi-chip-label')).toHaveText(['Today', 'Upcoming', 'Overdue', 'Undated', 'Completed']);
     await page.getByRole('textbox', { name: 'Add task' }).fill('yarın 14:00 report');
     await expect(parseChips(page)).toHaveText(['Tomorrow', '14:00', 'Priority 3']);

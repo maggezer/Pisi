@@ -264,7 +264,7 @@ try {
 
     phone = await startPhone({ proxy, timezoneId: TIME_ZONE });
     await phone.open();
-    await phone.openFromMenu('settings');
+    await phone.openFromHome('settings');
     await phone.page.locator('[data-sync="pair"]').tap();
     await phone.page.locator('[data-action="use-code"]').tap();
     await desktop.evaluate('window.openPisiSyncPairingDialog()');
@@ -381,7 +381,7 @@ try {
         await desktop.syncOk('3');
         await phone.syncNow('3: görev telefona');
         phone.offline = true;
-        await phone.openFromMenu('tasks');
+        await phone.openFromHome('tasks');
         await phone.page.locator('[data-view="undated"]').tap();
         const box = phone.page.getByRole('checkbox', { name: 'Tamamla: Matris görevi' });
         await phone.tap(box);
@@ -496,7 +496,7 @@ try {
         const spaceId = onlySpaceId(server);
         phone.offline = true;
         const titles = Array.from({ length: 48 }, (_value, index) => `Çevrimdışı ${String(index + 1).padStart(2, '0')}`);
-        await phone.openFromMenu('notes');
+        await phone.openFromHome('notes');
         for (const title of titles) {
             await phone.page.locator('[data-action="new-note"]').tap();
             await phone.page.locator('#pisi-new-note-title').fill(title);
@@ -637,7 +637,7 @@ try {
             { title: 'Taşınan B', text: 'B notunun metni S13' }
         ];
         const markMoved = headSeq(server, spaceId);
-        await phone.openFromMenu('notes');
+        await phone.openFromHome('notes');
         for (const note of moved) {
             await phone.page.locator('[data-action="new-note"]').tap();
             await phone.page.locator('#pisi-new-note-title').fill(note.title);
@@ -731,7 +731,7 @@ try {
         await desktop.syncOk('18');
         await phone.syncNow('18: görev telefona');
         phone.offline = true;
-        await phone.openFromMenu('tasks');
+        await phone.openFromHome('tasks');
         await phone.page.locator('[data-view="today"]').tap();
         await phone.tap(phone.page.getByRole('checkbox', { name: 'Tamamla: Matris S18 spor' }));
         await phone.until('18: telefonda tamamlandı', async () => (await storedTask(phone, id))?.completions?.length === 1);
@@ -770,7 +770,7 @@ try {
         await desktop.syncOk('19');
         await phone.syncNow('19: görev telefona');
         phone.offline = true;
-        await phone.openFromMenu('tasks');
+        await phone.openFromHome('tasks');
         await phone.page.locator('[data-view="today"]').tap();
         await phone.tap(phone.page.getByRole('checkbox', { name: 'Tamamla: Matris S19 okuma' }));
         const onPhone = await phone.until('19: telefonda tamamlandı', async () => (await storedTask(phone, id))?.completions?.[0]);
@@ -808,7 +808,7 @@ try {
         await desktop.syncOk('20');
         await phone.syncNow('20: görev telefona');
         phone.offline = true;
-        await phone.openFromMenu('tasks');
+        await phone.openFromHome('tasks');
         await phone.page.locator('[data-view="undated"]').tap();
         await phone.tap(phone.page.getByRole('checkbox', { name: 'Tamamla: Matris S20 görevi' }));
         await phone.until('20: telefonda tamamlandı', async () => (await storedTask(phone, id))?.status === 'done');
@@ -1113,7 +1113,7 @@ try {
             const text = await diaryField.inputValue();
             return text.includes(MERGE_SOURCE_DIARY_TEXT) && text.includes('MASAUSTU-S23');
         });
-        await phone.openFromMenu('tasks');
+        await phone.openFromHome('tasks');
         await phone.page.locator('[data-view="today"]').tap();
         await phone.page.getByRole('checkbox', { name: 'Tamamla: Görev 1', exact: true }).waitFor();
         // The reminder of a task that came with the project is planned on the phone too (§3.3).
@@ -1121,7 +1121,7 @@ try {
             phone.page.evaluate((id) => window.pisiDeveloper.notifications.scheduled().some((item) => item.extra?.taskId === id), source.reminderTaskId)
         );
         // The map draws its notes and its lines; its note with an image opens and the image comes down.
-        await phone.openFromMenu('maps');
+        await phone.openFromHome('maps');
         const mapKey = `${MERGE_FOLDER}/${source.maps[0]}`;
         await phone.tap(phone.page.locator(`[data-maps="list"] [data-map="${mapKey}"]`));
         await phone.until('23: harita', async () => (await phone.screenName()) === 'map');

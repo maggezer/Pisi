@@ -1,6 +1,6 @@
-// The diary feed on the phone (shared/diary-feed.mjs, screens/diaries/index.mjs):
-// every diary day newest first with only what the user wrote, read-only, opened
-// from the Pisi tab's menu; a day's date opens that day on the Pisi tab.
+// The diary feed on the phone (shared/diary-feed.mjs, screens/diaries/diary-feed.mjs):
+// every diary day newest first with only what the user wrote, read-only, under
+// "Günlükler" on the Notes tab; a day's date opens that day on the Pisi tab.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makePisiDiaryTaskSectionHtml } from '../../shared/task-diary.mjs';
@@ -87,8 +87,9 @@ const settle = async () => {
 const days = () => all('.pisi-diaries-day').map((day) => day.dataset.date);
 
 async function openFeed() {
-    $('[data-action="launcher"]').click();
-    $('[data-menu="diaries"]').click();
+    $('[data-tab="notes"]').click();
+    await settle();
+    $('.pisi-notes-filter [data-value="diary"]').click();
     await settle();
 }
 
@@ -106,14 +107,12 @@ afterEach(() => {
 });
 
 describe('günlük akışı: ekran', () => {
-    it('Pisi menüsünden açılır; günler yeniden eskiye, uzun tarihle ve salt okunur; Sheet kart olarak görünür', async () => {
+    it('Notlar sekmesinden açılır; günler yeniden eskiye, uzun tarihle ve salt okunur; Sheet kart olarak görünür', async () => {
         await start({
             ...files(3),
             ...diary('2026-11-03', `${paragraph('blk_3', 'Üçüncü <b>gün</b>')}${sheet}${makePisiDiaryTaskSectionHtml('2026-11-03', [TASK])}`)
         });
         await openFeed();
-        expect(app.router.getState().stack).toEqual(['diaries']);
-        expect($('.pisi-header h1')?.textContent).toBe('Günlükler');
         expect(days()).toEqual(['2026-11-03', '2026-11-02', '2026-11-01']);
         expect(all('.pisi-diaries-date').map((button) => button.textContent)).toEqual(['Salı, 3 Kasım', 'Pazartesi, 2 Kasım', 'Pazar, 1 Kasım']);
         const third = $('.pisi-diaries-day[data-date="2026-11-03"]');

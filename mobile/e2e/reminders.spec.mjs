@@ -4,7 +4,7 @@
 // it, and a tap on a notification is made through it.
 
 import { expect, test } from '@playwright/test';
-import { back, loadSampleProject, open, openFromMenu, screen, shot } from './helpers.mjs';
+import { back, loadSampleProject, open, openFromHome, screen, shot } from './helpers.mjs';
 
 const scheduled = (page) =>
     page.evaluate(() =>
@@ -17,7 +17,7 @@ const settingValue = (page, selector) => page.locator(`${selector} .pisi-row-val
 test('hatırlatma: görevde kurulan hatırlatma bildirim olarak planlanır, Ayarlar’da görünür, dokununca görev açılır', async ({ page }) => {
     await open(page);
     await loadSampleProject(page);
-    await openFromMenu(page, 'tasks');
+    await openFromHome(page, 'tasks');
     await page.getByRole('status').waitFor({ state: 'detached' });
 
     // A reminder at 16:30 today (the test's clock is 14 November, 09:30).
@@ -32,7 +32,7 @@ test('hatırlatma: görevde kurulan hatırlatma bildirim olarak planlanır, Ayar
 
     // Settings shows the reminders and what Android allows.
     await back(page);
-    await openFromMenu(page, 'settings');
+    await openFromHome(page, 'settings');
     await expect(page.getByRole('heading', { name: 'Hatırlatmalar' })).toBeVisible();
     await expect(settingValue(page, '[data-setting="reminders-enabled"]')).toHaveText('Açık');
     await expect(settingValue(page, '[data-setting="reminders-time"]')).toHaveText('09:00');
