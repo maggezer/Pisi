@@ -324,19 +324,20 @@ describe('üst başlık ve alt menü', () => {
         { id: 'tasks', icon: 'tasks', label: 'Görevler' }
     ];
 
-    it('alt menüde her öğenin ikonu ve görünür etiketi vardır; etkin öğe işaretlidir', () => {
+    it('alt menüde her öğe yazısız bir ikondur, adı ekran okuyucu içindir; etkin öğe işaretlidir', () => {
         const onSelect = vi.fn();
         const nav = renderBottomNav({ label: 'Ana menü', items, active: 'tasks', onSelect });
         const tabs = [...nav.querySelectorAll('.pisi-tab')];
         expect(nav.getAttribute('aria-label')).toBe('Ana menü');
-        expect(tabs.map((tab) => tab.querySelector('.pisi-tab-label').textContent)).toEqual(['Pisi', 'Görevler']);
+        expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual(['Pisi', 'Görevler']);
+        expect(nav.textContent).toBe('');
         expect(tabs.map((tab) => tab.querySelector('svg').dataset.icon)).toEqual(['pisi', 'tasks']);
         expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual([null, 'page']);
         tabs[0].click();
         expect(onSelect).toHaveBeenCalledWith('pisi');
     });
 
-    it('başlık baştaki ve sondaki denetimleri başlığın iki yanına koyar', () => {
+    it('başlık baştaki denetimi başlığın önüne koyar', () => {
         const back = renderIconButton({ icon: 'back', label: 'Geri' });
         const header = renderHeader({ title: 'Ayarlar', leading: back });
         expect([...header.children].map((child) => child.tagName)).toEqual(['BUTTON', 'H1']);
@@ -353,7 +354,6 @@ describe('üst başlık ve alt menü', () => {
         expect(floating.querySelector('.pisi-fab')).not.toBe(null);
         expect(floating.querySelector('[role="status"]')).not.toBe(null);
         expect(shell.querySelector('.pisi-tabs').contains(floating)).toBe(false);
-        expect(shell.querySelector('[data-action="settings"]').getAttribute('aria-label')).toBe('action.openSettings');
 
         const sub = renderShell({ ...base, inSubScreen: true });
         expect(sub.querySelector('.pisi-tabs')).toBe(null);

@@ -66,8 +66,9 @@ const TABS = [
     { id: 'pisi', icon: 'pisi', label: 'Pisi' },
     { id: 'tasks', icon: 'tasks', label: 'Görevler' },
     { id: 'notes', icon: 'notes', label: 'Notlar' },
-    { id: 'calendar', icon: 'calendar', label: 'Takvim' },
-    { id: 'maps', icon: 'maps', label: 'Haritalar' }
+    { id: 'diaries', icon: 'diaries', label: 'Günlük' },
+    { id: 'maps', icon: 'maps', label: 'Haritalar' },
+    { id: 'settings', icon: 'settings', label: 'Ayarlar' }
 ];
 const FILTERS = [
     ['today', 'Bugün', 3],
@@ -88,7 +89,7 @@ const DATE_LABELS = {
     legendDiary: 'Günlük'
 };
 const DATE_MARKS = { tasks: new Set(['2026-11-12', '2026-11-14', '2026-11-17']), diary: new Set(['2026-11-10', '2026-11-14']) };
-// The Calendar tab's marks also tell apart a day whose tasks are all done.
+// The Calendar's marks also tell apart a day whose tasks are all done.
 const CALENDAR_MARKS = { ...DATE_MARKS, tasksDone: new Set(['2026-11-09', '2026-11-10']) };
 const PRIORITIES = ['Çok düşük', 'Düşük', 'Orta', 'Yüksek', 'Çok yüksek'];
 const THEMES = [
@@ -482,8 +483,8 @@ export function mountGallery({ root, systemTheme }) {
                 section(
                     'chrome',
                     'Üst başlık ve alt menü',
-                    frame(renderHeader({ title: 'Notlar', large: true, trailing: renderIconButton({ icon: 'settings', label: 'Ayarları aç' }) })),
-                    frame(renderHeader({ title: 'Ayarlar', leading: renderIconButton({ icon: 'back', label: 'Geri' }) })),
+                    frame(renderHeader({ title: 'Notlar', large: true })),
+                    frame(renderHeader({ title: 'Takvim', leading: renderIconButton({ icon: 'back', label: 'Geri' }) })),
                     frame(renderBottomNav({ label: 'Ana menü', items: TABS, active: state.tab, onSelect: (tab) => update({ tab }) }))
                 ),
                 current ? h('div', { class: 'gallery-floating' }, renderSnackbar(current)) : null,

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../src/app/app.mjs';
-import { getDiaryDay, getNotePreview, groupNotes } from '../src/screens/notes/list-model.mjs';
+import { findDiaryDays, findNotes, getDiaryDay, getNotePreview } from '../src/screens/notes/list-model.mjs';
 import { createVirtualList } from '../src/ui/virtual-list.mjs';
 import { buildNoteTree, listTreeRows } from '../src/screens/notes/note-tree.mjs';
 import { createExternalSource } from '../src/data/external-source.mjs';
@@ -74,20 +74,14 @@ describe('Notlar sekmesi', () => {
         expect(root.innerHTML).not.toMatch(/pin|sabit/i);
     });
 
-    it('filtre: Notlar ve Günlükler; her birinde kaç tane olduğu yazar', async () => {
+    it('Notlar’da yalnız notlar vardır: günlük günü ne ağaçta ne aramada çıkar', async () => {
         await start();
-        expect(all('.pisi-notes-filter [role="radio"]').map((option) => option.textContent)).toEqual(['Notlar 4', 'Günlükler 1']);
-        expect($('.pisi-notes-filter [data-value="notes"]').getAttribute('aria-checked')).toBe('true');
-        $('.pisi-notes-filter [data-value="diary"]').click();
-        await settle();
-        expect($('.pisi-notes-filter [data-value="diary"]').getAttribute('aria-checked')).toBe('true');
+        expect($('[role="radiogroup"]')).toBe(null);
+        expect($('.pisi-diaries-feed')).toBe(null);
+        expect($('[data-action="new-note"]')).not.toBe(null);
+        search('yürüdüm');
         expect(titles()).toEqual([]);
-        expect(all('.pisi-diaries-date').map((date) => date.textContent)).toEqual(['Cumartesi, 14 Kasım']);
-        expect($('[data-action="new-note"]').hidden).toBe(true);
-        $('.pisi-notes-filter [data-value="notes"]').click();
-        expect(titles()).toHaveLength(4);
-        expect($('.pisi-diaries-feed').hidden).toBe(true);
-        expect($('[data-action="new-note"]').hidden).toBe(false);
+        expect($('[data-notes="empty"] .pisi-empty-title').textContent).toBe('Aramayla eşleşen not yok.');
     });
 
     it('arama başlıkta ve metinde, Türkçe harf kurallarıyla eşleştirir; başlık eşleşmesi önce gelir', async () => {
@@ -101,10 +95,6 @@ describe('Notlar sekmesi', () => {
         expect(titles()).toEqual(['İstanbul gezisi']);
         search('xyzzy');
         expect($('[data-notes="empty"] .pisi-empty-title').textContent).toBe('Aramayla eşleşen not yok.');
-        search('yürüdüm');
-        // Sayılar aramanın bulduklarını sayar.
-        expect(all('.pisi-notes-filter .pisi-segment-count').map((count) => count.textContent)).toEqual(['0', '1']);
-        expect(titles()).toEqual([]);
         $('[data-action="clear-search"]').click();
         expect($('#pisi-notes-search').value).toBe('');
         expect(titles()).toHaveLength(4);
@@ -303,25 +293,31 @@ describe('Notlar sekmesi: ağaç', () => {
     });
 });
 
-describe('Notlar sekmesi: günlükler', () => {
+describe('Günlük sekmesi', () => {
     it('arama yalnız eşleşen günleri bırakır; günün başlığı o günü Pisi sekmesinde açar', async () => {
         const day = (date, text) => ({
             [`diary/${date}.node`]: note(`node_${date}`, date, [text], AT, { parentMap: 'diary', diaryDate: date })
         });
         await start({ ...day('2026-11-10', 'Vapura bindim'), ...day('2026-11-11', 'Evdeydim'), ...day('2026-11-12', 'Yine vapur') });
-        $('.pisi-notes-filter [data-value="diary"]').click();
+        app.router.selectTab('diaries');
+        expect($('.pisi-header-title').textContent).toBe('Günlük');
+        const findDay = (text) => {
+            const field = $('#pisi-diaries-search');
+            field.value = text;
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+        };
         const settled = async () => {
             for (let round = 0; round < 4; round += 1) await settle();
         };
         const shown = () => all('.pisi-diaries-day').map((item) => item.dataset.date);
         await settled();
         expect(shown()).toEqual(['2026-11-12', '2026-11-11', '2026-11-10']);
-        search('vapur');
+        findDay('vapur');
         await settled();
         expect(shown()).toEqual(['2026-11-12', '2026-11-10']);
-        search('xyzzy');
+        findDay('xyzzy');
         expect($('.pisi-diaries-feed').hidden).toBe(true);
-        expect($('[data-notes="empty"]').hidden).toBe(false);
+        expect($('[data-diaries="empty"] .pisi-empty-title').textContent).toBe('Aramayla eşleşen günlük yok.');
         $('[data-action="clear-search"]').click();
         await settled();
         expect(shown()).toHaveLength(3);
@@ -341,9 +337,11 @@ describe('not listesi kuralları', () => {
     it('notlar ve günlükler ayrılır; yalnız görev taşıyan gün sayılmaz; arama ikisini de daraltır', () => {
         const found = [];
         const search = (text) => (found.push(text), [notes[1]]);
-        expect(groupNotes({ notes, query: '  ', search })).toEqual({ notes: [notes[0]], diary: [notes[1]] });
-        expect(groupNotes({ notes, query: 'b', search })).toEqual({ notes: [], diary: [notes[1]] });
-        expect(found).toEqual(['b']);
+        expect(findNotes({ notes, query: '  ', search })).toEqual([notes[0]]);
+        expect(findDiaryDays({ notes, query: '  ', search })).toEqual([notes[1]]);
+        expect(findNotes({ notes, query: 'b', search })).toEqual([]);
+        expect(findDiaryDays({ notes, query: 'b', search })).toEqual([notes[1]]);
+        expect(found).toEqual(['b', 'b']);
     });
 
     it('günlüğün günü anahtarından gelir; önizleme tek satırdır ve bloklar bitişmez', () => {

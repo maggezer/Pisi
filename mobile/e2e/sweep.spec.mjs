@@ -52,10 +52,10 @@ async function eachScreen(page, check) {
     await expect(page.locator('.pisi-tree-children')).toHaveCount(1);
     await check('notes-tree');
     await page.locator('[data-toggle="Örnek Harita.map"]').tap();
-    await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
+    await page.locator('[data-tab="diaries"]').tap();
     await expect(page.locator('.pisi-diaries-day').first()).toBeVisible();
-    await check('notes-diaries');
-    await page.locator('.pisi-notes-filter [data-value="notes"]').tap();
+    await check('diaries');
+    await page.locator('[data-tab="notes"]').tap();
     await page.locator('[data-note="Pisi Mobil.node"]').tap();
     await expect(blocks(page).first()).toBeVisible();
     await check('note');
@@ -109,16 +109,16 @@ test('geri tuşu: sheet, alt ekran ve sekme sırasıyla kapanır; Pisi sekmesind
     await back(page);
     expect(await where()).toBe('pisi');
 
-    // Settings → its theme sheet → Settings → the tab it was opened from.
-    await openFromHome(page, 'calendar');
-    await page.locator('[data-action="settings"]').tap();
+    // Settings → its theme sheet → Settings → Pisi; the Calendar → Pisi.
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="theme"]').tap();
     await expect(page.getByRole('dialog')).toBeVisible();
     await back(page);
     await expect(page.getByRole('dialog')).toHaveCount(0);
     expect(await where()).toBe('settings');
     await back(page);
-    expect(await where()).toBe('calendar');
+    expect(await where()).toBe('pisi');
+    await openFromHome(page, 'calendar');
     await back(page);
     expect(await where()).toBe('pisi');
 
@@ -141,7 +141,7 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     await page.setViewportSize(keyboard);
     await expect.poll(keyboardOpen).toBe('open');
     await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(keyboard.height);
-    // The ruler's days and month step aside (TV6); the Settings button is at the top and stays.
+    // The ruler's days and month step aside (TV6).
     await expect(page.locator('[data-ruler="track"]')).toBeHidden();
     await expect(page.locator('.pisi-ruler-head')).toBeHidden();
     // Pisi stands right on the keyboard, in full, and not over the field.
@@ -150,7 +150,6 @@ test('klavye: yazılan alan klavyenin altında kalmaz; gün cetveli ve alt menü
     expect(await bottomOf(cat)).toBeLessThanOrEqual(keyboard.height);
     const catTop = (await cat.boundingBox()).y;
     await expect.poll(() => bottomOf(add)).toBeLessThanOrEqual(catTop);
-    await expect(page.locator('[data-action="settings"]')).toBeVisible();
     await expect(page.locator('.pisi-tabs')).toBeHidden();
     await page.keyboard.type('klavyenin üstünde');
     await expect(add).toHaveValue('klavyenin üstünde');
@@ -292,14 +291,16 @@ test('gün cetveli: dik ve yatay ekranda, %130 yazıda kontroller Pisi’ye ve b
         page.evaluate(() => {
             const box = (element) => element.getBoundingClientRect();
             const cat = box(document.querySelector('.pisi-pet-body'));
-            const controls = [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden]), .pisi-ruler-track, .pisi-tabs')].map(box);
+            const controls = [
+                ...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden]), .pisi-ruler-calendar, .pisi-ruler-track, .pisi-tabs')
+            ].map(box);
             const overlaps = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
             const scroll = box(document.querySelector('[data-home="scroll"]'));
             return {
                 // The cat stands above everything on the ruler.
                 underCat: controls.filter((control) => overlaps(control, cat)).length,
-                // The month and "Today" are 48 px tall and hang over the weekday names on purpose; they never reach the days' numbers.
-                crossing: [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden])')]
+                // The month, "Today" and "Calendar" are 48 px tall and hang over the weekday names on purpose; they never reach the days' numbers.
+                crossing: [...document.querySelectorAll('.pisi-ruler-month, .pisi-ruler-today:not([hidden]), .pisi-ruler-calendar')]
                     .map(box)
                     .some((a, index, heads) =>
                         [...heads.slice(index + 1), ...[...document.querySelectorAll('.pisi-ruler-face')].map(box)].some((b) => overlaps(a, b))

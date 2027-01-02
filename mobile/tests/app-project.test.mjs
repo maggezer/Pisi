@@ -26,7 +26,7 @@ function start({ files = {}, developer = false } = {}) {
 }
 
 const openSettings = () => {
-    root.querySelector('[data-action="settings"]').click();
+    root.querySelector('[data-tab="settings"]').click();
 };
 const count = (id) => root.querySelector(`[data-project="${id}"] .pisi-row-value`).textContent;
 const snackbar = () => root.querySelector('.pisi-snackbar-message')?.textContent ?? null;

@@ -263,7 +263,7 @@ describe('Pisi sekmesi, görevler ve takvim dış değişikliği alır (S4)', ()
 
     it('takvim dışarıdan gelen günlük gününü ve görevi gösterir', async () => {
         const { external } = await start();
-        app.router.selectTab('calendar');
+        app.router.push('calendar');
         await settle();
         const cell = (day) => $(`[data-calendar="grid"] [data-date="${day}"]`);
         expect(cell('2026-11-20').getAttribute('aria-label')).not.toContain('günlük var');
@@ -301,7 +301,7 @@ describe('harita görüntüleyici ve Ayarlar dış değişikliği alır (S4)', (
 
     it('Ayarlar’daki proje sayıları dış değişiklikle güncellenir', async () => {
         const { external } = await start();
-        app.router.push('settings');
+        app.router.selectTab('settings');
         await settle();
         const value = (id) => $(`[data-project="${id}"] .pisi-row-value`).textContent;
         expect(value('notes')).toBe('4');

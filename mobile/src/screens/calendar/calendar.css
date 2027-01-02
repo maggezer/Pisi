@@ -1,5 +1,5 @@
 /*
- * Calendar tab (docs/mobile-plan.md M8): the month row, the grid, the legend
+ * Calendar (docs/mobile-plan.md M8): the month row, the grid, the legend
  * and the "back to this month" button. The grid itself (.pisi-date-*) is
  * styled in ui/overlays.css with the date picker; this file only makes it
  * larger, since here it is the whole screen.

@@ -5,6 +5,7 @@ import {
     loadSampleProject,
     open,
     openFromHome,
+    tabNames,
     overflowsSideways,
     projectFiles,
     readProjectJson,
@@ -28,8 +29,9 @@ test('soğuk açılış: Pisi ekranı bugünle gelir; gün cetveli ve altında a
     await expect(dayTitle(page)).toHaveText('Cumartesi, 14 Kasım');
     await expect(dayTitle(page)).toHaveAttribute('datetime', TODAY);
     await expect(page.locator('[data-action="go-today"]')).toBeHidden();
-    await expect(page.locator('.pisi-tab')).toHaveText(['Pisi', 'Görevler', 'Notlar', 'Takvim', 'Haritalar']);
-    await expect(page.locator('.pisi-tab[aria-current="page"]')).toHaveText('Pisi');
+    expect(await tabNames(page)).toEqual(['Pisi', 'Görevler', 'Notlar', 'Günlük', 'Haritalar', 'Ayarlar']);
+    await expect(page.locator('.pisi-tabs')).toHaveText('');
+    await expect(page.locator('.pisi-tab[aria-current="page"]')).toHaveAccessibleName('Pisi');
     await expect(page.locator('.pisi-home-heading')).toHaveText(['Günlük', 'Görevler']);
 
     // Empty day: a hint in a diary field at least three lines high, a plain "no tasks" text and the add line.
@@ -51,20 +53,8 @@ test('soğuk açılış: Pisi ekranı bugünle gelir; gün cetveli ve altında a
     await shot(page, '11-pisi-empty');
 });
 
-test('TM2 düzeni: Ayarlar düğmesi sağ üstte, "Günlük" etiketiyle aynı satırda; gün yalnız görünmez başlıkta tam adıyla; kutusuz günlük alanı', async ({
-    page
-}) => {
+test('TM2 düzeni: üstte yalnız "Günlük" etiketi; gün yalnız görünmez başlıkta tam adıyla; kutusuz günlük alanı', async ({ page }) => {
     await open(page);
-    const viewport = page.viewportSize();
-    const settings = await page.getByRole('button', { name: 'Ayarları aç' }).boundingBox();
-    // The top right corner: within the first 100 px and against the right edge.
-    expect(settings.y + settings.height).toBeLessThan(100);
-    expect(viewport.width - (settings.x + settings.width)).toBeLessThan(32);
-    expect(Math.min(settings.width, settings.height)).toBeGreaterThanOrEqual(48);
-    // The diary's label shares the Settings button's line and stays clear of it.
-    const label = await page.locator('#pisi-diary-title').boundingBox();
-    expect(Math.abs(label.y + label.height / 2 - (settings.y + settings.height / 2))).toBeLessThanOrEqual(2);
-    expect(label.x + label.width).toBeLessThanOrEqual(settings.x);
     // The page's only h1 names the day for screen readers and is not drawn (K2); the month on the ruler opens the picker.
     await expect(page.locator('h1')).toHaveCount(1);
     expect(await page.locator('h1').evaluate((element) => element.getBoundingClientRect().width)).toBeLessThanOrEqual(1);
@@ -84,7 +74,7 @@ test('alt menü gün cetvelinin altındadır ve her ekranı tek dokunuşla açar
     await rulerDay(page, '2026-11-13').tap();
     await expect(page.locator('[data-action="go-today"]')).toBeVisible();
     const box = (selector) => page.locator(selector).evaluate((element) => element.getBoundingClientRect().toJSON());
-    const [ruler, tabs, head, track, month, text, day] = await Promise.all(
+    const [ruler, tabs, head, track, month, text, day, calendar] = await Promise.all(
         [
             '.pisi-ruler',
             '.pisi-tabs',
@@ -92,7 +82,8 @@ test('alt menü gün cetvelinin altındadır ve her ekranı tek dokunuşla açar
             '.pisi-ruler-track',
             '.pisi-ruler-month',
             '.pisi-ruler-month-text',
-            '.pisi-ruler-day[aria-pressed="true"]'
+            '.pisi-ruler-day[aria-pressed="true"]',
+            '.pisi-ruler-calendar'
         ].map(box)
     );
     expect(Math.abs(tabs.top - ruler.bottom)).toBeLessThanOrEqual(1);
@@ -100,9 +91,14 @@ test('alt menü gün cetvelinin altındadır ve her ekranı tek dokunuşla açar
     // The month's touch area hangs over the weekday names only: its text ends above the days, and each day keeps 48 px of its own.
     expect(month.height).toBeGreaterThanOrEqual(48);
     expect(text.bottom).toBeLessThanOrEqual(track.top + 1);
+    // "Takvim" is at the other end of the same line.
+    await expect(page.locator('.pisi-ruler-calendar')).toHaveText('Takvim');
+    expect(Math.min(calendar.width, calendar.height)).toBeGreaterThanOrEqual(48);
+    expect(Math.abs(calendar.top - month.top)).toBeLessThanOrEqual(1);
+    expect(head.right - calendar.right).toBeLessThanOrEqual(17);
     expect(day.bottom - head.bottom).toBeGreaterThanOrEqual(48);
 
-    for (const target of ['tasks', 'notes', 'calendar', 'maps', 'settings']) {
+    for (const target of ['tasks', 'notes', 'diaries', 'maps', 'settings', 'calendar']) {
         await openFromHome(page, target);
         await back(page);
         await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');

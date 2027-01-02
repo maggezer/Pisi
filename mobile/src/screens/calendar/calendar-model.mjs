@@ -1,4 +1,4 @@
-// Which days of the Calendar tab carry a mark (docs/mobile-plan.md M8). Pure:
+// Which days of the Calendar carry a mark (docs/mobile-plan.md M8). Pure:
 // no DOM and no storage. The rule is the desktop calendar's
 // (`getCalendarTaskSummaryByDate` in renderer/calendar/pisi-calendar-ui.mjs),
 // the day rule of the diary task section (docs/task-plan.md §3.2.2, G5): a day

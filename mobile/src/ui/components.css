@@ -529,7 +529,7 @@
     color: var(--pisi-accent-text);
 }
 
-/* ===== Day dots (day ruler, date picker and Calendar tab) ===== */
+/* ===== Day dots (day ruler, date picker and Calendar) ===== */
 
 .pisi-day-dots {
     display: flex;
@@ -554,7 +554,7 @@
     border: 0.09375rem solid var(--pisi-muted);
 }
 
-/* Calendar tab: a day whose tasks are all done. The legend and the day's name say it in words too. */
+/* Calendar: a day whose tasks are all done. The legend and the day's name say it in words too. */
 .pisi-day-dot-done {
     background: var(--pisi-success-text);
 }

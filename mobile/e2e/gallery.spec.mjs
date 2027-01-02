@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { tabNames } from './helpers.mjs';
 
 // The component gallery is served by the development server (see playwright.config.mjs).
 const GALLERY_URL = 'http://127.0.0.1:4174/?gallery';
@@ -27,8 +28,8 @@ test('galeri bütün bileşenleri sistem temasında gösterir', async ({ page })
     await open(page);
     await expect(page.locator('html')).toHaveAttribute('data-theme', test.info().project.name);
     for (const section of SECTIONS) await expect(page.locator(`[data-gallery="${section}"]`)).toBeVisible();
-    await expect(page.locator('.pisi-tab')).toHaveText(['Pisi', 'Görevler', 'Notlar', 'Takvim', 'Haritalar']);
-    await expect(page.locator('.pisi-tab .pisi-tab-icon svg')).toHaveCount(5);
+    expect(await tabNames(page)).toEqual(['Pisi', 'Görevler', 'Notlar', 'Günlük', 'Haritalar', 'Ayarlar']);
+    await expect(page.locator('.pisi-tab .pisi-tab-icon svg')).toHaveCount(6);
     await shot(page, '20-gallery', { fullPage: true });
 });
 
@@ -56,7 +57,7 @@ test('iki yazı ailesi: başlıklar paketteki EB Garamond, gövde ve denetimler 
         const seen = (selector) => new Set([...document.querySelectorAll(selector)].map((element) => getComputedStyle(element).fontFamily));
         return {
             headings: [...seen('.gallery-title, .pisi-heading, .pisi-eyebrow, .pisi-header-title, .pisi-section-title')],
-            body: [...seen('.gallery-type, .pisi-button, .pisi-tab-label, .pisi-row-title, .pisi-task-title, input, textarea')]
+            body: [...seen('.gallery-type, .pisi-button, .pisi-row-title, .pisi-task-title, input, textarea')]
         };
     });
     expect(families.headings).toHaveLength(1);
@@ -184,7 +185,7 @@ test('çip, segment ve alt menü seçimi değiştirir; segment temayı değişti
     await page.locator('[data-filter="upcoming"]').tap();
     await expect(page.locator('.pisi-chip[aria-pressed="true"]')).toHaveText(/Yaklaşan/);
     await page.locator('[data-tab="notes"]').tap();
-    await expect(page.locator('.pisi-tab[aria-current="page"]')).toHaveText('Notlar');
+    await expect(page.locator('.pisi-tab[aria-current="page"]')).toHaveAccessibleName('Notlar');
 
     const other = test.info().project.name === 'dark' ? 'light' : 'dark';
     await page

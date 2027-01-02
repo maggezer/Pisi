@@ -203,7 +203,7 @@ export async function startPhone({ proxy, timezoneId }) {
         },
         async openFromHome(target) {
             await phone.home();
-            await page.locator(target === 'settings' ? '[data-action="settings"]' : `[data-tab="${target}"]`).tap();
+            await page.locator(target === 'calendar' ? '[data-action="calendar"]' : `[data-tab="${target}"]`).tap();
             await until(`${target} ekranı`, async () => (await screenName()) === target);
         },
         async openNote(key) {

@@ -13,8 +13,8 @@ test('günlükler: masaüstünün yazılmış günleri yeniden eskiye, görev b�
     await seedProjectFiles(page, readProjectFolder(fixture));
     await page.reload();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
-    await openFromHome(page, 'notes');
-    await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
+    await openFromHome(page, 'diaries');
+    await expect(page.locator('.pisi-header-title')).toHaveText('Günlük');
     await expect(days(page)).toHaveCount(2);
     expect(await days(page).evaluateAll((items) => items.map((item) => item.dataset.date))).toEqual(['2026-11-13', '2026-11-12']);
     await expect(days(page).first()).toContainText('Veri katmanı için notlar aldım.');

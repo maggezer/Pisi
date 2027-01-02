@@ -25,7 +25,7 @@ export const PISI_TOKEN_PAIRS = Object.freeze([
     ...on('--pisi-border', SURFACES, 'ui'),
     ...on('--pisi-accent-text', SURFACES, 'ui'),
     ...on('--pisi-danger', SURFACES, 'ui'),
-    // The Calendar tab's dot for a day whose tasks are all done.
+    // The Calendar's dot for a day whose tasks are all done.
     ...on('--pisi-success-text', SURFACES, 'ui'),
     ...on('--pisi-inverse-surface', ['--pisi-bg', '--pisi-surface'], 'ui'),
     // The outline of the primary button and the floating button (the ink or lapis pill).

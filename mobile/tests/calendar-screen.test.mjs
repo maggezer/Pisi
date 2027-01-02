@@ -96,7 +96,7 @@ async function start({ files = FILES, deviceLanguage = 'tr-TR' } = {}) {
         onError: (error) => errors.push(error)
     });
     await app.ready;
-    app.router.selectTab('calendar');
+    app.router.push('calendar');
     await settle();
     return { ...memory, platform, errors };
 }
@@ -207,7 +207,7 @@ describe('Takvim sekmesi', () => {
         platform.pressBack();
         expect(platform.calls.minimize).toBe(1);
 
-        app.router.selectTab('calendar');
+        app.router.push('calendar');
         await settle();
         expect($('.pisi-calendar-month-title').textContent).toBe('Aralık 2026');
         expect(cell('2026-12-02').getAttribute('aria-pressed')).toBe('true');
@@ -223,7 +223,7 @@ describe('Takvim sekmesi', () => {
         for (const box of root.querySelectorAll('[data-group="day"] [role="checkbox"]')) box.click();
         await vi.advanceTimersByTimeAsync(6000);
 
-        app.router.selectTab('calendar');
+        app.router.push('calendar');
         await settle();
         await settle();
         expect(dotsOf('2026-11-20')).toEqual(['done', 'diary']);

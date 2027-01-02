@@ -1,13 +1,14 @@
 import fs from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { back, open, openFromHome, overflowsSideways, screen, shot, smallTargets } from './helpers.mjs';
+import { back, open, openFromHome, overflowsSideways, screen, shot, smallTargets, tabNames } from './helpers.mjs';
 
 const TABS = [
     ['pisi', 'Pisi'],
     ['tasks', 'Görevler'],
     ['notes', 'Notlar'],
-    ['calendar', 'Takvim'],
-    ['maps', 'Haritalar']
+    ['diaries', 'Günlük'],
+    ['maps', 'Haritalar'],
+    ['settings', 'Ayarlar']
 ];
 
 test('soğuk açılışta Pisi ekranı bugünün tarihiyle gelir', async ({ page }) => {
@@ -24,32 +25,31 @@ test('soğuk açılışta Pisi ekranı bugünün tarihiyle gelir', async ({ page
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
 });
 
-test('beş sekme ve Ayarlar yer tutucu ekranlarını açar', async ({ page }) => {
+test('altı sekme ve cetveldeki Takvim kendi ekranlarını açar', async ({ page }) => {
     await open(page);
-    await expect(page.locator('.pisi-tab')).toHaveText(TABS.map(([, label]) => label));
+    expect(await tabNames(page)).toEqual(TABS.map(([, label]) => label));
 
     for (const [index, [tab, label]] of TABS.entries()) {
         if (index === 0) continue;
         await page.locator(`[data-tab="${tab}"]`).tap();
         await expect(screen(page)).toHaveAttribute('data-screen', tab);
         await expect(page.getByRole('heading', { level: 1 })).toHaveText(label);
-        await expect(page.locator('[aria-current="page"]')).toHaveText(label);
+        await expect(page.locator('[aria-current="page"]')).toHaveAccessibleName(label);
         await shot(page, `0${index + 1}-${tab}`);
     }
     await page.locator('[data-tab="pisi"]').tap();
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
-    await expect(page.locator('[aria-current="page"]')).toHaveText('Pisi');
+    await expect(page.locator('[aria-current="page"]')).toHaveAccessibleName('Pisi');
 
-    await page.getByRole('button', { name: 'Ayarları aç' }).tap();
-    await expect(screen(page)).toHaveAttribute('data-screen', 'settings');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Ayarlar');
-    await shot(page, '06-settings');
+    await page.getByRole('button', { name: 'Takvim' }).tap();
+    await expect(screen(page)).toHaveAttribute('data-screen', 'calendar');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Takvim');
+    await shot(page, '07-calendar');
 });
 
 test('geri tuşu: sheet, alt ekran, Pisi sekmesi sırasıyla kapanır', async ({ page }) => {
     await open(page);
-    await openFromHome(page, 'tasks');
-    await page.getByRole('button', { name: 'Ayarları aç' }).tap();
+    await openFromHome(page, 'settings');
     await page.locator('[data-setting="theme"]').tap();
     await expect(page.getByRole('dialog', { name: 'Tema' })).toBeVisible();
     await shot(page, '07-theme-sheet');
@@ -59,8 +59,6 @@ test('geri tuşu: sheet, alt ekran, Pisi sekmesi sırasıyla kapanır', async ({
     await expect(screen(page)).toHaveAttribute('data-screen', 'settings');
     await expect(page.locator('[data-setting="theme"]')).toBeFocused();
 
-    await back(page);
-    await expect(screen(page)).toHaveAttribute('data-screen', 'tasks');
     await back(page);
     await expect(screen(page)).toHaveAttribute('data-screen', 'pisi');
     // On the Pisi tab Android sends the app to the background; in a browser nothing changes.
@@ -108,7 +106,8 @@ test('dil İngilizce yapılınca metinler değişir ve seçim saklanır', async 
 
     await page.reload();
     await expect(page.locator('.pisi-ruler-month-text')).toHaveText('November');
-    await expect(page.locator('.pisi-tab')).toHaveText(['Pisi', 'Tasks', 'Notes', 'Calendar', 'Maps']);
+    expect(await tabNames(page)).toEqual(['Pisi', 'Tasks', 'Notes', 'Diary', 'Maps', 'Settings']);
+    await expect(page.locator('[data-action="calendar"]')).toHaveText('Calendar');
     await shot(page, '09-pisi-english');
 });
 
@@ -129,10 +128,6 @@ test('dokunma hedefleri en az 48 px; yazı %130 büyüyünce yatay taşma olmaz'
     await openFromHome(page, 'tasks');
     expect(await overflowsSideways(page)).toBe(false);
     expect(await smallTargets(page)).toEqual([]);
-    const clipped = await page.evaluate(() =>
-        [...document.querySelectorAll('.pisi-tab')].filter((tab) => tab.scrollWidth > tab.clientWidth).map((tab) => tab.textContent)
-    );
-    expect(clipped).toEqual([]);
 });
 
 test('üretim derlemesinde bileşen galerisi yoktur', async ({ page }) => {

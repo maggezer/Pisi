@@ -1,6 +1,6 @@
 /*
  * The Pisi tab (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3): the
- * Settings button at the top right, the diary, the tasks under their ruled
+ * diary, the tasks under their ruled
  * heading and the day ruler along the bottom with Pisi on its top line. Colours and sizes come from
  * ui/tokens.css; the task row, the day dots and the date picker are shared
  * components (ui/components.css, ui/overlays.css).
@@ -14,21 +14,6 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-}
-
-/* ===== The Settings button, floating at the top right beside the diary's label ===== */
-
-.pisi-home-header {
-    position: absolute;
-    top: 0;
-    right: 0;
-    z-index: 2;
-    padding: var(--pisi-space-3) var(--pisi-space-1) 0 0;
-    pointer-events: none;
-}
-
-.pisi-home-header > button {
-    pointer-events: auto;
 }
 
 /* ===== Content ===== */
@@ -65,12 +50,11 @@
     line-height: var(--pisi-leading-tight);
 }
 
-/* The diary's label shares its line with the Settings button (as tall as it, and clear of it). */
 .pisi-home-heading-diary {
     display: flex;
     align-items: center;
-    min-height: var(--pisi-touch);
-    margin: 0 3.5rem var(--pisi-space-1) 0;
+    min-height: 2rem;
+    margin: 0;
     color: var(--pisi-muted);
     font-family: var(--pisi-font-display);
     font-size: var(--pisi-text-md);
@@ -316,7 +300,7 @@
     border: 1px solid var(--pisi-accent-text);
 }
 
-/* While the keyboard is open the ruler would ride on it and cover the field being typed in (ui/keyboard.mjs). The Settings button is at the top and stays. */
+/* While the keyboard is open the ruler would ride on it and cover the field being typed in (ui/keyboard.mjs). */
 [data-keyboard='open'] .pisi-ruler {
     display: none;
 }
@@ -340,7 +324,7 @@
 /*
  * ===== Day ruler (day-ruler.mjs, design-plan TM3) =====
  * A gold double rule along the top, Pisi's line (TM6); under it the month's
- * name and "Today", then the strip of days.
+ * name, "Today" and "Calendar", then the strip of days.
  */
 
 .pisi-ruler {
@@ -349,7 +333,7 @@
     background: var(--pisi-bg);
 }
 
-/* A thin line right over the days. Its two buttons keep the full 48 dp: what they need more than the line (--pisi-ruler-reach)
+/* A thin line right over the days. Its buttons keep the full 48 dp: what they need more than the line (--pisi-ruler-reach)
    hangs over the weekday names, where a tap belongs to them; the day's number and the rest below are the day's own. */
 .pisi-ruler-head {
     --pisi-ruler-reach: calc(var(--pisi-touch) - 1.75rem);
@@ -369,8 +353,9 @@
     pointer-events: auto;
 }
 
-/* The month as a small-caps label; it opens the date picker. */
-.pisi-ruler-month {
+/* The month as a small-caps label; it opens the date picker. "Calendar" at the other end is written the same way. */
+.pisi-ruler-month,
+.pisi-ruler-calendar {
     display: inline-flex;
     align-items: center;
     gap: var(--pisi-space-1);
@@ -388,6 +373,13 @@
     letter-spacing: 0.08em;
     line-height: var(--pisi-leading-tight);
     text-align: start;
+}
+
+.pisi-ruler-calendar {
+    justify-content: flex-end;
+    min-width: var(--pisi-touch);
+    margin-left: auto;
+    padding: 0 0 var(--pisi-ruler-reach);
 }
 
 .pisi-ruler-month .pisi-icon {

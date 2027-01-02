@@ -114,7 +114,7 @@ test('takvimden güne dokununca Pisi sekmesi o günle açılır; orada yapılan 
     await expect(page.locator('h1 time')).toHaveAttribute('datetime', '2026-11-12');
 });
 
-test('ay düğmelerle ve yatay kaydırmayla değişir; "Bu aya dön" bugünün ayına getirir; ay sekmeler arasında korunur', async ({ page }) => {
+test('ay düğmelerle ve yatay kaydırmayla değişir; "Bu aya dön" bugünün ayına getirir; ay ekrandan çıkınca korunur', async ({ page }) => {
     await open(page);
     await openFromHome(page, 'calendar');
     const thisMonth = page.getByRole('button', { name: 'Bu aya dön' });
@@ -131,9 +131,9 @@ test('ay düğmelerle ve yatay kaydırmayla değişir; "Bu aya dön" bugünün a
     await swipe(page, { x: grid.x + grid.width * 0.15, y }, { x: grid.x + grid.width * 0.85, y });
     await expect(monthTitle(page)).toHaveText('Aralık 2026');
 
-    // The month stays where it was left while the user visits another tab.
-    await page.locator('[data-tab="tasks"]').tap();
-    await page.locator('[data-tab="calendar"]').tap();
+    // The month stays where it was left while the user visits the Pisi tab.
+    await page.getByRole('button', { name: 'Geri' }).tap();
+    await openFromHome(page, 'calendar');
     await expect(monthTitle(page)).toHaveText('Aralık 2026');
 
     await thisMonth.tap();

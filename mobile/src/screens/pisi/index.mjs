@@ -1,6 +1,6 @@
 // The Pisi tab, the start screen: the selected day's diary and tasks, the
-// day ruler along the bottom, over the app's bottom navigation, and the
-// Settings button in the top right (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3). The
+// day ruler along the bottom, over the app's bottom navigation
+// (docs/mobile-plan.md M5, docs/design-plan.md TM2, TM3). The
 // tasks are the day's diary section, shown as soon as the app opens without
 // another tap (docs/task-plan.md §1.3, G8); a late task stays on its own day.
 //
@@ -18,7 +18,6 @@
 import { getPisiDiaryDateFromFileName, getPisiDiaryNodeKey, PISI_DIARY_FOLDER } from '../../../../shared/diary-rules.mjs';
 import { baseName, parentKey } from '../../data/drivers/keys.mjs';
 import { PisiReadOnlyError } from '../../data/json-file.mjs';
-import { renderIconButton } from '../../ui/button.mjs';
 import { renderDatePicker } from '../../ui/date-picker.mjs';
 import { formatDayTitle, formatShortDay, shiftIsoDate, shiftMonth } from '../../ui/dates.mjs';
 import { h } from '../../ui/dom.mjs';
@@ -40,7 +39,7 @@ const SWIPE_RATIO = 2.5;
  * controller shared with the Tasks tab; `snackbar` the app's snackbar
  * controller. The app owns navigation: the screen asks for a day
  * (`onSelectDate`), a sheet (`onOpenOverlay` / `onCloseOverlay`), a task's
- * detail (`onOpenTask`), Settings (`onOpenSettings`) or a redraw of the open
+ * detail (`onOpenTask`), the Calendar (`onOpenCalendar`) or a redraw of the open
  * sheet (`onChange`).
  */
 export function createPisiScreen({
@@ -56,7 +55,7 @@ export function createPisiScreen({
     onOpenOverlay,
     onCloseOverlay,
     onOpenTask,
-    onOpenSettings,
+    onOpenCalendar,
     onChange = () => {},
     pet: petChoice = 'off'
 }) {
@@ -193,6 +192,7 @@ export function createPisiScreen({
         const labels = {
             ...dayLabels(),
             late: t('date.hasLateTasks'),
+            calendar: t('screen.calendar'),
             pickDate: t('pisi.pickDateLabel', { date: formatDayTitle(selectedDate, locale, today) })
         };
         parts.ruler.show({ selected: selectedDate, today, locale, marks: marks(), labels });
@@ -250,19 +250,14 @@ export function createPisiScreen({
             label: t('pisi.ruler'),
             onSelect: (day) => selectDate(day),
             onPickDate: openDatePicker,
-            onToday: () => selectDate(context.today)
-        });
-        const settings = renderIconButton({
-            icon: 'settings',
-            label: t('action.openSettings'),
-            dataset: { action: 'settings' },
-            onClick: () => onOpenSettings()
+            onToday: () => selectDate(context.today),
+            onCalendar: () => onOpenCalendar()
         });
         const title = h('h1', { class: 'pisi-visually-hidden', dataset: { home: 'title' } }, time);
         parts = { time, diary, addRow, groups, openCount, scroll, ruler };
         placePet();
-        // Settings is at the top right, as on the other tabs, beside the diary's label. The day's controls are on the ruler (K2).
-        element.replaceChildren(h('header', { class: 'pisi-home-header' }, title, settings), scroll, ruler.element);
+        // The day's controls are on the ruler (design-plan K2).
+        element.replaceChildren(title, scroll, ruler.element);
     }
 
     // ----- swipe -----
