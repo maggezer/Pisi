@@ -1,6 +1,6 @@
 // The diary feed on the phone (shared/diary-feed.mjs, screens/diaries/diary-feed.mjs):
-// every diary day newest first with only what the user wrote, read-only, under
-// "Günlükler" on the Notes tab; a day's date opens that day on the Pisi tab.
+// every diary day newest first with only what the user wrote, read-only, on the
+// Diary tab; a day's date opens that day on the Pisi tab.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makePisiDiaryTaskSectionHtml } from '../../shared/task-diary.mjs';
@@ -87,9 +87,7 @@ const settle = async () => {
 const days = () => all('.pisi-diaries-day').map((day) => day.dataset.date);
 
 async function openFeed() {
-    $('[data-tab="notes"]').click();
-    await settle();
-    $('.pisi-notes-filter [data-value="diary"]').click();
+    $('[data-tab="diaries"]').click();
     await settle();
 }
 
@@ -107,7 +105,7 @@ afterEach(() => {
 });
 
 describe('günlük akışı: ekran', () => {
-    it('Notlar sekmesinden açılır; günler yeniden eskiye, uzun tarihle ve salt okunur; Sheet kart olarak görünür', async () => {
+    it('Günlük sekmesinden açılır; günler yeniden eskiye, uzun tarihle ve salt okunur; Sheet kart olarak görünür', async () => {
         await start({
             ...files(3),
             ...diary('2026-11-03', `${paragraph('blk_3', 'Üçüncü <b>gün</b>')}${sheet}${makePisiDiaryTaskSectionHtml('2026-11-03', [TASK])}`)

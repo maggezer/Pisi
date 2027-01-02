@@ -35,7 +35,7 @@ describe('tezhip süsleri (docs/design-plan.md §3.1)', () => {
         expect(tabs.map((tab) => tab.querySelectorAll('.pisi-badem-sm').length)).toEqual([1, 1]);
         // The icon stays the tab's first SVG; the almond is drawn after the label.
         expect(tabs.map((tab) => tab.querySelector('svg').dataset.icon)).toEqual(['pisi', 'tasks']);
-        expect(tabs.map((tab) => tab.textContent)).toEqual(['Pisi', 'Görevler']);
+        expect(tabs.map((tab) => tab.getAttribute('aria-label'))).toEqual(['Pisi', 'Görevler']);
         expect(tabs.map((tab) => tab.getAttribute('aria-current'))).toEqual([null, 'page']);
     });
 });

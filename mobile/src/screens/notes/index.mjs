@@ -1,23 +1,19 @@
-// The Notes tab (docs/mobile-plan.md M7): a search field, "Notlar" and
-// "Günlükler". Notlar is the project's tree as on the desktop (note-tree.mjs);
-// a search shows its results as a flat list instead. Günlükler is the diary
-// feed (screens/diaries/diary-feed.mjs): every written day on one page, and a
-// search leaves the days it found. Like the Tasks tab it is built once and
+// The Notes tab (docs/mobile-plan.md M7): a search field and the project's
+// tree as on the desktop (note-tree.mjs); a search shows its results as a flat
+// list instead. Like the Tasks tab it is built once and
 // updated in place, so the search being typed survives the redraws around it.
 // The list draws only the rows on screen. A note's row is plain: its title and
 // two lines of text (G7, G8).
 
 import { PISI_RELATIONSHIP_STORE_KEY } from '../../data/map-repo.mjs';
 import { renderButton, renderFab } from '../../ui/button.mjs';
-import { renderSegmented } from '../../ui/chip.mjs';
 import { h } from '../../ui/dom.mjs';
 import { renderSearchField, renderTextField } from '../../ui/field.mjs';
 import { icon } from '../../ui/icons.mjs';
 import { renderEmptyState } from '../../ui/list.mjs';
 import { renderSheet } from '../../ui/overlay.mjs';
 import { createVirtualList } from '../../ui/virtual-list.mjs';
-import { createDiaryFeed } from '../diaries/diary-feed.mjs';
-import { PISI_DEFAULT_NOTE_FILTER, PISI_NOTE_FILTERS, getDiaryDay, getNotePreview, groupNotes } from './list-model.mjs';
+import { findNotes, getNotePreview } from './list-model.mjs';
 import { buildNoteTree, getMapBranch, listTreeRows } from './note-tree.mjs';
 
 export const PISI_OVERLAY_NEW_NOTE = 'notes-new';
@@ -27,34 +23,19 @@ const ROW_FIELDS = ['type', 'level', 'title', 'note', 'expandable', 'open'];
 
 /**
  * `project` is the data layer (null in a bare shell). The app owns
- * navigation: `onOpenNote({ path, title })` opens a note, `onOpenDay(isoDate)`
- * a day on the Pisi tab, `onOpenOverlay` / `onCloseOverlay` the sheet that asks
+ * navigation: `onOpenNote({ path, title })` opens a note, `onOpenOverlay` / `onCloseOverlay` the sheet that asks
  * for a new note's title. `preferences` keeps the open branches of the tree.
  */
-export function createNotesScreen({
-    project = null,
-    snackbar,
-    preferences = null,
-    fileOpener = null,
-    onOpenNote,
-    onOpenDay = () => {},
-    onOpenOverlay,
-    onCloseOverlay,
-    onError = () => {}
-}) {
+export function createNotesScreen({ project = null, snackbar, preferences = null, onOpenNote, onOpenOverlay, onCloseOverlay, onError = () => {} }) {
     const element = h('section', { class: 'pisi-screen pisi-notes', dataset: { screen: 'notes' } });
-    const state = { filter: PISI_DEFAULT_NOTE_FILTER, query: '' };
+    const state = { query: '' };
     const open = new Set(preferences?.getNoteTreeOpen() ?? []);
-    const feed = createDiaryFeed({ project, fileOpener, onOpenDay, onOpenNote, onError });
     // The open maps as read (`key → getMapBranch()`) and the rows as drawn: a row that stays the same is not drawn again.
     const branches = new Map();
     let rows = new Map();
     let readingMaps = false;
     // What the next pass over the open maps reads: 'all', the 'missing' ones, or null for no pass.
     let wantedRead = null;
-    // What the feed was read for; it is read again only when a day or the search changed.
-    let feedKey = null;
-    let fab = null;
     let context = null;
     let parts = null;
     let dirty = true;
@@ -175,63 +156,30 @@ export function createNotesScreen({
                 parts.scroller?.scrollTo?.({ top: 0 });
             }
         });
-        const filterHost = h('div', { class: 'pisi-notes-filter' });
         const list = createVirtualList({ label: t('tab.notes'), renderRow, isShort: (row) => row.type !== 'note' });
         // The rows are drawn in the new language.
         rows = new Map();
         const empty = h('div', { class: 'pisi-notes-empty', dataset: { notes: 'empty' }, hidden: true });
         parts?.list.destroy();
-        parts = { search, filterHost, list, empty, scroller: parts?.scroller ?? null };
-        element.replaceChildren(h('div', { class: 'pisi-notes-top' }, search, filterHost), list.element, feed.element, empty);
-    }
-
-    function drawFilter(counts) {
-        const { t } = context;
-        parts.filterHost.replaceChildren(
-            renderSegmented({
-                label: t('notes.filter'),
-                options: PISI_NOTE_FILTERS.map((value) => ({ value, label: t(`notes.filter.${value}`), count: counts[value] })),
-                selected: state.filter,
-                onSelect(value) {
-                    state.filter = value;
-                    draw();
-                    parts.scroller?.scrollTo?.({ top: 0 });
-                    parts.filterHost.querySelector('[aria-checked="true"]')?.focus();
-                }
-            })
-        );
+        parts = { search, list, empty, scroller: parts?.scroller ?? null };
+        element.replaceChildren(h('div', { class: 'pisi-notes-top' }, search), list.element, empty);
     }
 
     function draw() {
         const { t } = context;
         dirty = false;
         const searching = Boolean(state.query.trim());
-        const found = groupNotes({ notes: project?.notes.list() ?? [], query: state.query, search: project?.search.query });
-        drawFilter({ notes: found.notes.length, diary: found.diary.length });
-        const showsDiary = state.filter === 'diary';
-        if (fab) fab.hidden = showsDiary;
-
-        let list = [];
-        if (!showsDiary) {
-            list = searching
-                ? found.notes.map((note) => ({ id: note.key, type: 'note', level: 0, note, expandable: false, open: false }))
-                : listTreeRows(buildNoteTree({ notes: found.notes, maps: project?.index.getMaps() ?? [] }), {
-                      open,
-                      branches,
-                      getNote: project?.index.getNote
-                  });
-            list = keepRows(list);
-        }
+        const notes = findNotes({ notes: project?.notes.list() ?? [], query: state.query, search: project?.search.query });
+        const list = keepRows(
+            searching
+                ? notes.map((note) => ({ id: note.key, type: 'note', level: 0, note, expandable: false, open: false }))
+                : listTreeRows(buildNoteTree({ notes, maps: project?.index.getMaps() ?? [] }), { open, branches, getNote: project?.index.getNote })
+        );
         parts.list.setItems(list);
         parts.list.element.hidden = !list.length;
 
-        const noDay = searching && !found.diary.length;
-        feed.element.hidden = !showsDiary || noDay;
-        if (!feed.element.hidden) drawFeed(found.diary, searching);
-
-        const empty = showsDiary ? noDay : !list.length;
-        parts.empty.hidden = !empty;
-        if (empty) {
+        parts.empty.hidden = Boolean(list.length);
+        if (!list.length) {
             parts.empty.replaceChildren(
                 renderEmptyState({
                     icon: searching ? 'search' : 'notes',
@@ -240,14 +188,6 @@ export function createNotesScreen({
                 })
             );
         }
-    }
-
-    function drawFeed(days, searching) {
-        feed.update(context);
-        const key = `${context.today}\n${searching}\n${days.map((note) => `${note.key} ${note.updatedAt}`).join('\n')}`;
-        if (key === feedKey) return;
-        feedKey = key;
-        void feed.reload(searching ? days.map(getDiaryDay) : null);
     }
 
     const stop = project?.index.subscribe(() => {
@@ -333,23 +273,19 @@ export function createNotesScreen({
         /** The screen is in the document again, inside `scroller`: the list can measure itself. */
         attach(scroller) {
             parts.scroller = scroller;
-            feed.setScroller(scroller);
             parts.list.attach(scroller);
         },
 
         /** The floating "new note" button; null when there is no project to write to. */
         renderFab() {
             if (!project || !context) return null;
-            fab = renderFab({
+            return renderFab({
                 icon: 'plus',
                 label: context.t('notes.new'),
                 extended: true,
                 dataset: { action: 'new-note' },
                 onClick: () => onOpenOverlay(PISI_OVERLAY_NEW_NOTE)
             });
-            // A diary day is written on the Pisi tab.
-            fab.hidden = state.filter === 'diary';
-            return fab;
         },
 
         /** The relationships changed outside the app (sync): they say which note is under which. */
@@ -373,7 +309,6 @@ export function createNotesScreen({
 
         destroy() {
             stop?.();
-            feed.destroy();
             parts?.list.destroy();
         }
     };

@@ -20,11 +20,14 @@ export async function open(page) {
     await expect(screen(page)).toBeVisible();
 }
 
-/** Opens another screen from the Pisi tab: a tab of the bottom navigation, or `settings` from the button at the top right. */
+/** Opens another screen from the Pisi tab: a tab of the bottom navigation, or `calendar` from the day ruler. */
 export async function openFromHome(page, target) {
-    await page.locator(target === 'settings' ? '[data-action="settings"]' : `[data-tab="${target}"]`).tap();
+    await page.locator(target === 'calendar' ? '[data-action="calendar"]' : `[data-tab="${target}"]`).tap();
     await expect(screen(page)).toHaveAttribute('data-screen', target);
 }
+
+/** The bottom navigation draws icons only; these are the names a screen reader says. */
+export const tabNames = (page) => page.locator('.pisi-tab').evaluateAll((tabs) => tabs.map((tab) => tab.getAttribute('aria-label')));
 
 export async function loadSampleProject(page) {
     await openFromHome(page, 'settings');

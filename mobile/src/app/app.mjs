@@ -5,6 +5,7 @@
 import { getPisiTodayIsoDate } from '../../../shared/task-model.mjs';
 import { PISI_LANGUAGES, createI18n, detectLanguage } from '../i18n/index.mjs';
 import { createCalendarScreen } from '../screens/calendar/index.mjs';
+import { createDiariesScreen } from '../screens/diaries/index.mjs';
 import { createMapsScreen } from '../screens/maps/index.mjs';
 import { createMapViewer } from '../screens/maps/map-viewer.mjs';
 import { createNotesScreen } from '../screens/notes/index.mjs';
@@ -131,7 +132,7 @@ export function createApp({
         onOpenOverlay: (overlay) => router.openOverlay(overlay),
         onCloseOverlay: () => closeOverlay(),
         onOpenTask: taskSheets.open,
-        onOpenSettings: () => navigate(() => router.push('settings')),
+        onOpenCalendar: () => navigate(() => router.push('calendar')),
         onChange: () => !destroyed && render(),
         pet: preferences.getPet()
     });
@@ -150,9 +151,7 @@ export function createApp({
         project,
         snackbar,
         preferences,
-        fileOpener,
         onOpenNote: openNote,
-        onOpenDay: (day) => navigate(() => router.openDay(day)),
         onOpenOverlay: (overlay) => router.openOverlay(overlay),
         onCloseOverlay: () => closeOverlay(),
         onError
@@ -174,6 +173,8 @@ export function createApp({
         onDeleted: () => router.closeNote(),
         onError
     });
+    // The Diary tab: every written day on one page; a day's title opens it on the Pisi tab.
+    const diariesScreen = createDiariesScreen({ project, fileOpener, onOpenDay: (day) => navigate(() => router.openDay(day)), onOpenNote: openNote, onError });
     // Maps are only viewed (M9): the list, and the viewer a note on the map is opened from.
     const mapsScreen = createMapsScreen({ project, onOpenMap: (map) => navigate(() => router.openMap(map)), onError });
     const mapViewer = createMapViewer({ project, onOpenNote: openNote, onError });
@@ -197,7 +198,7 @@ export function createApp({
     }
 
     // After a change from outside the counts in Settings are taken again; only Settings is drawn again for it.
-    const settingsShown = () => router.getState().stack.at(-1) === 'settings' && !router.getState().overlays.length;
+    const settingsShown = () => router.getState().tab === 'settings' && !router.getState().stack.length && !router.getState().overlays.length;
     const recount = () => refreshProject({ redraw: settingsShown() }).catch(onError);
 
     async function openProject() {
@@ -399,7 +400,6 @@ export function createApp({
             tabs: PISI_TABS.map((id) => ({ id, icon: id, label: i18n.t(`tab.${id}`) })),
             activeTab: state.tab,
             onSelectTab: (tab) => navigate(() => router.selectTab(tab)),
-            onOpenSettings: () => navigate(() => router.push('settings')),
             onBack: handleBack
         };
 
@@ -441,7 +441,8 @@ export function createApp({
             return keep(`note:${state.note.path ?? ''}:${title}`, title, noteScreen, { sheet, snackbar: snack });
         }
         if (state.tab === 'tasks' && !subScreen) return keep('tasks', i18n.t('tab.tasks'), tasksScreen, { sheet, snackbar: snack });
-        if (state.tab === 'calendar' && !subScreen) return keep('calendar', i18n.t('tab.calendar'), calendarScreen, { sheet, snackbar: snack });
+        if (state.tab === 'diaries' && !subScreen) return keep('diaries', i18n.t('tab.diaries'), diariesScreen, { sheet, snackbar: snack });
+        if (subScreen === 'calendar') return keep('calendar', i18n.t('screen.calendar'), calendarScreen, { sheet, snackbar: snack });
         if (state.tab === 'maps' && !subScreen) return keep('maps', i18n.t('tab.maps'), mapsScreen, { sheet, snackbar: snack });
         if (subScreen === 'map') {
             context.map = state.map;
@@ -481,7 +482,7 @@ export function createApp({
                 onOpenExactAlarms: () => void reminders.openExactAlarmSettings()
             }
         });
-        root.replaceChildren(renderShell({ ...chrome, title: i18n.t('screen.settings'), inSubScreen: true, body, sheet, snackbar: snack }));
+        root.replaceChildren(renderShell({ ...chrome, title: i18n.t('tab.settings'), inSubScreen: false, body, sheet, snackbar: snack }));
 
         focusAfterDraw(state);
     }
@@ -582,7 +583,7 @@ export function createApp({
         destroy() {
             destroyed = true;
             snackbar.dismiss();
-            for (const screen of [pisi, tasksScreen, calendarScreen, notesScreen, noteScreen, mapsScreen, mapViewer]) screen.destroy();
+            for (const screen of [pisi, tasksScreen, calendarScreen, notesScreen, noteScreen, mapsScreen, mapViewer, diariesScreen]) screen.destroy();
             pairScreen?.destroy();
             reminders.destroy();
             rollover?.stop();

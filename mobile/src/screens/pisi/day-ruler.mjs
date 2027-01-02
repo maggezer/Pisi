@@ -1,8 +1,8 @@
 // The day ruler (docs/design-plan.md TM3): the strip of days along the bottom
 // of the Pisi tab. A day is picked by tapping it; scrolling only moves along
 // the strip (§1.4). On its left the month's name opens the date picker and,
-// when another day than today is selected, "Today" goes back. A gold double
-// rule runs along its top; Pisi walks on it (TM6, pet.mjs).
+// when another day than today is selected, "Today" goes back; on its right
+// "Calendar" opens the month with its marks. A gold double rule runs along its top; Pisi walks on it (TM6, pet.mjs).
 
 import { describeDay, renderDayDots } from '../../ui/month-grid.mjs';
 import { diffIsoDays, formatMonthName, getWeekdayNames, isoToDate } from '../../ui/dates.mjs';
@@ -16,9 +16,9 @@ const REANCHOR_AT = PISI_RULER_RADIUS - 15;
 
 /**
  * `label` names the ruler for screen readers. The owner answers a tapped day
- * (`onSelect`), the month's name (`onPickDate`) and "Today" (`onToday`).
+ * (`onSelect`), the month's name (`onPickDate`), "Today" (`onToday`) and "Calendar" (`onCalendar`).
  */
-export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
+export function createDayRuler({ label, onSelect, onPickDate, onToday, onCalendar }) {
     const monthText = h('span', { class: 'pisi-ruler-month-text' });
     const month = h(
         'button',
@@ -35,12 +35,13 @@ export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
             month.focus();
         }
     });
+    const calendar = h('button', { type: 'button', class: 'pisi-ruler-calendar', dataset: { action: 'calendar' }, onClick: () => onCalendar() });
     const track = h('div', { class: 'pisi-ruler-track', dataset: { ruler: 'track' } });
     const element = h(
         'aside',
         { class: 'pisi-ruler', 'aria-label': label },
         renderDoubleRule({ className: 'pisi-ruler-rule' }),
-        h('div', { class: 'pisi-ruler-head' }, month, today),
+        h('div', { class: 'pisi-ruler-head' }, month, today, calendar),
         track
     );
     let shown = null;
@@ -125,6 +126,7 @@ export function createDayRuler({ label, onSelect, onPickDate, onToday }) {
             monthText.textContent = formatMonthName(selected, locale, todayDate);
             month.setAttribute('aria-label', labels.pickDate);
             today.textContent = labels.today;
+            calendar.textContent = labels.calendar;
             today.hidden = selected === todayDate;
             // Only a new selected day moves the strip; new marks leave it where the user scrolled it.
             if (selected !== previous || reanchor) centre(selected, Boolean(previous) && !reanchor);

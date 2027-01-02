@@ -1,7 +1,7 @@
 // Date picker: a bottom sheet with one month, Monday first. Like the other
 // overlays it only renders; the owner keeps the month that is shown and
 // closes the sheet. Days with a task or a diary entry carry a dot; the grid
-// itself is ui/month-grid.mjs, shared with the Calendar tab.
+// itself is ui/month-grid.mjs, shared with the Calendar.
 
 import { renderButton, renderIconButton } from './button.mjs';
 import { formatMonthTitle } from './dates.mjs';

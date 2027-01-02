@@ -1,8 +1,7 @@
 // The diary feed (shared/diary-feed.mjs): every diary day newest first, as one
 // long read-only page with only what the user wrote (no task section; a day
-// with only tasks is left out). It is shown in two places: the sub-screen
-// opened from the Pisi tab's menu (index.mjs) and "Günlükler" in the Notes tab
-// (screens/notes/index.mjs). A day's date opens that day on the Pisi tab, where it is written.
+// with only tasks is left out). It is the body of the Diary tab
+// (index.mjs). A day's date opens that day on the Pisi tab, where it is written.
 // Each day is drawn by the note editor in its read-only mode, so a desktop
 // block looks as it does when the day is opened as a note; nothing is written.
 //

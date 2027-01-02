@@ -97,7 +97,7 @@ export function renderSettingsScreen({
     const row = (id, value) => renderListRow({ title: t(`settings.${id}`), value, chevron: true, dataset: { setting: id }, onClick: () => openOverlay(id) });
     const sections = [
         renderList({
-            label: t('screen.settings'),
+            label: t('tab.settings'),
             rows: [row('theme', t(`theme.${themePreference}`)), row('language', t(`language.${language}`)), row('pet', t(`pet.${pet}`))]
         })
     ];

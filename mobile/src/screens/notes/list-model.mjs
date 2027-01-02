@@ -1,19 +1,14 @@
-// What the Notes tab lists (docs/mobile-plan.md M7): the notes, as the tree
-// (note-tree.mjs), or the diary days, as the diary feed. A search narrows both
-// and keeps the search index's order: title matches first.
+// What the Notes tab and the Diary tab list (docs/mobile-plan.md M7): the
+// notes, as the tree (note-tree.mjs), and the diary days, as the diary feed.
+// A search keeps the search index's order: title matches first.
 
-export const PISI_NOTE_FILTERS = Object.freeze(['notes', 'diary']);
-export const PISI_DEFAULT_NOTE_FILTER = 'notes';
+const find = ({ notes, query = '', search }) => (String(query).trim() ? search(query) : notes);
 
-/**
- * The index entries (`project.notes.list()`) each filter shows: `{ notes, diary }`.
- * `search(text)` is the search index's query; a blank query keeps everything.
- * A diary day with only tasks is not in the feed and is not counted.
- */
-export function groupNotes({ notes, query = '', search }) {
-    const found = String(query).trim() ? search(query) : notes;
-    return { notes: found.filter((note) => note.kind === 'note'), diary: found.filter((note) => note.kind === 'diary' && note.written) };
-}
+/** The notes among the index entries (`project.notes.list()`). `search(text)` is the search index's query; a blank query keeps everything. */
+export const findNotes = (options) => find(options).filter((note) => note.kind === 'note');
+
+/** The written diary days, in the same way. A day with only tasks is not in the feed. */
+export const findDiaryDays = (options) => find(options).filter((note) => note.kind === 'diary' && note.written);
 
 /** The day a diary note is for (`YYYY-MM-DD`, from its `diary/<day>.node` key), or null. */
 export function getDiaryDay(note) {

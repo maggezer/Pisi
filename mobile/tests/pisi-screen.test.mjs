@@ -533,10 +533,10 @@ describe('Pisi sekmesi: günlük', () => {
     it('dil değişince yazılmakta olan metin kaybolmaz', async () => {
         await start();
         type('[data-diary="text"]', 'Yarım cümle');
-        tap('[data-action="settings"]');
+        tap('[data-tab="settings"]');
         tap('[data-setting="language"]');
         tap('[role="radio"][data-value="eng"]');
-        tap('[data-action="back"]');
+        tap('[data-tab="pisi"]');
         await settle();
         expect($('#pisi-diary-title').textContent).toBe('Diary');
         expect($('[data-diary="text"]').placeholder).toBe('What happened today?');

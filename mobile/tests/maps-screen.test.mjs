@@ -256,7 +256,7 @@ describe('Haritalar sekmesi', () => {
 
     it('geliştirici bölümündeki "Örnek harita yükle" haritayı ekler; liste ve görüntüleyici onu gösterir', async () => {
         await start({ files: {}, loadSampleMap: addSampleMap });
-        app.router.push('settings');
+        app.router.selectTab('settings');
         await settle();
         $('[data-developer="load-sample-map"]').click();
         await settle();

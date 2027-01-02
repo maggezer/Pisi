@@ -6,7 +6,7 @@ const start = () => createRouter({ today: '2026-11-14' });
 describe('router', () => {
     it('soğuk açılışta Pisi sekmesi ve bugünün tarihi gelir', () => {
         expect(start().getState()).toEqual({ tab: 'pisi', stack: [], overlays: [], selectedDate: '2026-11-14', note: null, map: null });
-        expect(PISI_TABS).toEqual(['pisi', 'tasks', 'notes', 'calendar', 'maps']);
+        expect(PISI_TABS).toEqual(['pisi', 'tasks', 'notes', 'diaries', 'maps', 'settings']);
     });
 
     it('harita görüntüleyici Haritalar sekmesinin üstünde açılır; haritadan açılan not onun üstüne gelir ve geri haritaya döner', () => {
@@ -30,7 +30,7 @@ describe('router', () => {
 
     it("sekme değiştirmek alt ekranı ve açık sheet'i kapatır; bilinmeyen sekme yok sayılır", () => {
         const router = start();
-        router.push('settings');
+        router.push('calendar');
         router.openOverlay('theme');
         router.selectTab('notes');
         expect(router.getState()).toMatchObject({ tab: 'notes', stack: [], overlays: [] });
@@ -41,11 +41,11 @@ describe('router', () => {
     it("geri tuşu sırayla sheet'i, alt ekranı kapatır, Pisi'ye döner ve Pisi'de uygulamayı arka plana alır", () => {
         const router = start();
         router.selectTab('tasks');
-        router.push('settings');
+        router.push('calendar');
         router.openOverlay('theme');
 
         expect(router.back()).toBe('overlay-closed');
-        expect(router.getState()).toMatchObject({ tab: 'tasks', stack: ['settings'], overlays: [] });
+        expect(router.getState()).toMatchObject({ tab: 'tasks', stack: ['calendar'], overlays: [] });
         expect(router.back()).toBe('screen-closed');
         expect(router.getState()).toMatchObject({ tab: 'tasks', stack: [] });
         expect(router.back()).toBe('home');
@@ -59,11 +59,11 @@ describe('router', () => {
         const router = start();
         const seen = [];
         router.subscribe((state) => seen.push(state.tab));
-        router.selectTab('calendar');
+        router.selectTab('diaries');
         router.openOverlay('theme');
         router.openDay('2026-12-02');
         expect(router.getState()).toMatchObject({ tab: 'pisi', stack: [], overlays: [], selectedDate: '2026-12-02' });
-        expect(seen).toEqual(['calendar', 'calendar', 'pisi']);
+        expect(seen).toEqual(['diaries', 'diaries', 'pisi']);
         router.openDay('2 Aralık');
         expect(router.getState().selectedDate).toBe('2026-12-02');
         expect(router.back()).toBe('minimize');
@@ -88,7 +88,7 @@ describe('router', () => {
 
     it('Pisi sekmesindeki alt ekrandan geri, Pisi sekmesine döner', () => {
         const router = start();
-        router.push('settings');
+        router.push('calendar');
         expect(router.back()).toBe('screen-closed');
         expect(router.back()).toBe('minimize');
     });
@@ -101,11 +101,11 @@ describe('router', () => {
         router.push('unknown');
         router.closeOverlay();
         router.selectTab('maps');
-        router.push('settings');
-        router.push('settings');
+        router.push('calendar');
+        router.push('calendar');
         router.openOverlay('language');
         stop();
         router.selectTab('pisi');
-        expect(seen).toEqual(['maps//', 'maps/settings/', 'maps/settings/language']);
+        expect(seen).toEqual(['maps//', 'maps/calendar/', 'maps/calendar/language']);
     });
 });

@@ -1,5 +1,5 @@
 // One month of days, Monday first, with the marks of each day: the grid of
-// the date picker sheet and of the Calendar tab. A day with tasks gets a
+// the date picker sheet and of the Calendar. A day with tasks gets a
 // filled dot, a diary day a ring; a day whose tasks are all done (Calendar
 // tab only) gets the task dot in the "done" tone. Names of days and months
 // come from Intl in the app's language.

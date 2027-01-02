@@ -93,7 +93,8 @@ MVP kabulünden sonra eklenen maddeler işaretsizdir ve ayrıca uygulanacaktır 
 
 - [x] Uygulamayı son uygulamalardan kapatıp yeniden açın: Pisi ekranı bugünün tarihiyle gelir.
 - [x] Başka bir sekmedeyken ana ekrana çıkıp uygulamaya dönün: kaldığınız sekme açıktır.
-- [ ] Alt menü (01-01-2027'den beri) Pisi sekmesinde de, gün cetvelinin altında durur: Pisi, Görevler, Notlar, Takvim ve Haritalar her sekmede tek satırda, etiketleriyle görünür ve tek dokunuşla açılır. Sağ üstteki **Ayarlar** düğmesi her sekmede Ayarlar'ı açar.
+- [ ] Alt menü (02-01-2027'den beri) her sekmede altı yazısız ikondur: Pisi, Görevler, Notlar, Günlük, Haritalar, Ayarlar. Pisi sekmesinde gün cetvelinin altında durur. Her biri tek dokunuşla açılır; etkin olan renginden ve üstündeki bademden seçilir. TalkBack her birinin adını okur.
+- [ ] Gün cetvelinin ay satırında, sağdaki **Takvim** yazısı Takvim'i açar; Geri, Pisi ekranına döner.
 - [ ] Gün cetvelinin ay satırı incedir; ay adı ve "Bugün" yine kolay basılır, altlarındaki günlerin rakamına basınca o gün seçilir.
 
 ### Ayarlar (M10)
@@ -133,7 +134,7 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 - [x] **Geri tuşu** (hareketle geri dahil): açık pencere (sheet) varsa yalnız o kapanır; iç içe pencerede (görev detayı → öncelik) önce üstteki kapanır.
 - [x] Alt ekranda (not, harita, Ayarlar) geri bir üst ekrana döner: haritadan açılan not → harita → harita listesi → Pisi.
 - [x] Pisi dışındaki bir sekmede geri Pisi sekmesine götürür; Pisi sekmesinde geri uygulamayı arka plana alır, kapatmaz (yeniden açınca splash görünmez).
-- [x] **Klavye:** Pisi sekmesinde "Görev ekle" alanına dokunun: alan klavyenin üstünde görünür; alttaki gün cetveli ve alt menü klavye açıkken gizlenir, klavye kapanınca geri gelir; sağ üstteki Ayarlar düğmesi görünür kalır.
+- [x] **Klavye:** Pisi sekmesinde "Görev ekle" alanına dokunun: alan klavyenin üstünde görünür; alttaki gün cetveli ve alt menü klavye açıkken gizlenir, klavye kapanınca geri gelir.
 - [x] Günlük alanına uzun bir metin yazın: yazılan satır klavyenin altında kalmaz.
 - [x] Uzun bir notun sonuna yazın: imleç biçim çubuğunun ve klavyenin üstünde kalır; biçim çubuğu klavyenin hemen üstündedir.
 - [ ] **Türkçe klavye (Gboard):** günlük alanına, "Görev ekle" alanına ve bir notun paragrafına `ğüşıöçİĞÜŞÖÇ` yazın: bütün harfler girer. Aynı alanlarda bir kelimeyi kaydırarak yazın: kelime girer, öneri şeridi çalışır. Bir harfe uzun basıp açılan menüden aksanlı harfi seçin: harf girer.
@@ -189,10 +190,10 @@ Test APK'sı Android 8.0 ve üstüne kurulur (QR okuyucu için `minSdkVersion` 2
 
 ### Notlar (M7)
 
-- [ ] **Ağaç (01-01-2027):** Notlar sekmesi "Notlar" ile açılır ve masaüstündeki Gezgin'in ağacını aynı sırayla gösterir: önce klasörler, sonra harita ve notlar Türkçe alfabeye göre. Klasöre ya da haritaya dokununca açılıp kapanır; haritadaki alt notlar üst notun sağındaki okla açılır. Uygulama kapatılıp açılınca açık dallar açık kalır.
+- [ ] **Ağaç (01-01-2027):** Notlar sekmesi yalnız notları, masaüstündeki Gezgin'in ağacıyla ve aynı sırayla gösterir: önce klasörler, sonra harita ve notlar Türkçe alfabeye göre. Klasöre ya da haritaya dokununca açılıp kapanır; haritadaki alt notlar üst notun sağındaki okla açılır. Uygulama kapatılıp açılınca açık dallar açık kalır.
 - [ ] Not satırında yalnız başlık ve en çok iki satır yazı vardır; tarih yoktur.
-- [ ] "Günlükler" yazılmış bütün günleri yeniden eskiye tek sayfada gösterir: gün adı, günlüğün tamamı, günler arasında çizgi; görevler görünmez. Gün adına dokununca o gün Pisi sekmesinde açılır ve düzenlenir; değişiklik Günlükler'e dönünce görünür.
-- [ ] Arama başlıkta ve metinde arar; "ışık" yazınca "Işık ve ısı" bulunur, "istanbul" yazınca "İstanbul" geçen not bulunur. Notlar'da sonuç düz listedir ve arama silinince ağaç döner; Günlükler'de yalnız eşleşen günler kalır.
+- [ ] **Günlük** sekmesi yazılmış bütün günleri yeniden eskiye tek sayfada gösterir: gün adı, günlüğün tamamı, günler arasında çizgi; görevler görünmez. Gün adına dokununca o gün Pisi sekmesinde açılır ve düzenlenir; değişiklik Günlük sekmesine dönünce görünür.
+- [ ] Arama başlıkta ve metinde arar; "ışık" yazınca "Işık ve ısı" bulunur, "istanbul" yazınca "İstanbul" geçen not bulunur. Notlar'da sonuç düz listedir ve arama silinince ağaç döner; Günlük sekmesinin kendi aramasında yalnız eşleşen günler kalır.
 - [x] Bir notu açın, bir paragrafın sonuna yazın: klavyenin hemen üstünde kalın, italik, başlık, madde ve numaralı liste düğmeleri vardır (48 dp, SVG ikon). Enter yeni blok açar; başlık düğmesi bloğu başlık yapar.
 - [x] Geri tuşu notu kaydeder; uygulamayı tamamen kapatıp açın: yazdığınız durur.
 - [x] Sağ alttaki düğmeyle yeni not: önce başlık sorulur; boş başlıkla oluşturulamaz. Mevcut notun başlığı değiştirilemez.

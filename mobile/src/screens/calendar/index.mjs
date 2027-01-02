@@ -1,11 +1,11 @@
-// The Calendar tab (docs/mobile-plan.md M8): one month, Monday first, with a
+// The Calendar (docs/mobile-plan.md M8), a screen opened from the Pisi tab's day ruler: one month, Monday first, with a
 // dot on the days that have tasks and a ring on the days that have a diary
 // file; the legend under the grid says what they mean. A tap on a day opens
 // the Pisi tab on that day: the day itself is shown in one place only.
 //
-// Like the other tabs it is built once and updated in place, so the month
+// Like the tabs it is built once and updated in place, so the month
 // the user moved to is still there when they come back. Tasks come from the
-// shared task controller; the diary days are listed again every time the tab
+// shared task controller; the diary days are listed again every time it
 // comes on screen, since the Pisi tab may have written a new day meanwhile.
 // There is no Gregorian/Hijri/Chinese switch any more (G12).
 

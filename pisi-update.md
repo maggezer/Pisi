@@ -3,6 +3,18 @@
 Bu dosya içinde bulunulan ayın girişlerini tutar. Ay değişince geçen ayın girişleri `docs/changelog/YYYY-MM.md` dosyasına taşınır.
 Önceki aylar: [Aralık 2026](docs/changelog/2026-12.md), [Kasım 2026](docs/changelog/2026-11.md), [Ekim 2026](docs/changelog/2026-10.md), [Eylül 2026](docs/changelog/2026-09.md), [Temmuz 2026](docs/changelog/2026-07.md).
 
+## 02-01-2027 — Mobil: altı yazısız sekme, Günlük kendi sekmesinde, Takvim cetvelde
+
+- **Karar (kullanıcı):** Alt menünün sırası Pisi, Görevler, Notlar, Günlük, Haritalar, Ayarlar; ikonların altında yazı olmasın. Takvim
+  düğmesi kalksın, ay adının hizasında sağa yaslı yazı olsun.
+- **Yeni davranış:** "Takvim" yazısı Takvim'i alt ekran olarak açar; Geri, Pisi ekranına döner. Ayarlar artık bir sekmedir; başlıklardaki
+  dişli düğme kalktı. Menü yazısız olduğu için daha alçaktır; adları ekran okuyucu okur.
+- **Yeni davranış:** Notlar sekmesinde yalnız notlar vardır, seçenek çubuğu kalktı. Günlükler "Günlük" sekmesindedir ve kendi aramasını
+  korur.
+- **Veri:** Proje dosyalarına ve tercihlere dokunulmaz.
+- **Test:** `mobile/tests/app.test.mjs`, `router.test.mjs`, `notes-list.test.mjs`; `mobile/e2e/pisi.spec.mjs` "Takvim"in yerini ve dokunma
+  alanını ölçer, `sweep.spec.mjs` bütün ekranları yeni sırayla gezer.
+
 ## 01-01-2027 — Mobil: alt menü Pisi ekranında da, gün cetvelinin altında
 
 - **Karar (kullanıcı):** Menü Pisi ekranında da altta dursun, yerden kazanmak için cetvelin ay satırı incelsin.

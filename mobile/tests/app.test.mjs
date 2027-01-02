@@ -24,9 +24,9 @@ function start(options = {}) {
 const screen = () => root.querySelector('[data-screen]')?.dataset.screen;
 const title = () => root.querySelector('.pisi-header-title').textContent;
 const tap = (selector) => root.querySelector(selector).click();
-const tabLabels = () => [...root.querySelectorAll('.pisi-tab')].map((tab) => tab.textContent);
+const tabLabels = () => [...root.querySelectorAll('.pisi-tab')].map((tab) => tab.getAttribute('aria-label'));
 const openTab = (tab) => tap(`[data-tab="${tab}"]`);
-const openSettings = () => tap('[data-action="settings"]');
+const openSettings = () => tap('[data-tab="settings"]');
 
 beforeEach(() => {
     document.documentElement.removeAttribute('data-theme');
@@ -47,31 +47,37 @@ describe('uygulama kabuğu', () => {
         expect(root.querySelector('.pisi-ruler-month-text').textContent).toBe('Kasım');
         expect(root.querySelector('[data-action="go-today"]').hidden).toBe(true);
         // The Pisi tab draws its own header; the bottom navigation is the one of every tab.
-        expect(root.querySelector('[aria-current="page"]').textContent).toBe('Pisi');
+        expect(root.querySelector('[aria-current="page"]').getAttribute('aria-label')).toBe('Pisi');
         expect(root.querySelector('.pisi-header')).toBe(null);
     });
 
-    it('alt menü her sekmede, Pisi’de de, beş etiketli sekmeyle durur; Ayarlar başlıktaki düğmededir', () => {
+    it('alt menü her sekmede, Pisi’de ve Ayarlar’da da, yazısız altı sekmeyle durur; adları ekran okuyucu içindir', () => {
         start();
         // The active tab is already open: a tap on it changes nothing.
-        for (const tab of ['pisi', 'tasks', 'notes', 'calendar', 'maps', 'pisi']) {
+        for (const tab of ['pisi', 'tasks', 'notes', 'diaries', 'maps', 'settings', 'pisi']) {
             tap(`[data-tab="${tab}"]`);
             expect(screen()).toBe(tab);
-            expect(tabLabels()).toEqual(['Pisi', 'Görevler', 'Notlar', 'Takvim', 'Haritalar']);
+            expect(tabLabels()).toEqual(['Pisi', 'Görevler', 'Notlar', 'Günlük', 'Haritalar', 'Ayarlar']);
             expect(root.querySelector(`[data-tab="${tab}"]`).getAttribute('aria-current')).toBe('page');
             expect(root.querySelectorAll('[aria-current="page"]').length).toBe(1);
         }
-        expect(root.querySelector('[data-action="settings"]').getAttribute('aria-label')).toBe('Ayarları aç');
-        tap('[data-action="settings"]');
-        expect(screen()).toBe('settings');
-        expect(title()).toBe('Ayarlar');
+        expect(root.querySelector('.pisi-tabs').textContent).toBe('');
+    });
+
+    it('Takvim gün cetvelindeki yazıdan alt ekran olarak açılır; Geri Pisi ekranına döner', () => {
+        const { platform } = start();
+        expect(root.querySelector('.pisi-ruler-head').lastElementChild.textContent).toBe('Takvim');
+        tap('[data-action="calendar"]');
+        expect(screen()).toBe('calendar');
+        expect(title()).toBe('Takvim');
         expect(root.querySelector('.pisi-tabs')).toBe(null);
+        platform.pressBack();
+        expect(screen()).toBe('pisi');
     });
 
     it('Android geri tuşu: sheet, alt ekran, Pisi sekmesi, sonra arka plan', () => {
         const { platform } = start();
-        openTab('tasks');
-        tap('[data-action="settings"]');
+        openSettings();
         tap('[data-setting="theme"]');
         expect(root.querySelector('[role="dialog"]')).not.toBe(null);
 
@@ -81,7 +87,8 @@ describe('uygulama kabuğu', () => {
         expect(document.activeElement.dataset.setting).toBe('theme');
 
         platform.pressBack();
-        expect(screen()).toBe('tasks');
+        expect(screen()).toBe('pisi');
+        tap('[data-action="calendar"]');
         platform.pressBack();
         expect(screen()).toBe('pisi');
         expect(platform.calls.minimize).toBe(0);
@@ -93,10 +100,9 @@ describe('uygulama kabuğu', () => {
 
     it('başlıktaki Geri düğmesi alt ekranı kapatır', () => {
         start();
-        openTab('notes');
-        tap('[data-action="settings"]');
+        tap('[data-action="calendar"]');
         tap('[data-action="back"]');
-        expect(screen()).toBe('notes');
+        expect(screen()).toBe('pisi');
     });
 
     it('tema: sistemi izler, seçim saklanır ve sistem çubuklarına iletilir', () => {

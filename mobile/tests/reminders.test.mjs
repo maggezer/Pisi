@@ -316,7 +316,7 @@ describe('hatırlatma bildirimleri: uygulamada', () => {
 
     it('Ayarlar: hatırlatmalar bölümü durumu gösterir; kapatma ve saat seçimi sheet’ten yapılır', async () => {
         const { notifier } = await start();
-        $('[data-action="settings"]').click();
+        $('[data-tab="settings"]').click();
         expect(value('[data-setting="reminders-enabled"]')).toBe('Açık');
         expect(value('[data-setting="reminders-time"]')).toBe('09:00');
         expect(value('[data-reminders="permission"]')).toBe('Verildi');

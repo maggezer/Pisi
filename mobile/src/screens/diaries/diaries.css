@@ -1,6 +1,10 @@
 /* The diary feed (screens/diaries/diary-feed.mjs): every day under its date in Garamond italic and a gold double rule, then
    the day's text as the note screen draws it, read-only. */
 
+.pisi-diaries-feed {
+    padding-bottom: var(--pisi-space-6);
+}
+
 .pisi-diaries-intro {
     margin: 0 0 var(--pisi-space-4);
     color: var(--pisi-muted);

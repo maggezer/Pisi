@@ -74,11 +74,9 @@ async function seedFiles(page, files) {
     );
 }
 
-test('Notlar: liste, Türkçe arama ve filtre; satırda başlık ve bloklar arası boşluklu yazı, tarih yok (G7, G8, TM5)', async ({ page }) => {
+test('Notlar: liste, Türkçe arama, yalnız notlar; satırda başlık ve bloklar arası boşluklu yazı, tarih yok (G7, G8, TM5)', async ({ page }) => {
     await openNotes(page);
     await expect(page.locator('.pisi-header-title')).toHaveText('Notlar');
-    // Of the sample's three diary days only today's has something written in it (docs/task-plan.md §3.2.2).
-    await expect(page.locator('.pisi-notes-filter [role="radio"]')).toHaveText(['Notlar 3', 'Günlükler 1']);
     await expect(cards(page)).toHaveText(['Işık ve ısı', 'Pisi Mobil', 'Toplantı Notları']);
     await expect(page.locator('.pisi-note-card').first().locator('> *')).toHaveCount(2);
     await expect(page.locator('[data-note="Toplantı Notları.node"] .pisi-note-card-preview')).toHaveText(
@@ -96,10 +94,11 @@ test('Notlar: liste, Türkçe arama ve filtre; satırda başlık ve bloklar aras
     await expect(cards(page)).toHaveText(['Toplantı Notları']);
     await shot(page, '31-notes-search');
     await page.locator('[data-action="clear-search"]').tap();
-    await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
+    await expect(cards(page)).toHaveCount(3);
+    // Of the sample's three diary days only today's has something written in it (docs/task-plan.md §3.2.2).
+    await page.locator('[data-tab="diaries"]').tap();
     await expect(page.locator('.pisi-diaries-date')).toHaveText(['Cumartesi, 14 Kasım']);
-    await expect(page.locator('[data-action="new-note"]')).toBeHidden();
-    await page.locator('.pisi-notes-filter [data-value="notes"]').tap();
+    await page.locator('[data-tab="notes"]').tap();
     await expect(cards(page)).toHaveCount(3);
 
     // At 130 % text nothing spills sideways and every control is still large enough.
@@ -109,7 +108,7 @@ test('Notlar: liste, Türkçe arama ve filtre; satırda başlık ve bloklar aras
     await shot(page, '32-notes-font-130');
 });
 
-test('Notlar ağacı ve Günlükler: masaüstünün projesi; harita altındaki not, açık dal kalır, günlük başlığı günü açar', async ({ page }) => {
+test('Notlar ağacı ve Günlük: masaüstünün projesi; harita altındaki not, açık dal kalır, günlük başlığı günü açar', async ({ page }) => {
     await open(page);
     await seedProjectFiles(page, [...readProjectFolder(fixture), ['İş/Rapor.node', fs.readFileSync(path.join(fixture, 'Proje Planı.node'), 'utf8')]]);
     await page.reload();
@@ -145,7 +144,7 @@ test('Notlar ağacı ve Günlükler: masaüstünün projesi; harita altındaki n
     await openFromHome(page, 'notes');
     await expect(page.locator('[data-note^="nd_Yol Haritası"]')).toHaveCount(2);
 
-    await page.locator('.pisi-notes-filter [data-value="diary"]').tap();
+    await page.locator('[data-tab="diaries"]').tap();
     await expect(page.locator('.pisi-diaries-date')).toHaveText(['Cuma, 13 Kasım', 'Perşembe, 12 Kasım']);
     await expect(page.locator('.pisi-diaries-day').first()).toContainText('Veri katmanı için notlar aldım.');
     expect(await smallTargets(page)).toEqual([]);

@@ -160,7 +160,7 @@ describe('Pisi sekmesinde ve Ayarlar’da', () => {
         expect(pet.hasAttribute('data-pet-paused')).toBe(false);
 
         // Another screen takes the tab's place: the pet stands still until the tab is back.
-        $('[data-action="settings"]').click();
+        $('[data-tab="settings"]').click();
         expect(pet.isConnected).toBe(false);
         expect(pet.hasAttribute('data-pet-paused')).toBe(true);
         app.router.back();
@@ -173,7 +173,7 @@ describe('Pisi sekmesinde ve Ayarlar’da', () => {
         const { storage } = await start({ 'pisi.mobile.pet': 'on' });
         expect($('.pisi-pet').dataset.petKind).toBe('misket');
         const openSettings = () => {
-            $('[data-action="settings"]').click();
+            $('[data-tab="settings"]').click();
         };
         openSettings();
         const row = () => $('[data-setting="pet"]');

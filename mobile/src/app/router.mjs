@@ -3,8 +3,8 @@
 // the day the Pisi tab shows, the note the note screen shows and the map the map viewer shows.
 
 export const PISI_HOME_TAB = 'pisi';
-export const PISI_TABS = Object.freeze(['pisi', 'tasks', 'notes', 'calendar', 'maps']);
-export const PISI_SUB_SCREENS = Object.freeze(['settings', 'sync-pair', 'map', 'note']);
+export const PISI_TABS = Object.freeze(['pisi', 'tasks', 'notes', 'diaries', 'maps', 'settings']);
+export const PISI_SUB_SCREENS = Object.freeze(['calendar', 'sync-pair', 'map', 'note']);
 
 export function createRouter({ today }) {
     let state = Object.freeze({ tab: PISI_HOME_TAB, stack: Object.freeze([]), overlays: Object.freeze([]), selectedDate: today, note: null, map: null });
@@ -74,7 +74,7 @@ export function createRouter({ today }) {
         },
 
         /**
-         * Opens the Pisi tab on `isoDate` in one step, from another tab (the Calendar).
+         * Opens the Pisi tab on `isoDate` in one step, from another screen (the Calendar, the Diary tab).
          * Sub-screens and sheets of the tab being left are closed.
          */
         openDay(isoDate) {

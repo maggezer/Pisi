@@ -6,11 +6,12 @@
 
 /* ===== Notes tab ===== */
 
-.pisi-notes {
+.pisi-notes,
+.pisi-diaries {
     gap: 0;
 }
 
-/* Search and the filter stay in reach while the list scrolls under them. */
+/* The search stays in reach while the list scrolls under it; the Diary tab's too. */
 .pisi-notes-top {
     position: sticky;
     top: calc(-1 * var(--pisi-space-4));
@@ -28,11 +29,6 @@
     --pisi-virtual-row: 6.25rem;
     --pisi-virtual-row-short: var(--pisi-touch);
     margin-bottom: 5rem;
-}
-
-/* The diary feed under the same search and filter. */
-.pisi-notes .pisi-diaries-feed {
-    padding-bottom: var(--pisi-space-6);
 }
 
 .pisi-notes-empty {
